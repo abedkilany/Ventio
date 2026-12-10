@@ -3,8 +3,6 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/local_extension_store.dart';
 import '../platform/applications/local_application_service.dart';
-import '../platform/applications/local_sample_report_service.dart';
-import '../records/local_record_models.dart';
 import 'stage088_dashboard_composition.dart';
 import 'stage088_dashboard_layout.dart';
 import 'stage086_report_chart.dart';
@@ -58,6 +56,7 @@ class Stage088DashboardPage extends StatefulWidget {
   final String moduleId;
   final RecordScope scope;
   final Stage088DashboardLayout layout;
+
   /// Caller supplies current, authorized S087 definitions. The page never
   /// builds a parallel KPI model or query engine.
   final Map<String, Stage087ReportKpiDefinition> kpiDefinitions;
@@ -84,7 +83,7 @@ class _Stage088DashboardPageState extends State<Stage088DashboardPage>
       Stage088DashboardFilter(
         id: raw['id']! as String,
         label: raw['label']! as String,
-        initialValue: raw['initialValue']! as Object,
+        initialValue: raw['initialValue']!,
         allowedValues: (raw['allowedValues']! as List).cast<Object>(),
         valueType: raw['valueType'] as String?,
       ),
@@ -108,8 +107,12 @@ class _Stage088DashboardPageState extends State<Stage088DashboardPage>
       final filter = filtersById[binding.filterId];
       if (filter != null) {
         final current = preferred[binding.cardId]?[binding.parameterId];
-        mapped.putIfAbsent(binding.cardId, () => {})[binding.parameterId] =
-            filter.allowedValues.contains(current) ? current! : filter.initialValue;
+        mapped.putIfAbsent(
+          binding.cardId,
+          () => {},
+        )[binding.parameterId] = filter.allowedValues.contains(current)
+            ? current!
+            : filter.initialValue;
       }
     }
     return {
@@ -123,9 +126,9 @@ class _Stage088DashboardPageState extends State<Stage088DashboardPage>
     DocTypeDefinition docType,
     Map<String, Object?> supplied,
   ) => report.resolveParameterFilters(
-        suppliedValues: supplied,
-        sourceDocType: docType,
-      );
+    suppliedValues: supplied,
+    sourceDocType: docType,
+  );
 
   Map<String, Object?> _toParameterFilters(
     ReportDefinition report,
@@ -139,17 +142,22 @@ class _Stage088DashboardPageState extends State<Stage088DashboardPage>
       final key = report.parameters.isEmpty
           ? entry.key
           : matches.length == 1
-              ? matches.single.id
-              : report.parameters.any((parameter) => parameter.id == entry.key)
-                  ? entry.key
-              : null;
-      if (key == null) throw const FormatException('Invalid KPI filter binding.');
+          ? matches.single.id
+          : report.parameters.any((parameter) => parameter.id == entry.key)
+          ? entry.key
+          : null;
+      if (key == null) {
+        throw const FormatException('Invalid KPI filter binding.');
+      }
       mapped[key] = entry.value;
     }
     return Map.unmodifiable(mapped);
   }
 
-  bool _sameFilters(Map<String, Object?> actual, Map<String, Object?> expected) =>
+  bool _sameFilters(
+    Map<String, Object?> actual,
+    Map<String, Object?> expected,
+  ) =>
       actual.length == expected.length &&
       expected.entries.every((entry) => actual[entry.key] == entry.value);
 
@@ -158,8 +166,13 @@ class _Stage088DashboardPageState extends State<Stage088DashboardPage>
     ReportDefinition report,
     Map<String, Object> dashboardParameters,
   ) {
-    final parameters = _toParameterFilters(report, definition.comparisonFilters);
-    final byId = {for (final parameter in report.parameters) parameter.id: parameter};
+    final parameters = _toParameterFilters(
+      report,
+      definition.comparisonFilters,
+    );
+    final byId = {
+      for (final parameter in report.parameters) parameter.id: parameter,
+    };
     final comparison = <String, Object?>{...parameters};
     for (final entry in dashboardParameters.entries) {
       final parameter = byId[entry.key];
@@ -191,33 +204,32 @@ class _Stage088DashboardPageState extends State<Stage088DashboardPage>
     Map<String, Object?> currentFilters, {
     Map<String, Object?>? comparisonFilters,
   }) => Stage087ReportKpiDefinition(
-        id: source.id,
-        moduleId: source.moduleId,
-        packageVersion: source.packageVersion,
-        reportId: source.reportId,
-        title: source.title,
-        aggregateId: source.aggregateId,
-        format: source.format,
-        denominatorAggregateId: source.denominatorAggregateId,
-        currencyCode: source.currencyCode,
-        unit: source.unit,
-        periodLabel: source.periodLabel,
-        filters: currentFilters,
-        periodFilterFields: source.periodFilterFields,
-        periodStartInclusive: source.periodStartInclusive,
-        periodEndExclusive: source.periodEndExclusive,
-        comparisonAggregateId: source.comparisonAggregateId,
-        comparisonLabel: source.comparisonLabel,
-        comparisonFilters: comparisonFilters ?? const {},
-        comparisonPeriodStartInclusive: source.comparisonPeriodStartInclusive,
-        comparisonPeriodEndExclusive: source.comparisonPeriodEndExclusive,
-        targetValue: source.targetValue,
-        fractionDigits: source.fractionDigits,
-      );
+    id: source.id,
+    moduleId: source.moduleId,
+    packageVersion: source.packageVersion,
+    reportId: source.reportId,
+    title: source.title,
+    aggregateId: source.aggregateId,
+    format: source.format,
+    denominatorAggregateId: source.denominatorAggregateId,
+    currencyCode: source.currencyCode,
+    unit: source.unit,
+    periodLabel: source.periodLabel,
+    filters: currentFilters,
+    periodFilterFields: source.periodFilterFields,
+    periodStartInclusive: source.periodStartInclusive,
+    periodEndExclusive: source.periodEndExclusive,
+    comparisonAggregateId: source.comparisonAggregateId,
+    comparisonLabel: source.comparisonLabel,
+    comparisonFilters: comparisonFilters ?? const {},
+    comparisonPeriodStartInclusive: source.comparisonPeriodStartInclusive,
+    comparisonPeriodEndExclusive: source.comparisonPeriodEndExclusive,
+    targetValue: source.targetValue,
+    fractionDigits: source.fractionDigits,
+  );
 
-  Future<void> _refreshForFilters(
-    Map<String, Map<String, Object>> filters,
-  ) => _refresh(filters);
+  Future<void> _refreshForFilters(Map<String, Map<String, Object>> filters) =>
+      _refresh(filters);
 
   Future<void> _refresh([
     Map<String, Map<String, Object>>? changedFilters,
@@ -231,28 +243,32 @@ class _Stage088DashboardPageState extends State<Stage088DashboardPage>
     final moduleId = widget.moduleId;
     final scope = widget.scope;
     if (!widget.layout.isValid || session == null) {
-      if (mounted) setState(() {
-        _cards = const {};
-        _chartCards = const {};
-        _kpiCards = const {};
-        _sources = const {};
-        _loading = false;
-        _error = 'Dashboard access is unavailable.';
-      });
+      if (mounted) {
+        setState(() {
+          _cards = const {};
+          _chartCards = const {};
+          _kpiCards = const {};
+          _sources = const {};
+          _loading = false;
+          _error = 'Dashboard access is unavailable.';
+        });
+      }
       return;
     }
     late final String layoutSnapshot;
     try {
       layoutSnapshot = widget.layout.encode();
     } on Object {
-      if (mounted) setState(() {
-        _cards = const {};
-        _chartCards = const {};
-        _kpiCards = const {};
-        _sources = const {};
-        _loading = false;
-        _error = 'Dashboard layout is unavailable.';
-      });
+      if (mounted) {
+        setState(() {
+          _cards = const {};
+          _chartCards = const {};
+          _kpiCards = const {};
+          _sources = const {};
+          _loading = false;
+          _error = 'Dashboard layout is unavailable.';
+        });
+      }
       return;
     }
     final ticket = Stage088DashboardRefreshTicket(
@@ -290,19 +306,25 @@ class _Stage088DashboardPageState extends State<Stage088DashboardPage>
       }
       return false;
     }
-    if (mounted) setState(() {
-      _loading = true;
-      _cards = const {};
-      _chartCards = const {};
-      _kpiCards = const {};
-      _sources = const {};
-      _error = null;
-    });
+
+    if (mounted) {
+      setState(() {
+        _loading = true;
+        _cards = const {};
+        _chartCards = const {};
+        _kpiCards = const {};
+        _sources = const {};
+        _error = null;
+      });
+    }
     try {
       final bundle = await widget.store.readInstalledBundle(moduleId);
       if (!continueRequest() || bundle.moduleId != moduleId) return;
       final catalog = Stage088DashboardEditor.catalogForPackage(bundle);
-      if (!Stage088DashboardEditor.validateLayout(widget.layout, catalog.components)) {
+      if (!Stage088DashboardEditor.validateLayout(
+        widget.layout,
+        catalog.components,
+      )) {
         throw const FormatException('Dashboard components are unavailable.');
       }
       final application = LocalApplicationService(widget.store);
@@ -327,15 +349,17 @@ class _Stage088DashboardPageState extends State<Stage088DashboardPage>
                   .where((report) => report.id == card.componentId)
                   .toList(growable: false)
             : card.kind == Stage088DashboardCardKind.kpi
-                ? bundle.reports
-                      .where((report) => report.id == kpi!.reportId)
-                      .toList(growable: false)
+            ? bundle.reports
+                  .where((report) => report.id == kpi!.reportId)
+                  .toList(growable: false)
             : bundle.reports
-                  .where((report) => report.charts.any(
-                    (chart) =>
-                        chart.id == card.componentId &&
-                        card.kind == Stage088DashboardCardKind.chart,
-                  ))
+                  .where(
+                    (report) => report.charts.any(
+                      (chart) =>
+                          chart.id == card.componentId &&
+                          card.kind == Stage088DashboardCardKind.chart,
+                    ),
+                  )
                   .toList(growable: false);
         if (reportMatches.length != 1) throw const FormatException();
         final report = reportMatches.single;
@@ -370,7 +394,9 @@ class _Stage088DashboardPageState extends State<Stage088DashboardPage>
             if (aggregate.field != null) aggregate.field!,
         };
         if (fields.any((field) => !readable.contains(field))) {
-          throw const FormatException('Dashboard report fields are unavailable.');
+          throw const FormatException(
+            'Dashboard report fields are unavailable.',
+          );
         }
         final dashboardFilters =
             filterSnapshot[card.id] ?? const <String, Object>{};
@@ -432,8 +458,11 @@ class _Stage088DashboardPageState extends State<Stage088DashboardPage>
         } else if (kpi != null && effectiveKpi != null) {
           Stage087ReportRunContext? comparisonRun;
           if (effectiveKpi.comparisonAggregateId != null) {
-            final comparisonParameterFilters =
-                _comparisonParameters(kpi, report, dashboardFilters);
+            final comparisonParameterFilters = _comparisonParameters(
+              kpi,
+              report,
+              dashboardFilters,
+            );
             final comparisonResult = await application.runLocalReport(
               moduleId: moduleId,
               reportId: report.id,
@@ -449,7 +478,10 @@ class _Stage088DashboardPageState extends State<Stage088DashboardPage>
             if (comparisonResult.moduleId != moduleId ||
                 comparisonResult.packageVersion != bundle.version ||
                 comparisonResult.reportId != report.id ||
-                !_sameFilters(comparisonResult.appliedFilters, comparisonExpected)) {
+                !_sameFilters(
+                  comparisonResult.appliedFilters,
+                  comparisonExpected,
+                )) {
               throw const FormatException('Dashboard KPI comparison is stale.');
             }
             comparisonRun = Stage087ReportRunContext(
@@ -529,14 +561,17 @@ class _Stage088DashboardPageState extends State<Stage088DashboardPage>
       _refresh();
     } else {
       _generation++;
-      if (mounted) setState(() {
-        _cards = const {};
-        _chartCards = const {};
-        _kpiCards = const {};
-        _sources = const {};
-        _loading = false;
-        _error = 'Dashboard data is hidden while the application is inactive.';
-      });
+      if (mounted) {
+        setState(() {
+          _cards = const {};
+          _chartCards = const {};
+          _kpiCards = const {};
+          _sources = const {};
+          _loading = false;
+          _error =
+              'Dashboard data is hidden while the application is inactive.';
+        });
+      }
     }
   }
 
@@ -580,27 +615,33 @@ class _Stage088DashboardPageState extends State<Stage088DashboardPage>
       );
     }
     return Scaffold(
-    appBar: AppBar(
-      title: const Text('Analytics dashboard'),
-      actions: [IconButton(tooltip: 'Refresh dashboard', onPressed: _loading ? null : _refresh, icon: const Icon(Icons.refresh))],
-    ),
-    body: _loading
-        ? const Center(child: CircularProgressIndicator())
-        : _error != null
-            ? Center(child: Text(_error!))
-            : SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: Stage088DashboardComposition(
-                  layout: widget.layout,
-                  dataSources: _sources,
-                  reports: _cards,
-                  charts: _chartCards,
-                  kpis: _kpiCards,
-                  filters: _filters,
-                  filterBindings: _filterBindings,
-                  onFiltersChanged: _refreshForFilters,
-                ),
+      appBar: AppBar(
+        title: const Text('Analytics dashboard'),
+        actions: [
+          IconButton(
+            tooltip: 'Refresh dashboard',
+            onPressed: _loading ? null : _refresh,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _error != null
+          ? Center(child: Text(_error!))
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Stage088DashboardComposition(
+                layout: widget.layout,
+                dataSources: _sources,
+                reports: _cards,
+                charts: _chartCards,
+                kpis: _kpiCards,
+                filters: _filters,
+                filterBindings: _filterBindings,
+                onFiltersChanged: _refreshForFilters,
               ),
+            ),
     );
   }
 }

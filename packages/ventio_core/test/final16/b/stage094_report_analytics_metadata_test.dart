@@ -119,90 +119,131 @@ void main() {
       (serialized['reports'] as List).single,
     );
     expect(
-      ((serialized['reports'] as List).single as Map<String, dynamic>)['analytics'],
+      ((serialized['reports'] as List).single
+          as Map<String, dynamic>)['analytics'],
       ((source['reports'] as List).single as Map<String, dynamic>)['analytics'],
     );
-    expect(
-      restored.reports.single.toJson()['analytics'],
-      {
-        'schemaVersion': 1,
-        'kind': 'pivot',
-        'rowField': 'region',
-        'columnField': 'period',
-        'measureId': 'count',
-        'outputScale': 2,
-      },
-    );
-  });
-
-  test('analytics metadata rejects detail reports and undeclared or protected fields', () {
-    final detail = _analyticsBundle();
-    final detailReport = (detail['reports'] as List).single as Map<String, dynamic>;
-    detailReport
-      ..['reportType'] = 'detail'
-      ..['groupBy'] = null
-      ..['sortBy'] = 'name'
-      ..['aggregates'] = <Object>[]
-      ..['detailFields'] = ['name'];
-    expect(() => ExtensionBundle.fromJson(detail), throwsA(isA<ContractError>()));
-
-    final undeclared = _analyticsBundle(rowField: 'missing_field');
-    expect(() => ExtensionBundle.fromJson(undeclared), throwsA(isA<ContractError>()));
-
-    // `secret` is a declared text field but carries field-level read permission.
-    final protected = _analyticsBundle(rowField: 'secret');
-    expect(() => ExtensionBundle.fromJson(protected), throwsA(isA<ContractError>()));
-  });
-
-  test('currency sums are rejected at installed report metadata validation', () {
-    final bundle = _analyticsBundle();
-    final aggregates =
-        ((bundle['reports'] as List).single as Map<String, dynamic>)['aggregates']
-            as List;
-    aggregates.add({
-      'id': 'money_total',
-      'operation': 'sum',
-      'field': 'money',
-      'label': 'Money total',
-      'labelKey': '$w2Label.money_total',
+    expect(restored.reports.single.toJson()['analytics'], {
+      'schemaVersion': 1,
+      'kind': 'pivot',
+      'rowField': 'region',
+      'columnField': 'period',
+      'measureId': 'count',
+      'outputScale': 2,
     });
-    (bundle['englishCatalog'] as Map<String, dynamic>)['$w2Label.money_total'] = 'Money total';
-    expect(() => ExtensionBundle.fromJson(bundle), throwsA(isA<ContractError>()));
   });
 
-  test('currency and table fields cannot be analytics dimensions or periods', () {
-    for (final field in ['money', 'lines']) {
-      final dimension = _analyticsBundle(rowField: field);
-      expect(() => ExtensionBundle.fromJson(dimension), throwsA(isA<ContractError>()));
-      final period = _analyticsBundle(
-        kind: 'trend',
-        rowField: null,
-        columnField: field,
-        periods: const ['2026-01', '2026-02'],
+  test(
+    'analytics metadata rejects detail reports and undeclared or protected fields',
+    () {
+      final detail = _analyticsBundle();
+      final detailReport =
+          (detail['reports'] as List).single as Map<String, dynamic>;
+      detailReport
+        ..['reportType'] = 'detail'
+        ..['groupBy'] = null
+        ..['sortBy'] = 'name'
+        ..['aggregates'] = <Object>[]
+        ..['detailFields'] = ['name'];
+      expect(
+        () => ExtensionBundle.fromJson(detail),
+        throwsA(isA<ContractError>()),
       );
-      expect(() => ExtensionBundle.fromJson(period), throwsA(isA<ContractError>()));
-    }
-  });
 
-  test('period operations require explicit unique keys on declared text fields', () {
-    final valid = ExtensionBundle.fromJson(_analyticsBundle(
-      kind: 'periodComparison',
-      rowField: null,
-      periods: const ['FY26-Q1', 'FY26-Q2'],
-    ));
-    expect(valid.reports.single.toJson()['analytics'], containsPair(
-      'periods', ['FY26-Q1', 'FY26-Q2'],
-    ));
-
-    for (final periods in [<String>[], <String>['FY26-Q1', 'FY26-Q1']]) {
-      final invalid = _analyticsBundle(
-        kind: 'periodComparison',
-        rowField: null,
-        periods: periods,
+      final undeclared = _analyticsBundle(rowField: 'missing_field');
+      expect(
+        () => ExtensionBundle.fromJson(undeclared),
+        throwsA(isA<ContractError>()),
       );
-      expect(() => ExtensionBundle.fromJson(invalid), throwsA(isA<ContractError>()));
-    }
-  });
+
+      // `secret` is a declared text field but carries field-level read permission.
+      final protected = _analyticsBundle(rowField: 'secret');
+      expect(
+        () => ExtensionBundle.fromJson(protected),
+        throwsA(isA<ContractError>()),
+      );
+    },
+  );
+
+  test(
+    'currency sums are rejected at installed report metadata validation',
+    () {
+      final bundle = _analyticsBundle();
+      final aggregates =
+          ((bundle['reports'] as List).single
+                  as Map<String, dynamic>)['aggregates']
+              as List;
+      aggregates.add({
+        'id': 'money_total',
+        'operation': 'sum',
+        'field': 'money',
+        'label': 'Money total',
+        'labelKey': '$w2Label.money_total',
+      });
+      (bundle['englishCatalog']
+              as Map<String, dynamic>)['$w2Label.money_total'] =
+          'Money total';
+      expect(
+        () => ExtensionBundle.fromJson(bundle),
+        throwsA(isA<ContractError>()),
+      );
+    },
+  );
+
+  test(
+    'currency and table fields cannot be analytics dimensions or periods',
+    () {
+      for (final field in ['money', 'lines']) {
+        final dimension = _analyticsBundle(rowField: field);
+        expect(
+          () => ExtensionBundle.fromJson(dimension),
+          throwsA(isA<ContractError>()),
+        );
+        final period = _analyticsBundle(
+          kind: 'trend',
+          rowField: null,
+          columnField: field,
+          periods: const ['2026-01', '2026-02'],
+        );
+        expect(
+          () => ExtensionBundle.fromJson(period),
+          throwsA(isA<ContractError>()),
+        );
+      }
+    },
+  );
+
+  test(
+    'period operations require explicit unique keys on declared text fields',
+    () {
+      final valid = ExtensionBundle.fromJson(
+        _analyticsBundle(
+          kind: 'periodComparison',
+          rowField: null,
+          periods: const ['FY26-Q1', 'FY26-Q2'],
+        ),
+      );
+      expect(
+        valid.reports.single.toJson()['analytics'],
+        containsPair('periods', ['FY26-Q1', 'FY26-Q2']),
+      );
+
+      for (final periods in [
+        <String>[],
+        <String>['FY26-Q1', 'FY26-Q1'],
+      ]) {
+        final invalid = _analyticsBundle(
+          kind: 'periodComparison',
+          rowField: null,
+          periods: periods,
+        );
+        expect(
+          () => ExtensionBundle.fromJson(invalid),
+          throwsA(isA<ContractError>()),
+        );
+      }
+    },
+  );
 
   test('period operations support validated date typed fields', () {
     final valid = _analyticsBundle(
@@ -217,10 +258,7 @@ void main() {
       kind: 'trend',
       rowField: null,
       columnField: 'issuedAt',
-      periods: const [
-        '2026-01-01T00:00:00Z',
-        '2026-01-02T00:00:00+00:00',
-      ],
+      periods: const ['2026-01-01T00:00:00Z', '2026-01-02T00:00:00+00:00'],
     );
     expect(() => ExtensionBundle.fromJson(validDateTime), returnsNormally);
 
@@ -230,7 +268,10 @@ void main() {
       columnField: 'issuedOn',
       periods: const ['not-a-date', '2026-01-02'],
     );
-    expect(() => ExtensionBundle.fromJson(invalid), throwsA(isA<ContractError>()));
+    expect(
+      () => ExtensionBundle.fromJson(invalid),
+      throwsA(isA<ContractError>()),
+    );
 
     final invalidDateTime = _analyticsBundle(
       kind: 'trend',
@@ -238,12 +279,16 @@ void main() {
       columnField: 'issuedAt',
       periods: const ['2026-01-01T00:00:00', '2026-01-02T00:00:00Z'],
     );
-    expect(() => ExtensionBundle.fromJson(invalidDateTime), throwsA(isA<ContractError>()));
+    expect(
+      () => ExtensionBundle.fromJson(invalidDateTime),
+      throwsA(isA<ContractError>()),
+    );
   });
 
   test('datetime report filters canonicalize equal instants to UTC', () {
     final source = _analyticsBundle();
-    final reportJson = (source['reports'] as List).single as Map<String, dynamic>;
+    final reportJson =
+        (source['reports'] as List).single as Map<String, dynamic>;
     reportJson['filters'] = ['issuedAt'];
     final bundle = ExtensionBundle.fromJson(source);
     final report = bundle.reports.single;
@@ -283,15 +328,22 @@ void main() {
       'ventio_group_1',
       'ventio_group_2',
     ]);
-    expect(second.groupBy.map((key) => key.id), first.groupBy.map((key) => key.id));
+    expect(
+      second.groupBy.map((key) => key.id),
+      first.groupBy.map((key) => key.id),
+    );
     expect(first.analyticsGroupKeyIdsByField, {
       'region': 'ventio_group_1',
       'period': 'ventio_group_2',
     });
-    expect(first.analyticsMeasureShapesById['count']?.kind,
-        AggregateMeasureResultKind.integer);
-    expect(first.analyticsMeasureShapesById['amount_total']?.kind,
-        AggregateMeasureResultKind.decimal);
+    expect(
+      first.analyticsMeasureShapesById['count']?.kind,
+      AggregateMeasureResultKind.integer,
+    );
+    expect(
+      first.analyticsMeasureShapesById['amount_total']?.kind,
+      AggregateMeasureResultKind.decimal,
+    );
     expect(first.analyticsMeasureShapesById['amount_total']?.scale, 3);
     expect(first.groupBy.map((key) => key.field.field).toList(), [
       'name',
@@ -300,7 +352,8 @@ void main() {
     ]);
 
     final collidedJson = _analyticsBundle();
-    final aggregates = ((collidedJson['reports'] as List).single as Map)['aggregates'] as List;
+    final aggregates =
+        ((collidedJson['reports'] as List).single as Map)['aggregates'] as List;
     final collisionAggregate = aggregates.cast<Map>().singleWhere(
       (aggregate) => aggregate['id'] == 'amount_total',
     );
@@ -310,6 +363,9 @@ void main() {
       suppliedValues: const {},
       sourceDocType: collided.docTypes.single,
     );
-    expect(collisionPlan.analyticsGroupKeyIdsByField['region'], 'ventio_group_1_');
+    expect(
+      collisionPlan.analyticsGroupKeyIdsByField['region'],
+      'ventio_group_1_',
+    );
   });
 }

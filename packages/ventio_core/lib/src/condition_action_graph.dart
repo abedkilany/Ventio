@@ -48,7 +48,9 @@ class ConditionActionGraph {
       for (final target in node.nextNodeIds) {
         final targetIndex = indexById[target];
         if (targetIndex == null || targetIndex <= index) {
-          _invalidGraph('Every graph edge must point to a later declared node.');
+          _invalidGraph(
+            'Every graph edge must point to a later declared node.',
+          );
         }
       }
       switch (node) {
@@ -258,8 +260,10 @@ sealed class ConditionActionDefinition {
 
   Iterable<BusinessRuleExpression> get expressions;
   int get operationCount;
-  int get expressionNodeCount =>
-      expressions.fold(0, (sum, expression) => sum + _expressionNodeCount(expression, 1));
+  int get expressionNodeCount => expressions.fold(
+    0,
+    (sum, expression) => sum + _expressionNodeCount(expression, 1),
+  );
   Map<String, dynamic> toJson();
 
   factory ConditionActionDefinition.fromJson(Object? value) {
@@ -405,8 +409,9 @@ class ConditionActionGraphValidator {
     return ConditionActionGraphValidator._(frozenResources);
   }
 
-  ConditionActionGraphValidator._(List<BusinessRuleResourceDefinition> resources)
-    : _resources = resources,
+  ConditionActionGraphValidator._(
+    List<BusinessRuleResourceDefinition> resources,
+  ) : _resources = resources,
       _ruleValidator = BusinessRuleValidator(resources) {
     _resourcesByAlias = {
       for (final resource in _resources) resource.recordAlias: resource,
@@ -425,21 +430,40 @@ class ConditionActionGraphValidator {
           _validateBoolean(condition);
         case ConditionActionPerformNode(:final action):
           switch (action) {
-            case ConditionActionSetField(:final target, :final value, :final permission):
-              mutations.add(BusinessRuleSetFieldOperation(
-                target: target,
-                value: value,
-                permission: permission,
-              ));
-            case ConditionActionCreateRecord(:final target, :final assignments, :final permission):
+            case ConditionActionSetField(
+              :final target,
+              :final value,
+              :final permission,
+            ):
+              mutations.add(
+                BusinessRuleSetFieldOperation(
+                  target: target,
+                  value: value,
+                  permission: permission,
+                ),
+              );
+            case ConditionActionCreateRecord(
+              :final target,
+              :final assignments,
+              :final permission,
+            ):
               _requireTargetResource(target);
               _requireAssignmentsTarget(target, assignments);
-              mutations.addAll(_assignmentsToRuleOperations(assignments, permission));
-            case ConditionActionUpdateRecord(:final target, :final recordId, :final assignments, :final permission):
+              mutations.addAll(
+                _assignmentsToRuleOperations(assignments, permission),
+              );
+            case ConditionActionUpdateRecord(
+              :final target,
+              :final recordId,
+              :final assignments,
+              :final permission,
+            ):
               _requireTargetResource(target);
               _requireReferenceExpression(recordId);
               _requireAssignmentsTarget(target, assignments);
-              mutations.addAll(_assignmentsToRuleOperations(assignments, permission));
+              mutations.addAll(
+                _assignmentsToRuleOperations(assignments, permission),
+              );
             case ConditionActionShowMessage():
               break;
           }
@@ -448,31 +472,35 @@ class ConditionActionGraphValidator {
       }
     }
     if (mutations.isNotEmpty) {
-      _ruleValidator.validate(BusinessRuleDefinition(
-        id: 'condition_action_validation',
-        version: 1,
-        condition: const BusinessRuleLiteralExpression(
-          BusinessRuleValueType.boolean,
-          true,
+      _ruleValidator.validate(
+        BusinessRuleDefinition(
+          id: 'condition_action_validation',
+          version: 1,
+          condition: const BusinessRuleLiteralExpression(
+            BusinessRuleValueType.boolean,
+            true,
+          ),
+          operations: mutations,
         ),
-        operations: mutations,
-      ));
+      );
     }
     return ValidatedConditionActionGraph(graph);
   }
 
   void _validateBoolean(BusinessRuleExpression expression) {
-    _ruleValidator.validate(BusinessRuleDefinition(
-      id: 'condition_validation',
-      version: 1,
-      condition: expression,
-      operations: const [
-        BusinessRuleAssertOperation(
-          BusinessRuleLiteralExpression(BusinessRuleValueType.boolean, true),
-          'condition_valid',
-        ),
-      ],
-    ));
+    _ruleValidator.validate(
+      BusinessRuleDefinition(
+        id: 'condition_validation',
+        version: 1,
+        condition: expression,
+        operations: const [
+          BusinessRuleAssertOperation(
+            BusinessRuleLiteralExpression(BusinessRuleValueType.boolean, true),
+            'condition_valid',
+          ),
+        ],
+      ),
+    );
   }
 
   void _requireTargetResource(ConditionActionTarget target) {
@@ -480,7 +508,9 @@ class ConditionActionGraphValidator {
     if (resource == null ||
         resource.moduleId != target.moduleId ||
         resource.docTypeName != target.docTypeName) {
-      _invalidGraph('An action target is outside the declared resource catalog.');
+      _invalidGraph(
+        'An action target is outside the declared resource catalog.',
+      );
     }
   }
 
@@ -488,46 +518,53 @@ class ConditionActionGraphValidator {
     ConditionActionTarget target,
     List<ConditionActionAssignment> assignments,
   ) {
-    if (assignments.isEmpty || assignments.length > maxConditionActionAssignments) {
+    if (assignments.isEmpty ||
+        assignments.length > maxConditionActionAssignments) {
       _invalidGraph('An action assignment count is invalid.');
     }
     if (assignments.any((assignment) => !target.matches(assignment.field)) ||
-        assignments.map((assignment) => assignment.field.fieldName).toSet().length !=
+        assignments
+                .map((assignment) => assignment.field.fieldName)
+                .toSet()
+                .length !=
             assignments.length) {
-      _invalidGraph('Action assignments must be unique fields of their target.');
+      _invalidGraph(
+        'Action assignments must be unique fields of their target.',
+      );
     }
   }
 
   Iterable<BusinessRuleOperation> _assignmentsToRuleOperations(
     List<ConditionActionAssignment> assignments,
     String permission,
-  ) => assignments.map((assignment) => BusinessRuleSetFieldOperation(
-    target: assignment.field,
-    value: assignment.value,
-    permission: permission,
-  ));
+  ) => assignments.map(
+    (assignment) => BusinessRuleSetFieldOperation(
+      target: assignment.field,
+      value: assignment.value,
+      permission: permission,
+    ),
+  );
 
   void _requireReferenceExpression(BusinessRuleExpression expression) {
-    _ruleValidator.validate(BusinessRuleDefinition(
-      id: 'record_id_validation',
-      version: 1,
-      condition: BusinessRuleCallExpression(
-        BusinessRuleOperator.equal,
-        [
+    _ruleValidator.validate(
+      BusinessRuleDefinition(
+        id: 'record_id_validation',
+        version: 1,
+        condition: BusinessRuleCallExpression(BusinessRuleOperator.equal, [
           expression,
           const BusinessRuleLiteralExpression(
             BusinessRuleValueType.reference,
             'record',
           ),
+        ]),
+        operations: const [
+          BusinessRuleAssertOperation(
+            BusinessRuleLiteralExpression(BusinessRuleValueType.boolean, true),
+            'record_id_valid',
+          ),
         ],
       ),
-      operations: const [
-        BusinessRuleAssertOperation(
-          BusinessRuleLiteralExpression(BusinessRuleValueType.boolean, true),
-          'record_id_valid',
-        ),
-      ],
-    ));
+    );
   }
 }
 
@@ -564,10 +601,7 @@ ConditionActionPerformNode _parsePerformNode(
   );
 }
 
-ConditionActionEndNode _parseEndNode(
-  Map<String, dynamic> json,
-  String id,
-) {
+ConditionActionEndNode _parseEndNode(Map<String, dynamic> json, String id) {
   _rejectUnknownKeys(json, const {'id', 'kind'});
   return ConditionActionEndNode(id: id);
 }
@@ -642,10 +676,11 @@ int _expressionNodeCount(BusinessRuleExpression expression, int depth) {
   }
   return switch (expression) {
     BusinessRuleCallExpression(:final arguments) =>
-      1 + arguments.fold<int>(
-        0,
-        (sum, child) => sum + _expressionNodeCount(child, depth + 1),
-      ),
+      1 +
+          arguments.fold<int>(
+            0,
+            (sum, child) => sum + _expressionNodeCount(child, depth + 1),
+          ),
     _ => 1,
   };
 }

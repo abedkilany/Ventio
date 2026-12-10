@@ -14,8 +14,9 @@ class BusinessOperationDefinition {
 
   static final _idPattern = RegExp(r'^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$');
   static final _namePattern = RegExp(r'^[a-z][A-Za-z0-9_]{0,79}$');
-  static final _permissionPattern =
-      RegExp(r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$');
+  static final _permissionPattern = RegExp(
+    r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$',
+  );
   static const supportedTypes = {
     'text',
     'integer',
@@ -58,7 +59,9 @@ class BusinessOperationDefinition {
     final version = requireInt(json, 'version', min: 1);
     if (version > 255) {
       throw const ContractError(
-          'INVALID_OPERATION', 'Invalid operation version.');
+        'INVALID_OPERATION',
+        'Invalid operation version.',
+      );
     }
     final permission = requireString(json, 'permission');
     if (id.length > 128 || !_idPattern.hasMatch(id)) {
@@ -85,9 +88,11 @@ class BusinessOperationDefinition {
     }
 
     final effects = requireList(json, 'effects')
-        .map((effect) => OperationEffectDefinition.fromJson(
-              requireMap(effect, 'effects[]'),
-            ))
+        .map(
+          (effect) => OperationEffectDefinition.fromJson(
+            requireMap(effect, 'effects[]'),
+          ),
+        )
         .toList(growable: false);
     final inputs = values('inputs');
     final outputs = values('outputs');
@@ -103,12 +108,14 @@ class BusinessOperationDefinition {
       );
     }
     final producedOutputs = <String>{
-      for (final effect
-          in effects.where((item) => item.type == 'document.allocate_number'))
+      for (final effect in effects.where(
+        (item) => item.type == 'document.allocate_number',
+      ))
         effect.output!,
       if (effects.any((item) => item.type == 'document.transition')) 'status',
-      for (final effect
-          in effects.where((item) => item.type == 'document.amend'))
+      for (final effect in effects.where(
+        (item) => item.type == 'document.amend',
+      ))
         effect.output!,
     };
     final statusOutput = outputs['status'];
@@ -120,8 +127,9 @@ class BusinessOperationDefinition {
         'Operation outputs must bind to a declared Host effect result.',
       );
     }
-    for (final effect
-        in effects.where((item) => item.type == 'document.allocate_number')) {
+    for (final effect in effects.where(
+      (item) => item.type == 'document.allocate_number',
+    )) {
       final output = outputs[effect.output];
       if (output == null || output.type != 'text' || !output.required) {
         throw const ContractError(
@@ -130,8 +138,9 @@ class BusinessOperationDefinition {
         );
       }
     }
-    for (final effect
-        in effects.where((item) => item.type == 'document.amend')) {
+    for (final effect in effects.where(
+      (item) => item.type == 'document.amend',
+    )) {
       final output = outputs[effect.output];
       if (output == null || output.type != 'text' || !output.required) {
         throw const ContractError(
@@ -147,15 +156,18 @@ class BusinessOperationDefinition {
       }
     }
     if (effects.any((item) => item.type == 'document.allocate_number') &&
-        !effects.any((item) =>
-            item.type == 'document.transition' && item.targetStatus == 1)) {
+        !effects.any(
+          (item) =>
+              item.type == 'document.transition' && item.targetStatus == 1,
+        )) {
       throw const ContractError(
         'INVALID_OPERATION',
         'Official number allocation must be part of a submit transition.',
       );
     }
-    for (final effect
-        in effects.where((item) => item.type == 'record.increment')) {
+    for (final effect in effects.where(
+      (item) => item.type == 'record.increment',
+    )) {
       final target = inputs[effect.targetIdInput];
       final amount = inputs[effect.amountInput];
       if (target == null ||
@@ -223,21 +235,21 @@ class OperationEffectDefinition {
       'document.allocate_number' => {'type', 'field', 'output'},
       'document.transition' => {'type', 'targetStatus'},
       'record.increment' => {
-          'type',
-          'targetDocType',
-          'targetIdInput',
-          'amountInput',
-          'field',
-        },
+        'type',
+        'targetDocType',
+        'targetIdInput',
+        'amountInput',
+        'field',
+      },
       'record.increment_rows' => {
-          'type',
-          'targetDocType',
-          'rowsField',
-          'targetIdField',
-          'amountField',
-          'field',
-          'amountMultiplier',
-        },
+        'type',
+        'targetDocType',
+        'rowsField',
+        'targetIdField',
+        'amountField',
+        'field',
+        'amountMultiplier',
+      },
       'document.amend' => {'type', 'linkField', 'output'},
       _ => <String>{},
     };
@@ -387,7 +399,9 @@ class OperationValueDefinition {
             precision < 0 ||
             precision > 9)) {
       throw const ContractError(
-          'INVALID_OPERATION', 'Invalid decimal precision.');
+        'INVALID_OPERATION',
+        'Invalid decimal precision.',
+      );
     }
     if ((type == 'reference') != (referenceTo != null) ||
         (referenceTo != null && !_docTypeName.hasMatch(referenceTo))) {

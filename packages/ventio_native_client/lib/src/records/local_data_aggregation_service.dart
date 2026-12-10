@@ -7,8 +7,10 @@ import 'local_record_models.dart';
 const int maxLocalAggregateRows = 999;
 
 class LocalAggregateDetailRow {
-  LocalAggregateDetailRow({required this.recordId, required Map<String, Object?> values})
-      : values = Map.unmodifiable(values);
+  LocalAggregateDetailRow({
+    required this.recordId,
+    required Map<String, Object?> values,
+  }) : values = Map.unmodifiable(values);
 
   final String recordId;
   final Map<String, Object?> values;
@@ -16,7 +18,7 @@ class LocalAggregateDetailRow {
 
 class LocalAggregateDetailResult {
   LocalAggregateDetailResult(Iterable<LocalAggregateDetailRow> rows)
-      : rows = List.unmodifiable(rows);
+    : rows = List.unmodifiable(rows);
 
   final List<LocalAggregateDetailRow> rows;
 }
@@ -36,6 +38,7 @@ class LocalAggregateSourceBinding {
   final String moduleId;
   final String docTypeName;
   final RecordScope scope;
+
   /// Aggregate field name to stored DocType field name.
   final Map<String, String> fieldNames;
 }
@@ -95,7 +98,9 @@ abstract interface class LocalAggregateFieldAuthorizationPort {
 /// Store-owned transaction boundary. The callback receives a service whose
 /// metadata, permissions and record reads all use the same SQLite snapshot.
 abstract interface class LocalAggregateReadSnapshotPort {
-  Future<T> read<T>(Future<T> Function(LocalDataAggregationService service) action);
+  Future<T> read<T>(
+    Future<T> Function(LocalDataAggregationService service) action,
+  );
 }
 
 /// Performs aggregation only over rows fetched through the existing
@@ -103,16 +108,12 @@ abstract interface class LocalAggregateReadSnapshotPort {
 /// are never evaluated.
 class LocalDataAggregationService {
   const LocalDataAggregationService({
-    required LocalRecordOperationsPort records,
-    required LocalAggregateFieldAuthorizationPort fieldAuthorization,
-    required LocalAggregateMetadataPort metadata,
-    AggregateQueryExecutor executor = const AggregateQueryExecutor(),
-    LocalAggregateReadSnapshotPort? readSnapshot,
-  }) : _readSnapshot = readSnapshot,
-       _records = records,
-       _fieldAuthorization = fieldAuthorization,
-       _metadata = metadata,
-       _executor = executor;
+    required this._records,
+    required this._fieldAuthorization,
+    required this._metadata,
+    this._executor = const AggregateQueryExecutor(),
+    this._readSnapshot,
+  });
 
   final LocalRecordOperationsPort _records;
   final LocalAggregateFieldAuthorizationPort _fieldAuthorization;
@@ -134,11 +135,18 @@ class LocalDataAggregationService {
   }) async {
     final snapshot = _readSnapshot;
     if (snapshot != null) {
-      return snapshot.read((service) => service.execute(
-        moduleId: moduleId, docTypeName: docTypeName, scope: scope,
-        plan: plan, report: report, expectedPackageVersion: expectedPackageVersion,
-        maxRows: maxRows, maxGroups: maxGroups,
-      ));
+      return snapshot.read(
+        (service) => service.execute(
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          scope: scope,
+          plan: plan,
+          report: report,
+          expectedPackageVersion: expectedPackageVersion,
+          maxRows: maxRows,
+          maxGroups: maxGroups,
+        ),
+      );
     }
     _validateLocalLimits(maxRows, maxGroups);
     final LocalResolvedAggregateMetadata resolved;
@@ -157,13 +165,14 @@ class LocalDataAggregationService {
           'Report relationships require trusted report metadata.',
         );
       }
-      resolved = await (metadata as LocalReportAggregateMetadataPort).resolveReport(
-        moduleId: moduleId,
-        docTypeName: docTypeName,
-        scope: scope,
-        plan: plan,
-        report: report,
-      );
+      resolved = await (metadata as LocalReportAggregateMetadataPort)
+          .resolveReport(
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            scope: scope,
+            plan: plan,
+            report: report,
+          );
       report.validateRelationshipSchema(
         schema: resolved.schema,
         plan: plan,
@@ -176,13 +185,19 @@ class LocalDataAggregationService {
     _requirePackageVersion(resolved, moduleId, expectedPackageVersion);
     final byTable = {for (final source in sourceList) source.tableName: source};
     if (byTable.length != sourceList.length) {
-      throw const ContractError('INVALID_AGGREGATE', 'Aggregate source bindings are duplicated.');
+      throw const ContractError(
+        'INVALID_AGGREGATE',
+        'Aggregate source bindings are duplicated.',
+      );
     }
     final usedTables = <String>{plan.sourceTable};
     for (final id in plan.joinPath) {
       final join = schema.join(id);
       if (join == null) {
-        throw const ContractError('INVALID_AGGREGATE', 'Aggregate join path is not declared.');
+        throw const ContractError(
+          'INVALID_AGGREGATE',
+          'Aggregate join path is not declared.',
+        );
       }
       usedTables.addAll([join.fromTable, join.toTable]);
     }
@@ -211,16 +226,23 @@ class LocalDataAggregationService {
       final table = schema.table(tableName);
       final binding = byTable[tableName];
       if (table == null || binding == null) {
-        throw const ContractError('INVALID_AGGREGATE', 'Aggregate source binding is missing.');
+        throw const ContractError(
+          'INVALID_AGGREGATE',
+          'Aggregate source binding is missing.',
+        );
       }
       final needed = _fieldsUsedByPlan(schema, plan, tableName);
       final storedFields = <String>{};
       for (final fieldName in needed) {
         final schemaField = table.field(fieldName);
         final storedField = binding.fieldNames[fieldName];
-        if (schemaField == null || storedField == null ||
+        if (schemaField == null ||
+            storedField == null ||
             !RegExp(r'^[a-z][A-Za-z0-9_]{0,79}$').hasMatch(storedField)) {
-          throw const ContractError('INVALID_AGGREGATE', 'Aggregate field binding is missing or invalid.');
+          throw const ContractError(
+            'INVALID_AGGREGATE',
+            'Aggregate field binding is missing or invalid.',
+          );
         }
         storedFields.add(storedField);
       }
@@ -283,7 +305,10 @@ class LocalDataAggregationService {
         );
       }
       if (page.records.length > maxRows) {
-        throw const ContractError('AGGREGATE_LIMIT', 'Authorized rows exceed the requested aggregate bound.');
+        throw const ContractError(
+          'AGGREGATE_LIMIT',
+          'Authorized rows exceed the requested aggregate bound.',
+        );
       }
       final rows = <AggregateInputRow>[];
       for (final record in page.records) {
@@ -292,11 +317,15 @@ class LocalDataAggregationService {
           final storedField = binding.fieldNames[fieldName]!;
           if (record.readableFields != null &&
               !record.readableFields!.contains(storedField)) {
-            throw const ContractError('PERMISSION_DENIED', 'Aggregate field is not readable.');
+            throw const ContractError(
+              'PERMISSION_DENIED',
+              'Aggregate field is not readable.',
+            );
           }
           final raw = record.values[storedField];
           final field = table.field(fieldName)!;
-          values[fieldName] = field.type == AggregateFieldType.money && raw != null
+          values[fieldName] =
+              field.type == AggregateFieldType.money && raw != null
               ? MoneyAmount.fromJson(raw)
               : raw;
         }
@@ -399,17 +428,24 @@ class LocalDataAggregationService {
   }
 
   static void _requirePackageVersion(
-    LocalResolvedAggregateMetadata resolved, String moduleId, String? expected,
+    LocalResolvedAggregateMetadata resolved,
+    String moduleId,
+    String? expected,
   ) {
-    if (expected != null && resolved.installedModuleVersions[moduleId] != expected) {
-      throw const ContractError('INVALID_REPORT', 'The active report package changed.');
+    if (expected != null &&
+        resolved.installedModuleVersions[moduleId] != expected) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'The active report package changed.',
+      );
     }
   }
 
   static bool _sameStringMap(
     Map<String, String> left,
     Map<String, String> right,
-  ) => left.length == right.length &&
+  ) =>
+      left.length == right.length &&
       left.entries.every((entry) => right[entry.key] == entry.value);
 
   /// Reads the detail projection declared by a ReportDefinition resolved from
@@ -427,11 +463,17 @@ class LocalDataAggregationService {
   }) async {
     final snapshot = _readSnapshot;
     if (snapshot != null) {
-      return snapshot.read((service) => service.executeReportDetails(
-        moduleId: moduleId, docTypeName: docTypeName, scope: scope,
-        report: report, expectedPackageVersion: expectedPackageVersion,
-        condition: condition, maxRows: maxRows,
-      ));
+      return snapshot.read(
+        (service) => service.executeReportDetails(
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          scope: scope,
+          report: report,
+          expectedPackageVersion: expectedPackageVersion,
+          condition: condition,
+          maxRows: maxRows,
+        ),
+      );
     }
     _validateLocalLimits(maxRows, 1);
     final details = report.detailFields;
@@ -449,12 +491,18 @@ class LocalDataAggregationService {
         filters.length > ReportDefinition.maxFilters ||
         filters.toSet().length != filters.length ||
         (sortField != null && !details.contains(sortField))) {
-      throw const ContractError('INVALID_REPORT', 'Detail report projection is invalid.');
+      throw const ContractError(
+        'INVALID_REPORT',
+        'Detail report projection is invalid.',
+      );
     }
     final filterReferences = condition?.referencedFields ?? const <String>{};
     if (!filters.toSet().containsAll(filterReferences) ||
         filterReferences.any((field) => field.isEmpty)) {
-      throw const ContractError('INVALID_REPORT', 'Detail filters are not declared by the report.');
+      throw const ContractError(
+        'INVALID_REPORT',
+        'Detail filters are not declared by the report.',
+      );
     }
 
     // A count-only typed plan resolves the same trusted source schema without
@@ -462,45 +510,73 @@ class LocalDataAggregationService {
     final sourceTable = report.docType.toLowerCase();
     final plan = AggregateQueryPlan(
       sourceTable: sourceTable,
-      measures: const [AggregateMeasure(id: 'detail_rows', operation: AggregateOperation.count)],
+      measures: const [
+        AggregateMeasure(
+          id: 'detail_rows',
+          operation: AggregateOperation.count,
+        ),
+      ],
     );
     final metadata = _metadata;
     final resolved = metadata is LocalReportAggregateMetadataPort
         ? await (metadata as LocalReportAggregateMetadataPort).resolveReport(
-            moduleId: moduleId, docTypeName: docTypeName, scope: scope,
-            plan: plan, report: report,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            scope: scope,
+            plan: plan,
+            report: report,
           )
         : await metadata.resolve(
-            moduleId: moduleId, docTypeName: docTypeName, scope: scope, plan: plan,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            scope: scope,
+            plan: plan,
           );
     _requirePackageVersion(resolved, moduleId, expectedPackageVersion);
-    final bindings = resolved.sources.where((item) => item.tableName == sourceTable).toList();
-    if (bindings.length != 1 || bindings.single.moduleId != moduleId ||
+    final bindings = resolved.sources
+        .where((item) => item.tableName == sourceTable)
+        .toList();
+    if (bindings.length != 1 ||
+        bindings.single.moduleId != moduleId ||
         bindings.single.docTypeName != docTypeName ||
         !_sameScope(bindings.single.scope, scope)) {
-      throw const ContractError('INVALID_REPORT', 'Detail source is not bound to the requested DocType and scope.');
+      throw const ContractError(
+        'INVALID_REPORT',
+        'Detail source is not bound to the requested DocType and scope.',
+      );
     }
     final binding = bindings.single;
     final table = resolved.schema.table(sourceTable);
     if (table == null) {
-      throw const ContractError('INVALID_REPORT', 'Detail source table is not declared.');
+      throw const ContractError(
+        'INVALID_REPORT',
+        'Detail source table is not declared.',
+      );
     }
     final aggregateFieldByStoredName = <String, String>{};
     for (final entry in binding.fieldNames.entries) {
       if (aggregateFieldByStoredName.containsKey(entry.value)) {
-        throw const ContractError('INVALID_REPORT', 'Detail field mappings are ambiguous.');
+        throw const ContractError(
+          'INVALID_REPORT',
+          'Detail field mappings are ambiguous.',
+        );
       }
       aggregateFieldByStoredName[entry.value] = entry.key;
     }
-    final needed = <String>{...details, ...filters, if (sortField != null) sortField};
+    final needed = <String>{...details, ...filters, ?sortField};
     final stored = <String>{};
     final aggregateFieldByReportName = <String, AggregateFieldDefinition>{};
     for (final reportFieldName in needed) {
       final aggregateFieldName = aggregateFieldByStoredName[reportFieldName];
-      final field = aggregateFieldName == null ? null : table.field(aggregateFieldName);
+      final field = aggregateFieldName == null
+          ? null
+          : table.field(aggregateFieldName);
       if (field == null ||
           !RegExp(r'^[a-z][A-Za-z0-9_]{0,79}$').hasMatch(reportFieldName)) {
-        throw const ContractError('INVALID_REPORT', 'Detail field is not a declared scalar field.');
+        throw const ContractError(
+          'INVALID_REPORT',
+          'Detail field is not a declared scalar field.',
+        );
       }
       aggregateFieldByReportName[reportFieldName] = field;
       stored.add(reportFieldName);
@@ -524,7 +600,12 @@ class LocalDataAggregationService {
         condition: condition,
         sortTerms: sortField == null
             ? const []
-            : [LocalRecordSortTerm(fieldName: sortField, ascending: !report.descending)],
+            : [
+                LocalRecordSortTerm(
+                  fieldName: sortField,
+                  ascending: !report.descending,
+                ),
+              ],
       );
     } on ArgumentError catch (error) {
       if (!_isRawCandidateLimit(error)) rethrow;
@@ -534,7 +615,10 @@ class LocalDataAggregationService {
       );
     }
     if (records.records.length > maxRows) {
-      throw const ContractError('AGGREGATE_LIMIT', 'Authorized detail rows exceed the requested bound.');
+      throw const ContractError(
+        'AGGREGATE_LIMIT',
+        'Authorized detail rows exceed the requested bound.',
+      );
     }
     final result = <LocalAggregateDetailRow>[];
     for (final record in records.records) {
@@ -542,7 +626,10 @@ class LocalDataAggregationService {
       for (final reportFieldName in details) {
         if (record.readableFields != null &&
             !record.readableFields!.contains(reportFieldName)) {
-          throw const ContractError('PERMISSION_DENIED', 'Detail field is not readable.');
+          throw const ContractError(
+            'PERMISSION_DENIED',
+            'Detail field is not readable.',
+          );
         }
         final raw = record.values[reportFieldName];
         values[reportFieldName] = _readDetailValue(
@@ -550,7 +637,9 @@ class LocalDataAggregationService {
           raw,
         );
       }
-      result.add(LocalAggregateDetailRow(recordId: record.recordId, values: values));
+      result.add(
+        LocalAggregateDetailRow(recordId: record.recordId, values: values),
+      );
     }
     return LocalAggregateDetailResult(result);
   }
@@ -618,13 +707,17 @@ class LocalDataAggregationService {
         fields.add(join.toField);
       }
     }
-    for (final filter in plan.filters.where((item) => item.field.table == table)) {
+    for (final filter in plan.filters.where(
+      (item) => item.field.table == table,
+    )) {
       fields.add(filter.field.field);
     }
     for (final key in plan.groupBy.where((item) => item.field.table == table)) {
       fields.add(key.field.field);
     }
-    for (final measure in plan.measures.where((item) => item.field?.table == table)) {
+    for (final measure in plan.measures.where(
+      (item) => item.field?.table == table,
+    )) {
       fields.add(measure.field!.field);
     }
     return fields;

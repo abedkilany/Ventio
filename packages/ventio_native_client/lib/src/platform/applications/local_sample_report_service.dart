@@ -5,8 +5,10 @@ import '../../application_manager/local_extension_store.dart';
 import '../../records/local_record_condition.dart';
 
 class LocalSampleReportRow {
-  LocalSampleReportRow({required this.recordId, required Map<String, Object?> values})
-      : values = Map.unmodifiable(values);
+  LocalSampleReportRow({
+    required this.recordId,
+    required Map<String, Object?> values,
+  }) : values = Map.unmodifiable(values);
 
   final String recordId;
   final Map<String, Object?> values;
@@ -62,8 +64,11 @@ class LocalSampleReportService {
     final suppliedValues = Map<String, Object?>.unmodifiable(filters);
     final session = _store.authenticatedLocalSession;
     void requireCurrentSession() {
-      if (!identical(session, _store.authenticatedLocalSession)) throw _denied();
+      if (!identical(session, _store.authenticatedLocalSession)) {
+        throw _denied();
+      }
     }
+
     // Gate both frozen read operations before looking up the extension or
     // report ID so an extensions-only caller cannot probe saved report IDs.
     // The record repository still rechecks records.read on every query below.
@@ -159,10 +164,9 @@ class LocalSampleReportService {
                   // projection before reading rows and checks each row mask.
                   readableFields: report.detailFields.toSet(),
                 );
-          rows.add(LocalSampleReportRow(
-            recordId: row.recordId,
-            values: values,
-          ));
+          rows.add(
+            LocalSampleReportRow(recordId: row.recordId, values: values),
+          );
         }
         requireCurrentSession();
         return LocalSampleReportResult(
@@ -208,10 +212,8 @@ class LocalSampleReportService {
       joinPath: reportPlan.joinPath,
       filters: reportPlan.filters,
       groupBy: reportPlan.groupBy,
-      analyticsGroupKeyIdsByField:
-          reportPlan.analyticsGroupKeyIdsByField,
-      analyticsMeasureShapesById:
-          reportPlan.analyticsMeasureShapesById,
+      analyticsGroupKeyIdsByField: reportPlan.analyticsGroupKeyIdsByField,
+      analyticsMeasureShapesById: reportPlan.analyticsMeasureShapesById,
       canonicalDateTimeFields: reportPlan.canonicalDateTimeFields,
       measures: [
         ...reportPlan.measures,
@@ -303,8 +305,7 @@ class LocalSampleReportService {
       if (report.calculatedColumns.isNotEmpty) {
         try {
           final declaredOutputs = <String, Object?>{
-            if (report.groupBy != null)
-              report.groupBy!: group[groupKeyId],
+            if (report.groupBy != null) report.groupBy!: group[groupKeyId],
             ...aggregates,
           };
           final evaluated = report.evaluateCalculatedColumns(
@@ -325,10 +326,12 @@ class LocalSampleReportService {
           throw _denied();
         }
       }
-      groups.add(LocalSampleReportGroup(
-        key: groupKeyId == null ? null : group[groupKeyId],
-        aggregates: aggregates,
-      ));
+      groups.add(
+        LocalSampleReportGroup(
+          key: groupKeyId == null ? null : group[groupKeyId],
+          aggregates: aggregates,
+        ),
+      );
     }
     requireCurrentSession();
     return LocalSampleReportResult(
@@ -390,7 +393,8 @@ class LocalSampleReportService {
   }
 
   static Object? _reportValue(Object? value) {
-    if (value is BigInt && value >= BigInt.from(-9007199254740991) &&
+    if (value is BigInt &&
+        value >= BigInt.from(-9007199254740991) &&
         value <= BigInt.from(9007199254740991)) {
       return value.toInt();
     }
@@ -413,8 +417,10 @@ class LocalSampleReportService {
     if (left is BigInt && right is BigInt) return left.compareTo(right);
     if (left is AggregateDecimal && right is AggregateDecimal) {
       final scale = left.scale > right.scale ? left.scale : right.scale;
-      final leftValue = left.coefficient * BigInt.from(10).pow(scale - left.scale);
-      final rightValue = right.coefficient * BigInt.from(10).pow(scale - right.scale);
+      final leftValue =
+          left.coefficient * BigInt.from(10).pow(scale - left.scale);
+      final rightValue =
+          right.coefficient * BigInt.from(10).pow(scale - right.scale);
       return leftValue.compareTo(rightValue);
     }
     if (left is MoneyAmount && right is MoneyAmount) {

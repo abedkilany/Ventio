@@ -4,8 +4,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
-import 'package:ventio_native_client/src/applications/local_extension.dart';
 import 'package:ventio_native_client/src/application_builder/extension_details_page.dart';
 import 'package:ventio_native_client/src/application_builder/local_business_rule_run_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
@@ -182,10 +180,7 @@ void main() {
     'S071-ROUTE02 installed but disabled and preview-only applications have no run entry',
     (tester) async {
       final fixture = (await tester.runAsync(
-        () => _openFixture(
-          activate: true,
-          disableAfterActivation: true,
-        ),
+        () => _openFixture(activate: true, disableAfterActivation: true),
       ))!;
       addTearDown(() => tester.runAsync(() => _closeFixture(fixture)));
       final extension = await fixture.store.getExtension(_moduleId);
@@ -245,10 +240,7 @@ void main() {
           userId: memberUser.userId,
         ),
       ))!;
-      expect(
-        memberPermissions.allows('platform.extensions.read'),
-        isFalse,
-      );
+      expect(memberPermissions.allows('platform.extensions.read'), isFalse);
 
       await tester.pumpWidget(
         MaterialApp(
@@ -332,10 +324,7 @@ void main() {
     'S071-ROUTE05 uninstalled application preview has no runner entry',
     (tester) async {
       final fixture = (await tester.runAsync(
-        () => _openFixture(
-          activate: true,
-          uninstallAfterSetup: true,
-        ),
+        () => _openFixture(activate: true, uninstallAfterSetup: true),
       ))!;
       addTearDown(() => tester.runAsync(() => _closeFixture(fixture)));
       final extension = await fixture.store.getExtension(_moduleId);

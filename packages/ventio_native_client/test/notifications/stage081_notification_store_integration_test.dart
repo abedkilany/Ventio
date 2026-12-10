@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/tasks/local_task_models.dart';
 
@@ -37,7 +36,11 @@ Map<String, dynamic> _asset() => {
       'labelKey': 'extension.stage081_notifications.asset.name_field',
     },
   ],
-  'ui': {'listColumns': ['name'], 'formFields': ['name'], 'detailFields': ['name']},
+  'ui': {
+    'listColumns': ['name'],
+    'formFields': ['name'],
+    'detailFields': ['name'],
+  },
 };
 
 void main() {
@@ -86,62 +89,72 @@ void main() {
     await directory.delete(recursive: true);
   });
 
-  test('assigned task events materialize a recipient-bound durable inbox', () async {
-    final owner = store.authenticatedLocalSession!;
-    final recipient = await store.createLocalUser(
-      username: 'stage081-recipient',
-      displayName: 'Task Recipient',
-      password: 'S081-recipient-password-2026!',
-    );
-    final role = await store.createLocalRole(name: 'S081 Notification Reader');
-    await store.assignLocalRole(userId: recipient.userId, roleId: role.roleId);
-    await store.setLocalRolePermission(
-      roleId: role.roleId,
-      permission: 'platform.records.read',
-      effect: LocalPermissionEffect.allow,
-    );
-    await store.setLocalRecordPolicy(
-      roleId: role.roleId,
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      operation: 'read',
-      effect: 'ALLOW',
-      predicate: {'op': 'true'},
-    );
-    await store.createLocalTask(
-      target: const LocalTaskRecordTarget(
+  test(
+    'assigned task events materialize a recipient-bound durable inbox',
+    () async {
+      final owner = store.authenticatedLocalSession!;
+      final recipient = await store.createLocalUser(
+        username: 'stage081-recipient',
+        displayName: 'Task Recipient',
+        password: 'S081-recipient-password-2026!',
+      );
+      final role = await store.createLocalRole(
+        name: 'S081 Notification Reader',
+      );
+      await store.assignLocalRole(
+        userId: recipient.userId,
+        roleId: role.roleId,
+      );
+      await store.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: 'platform.records.read',
+        effect: LocalPermissionEffect.allow,
+      );
+      await store.setLocalRecordPolicy(
+        roleId: role.roleId,
         moduleId: _moduleId,
         docTypeName: 'Asset',
-        recordId: 'asset-one',
-        organizationId: 'org-one',
-        companyId: 'company-one',
-        branchId: 'branch-one',
-      ),
-      assigneeUserId: recipient.userId,
-      title: 'Review asset',
-      idempotencyKey: 's081-assigned-task',
-    );
+        operation: 'read',
+        effect: 'ALLOW',
+        predicate: {'op': 'true'},
+      );
+      await store.createLocalTask(
+        target: const LocalTaskRecordTarget(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'asset-one',
+          organizationId: 'org-one',
+          companyId: 'company-one',
+          branchId: 'branch-one',
+        ),
+        assigneeUserId: recipient.userId,
+        title: 'Review asset',
+        idempotencyKey: 's081-assigned-task',
+      );
 
-    await store.internalAuthenticateLocalUser(
-      username: 'stage081-recipient',
-      password: 'S081-recipient-password-2026!',
-    );
-    final first = await store.refreshNotificationInbox();
-    expect(first, hasLength(1));
-    expect(first.single.workspaceId, owner.workspaceId);
-    expect(first.single.recipientUserId, recipient.userId);
-    expect(first.single.title, 'Task activity');
-    expect(first.single.message, 'A task you can access was updated.');
-    expect(first.single.target?.recordId, 'asset-one');
-    expect(await store.refreshNotificationInbox(), hasLength(1));
+      await store.internalAuthenticateLocalUser(
+        username: 'stage081-recipient',
+        password: 'S081-recipient-password-2026!',
+      );
+      final first = await store.refreshNotificationInbox();
+      expect(first, hasLength(1));
+      expect(first.single.workspaceId, owner.workspaceId);
+      expect(first.single.recipientUserId, recipient.userId);
+      expect(first.single.title, 'Task activity');
+      expect(first.single.message, 'A task you can access was updated.');
+      expect(first.single.target?.recordId, 'asset-one');
+      expect(await store.refreshNotificationInbox(), hasLength(1));
 
-    await store.close();
-    await open();
-    await store.internalAuthenticateLocalUser(
-      username: 'stage081-recipient',
-      password: 'S081-recipient-password-2026!',
-    );
-    expect((await store.refreshNotificationInbox()).single.notificationId,
-        first.single.notificationId);
-  });
+      await store.close();
+      await open();
+      await store.internalAuthenticateLocalUser(
+        username: 'stage081-recipient',
+        password: 'S081-recipient-password-2026!',
+      );
+      expect(
+        (await store.refreshNotificationInbox()).single.notificationId,
+        first.single.notificationId,
+      );
+    },
+  );
 }

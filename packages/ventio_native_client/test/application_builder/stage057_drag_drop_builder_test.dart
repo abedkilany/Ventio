@@ -102,7 +102,8 @@ Map<String, dynamic> _docType() => {
   },
 };
 
-Future<({Directory directory, LocalExtensionStore store})> _openFixture() async {
+Future<({Directory directory, LocalExtensionStore store})>
+_openFixture() async {
   final directory = await Directory.systemTemp.createTemp('s057-builder-');
   final store = await LocalExtensionStore.open(
     factory: databaseFactoryFfiNoIsolate,
@@ -150,8 +151,9 @@ Future<void> _show(WidgetTester tester, Finder control) async {
 Future<Map<String, dynamic>?> _readDocType(
   WidgetTester tester,
   LocalExtensionStore store,
-) =>
-    tester.runAsync<Map<String, dynamic>?>(() => store.getDocType(_moduleId, 'Order'));
+) => tester.runAsync<Map<String, dynamic>?>(
+  () => store.getDocType(_moduleId, 'Order'),
+);
 
 Future<void> _saveAndWait(
   WidgetTester tester,
@@ -203,7 +205,9 @@ Future<void> _openBuilder(
               );
               if (context.mounted) setState(() => didSave = result == true);
             },
-            child: Text(didSave ? 'Layout fixture saved' : 'Open layout fixture'),
+            child: Text(
+              didSave ? 'Layout fixture saved' : 'Open layout fixture',
+            ),
           ),
         ),
       ),
@@ -213,11 +217,7 @@ Future<void> _openBuilder(
   await tester.pumpAndSettle();
 }
 
-Future<void> _drag(
-  WidgetTester tester,
-  Finder source,
-  Finder target,
-) async {
+Future<void> _drag(WidgetTester tester, Finder source, Finder target) async {
   final gesture = await tester.startGesture(tester.getCenter(source));
   await tester.pump(const Duration(milliseconds: 600));
   await gesture.moveTo(tester.getCenter(target));
@@ -227,9 +227,7 @@ Future<void> _drag(
 }
 
 Map<String, dynamic> _layout(Map<String, dynamic> metadata) =>
-    Map<String, dynamic>.from(
-      ((metadata['ui'] as Map)['pageLayout'] as Map),
-    );
+    Map<String, dynamic>.from(((metadata['ui'] as Map)['pageLayout'] as Map));
 
 List<String> _rootOrder(Map<String, dynamic> metadata) =>
     (((_layout(metadata)['root'] as Map)['children'] as List)
@@ -277,29 +275,31 @@ void main() {
       final outer = children.whereType<Map>().singleWhere(
         (node) => node['id'] == 'outer',
       );
-      expect(
-        (outer['children'] as List).map((node) => (node as Map)['id']),
-        ['inner', 'text-one'],
-      );
+      expect((outer['children'] as List).map((node) => (node as Map)['id']), [
+        'inner',
+        'text-one',
+      ]);
     });
 
-    testWidgets('S057-KEYBOARD01 reorders a component with accessible controls', (
-      tester,
-    ) async {
-      final fixture = (await tester.runAsync(_openFixture))!;
-      addTearDown(() => _closeFixture(tester, fixture));
-      await _openBuilder(tester, fixture.store);
-      final moveDown = find.byKey(const ValueKey('s057-move-down:text-one'));
-      await _show(tester, moveDown);
-      await tester.tap(moveDown);
-      await tester.pump();
-      await _saveAndWait(tester, fixture.store);
+    testWidgets(
+      'S057-KEYBOARD01 reorders a component with accessible controls',
+      (tester) async {
+        final fixture = (await tester.runAsync(_openFixture))!;
+        addTearDown(() => _closeFixture(tester, fixture));
+        await _openBuilder(tester, fixture.store);
+        final moveDown = find.byKey(const ValueKey('s057-move-down:text-one'));
+        await _show(tester, moveDown);
+        await tester.tap(moveDown);
+        await tester.pump();
+        await _saveAndWait(tester, fixture.store);
 
-      expect(
-        _rootOrder((await _readDocType(tester, fixture.store))!),
-        ['text-two', 'text-one', 'outer'],
-      );
-    });
+        expect(_rootOrder((await _readDocType(tester, fixture.store))!), [
+          'text-two',
+          'text-one',
+          'outer',
+        ]);
+      },
+    );
 
     testWidgets('S057-FIELD-DRAG01 moves a field between valid form sections', (
       tester,
@@ -323,24 +323,27 @@ void main() {
       expect((sections[1] as Map)['fields'], ['priority', 'title']);
     });
 
-    testWidgets('S057-FIELD-KEYBOARD01 keeps keyboard field ordering available', (
-      tester,
-    ) async {
-      final fixture = (await tester.runAsync(_openFixture))!;
-      addTearDown(() => _closeFixture(tester, fixture));
-      await _openBuilder(tester, fixture.store);
-      final moveDown = find.byKey(
-        const ValueKey('s051-section-field-move-down:general:title'),
-      );
-      await _show(tester, moveDown);
-      await tester.tap(moveDown);
-      await tester.pump();
-      await _saveAndWait(tester, fixture.store);
+    testWidgets(
+      'S057-FIELD-KEYBOARD01 keeps keyboard field ordering available',
+      (tester) async {
+        final fixture = (await tester.runAsync(_openFixture))!;
+        addTearDown(() => _closeFixture(tester, fixture));
+        await _openBuilder(tester, fixture.store);
+        final moveDown = find.byKey(
+          const ValueKey('s051-section-field-move-down:general:title'),
+        );
+        await _show(tester, moveDown);
+        await tester.tap(moveDown);
+        await tester.pump();
+        await _saveAndWait(tester, fixture.store);
 
-      final sections = ((await _readDocType(tester, fixture.store))!['ui']
-          as Map)['formSections'] as List;
-      expect((sections[0] as Map)['fields'], ['notes', 'title']);
-    });
+        final sections =
+            ((await _readDocType(tester, fixture.store))!['ui']
+                    as Map)['formSections']
+                as List;
+        expect((sections[0] as Map)['fields'], ['notes', 'title']);
+      },
+    );
 
     testWidgets('S057-CANCEL01 restores the original tree before save', (
       tester,
@@ -365,22 +368,25 @@ void main() {
       );
     });
 
-    testWidgets('S057-INVALID01 rejects dropping a container into its descendant', (
-      tester,
-    ) async {
-      final fixture = (await tester.runAsync(_openFixture))!;
-      addTearDown(() => _closeFixture(tester, fixture));
-      final original = (await _readDocType(tester, fixture.store))!;
-      await _openBuilder(tester, fixture.store);
-      final source = find.byKey(const ValueKey('s056-node:outer'));
-      final descendant = find.byKey(const ValueKey('s057-drop-before:inner:0'));
-      await _show(tester, source);
-      await _drag(tester, source, descendant);
-      await _saveAndWait(tester, fixture.store);
+    testWidgets(
+      'S057-INVALID01 rejects dropping a container into its descendant',
+      (tester) async {
+        final fixture = (await tester.runAsync(_openFixture))!;
+        addTearDown(() => _closeFixture(tester, fixture));
+        final original = (await _readDocType(tester, fixture.store))!;
+        await _openBuilder(tester, fixture.store);
+        final source = find.byKey(const ValueKey('s056-node:outer'));
+        final descendant = find.byKey(
+          const ValueKey('s057-drop-before:inner:0'),
+        );
+        await _show(tester, source);
+        await _drag(tester, source, descendant);
+        await _saveAndWait(tester, fixture.store);
 
-      final saved = (await _readDocType(tester, fixture.store))!;
-      expect(canonicalJson(_layout(saved)), canonicalJson(_layout(original)));
-    });
+        final saved = (await _readDocType(tester, fixture.store))!;
+        expect(canonicalJson(_layout(saved)), canonicalJson(_layout(original)));
+      },
+    );
 
     testWidgets('S057-UNDO01 restores the prior layout order', (tester) async {
       final fixture = (await tester.runAsync(_openFixture))!;
@@ -396,39 +402,41 @@ void main() {
       await tester.pump();
       await _saveAndWait(tester, fixture.store);
 
-      expect(
-        _rootOrder((await _readDocType(tester, fixture.store))!),
-        ['text-one', 'text-two', 'outer'],
-      );
+      expect(_rootOrder((await _readDocType(tester, fixture.store))!), [
+        'text-one',
+        'text-two',
+        'outer',
+      ]);
     });
 
-    testWidgets('S057-REOPEN01 preserves deterministic layout metadata equality', (
-      tester,
-    ) async {
-      final fixture = (await tester.runAsync(_openFixture))!;
-      addTearDown(() => _closeFixture(tester, fixture));
-      await _openBuilder(tester, fixture.store);
-      final moveDown = find.byKey(const ValueKey('s057-move-down:text-one'));
-      await _show(tester, moveDown);
-      await tester.tap(moveDown);
-      await tester.pump();
-      await _saveAndWait(tester, fixture.store);
-      final saved = (await _readDocType(tester, fixture.store))!;
-      final savedUi = Map<String, dynamic>.from(saved['ui'] as Map);
+    testWidgets(
+      'S057-REOPEN01 preserves deterministic layout metadata equality',
+      (tester) async {
+        final fixture = (await tester.runAsync(_openFixture))!;
+        addTearDown(() => _closeFixture(tester, fixture));
+        await _openBuilder(tester, fixture.store);
+        final moveDown = find.byKey(const ValueKey('s057-move-down:text-one'));
+        await _show(tester, moveDown);
+        await tester.tap(moveDown);
+        await tester.pump();
+        await _saveAndWait(tester, fixture.store);
+        final saved = (await _readDocType(tester, fixture.store))!;
+        final savedUi = Map<String, dynamic>.from(saved['ui'] as Map);
 
-      await _openBuilder(tester, fixture.store, existing: saved);
-      await _saveAndWait(tester, fixture.store);
-      final reopened = (await _readDocType(tester, fixture.store))!;
-      final reopenedUi = Map<String, dynamic>.from(reopened['ui'] as Map);
+        await _openBuilder(tester, fixture.store, existing: saved);
+        await _saveAndWait(tester, fixture.store);
+        final reopened = (await _readDocType(tester, fixture.store))!;
+        final reopenedUi = Map<String, dynamic>.from(reopened['ui'] as Map);
 
-      expect(canonicalJson(reopenedUi), canonicalJson(savedUi));
-      expect(
-        PageLayoutDefinition.fromJson(
-          reopenedUi['pageLayout'],
-          actions: const [],
-        ).toJson(),
-        _layout(reopened),
-      );
-    });
+        expect(canonicalJson(reopenedUi), canonicalJson(savedUi));
+        expect(
+          PageLayoutDefinition.fromJson(
+            reopenedUi['pageLayout'],
+            actions: const [],
+          ).toJson(),
+          _layout(reopened),
+        );
+      },
+    );
   });
 }

@@ -166,6 +166,7 @@ void main() {
         await tester.tap(target.hitTestable());
         await tester.pumpAndSettle();
       }
+
       final guideTile = find.ancestor(
         of: find.text('guide.txt'),
         matching: find.byType(ListTile),

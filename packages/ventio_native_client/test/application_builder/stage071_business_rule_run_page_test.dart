@@ -3,9 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/local_business_rule_run_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
@@ -230,7 +228,9 @@ Widget _page(_Fixture fixture) => MaterialApp(
 Future<void> _waitForRuleUi(WidgetTester tester, Finder finder) async {
   for (var attempt = 0; attempt < 200; attempt++) {
     if (finder.evaluate().isNotEmpty) return;
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 25)),
+    );
     await tester.pump(const Duration(milliseconds: 25));
   }
   expect(finder, findsOneWidget);
@@ -242,7 +242,10 @@ Future<void> _openRulePage(WidgetTester tester, _Fixture fixture) async {
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.runAsync(() => tester.pumpWidget(_page(fixture)));
-  await _waitForRuleUi(tester, find.byKey(const ValueKey('s071_rule_add_binding')));
+  await _waitForRuleUi(
+    tester,
+    find.byKey(const ValueKey('s071_rule_add_binding')),
+  );
 }
 
 void main() {
@@ -262,10 +265,7 @@ void main() {
       await tester.runAsync(() => tester.tap(submit));
       await _waitForRuleUi(tester, find.textContaining('Committed:'));
 
-      expect(
-        find.textContaining('Invocation 1: SUCCEEDED'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Invocation 1: SUCCEEDED'), findsOneWidget);
       expect(find.textContaining('Committed: yes'), findsOneWidget);
     },
   );
@@ -293,10 +293,7 @@ void main() {
       await tester.runAsync(() => tester.tap(submit));
       await _waitForRuleUi(tester, find.textContaining('Committed:'));
 
-      expect(
-        find.textContaining('Invocation 1: SUCCEEDED'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Invocation 1: SUCCEEDED'), findsOneWidget);
       expect(find.textContaining('Changed records: 1'), findsOneWidget);
     },
   );
@@ -310,14 +307,16 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('s071_rule_add_binding')));
       await tester.pumpAndSettle();
       for (final recordId in const ['asset-a', 'asset-b']) {
-        await tester.runAsync(() => fixture.store.updateRecord(
-          moduleId: _moduleId,
-          docTypeName: 'Asset',
-          recordId: recordId,
-          scope: _scope,
-          expectedRevision: 1,
-          values: const {'amount': 8},
-        ));
+        await tester.runAsync(
+          () => fixture.store.updateRecord(
+            moduleId: _moduleId,
+            docTypeName: 'Asset',
+            recordId: recordId,
+            scope: _scope,
+            expectedRevision: 1,
+            values: const {'amount': 8},
+          ),
+        );
       }
       final submit = find.byKey(const ValueKey('s071_rule_run_submit'));
       await tester.ensureVisible(submit);
@@ -326,7 +325,9 @@ void main() {
 
       expect(find.textContaining('Code: REVISION_CONFLICT'), findsOneWidget);
       expect(
-        find.textContaining('The rule batch was rejected; no changes were committed.'),
+        find.textContaining(
+          'The rule batch was rejected; no changes were committed.',
+        ),
         findsOneWidget,
       );
     },

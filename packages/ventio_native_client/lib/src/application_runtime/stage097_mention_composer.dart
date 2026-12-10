@@ -23,10 +23,8 @@ class Stage097MentionRecipient {
   int get hashCode => userId.hashCode;
 }
 
-typedef Stage097MentionDraftChanged = void Function(
-  String plainText,
-  Set<String> selectedRecipientUserIds,
-);
+typedef Stage097MentionDraftChanged =
+    void Function(String plainText, Set<String> selectedRecipientUserIds);
 
 /// Plain-text editor with explicit recipient selection. Text typed into the
 /// body is never parsed as a username, account ID or mention. Only selecting
@@ -151,17 +149,19 @@ class _Stage097MentionComposerState extends State<Stage097MentionComposer> {
         ),
         if (options.isNotEmpty) ...[
           DropdownButtonFormField<String>(
-            value: eligible.containsKey(_selectedCandidateId)
+            initialValue: eligible.containsKey(_selectedCandidateId)
                 ? _selectedCandidateId
                 : null,
             decoration: const InputDecoration(
               labelText: 'Select a local recipient',
             ),
             items: options
-                .map((recipient) => DropdownMenuItem(
-                      value: recipient.userId,
-                      child: Text(recipient.displayName),
-                    ))
+                .map(
+                  (recipient) => DropdownMenuItem(
+                    value: recipient.userId,
+                    child: Text(recipient.displayName),
+                  ),
+                )
                 .toList(growable: false),
             onChanged: (value) => setState(() => _selectedCandidateId = value),
           ),
@@ -169,7 +169,9 @@ class _Stage097MentionComposerState extends State<Stage097MentionComposer> {
             alignment: Alignment.centerRight,
             child: TextButton.icon(
               key: const ValueKey('stage097-add-recipient'),
-              onPressed: selectedCandidate == null ? null : _addSelectedRecipient,
+              onPressed: selectedCandidate == null
+                  ? null
+                  : _addSelectedRecipient,
               icon: const Icon(Icons.alternate_email),
               label: const Text('Add recipient'),
             ),

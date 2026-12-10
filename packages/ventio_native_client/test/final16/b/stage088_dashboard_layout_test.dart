@@ -39,10 +39,14 @@ void main() {
       );
 
       expect(layout.isValid, isTrue);
-      expect(Stage088DashboardLayout.fromJson(layout.toJson()).toJson(),
-          layout.toJson());
-      expect(Stage088DashboardLayout.decode(layout.encode()).toJson(),
-          layout.toJson());
+      expect(
+        Stage088DashboardLayout.fromJson(layout.toJson()).toJson(),
+        layout.toJson(),
+      );
+      expect(
+        Stage088DashboardLayout.decode(layout.encode()).toJson(),
+        layout.toJson(),
+      );
     });
 
     test('rejects unknown properties and unsupported versions', () {
@@ -164,12 +168,18 @@ void main() {
           },
         ],
         filterBindings: const [
-          {'filterId': 'period', 'cardId': 'summary', 'parameterId': 'period_key'},
+          {
+            'filterId': 'period',
+            'cardId': 'summary',
+            'parameterId': 'period_key',
+          },
         ],
       );
       expect(layout.isValid, isTrue);
-      expect(Stage088DashboardLayout.decode(layout.encode()).toJson(),
-          layout.toJson());
+      expect(
+        Stage088DashboardLayout.decode(layout.encode()).toJson(),
+        layout.toJson(),
+      );
 
       final wrongDefaultType = Stage088DashboardLayout(
         id: layout.id,
@@ -192,18 +202,18 @@ void main() {
 }
 
 Map<String, Object?> _minimalLayout() => {
-      'version': stage088DashboardLayoutVersion,
-      'id': 'sales',
-      'title': 'Sales',
-      'cards': [
-        {
-          'id': 'chart',
-          'kind': 'chart',
-          'componentId': 'sales_chart',
-          'column': 0,
-          'row': 0,
-          'columnSpan': 12,
-          'rowSpan': 2,
-        },
-      ],
-    };
+  'version': stage088DashboardLayoutVersion,
+  'id': 'sales',
+  'title': 'Sales',
+  'cards': [
+    {
+      'id': 'chart',
+      'kind': 'chart',
+      'componentId': 'sales_chart',
+      'column': 0,
+      'row': 0,
+      'columnSpan': 12,
+      'rowSpan': 2,
+    },
+  ],
+};

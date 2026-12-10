@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_native_client/src/platform/appearance/appearance_preferences.dart';
 import 'package:ventio_native_client/src/platform/appearance/appearance_tokens.dart';
@@ -41,47 +40,44 @@ void main() {
     },
   );
 
-  test(
-    'S062-SETTINGS01 theme mode persists across reopen and reset',
-    () async {
-      final directory = await Directory.systemTemp.createTemp('s062-mode-');
-      final path = '${directory.path}${Platform.pathSeparator}settings.sqlite3';
-      SystemSettingsStore? store;
-      try {
-        final initialStore = await SystemSettingsStore.open(
-          path: path,
-          factory: databaseFactoryFfiNoIsolate,
-        );
-        store = initialStore;
-        final controller = VentioThemeModeController();
-        addTearDown(controller.dispose);
-        await controller.load(initialStore);
-        expect(controller.mode, ThemeMode.system);
-        await initialStore.set(SettingScope.device, 'theme', 'dark');
-        await initialStore.close();
-        store = null;
+  test('S062-SETTINGS01 theme mode persists across reopen and reset', () async {
+    final directory = await Directory.systemTemp.createTemp('s062-mode-');
+    final path = '${directory.path}${Platform.pathSeparator}settings.sqlite3';
+    SystemSettingsStore? store;
+    try {
+      final initialStore = await SystemSettingsStore.open(
+        path: path,
+        factory: databaseFactoryFfiNoIsolate,
+      );
+      store = initialStore;
+      final controller = VentioThemeModeController();
+      addTearDown(controller.dispose);
+      await controller.load(initialStore);
+      expect(controller.mode, ThemeMode.system);
+      await initialStore.set(SettingScope.device, 'theme', 'dark');
+      await initialStore.close();
+      store = null;
 
-        final reopenedStore = await SystemSettingsStore.open(
-          path: path,
-          factory: databaseFactoryFfiNoIsolate,
-        );
-        store = reopenedStore;
-        await controller.load(reopenedStore);
-        expect(controller.mode, ThemeMode.dark);
-        await reopenedStore.set(SettingScope.device, 'theme', 'light');
-        await controller.load(reopenedStore);
-        expect(controller.mode, ThemeMode.light);
-        await reopenedStore.reset(SettingScope.device, confirmed: true);
-        await controller.load(reopenedStore);
-        expect(controller.mode, ThemeMode.system);
-        await reopenedStore.close();
-        store = null;
-      } finally {
-        await store?.close();
-        await directory.delete(recursive: true);
-      }
-    },
-  );
+      final reopenedStore = await SystemSettingsStore.open(
+        path: path,
+        factory: databaseFactoryFfiNoIsolate,
+      );
+      store = reopenedStore;
+      await controller.load(reopenedStore);
+      expect(controller.mode, ThemeMode.dark);
+      await reopenedStore.set(SettingScope.device, 'theme', 'light');
+      await controller.load(reopenedStore);
+      expect(controller.mode, ThemeMode.light);
+      await reopenedStore.reset(SettingScope.device, confirmed: true);
+      await controller.load(reopenedStore);
+      expect(controller.mode, ThemeMode.system);
+      await reopenedStore.close();
+      store = null;
+    } finally {
+      await store?.close();
+      await directory.delete(recursive: true);
+    }
+  });
 
   testWidgets(
     'S062-UI01 live theme selector preserves an unsaved page while switching',
@@ -103,10 +99,8 @@ void main() {
               brightness: Brightness.dark,
             ),
             themeMode: controller.mode,
-            builder: (context, child) => VentioThemeModeScope(
-              controller: controller,
-              child: child!,
-            ),
+            builder: (context, child) =>
+                VentioThemeModeScope(controller: controller, child: child!),
             home: _ThemeModeHome(
               settings: settings,
               factory: databaseFactoryFfiNoIsolate,

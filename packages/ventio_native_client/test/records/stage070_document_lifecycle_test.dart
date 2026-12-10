@@ -11,12 +11,10 @@ import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/application_runtime/dynamic_record_details_page.dart';
 import 'package:ventio_native_client/src/application_runtime/dynamic_record_kanban_page.dart';
-import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 import 'package:ventio_native_client/src/platform/audit/local_audit_trail_service.dart';
 import 'package:ventio_native_client/src/platform/records/local_record_revision_history_service.dart';
 import 'package:ventio_native_client/src/records/local_csv_import_dialog.dart';
 import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
-import 'package:ventio_native_client/src/records/local_record_models.dart';
 
 const _moduleId = 'com.example.s070_lifecycle';
 const _username = 's070_lifecycle_owner';
@@ -289,19 +287,21 @@ Future<void> _pumpDetailsPage(
   _Fixture fixture,
   LocalExtensionRecord record,
 ) async {
-  await tester.runAsync(() => tester.pumpWidget(
-    MaterialApp(
-      home: DynamicRecordDetailsPage(
-        store: fixture.store,
-        moduleId: _moduleId,
-        definition: DocTypeDefinition.fromJson(_taskDefinition()),
-        scope: _scope,
-        record: record,
-        attachmentServiceFactory: (_) async =>
-            throw StateError('Attachments are outside this lifecycle test.'),
+  await tester.runAsync(
+    () => tester.pumpWidget(
+      MaterialApp(
+        home: DynamicRecordDetailsPage(
+          store: fixture.store,
+          moduleId: _moduleId,
+          definition: DocTypeDefinition.fromJson(_taskDefinition()),
+          scope: _scope,
+          record: record,
+          attachmentServiceFactory: (_) async =>
+              throw StateError('Attachments are outside this lifecycle test.'),
+        ),
       ),
     ),
-  ));
+  );
 }
 
 void main() {
@@ -333,19 +333,21 @@ void main() {
         ).readRecent(limit: 100);
         expect(
           audit
-              .where((event) =>
-                  event.targetKind == 'record' && event.action == 'record.update')
+              .where(
+                (event) =>
+                    event.targetKind == 'record' &&
+                    event.action == 'record.update',
+              )
               .map((event) => event.action)
               .first,
           'record.update',
         );
-        final history = await LocalRecordRevisionHistoryService(
-          fixture.store,
-        ).readHistory(
-          moduleId: _moduleId,
-          docTypeName: 'Task',
-          recordId: record.recordId,
-        );
+        final history = await LocalRecordRevisionHistoryService(fixture.store)
+            .readHistory(
+              moduleId: _moduleId,
+              docTypeName: 'Task',
+              recordId: record.recordId,
+            );
         expect(history.first.reason, 'record.update');
         expect(history.first.changes, hasLength(1));
         expect(history.first.changes.single.fieldPath, 'documentState');
@@ -612,21 +614,23 @@ void main() {
         );
         expect(unchanged?.values['documentState'], 'draft');
         expect(unchanged?.revision, record.revision);
-        final history = await LocalRecordRevisionHistoryService(
-          fixture.store,
-        ).readHistory(
-          moduleId: _moduleId,
-          docTypeName: 'Task',
-          recordId: record.recordId,
-        );
+        final history = await LocalRecordRevisionHistoryService(fixture.store)
+            .readHistory(
+              moduleId: _moduleId,
+              docTypeName: 'Task',
+              recordId: record.recordId,
+            );
         expect(history.map((entry) => entry.reason), ['record.create']);
         final events = await LocalAuditTrailService(
           fixture.store,
         ).readRecent(limit: 100);
         expect(
           events
-              .where((event) =>
-                  event.targetKind == 'record' && event.action == 'record.create')
+              .where(
+                (event) =>
+                    event.targetKind == 'record' &&
+                    event.action == 'record.create',
+              )
               .map((event) => event.action),
           ['record.create'],
         );
@@ -766,9 +770,7 @@ void main() {
       await _pumpDetailsPage(tester, fixture, record);
       await _pumpUntilFound(tester, find.text('UI permission'));
       expect(
-        find.byKey(
-          const ValueKey('document-lifecycle-transition:submit'),
-        ),
+        find.byKey(const ValueKey('document-lifecycle-transition:submit')),
         findsNothing,
       );
       final latest = await tester.runAsync(
@@ -968,13 +970,12 @@ void main() {
         });
         expect(locked?.revision, submitted.revision);
         expect(locked?.values['documentState'], 'submitted');
-        final history = await LocalRecordRevisionHistoryService(
-          fixture.store,
-        ).readHistory(
-          moduleId: _moduleId,
-          docTypeName: 'Asset',
-          recordId: 'asset-locked',
-        );
+        final history = await LocalRecordRevisionHistoryService(fixture.store)
+            .readHistory(
+              moduleId: _moduleId,
+              docTypeName: 'Asset',
+              recordId: 'asset-locked',
+            );
         expect(history.map((entry) => entry.reason), [
           'record.update',
           'record.create',
@@ -983,8 +984,10 @@ void main() {
           fixture.store,
         ).readRecent(limit: 100);
         expect(
-          events.where((event) =>
-              event.targetKind == 'record' && event.action == 'record.create'),
+          events.where(
+            (event) =>
+                event.targetKind == 'record' && event.action == 'record.create',
+          ),
           hasLength(1),
         );
         expect(

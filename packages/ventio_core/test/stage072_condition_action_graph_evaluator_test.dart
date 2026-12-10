@@ -103,8 +103,7 @@ ConditionActionGraphEvaluator _evaluator({
   ),
 ]);
 
-ConditionActionGraph _parsedGraph() =>
-    ConditionActionGraph.fromJson(_graph());
+ConditionActionGraph _parsedGraph() => ConditionActionGraph.fromJson(_graph());
 
 Map<String, Map<String, Object?>> _snapshots({
   required Object? active,
@@ -125,11 +124,13 @@ void main() async {
         graph: _parsedGraph(),
         snapshotsByAlias: _snapshots(active: true, amount: 5),
       );
-      w2Equal(
-        result.visitedNodeIds,
-        ['root', 'first', 'nested', 'nested_true', 'end'],
-        'Nested true routing is deterministic.',
-      );
+      w2Equal(result.visitedNodeIds, [
+        'root',
+        'first',
+        'nested',
+        'nested_true',
+        'end',
+      ], 'Nested true routing is deterministic.');
       w2Equal(
         result.actionNodes.map((node) => node.id).toList(),
         ['first', 'nested_true'],
@@ -195,7 +196,9 @@ void main() async {
       w2Contract(
         () => evaluator.evaluate(
           graph: graph,
-          snapshotsByAlias: const {'invoice': {'amount': 10}},
+          snapshotsByAlias: const {
+            'invoice': {'amount': 10},
+          },
         ),
         code: 'INVALID_CONDITION_ACTION_EVALUATION',
       );

@@ -1,8 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
-import 'package:ventio_native_client/src/records/local_record_models.dart' show RecordScope;
+import 'package:ventio_native_client/src/records/local_record_models.dart'
+    show RecordScope;
 import 'package:ventio_native_client/src/records/local_record_comment_models.dart';
 import 'package:ventio_native_client/src/records/stage097_user_mentions.dart';
 
@@ -23,7 +22,8 @@ class _Recipients implements Stage097MentionRecipientPort {
   final requests = <String>[];
 
   @override
-  Future<bool> mayReceiveMention(DatabaseExecutor executor, {
+  Future<bool> mayReceiveMention(
+    DatabaseExecutor executor, {
     required String workspaceId,
     required String recipientUserId,
     required LocalRecordCommentTarget target,
@@ -46,7 +46,8 @@ class _MentionNotifications implements Stage097MentionNotificationPort {
   final events = <String>[];
 
   @override
-  Future<void> notifyMentionWithin(DatabaseExecutor executor, {
+  Future<void> notifyMentionWithin(
+    DatabaseExecutor executor, {
     required String workspaceId,
     required String recipientUserId,
     required String sourceEventId,
@@ -102,41 +103,49 @@ void main() {
     expect(mentions.map((mention) => mention.username), ['Sasha']);
   });
 
-  test('notifies only explicitly selected new eligible IDs with event identity', () async {
-    final db = await databaseFactoryFfiNoIsolate.openDatabase(':memory:');
-    addTearDown(db.close);
-    final recipients = _Recipients();
-    final notifications = _MentionNotifications();
-    final delivery = Stage097LocalMentionDelivery(
-      recipients: recipients,
-      notifications: notifications,
-    );
-    await Stage097MentionRecipientHistory.createSchema(db);
+  test(
+    'notifies only explicitly selected new eligible IDs with event identity',
+    () async {
+      final db = await databaseFactoryFfiNoIsolate.openDatabase(':memory:');
+      addTearDown(db.close);
+      final recipients = _Recipients();
+      final notifications = _MentionNotifications();
+      final delivery = Stage097LocalMentionDelivery(
+        recipients: recipients,
+        notifications: notifications,
+      );
+      await Stage097MentionRecipientHistory.createSchema(db);
 
-    await db.transaction((transaction) => delivery.processEventWithin(
-      transaction,
-      workspaceId: _target.workspaceId,
-      target: _target,
-      contentKind: Stage097MentionContentKind.comment,
-      sourceContentId: 'comment-one',
-      sourceEventId: 'history-create-one',
-      producerUserId: 'author-user',
-      nextRecipientUserIds: {
-        'user-existing',
-        'user-existing',
-        'user-morgan',
-        'disabled-user',
-      },
-    ));
+      await db.transaction(
+        (transaction) => delivery.processEventWithin(
+          transaction,
+          workspaceId: _target.workspaceId,
+          target: _target,
+          contentKind: Stage097MentionContentKind.comment,
+          sourceContentId: 'comment-one',
+          sourceEventId: 'history-create-one',
+          producerUserId: 'author-user',
+          nextRecipientUserIds: {
+            for (final userId in [
+              'user-existing',
+              'user-existing',
+              'user-morgan',
+              'disabled-user',
+            ])
+              userId,
+          },
+        ),
+      );
 
-    expect(notifications.events, [
-      'workspace-one:user-morgan:history-create-one:Stage097MentionContentKind.comment',
-    ]);
-    expect(
-      recipients.requests,
-      contains('Stage097MentionContentKind.comment:disabled-user:null'),
-    );
-  });
+      expect(notifications.events, [
+        'workspace-one:user-morgan:history-create-one:Stage097MentionContentKind.comment',
+      ]);
+      expect(
+        recipients.requests,
+        contains('Stage097MentionContentKind.comment:disabled-user:null'),
+      );
+    },
+  );
 
   test('internal note lookup remains bound to its explicit audience', () async {
     final db = await databaseFactoryFfiNoIsolate.openDatabase(':memory:');
@@ -148,17 +157,19 @@ void main() {
       notifications: notifications,
     );
     await Stage097MentionRecipientHistory.createSchema(db);
-    await db.transaction((transaction) => delivery.processEventWithin(
-      transaction,
-      workspaceId: _target.workspaceId,
-      target: _target,
-      contentKind: Stage097MentionContentKind.internalNote,
-      sourceContentId: 'note-one',
-      sourceEventId: 'note-audit-one',
-      producerUserId: 'author-user',
-      nextRecipientUserIds: const {'user-morgan'},
-      visibilityScopeId: 'internal',
-    ));
+    await db.transaction(
+      (transaction) => delivery.processEventWithin(
+        transaction,
+        workspaceId: _target.workspaceId,
+        target: _target,
+        contentKind: Stage097MentionContentKind.internalNote,
+        sourceContentId: 'note-one',
+        sourceEventId: 'note-audit-one',
+        producerUserId: 'author-user',
+        nextRecipientUserIds: const {'user-morgan'},
+        visibilityScopeId: 'internal',
+      ),
+    );
     expect(recipients.requests, [
       'Stage097MentionContentKind.internalNote:user-morgan:internal',
     ]);
@@ -174,16 +185,18 @@ void main() {
       notifications: notifications,
     );
     await Stage097MentionRecipientHistory.createSchema(db);
-    await db.transaction((transaction) => delivery.processEventWithin(
-      transaction,
-      workspaceId: _target.workspaceId,
-      target: _target,
-      contentKind: Stage097MentionContentKind.comment,
-      sourceContentId: 'comment-one',
-      sourceEventId: 'history-edit-two',
-      producerUserId: 'author-user',
-      nextRecipientUserIds: const {'user-morgan'},
-    ));
+    await db.transaction(
+      (transaction) => delivery.processEventWithin(
+        transaction,
+        workspaceId: _target.workspaceId,
+        target: _target,
+        contentKind: Stage097MentionContentKind.comment,
+        sourceContentId: 'comment-one',
+        sourceEventId: 'history-edit-two',
+        producerUserId: 'author-user',
+        nextRecipientUserIds: const {'user-morgan'},
+      ),
+    );
     expect(notifications.events, [
       'workspace-one:user-morgan:history-edit-two:Stage097MentionContentKind.comment',
     ]);
@@ -194,16 +207,18 @@ void main() {
     );
     expect(stored.single['associated_source_event_id'], 'history-edit-two');
 
-    await db.transaction((transaction) => delivery.processEventWithin(
-      transaction,
-      workspaceId: _target.workspaceId,
-      target: _target,
-      contentKind: Stage097MentionContentKind.comment,
-      sourceContentId: 'comment-one',
-      sourceEventId: 'history-edit-three',
-      producerUserId: 'author-user',
-      nextRecipientUserIds: const {'user-morgan'},
-    ));
+    await db.transaction(
+      (transaction) => delivery.processEventWithin(
+        transaction,
+        workspaceId: _target.workspaceId,
+        target: _target,
+        contentKind: Stage097MentionContentKind.comment,
+        sourceContentId: 'comment-one',
+        sourceEventId: 'history-edit-three',
+        producerUserId: 'author-user',
+        nextRecipientUserIds: const {'user-morgan'},
+      ),
+    );
     expect(notifications.events, [
       'workspace-one:user-morgan:history-edit-two:Stage097MentionContentKind.comment',
     ]);
@@ -231,16 +246,18 @@ void main() {
       whereArgs: const ['workspace-one', 'COMMENT', 'comment-readd'],
     );
 
-    await db.transaction((transaction) => delivery.processEventWithin(
-      transaction,
-      workspaceId: _target.workspaceId,
-      target: _target,
-      contentKind: Stage097MentionContentKind.comment,
-      sourceContentId: 'comment-readd',
-      sourceEventId: 'history-add-one',
-      producerUserId: 'author-user',
-      nextRecipientUserIds: const {'user-morgan'},
-    ));
+    await db.transaction(
+      (transaction) => delivery.processEventWithin(
+        transaction,
+        workspaceId: _target.workspaceId,
+        target: _target,
+        contentKind: Stage097MentionContentKind.comment,
+        sourceContentId: 'comment-readd',
+        sourceEventId: 'history-add-one',
+        producerUserId: 'author-user',
+        nextRecipientUserIds: const {'user-morgan'},
+      ),
+    );
     var rows = await history();
     expect(rows, hasLength(1));
     expect(rows.single['recipient_user_id'], 'user-morgan');
@@ -249,44 +266,45 @@ void main() {
       'workspace-one:user-morgan:history-add-one:Stage097MentionContentKind.comment',
     ]);
 
-    await db.transaction((transaction) => delivery.processEventWithin(
-      transaction,
-      workspaceId: _target.workspaceId,
-      target: _target,
-      contentKind: Stage097MentionContentKind.comment,
-      sourceContentId: 'comment-readd',
-      sourceEventId: 'history-remove-two',
-      producerUserId: 'author-user',
-      nextRecipientUserIds: const {},
-    ));
+    await db.transaction(
+      (transaction) => delivery.processEventWithin(
+        transaction,
+        workspaceId: _target.workspaceId,
+        target: _target,
+        contentKind: Stage097MentionContentKind.comment,
+        sourceContentId: 'comment-readd',
+        sourceEventId: 'history-remove-two',
+        producerUserId: 'author-user',
+        nextRecipientUserIds: const {},
+      ),
+    );
     expect(await history(), isEmpty);
 
-    await db.transaction((transaction) => delivery.processEventWithin(
-      transaction,
-      workspaceId: _target.workspaceId,
-      target: _target,
-      contentKind: Stage097MentionContentKind.comment,
-      sourceContentId: 'comment-readd',
-      sourceEventId: 'history-readd-three',
-      producerUserId: 'author-user',
-      nextRecipientUserIds: const {'user-morgan'},
-    ));
+    await db.transaction(
+      (transaction) => delivery.processEventWithin(
+        transaction,
+        workspaceId: _target.workspaceId,
+        target: _target,
+        contentKind: Stage097MentionContentKind.comment,
+        sourceContentId: 'comment-readd',
+        sourceEventId: 'history-readd-three',
+        producerUserId: 'author-user',
+        nextRecipientUserIds: const {'user-morgan'},
+      ),
+    );
     rows = await history();
     expect(rows, hasLength(1));
     expect(rows.single['recipient_user_id'], 'user-morgan');
     expect(rows.single['associated_source_event_id'], 'history-readd-three');
-    expect(
-      rows.single.keys.toSet(),
-      {
-        'workspace_id',
-        'content_kind',
-        'content_id',
-        'visibility_scope_id',
-        'recipient_user_id',
-        'associated_source_event_id',
-        'associated_source_event_checked',
-      },
-    );
+    expect(rows.single.keys.toSet(), {
+      'workspace_id',
+      'content_kind',
+      'content_id',
+      'visibility_scope_id',
+      'recipient_user_id',
+      'associated_source_event_id',
+      'associated_source_event_checked',
+    });
     expect(rows.single.values, isNot(contains('private mention body')));
     expect(notifications.events, [
       'workspace-one:user-morgan:history-add-one:Stage097MentionContentKind.comment',

@@ -28,9 +28,7 @@ class LocalLifecycleAutomationBindingRepository
     implements
         LocalLifecycleAutomationResolverPort,
         LocalLifecycleBeforeCommitAutomationPort {
-  LocalLifecycleAutomationBindingRepository({
-    required LocalStoreTransactionBoundary transactions,
-  }) : _transactions = transactions;
+  LocalLifecycleAutomationBindingRepository({required this._transactions});
 
   final LocalStoreTransactionBoundary _transactions;
 
@@ -142,7 +140,8 @@ class LocalLifecycleAutomationBindingRepository
     };
     await transaction.delete(
       localLifecycleAutomationBindingsTableName,
-      where: 'workspace_id = ? AND module_id = ? AND doc_type_name = ? '
+      where:
+          'workspace_id = ? AND module_id = ? AND doc_type_name = ? '
           'AND organization_id = ? AND company_id = ? AND branch_id = ? '
           'AND trigger_id = ?',
       whereArgs: [
@@ -155,10 +154,7 @@ class LocalLifecycleAutomationBindingRepository
         definition.triggerId,
       ],
     );
-    await transaction.insert(
-      localLifecycleAutomationBindingsTableName,
-      values,
-    );
+    await transaction.insert(localLifecycleAutomationBindingsTableName, values);
   }
 
   /// Removes a trigger on disable/revocation in the owning transaction. A
@@ -181,7 +177,8 @@ class LocalLifecycleAutomationBindingRepository
     }
     final changed = await transaction.delete(
       localLifecycleAutomationBindingsTableName,
-      where: 'workspace_id = ? AND module_id = ? AND doc_type_name = ? '
+      where:
+          'workspace_id = ? AND module_id = ? AND doc_type_name = ? '
           'AND organization_id = ? AND company_id = ? AND branch_id = ? '
           'AND trigger_id = ?',
       whereArgs: [
@@ -216,7 +213,8 @@ class LocalLifecycleAutomationBindingRepository
     }
     return transaction.delete(
       localLifecycleAutomationBindingsTableName,
-      where: 'workspace_id = ? AND module_id = ? AND doc_type_name = ? '
+      where:
+          'workspace_id = ? AND module_id = ? AND doc_type_name = ? '
           'AND graph_id = ?',
       whereArgs: [workspaceId, moduleId, docTypeName, graphId],
     );
@@ -294,7 +292,8 @@ class LocalLifecycleAutomationBindingRepository
         'definition_json',
         'graph_json',
       ],
-      where: 'workspace_id = ? AND module_id = ? AND doc_type_name = ? '
+      where:
+          'workspace_id = ? AND module_id = ? AND doc_type_name = ? '
           'AND organization_id = ? AND company_id = ? AND branch_id = ? '
           'AND event_kind = ? AND phase = ? AND enabled = 1 '
           'AND approval_state = ?',
@@ -327,7 +326,8 @@ class LocalLifecycleAutomationBindingRepository
             graphText is! String ||
             utf8.encode(definitionText).length >
                 maxLocalLifecycleAutomationDefinitionBytes ||
-            utf8.encode(graphText).length > maxLocalLifecycleAutomationGraphBytes) {
+            utf8.encode(graphText).length >
+                maxLocalLifecycleAutomationGraphBytes) {
           throw _invalidBinding();
         }
         final definition = AutomaticActionDefinition.fromJson(
@@ -414,7 +414,8 @@ class LocalLifecycleAutomationBindingRepository
     final target = event.target;
     final rows = await transaction.query(
       localLifecycleAutomationBindingsTableName,
-      where: 'workspace_id = ? AND trigger_id = ? AND event_kind = ? '
+      where:
+          'workspace_id = ? AND trigger_id = ? AND event_kind = ? '
           'AND phase = ? AND enabled = 1 AND approval_state = ? '
           'AND module_id = ? AND doc_type_name = ? '
           'AND organization_id = ? AND company_id = ? AND branch_id = ?',
@@ -441,10 +442,14 @@ class LocalLifecycleAutomationBindingRepository
           graphText is! String ||
           utf8.encode(definitionText).length >
               maxLocalLifecycleAutomationDefinitionBytes ||
-          utf8.encode(graphText).length > maxLocalLifecycleAutomationGraphBytes) {
+          utf8.encode(graphText).length >
+              maxLocalLifecycleAutomationGraphBytes) {
         return null;
       }
-      final definitionMap = requireMap(jsonDecode(definitionText), 'definition');
+      final definitionMap = requireMap(
+        jsonDecode(definitionText),
+        'definition',
+      );
       final graphMap = requireMap(jsonDecode(graphText), 'graph');
       final definition = AutomaticActionDefinition.fromJson(definitionMap);
       final graph = ConditionActionGraph.fromJson(graphMap);

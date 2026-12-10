@@ -22,7 +22,10 @@ DocTypeDefinition _source() {
     name: 'Line',
     label: 'Line',
     labelKey: 'ventio.line',
-    fields: [_field('description'), _field('quantity', type: 'integer')],
+    fields: [
+      _field('description'),
+      _field('quantity', type: 'integer'),
+    ],
   );
   return DocTypeDefinition(
     name: 'Invoice',
@@ -33,7 +36,11 @@ DocTypeDefinition _source() {
     labelKey: 'ventio.invoice',
     operations: const [],
     permissions: const {},
-    fields: [_field('customer'), _field('secret'), _field('lines', type: 'table', child: child)],
+    fields: [
+      _field('customer'),
+      _field('secret'),
+      _field('lines', type: 'table', child: child),
+    ],
     listColumns: const [],
     formFields: const [],
     detailFields: const [],
@@ -52,12 +59,18 @@ Map<String, dynamic> _layout({List<Object?>? blocks}) => {
   'orientation': 'landscape',
   'header': 'Invoice',
   'footer': 'Private local document',
-  'blocks': blocks ?? [
-    {'type': 'text', 'text': 'Résumé'},
-    {'type': 'field', 'field': 'customer'},
-    {'type': 'table', 'field': 'lines', 'columns': ['description', 'quantity']},
-    {'type': 'page_break'},
-  ],
+  'blocks':
+      blocks ??
+      [
+        {'type': 'text', 'text': 'Résumé'},
+        {'type': 'field', 'field': 'customer'},
+        {
+          'type': 'table',
+          'field': 'lines',
+          'columns': ['description', 'quantity'],
+        },
+        {'type': 'page_break'},
+      ],
 };
 
 void main() {
@@ -109,76 +122,133 @@ void main() {
     expect(preview.pageSize, 'a4');
     expect(preview.orientation, 'landscape');
     expect((preview.elements.first as PrintPreviewText).value, 'Résumé');
-    expect((preview.elements[2] as PrintPreviewTable).rows.single,
-        ['Café equipment', '2']);
+    expect((preview.elements[2] as PrintPreviewTable).rows.single, [
+      'Café equipment',
+      '2',
+    ]);
     expect(preview.elements.last, isA<PrintPreviewPageBreak>());
   });
 
   test('S090 rejects missing or unauthorized fields and child columns', () {
     expect(
       () => PrintFormatDefinition.fromJson(
-        _layout(blocks: [{'type': 'field', 'field': 'missing'}]),
-        moduleId: source.moduleId,
-        docTypes: [source],
-        permittedFields: readable,
-      ),
-      throwsA(isA<ContractError>().having((e) => e.code, 'code', 'INVALID_PRINT_FORMAT')),
-    );
-    expect(
-      () => PrintFormatDefinition.fromJson(
-        _layout(blocks: [{'type': 'field', 'field': 'secret'}]),
-        moduleId: source.moduleId,
-        docTypes: [source],
-        permittedFields: readable,
-      ),
-      throwsA(isA<ContractError>().having((e) => e.code, 'code', 'INVALID_PRINT_FORMAT')),
-    );
-    expect(
-      () => PrintFormatDefinition.fromJson(
-        _layout(blocks: [
-          {'type': 'table', 'field': 'lines', 'columns': ['unauthorized']},
-        ]),
-        moduleId: source.moduleId,
-        docTypes: [source],
-        permittedFields: readable,
-      ),
-      throwsA(isA<ContractError>().having((e) => e.code, 'code', 'INVALID_PRINT_FORMAT')),
-    );
-  });
-
-  test('S090 rejects unsafe metadata, unsupported versions and oversized text', () {
-    for (final json in [
-      {..._layout(), 'script': 'run()'},
-      {..._layout(), 'version': PrintFormatDefinition.currentVersion + 1},
-      _layout(blocks: [
-        {
-          'type': 'text',
-          'text': List.filled(PrintFormatDefinition.maxTextLength + 1, 'x').join(),
-        },
-      ]),
-    ]) {
-      expect(
-        () => PrintFormatDefinition.fromJson(
-          json,
-          moduleId: source.moduleId,
-          docTypes: [source],
-          permittedFields: readable,
+        _layout(
+          blocks: [
+            {'type': 'field', 'field': 'missing'},
+          ],
         ),
-        throwsA(isA<ContractError>().having((e) => e.code, 'code', 'INVALID_PRINT_FORMAT')),
-      );
-    }
-  });
-
-  test('S090 preview fails closed when the authorized projection is incomplete', () {
-    final layout = PrintFormatDefinition.fromJson(
-      _layout(),
-      moduleId: source.moduleId,
-      docTypes: [source],
-      permittedFields: readable,
+        moduleId: source.moduleId,
+        docTypes: [source],
+        permittedFields: readable,
+      ),
+      throwsA(
+        isA<ContractError>().having(
+          (e) => e.code,
+          'code',
+          'INVALID_PRINT_FORMAT',
+        ),
+      ),
     );
     expect(
-      () => layout.preview({'lines': []}),
-      throwsA(isA<ContractError>().having((e) => e.code, 'code', 'PRINT_PREVIEW_FIELD_MISSING')),
+      () => PrintFormatDefinition.fromJson(
+        _layout(
+          blocks: [
+            {'type': 'field', 'field': 'secret'},
+          ],
+        ),
+        moduleId: source.moduleId,
+        docTypes: [source],
+        permittedFields: readable,
+      ),
+      throwsA(
+        isA<ContractError>().having(
+          (e) => e.code,
+          'code',
+          'INVALID_PRINT_FORMAT',
+        ),
+      ),
+    );
+    expect(
+      () => PrintFormatDefinition.fromJson(
+        _layout(
+          blocks: [
+            {
+              'type': 'table',
+              'field': 'lines',
+              'columns': ['unauthorized'],
+            },
+          ],
+        ),
+        moduleId: source.moduleId,
+        docTypes: [source],
+        permittedFields: readable,
+      ),
+      throwsA(
+        isA<ContractError>().having(
+          (e) => e.code,
+          'code',
+          'INVALID_PRINT_FORMAT',
+        ),
+      ),
     );
   });
+
+  test(
+    'S090 rejects unsafe metadata, unsupported versions and oversized text',
+    () {
+      for (final json in [
+        {..._layout(), 'script': 'run()'},
+        {..._layout(), 'version': PrintFormatDefinition.currentVersion + 1},
+        _layout(
+          blocks: [
+            {
+              'type': 'text',
+              'text': List.filled(
+                PrintFormatDefinition.maxTextLength + 1,
+                'x',
+              ).join(),
+            },
+          ],
+        ),
+      ]) {
+        expect(
+          () => PrintFormatDefinition.fromJson(
+            json,
+            moduleId: source.moduleId,
+            docTypes: [source],
+            permittedFields: readable,
+          ),
+          throwsA(
+            isA<ContractError>().having(
+              (e) => e.code,
+              'code',
+              'INVALID_PRINT_FORMAT',
+            ),
+          ),
+        );
+      }
+    },
+  );
+
+  test(
+    'S090 preview fails closed when the authorized projection is incomplete',
+    () {
+      final layout = PrintFormatDefinition.fromJson(
+        _layout(),
+        moduleId: source.moduleId,
+        docTypes: [source],
+        permittedFields: readable,
+      );
+      expect(
+        () => layout.preview({'lines': []}),
+        throwsA(
+          isA<ContractError>().having(
+            (e) => e.code,
+            'code',
+            'PRINT_PREVIEW_FIELD_MISSING',
+          ),
+        ),
+      );
+    },
+  );
 }

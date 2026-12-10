@@ -6,25 +6,19 @@ import '../records/local_record_comment_models.dart';
 import '../records/local_record_comment_repository.dart';
 import 'stage097_mention_composer.dart';
 
-typedef LocalRecordCommentsLoader =
-    Future<List<LocalRecordComment>> Function();
-typedef LocalRecordCommentCreator = Future<void> Function(
-  String body,
-);
-typedef LocalRecordCommentEditor = Future<void> Function(
-  String commentId,
-  String body,
-);
+typedef LocalRecordCommentsLoader = Future<List<LocalRecordComment>> Function();
+typedef LocalRecordCommentCreator = Future<void> Function(String body);
+typedef LocalRecordCommentEditor =
+    Future<void> Function(String commentId, String body);
 typedef LocalRecordCommentDeleter = Future<void> Function(String commentId);
-typedef LocalRecordCommentMentionCreator = Future<void> Function(
-  String body,
-  Set<String> recipientUserIds,
-);
-typedef LocalRecordCommentMentionEditor = Future<void> Function(
-  String commentId,
-  String body,
-  Set<String> recipientUserIds,
-);
+typedef LocalRecordCommentMentionCreator =
+    Future<void> Function(String body, Set<String> recipientUserIds);
+typedef LocalRecordCommentMentionEditor =
+    Future<void> Function(
+      String commentId,
+      String body,
+      Set<String> recipientUserIds,
+    );
 typedef LocalRecordCommentMentionRecipientsLoader =
     Future<Set<String>> Function(String commentId);
 
@@ -183,6 +177,7 @@ class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel>
         return;
       }
     }
+    if (!mounted) return;
     final eligibleIds = widget.eligibleMentionRecipients
         .map((recipient) => recipient.userId)
         .toSet();
@@ -216,7 +211,8 @@ class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel>
                     eligibleRecipients: widget.eligibleMentionRecipients,
                     initialText: comment.body,
                     initialRecipientUserIds: selectedRecipientIds,
-                    maxBodyUtf8Bytes: LocalRecordCommentRepository.maxBodyUtf8Bytes,
+                    maxBodyUtf8Bytes:
+                        LocalRecordCommentRepository.maxBodyUtf8Bytes,
                     onChanged: (body, recipientIds) {
                       controller.text = body;
                       selectedRecipientIds = recipientIds;
@@ -287,14 +283,14 @@ class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel>
       const SizedBox(height: 8),
       if (widget.eligibleMentionRecipients.isEmpty)
         TextField(
-        controller: _body,
-        maxLines: 3,
-        maxLength: LocalRecordCommentRepository.maxBodyUtf8Bytes,
-        onChanged: (_) => setState(() {}),
-        decoration: const InputDecoration(
-          labelText: 'Add a comment',
-          border: OutlineInputBorder(),
-        ),
+          controller: _body,
+          maxLines: 3,
+          maxLength: LocalRecordCommentRepository.maxBodyUtf8Bytes,
+          onChanged: (_) => setState(() {}),
+          decoration: const InputDecoration(
+            labelText: 'Add a comment',
+            border: OutlineInputBorder(),
+          ),
         )
       else
         Stage097MentionComposer(
@@ -325,10 +321,11 @@ class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel>
         ),
       ),
       if (_loading) const LinearProgressIndicator(),
-      if (_error case final error?) Padding(
-        padding: const EdgeInsets.all(8),
-        child: Text(error, key: const ValueKey('comments-error')),
-      ),
+      if (_error case final error?)
+        Padding(
+          padding: const EdgeInsets.all(8),
+          child: Text(error, key: const ValueKey('comments-error')),
+        ),
       for (final comment in _comments)
         Card(
           key: ValueKey('comment-${comment.commentId}'),

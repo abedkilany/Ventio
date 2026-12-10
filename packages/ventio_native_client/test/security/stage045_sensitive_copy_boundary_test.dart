@@ -227,7 +227,11 @@ void main() {
           );
           await tester.pump(const Duration(milliseconds: 50));
         }
-        expect(value, findsOneWidget, reason: 'Authorized detail projection must load.');
+        expect(
+          value,
+          findsOneWidget,
+          reason: 'Authorized detail projection must load.',
+        );
       }
 
       Future<void> copySelectableText(WidgetTester tester, String text) async {
@@ -272,9 +276,11 @@ void main() {
           );
         }))!;
         expect(memberRecord.values, {'title': _authorizedTitle});
-        await tester.runAsync(() => tester.pumpWidget(
-          details(memberRecord, pageKey: const ValueKey('member-copy-page')),
-        ));
+        await tester.runAsync(
+          () => tester.pumpWidget(
+            details(memberRecord, pageKey: const ValueKey('member-copy-page')),
+          ),
+        );
         expect(find.text(_sensitiveValue), findsNothing);
         await waitForAuthorizedText(_authorizedTitle);
         expect(find.text(_sensitiveValue), findsNothing);

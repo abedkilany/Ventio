@@ -8,16 +8,16 @@ Map<String, dynamic> _report(Map<String, dynamic> bundle) =>
     (bundle['reports'] as List).single as Map<String, dynamic>;
 
 Map<String, dynamic> _chart({String aggregateId = 'count'}) => {
-      'schemaVersion': 1,
-      'id': 'asset_chart',
-      'aggregateId': aggregateId,
-      'type': 'bar',
-      'title': 'Asset count chart',
-      'titleKey': '$w2Label.report.asset_chart',
-      'xAxisLabel': 'Asset',
-      'yAxisLabel': 'Count',
-      'maximumPoints': 24,
-    };
+  'schemaVersion': 1,
+  'id': 'asset_chart',
+  'aggregateId': aggregateId,
+  'type': 'bar',
+  'title': 'Asset count chart',
+  'titleKey': '$w2Label.report.asset_chart',
+  'xAxisLabel': 'Asset',
+  'yAxisLabel': 'Count',
+  'maximumPoints': 24,
+};
 
 Future<void> main() async {
   final cases = W2Cases();
@@ -30,9 +30,9 @@ Future<void> main() async {
       _report(source)
         ..['schemaVersion'] = 3
         ..['charts'] = [_chart()];
-      (source['englishCatalog'] as Map<String, dynamic>)[
-        '$w2Label.report.asset_chart'
-      ] = 'Asset count chart';
+      (source['englishCatalog']
+              as Map<String, dynamic>)['$w2Label.report.asset_chart'] =
+          'Asset count chart';
 
       final bundle = ExtensionBundle.fromJson(source);
       final chart = bundle.reports.single.charts.single;
@@ -43,7 +43,9 @@ Future<void> main() async {
         'The installed report must expose only the declared bounded chart binding.',
       );
       w2Equal(
-        ExtensionBundle.fromJson(bundle.toJson()).reports.single.charts.single.toJson(),
+        ExtensionBundle.fromJson(
+          bundle.toJson(),
+        ).reports.single.charts.single.toJson(),
         chart.toJson(),
         'Export/import must preserve the installed chart definition and its report binding.',
       );
@@ -74,10 +76,13 @@ Future<void> main() async {
       _report(undeclared)
         ..['schemaVersion'] = 3
         ..['charts'] = [_chart(aggregateId: 'secret')];
-      (undeclared['englishCatalog'] as Map<String, dynamic>)[
-        '$w2Label.report.asset_chart'
-      ] = 'Asset count chart';
-      w2Contract(() => ExtensionBundle.fromJson(undeclared), code: 'INVALID_REPORT');
+      (undeclared['englishCatalog']
+              as Map<String, dynamic>)['$w2Label.report.asset_chart'] =
+          'Asset count chart';
+      w2Contract(
+        () => ExtensionBundle.fromJson(undeclared),
+        code: 'INVALID_REPORT',
+      );
 
       final executable = w2BundleJson();
       _report(executable)
@@ -85,10 +90,13 @@ Future<void> main() async {
         ..['charts'] = [
           {..._chart(), 'query': 'select * from records'},
         ];
-      (executable['englishCatalog'] as Map<String, dynamic>)[
-        '$w2Label.report.asset_chart'
-      ] = 'Asset count chart';
-      w2Contract(() => ExtensionBundle.fromJson(executable), code: 'INVALID_REPORT');
+      (executable['englishCatalog']
+              as Map<String, dynamic>)['$w2Label.report.asset_chart'] =
+          'Asset count chart';
+      w2Contract(
+        () => ExtensionBundle.fromJson(executable),
+        code: 'INVALID_REPORT',
+      );
     },
   );
 
@@ -102,11 +110,17 @@ Future<void> main() async {
         ..['schemaVersion'] = 3
         ..['groupBy'] = null
         ..['charts'] = [_chart()];
-      (ungrouped['englishCatalog'] as Map<String, dynamic>)[
-        '$w2Label.report.asset_chart'
-      ] = 'Asset count chart';
-      w2Expect(report['charts'] is List, 'The malformed chart fixture is present.');
-      w2Contract(() => ExtensionBundle.fromJson(ungrouped), code: 'INVALID_REPORT');
+      (ungrouped['englishCatalog']
+              as Map<String, dynamic>)['$w2Label.report.asset_chart'] =
+          'Asset count chart';
+      w2Expect(
+        report['charts'] is List,
+        'The malformed chart fixture is present.',
+      );
+      w2Contract(
+        () => ExtensionBundle.fromJson(ungrouped),
+        code: 'INVALID_REPORT',
+      );
 
       final unlabeled = w2BundleJson();
       _report(unlabeled)

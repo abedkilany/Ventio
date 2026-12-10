@@ -23,11 +23,7 @@ abstract interface class Stage081NotificationAuthorizationPort {
   /// caller must retain and recheck it across every async boundary.
   Object? captureSessionToken();
 
-  bool isSessionCurrent(
-    Object sessionToken,
-    String workspaceId,
-    String userId,
-  );
+  bool isSessionCurrent(Object sessionToken, String workspaceId, String userId);
 
   /// Must resolve the authenticated local session inside [executor] and
   /// require both identifiers to match it. Caller supplied IDs are never
@@ -35,9 +31,9 @@ abstract interface class Stage081NotificationAuthorizationPort {
   Future<bool> mayReceive(
     DatabaseExecutor executor,
     String workspaceId,
-    String recipientUserId,
-    {required Object sessionToken}
-  );
+    String recipientUserId, {
+    required Object sessionToken,
+  });
 
   /// Producer authorization is independent from recipient and target access.
   /// For task.history, resolve the actual history event and current assignee.
@@ -101,13 +97,11 @@ abstract interface class Stage081ExplicitMentionAuthorizationPort {
 /// open a second database or retain an executor.
 class Stage081LocalNotificationRepository {
   Stage081LocalNotificationRepository({
-    required LocalStoreTransactionBoundary transactions,
-    required Stage081NotificationAuthorizationPort authorization,
+    required this._transactions,
+    required this._authorization,
     DateTime Function()? clock,
     String Function()? idGenerator,
-  }) : _transactions = transactions,
-       _authorization = authorization,
-       _clock = clock ?? DateTime.now,
+  }) : _clock = clock ?? DateTime.now,
        _idGenerator = idGenerator ?? _newId;
 
   final LocalStoreTransactionBoundary _transactions;
@@ -117,9 +111,10 @@ class Stage081LocalNotificationRepository {
 
   static String _newId() {
     final random = Random.secure();
-    return List<int>.generate(16, (_) => random.nextInt(256))
-        .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
-        .join();
+    return List<int>.generate(
+      16,
+      (_) => random.nextInt(256),
+    ).map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
   }
 
   static Future<void> createSchema(DatabaseExecutor executor) async {
@@ -273,7 +268,8 @@ class Stage081LocalNotificationRepository {
     );
     final rows = await transaction.query(
       stage081NotificationsTable,
-      where: 'workspace_id = ? AND recipient_user_id = ? AND deduplication_key = ?',
+      where:
+          'workspace_id = ? AND recipient_user_id = ? AND deduplication_key = ?',
       whereArgs: [workspaceId, recipientUserId, deduplicationKey],
       limit: 1,
     );
@@ -329,7 +325,8 @@ class Stage081LocalNotificationRepository {
       throw ArgumentError.value(contentKind, 'contentKind');
     }
     if (contentKind == 'internal_note' &&
-        (visibilityScopeId == null || visibilityScopeId.trim().isEmpty ||
+        (visibilityScopeId == null ||
+            visibilityScopeId.trim().isEmpty ||
             visibilityScopeId.length > 256)) {
       throw ArgumentError('An internal-note visibility scope is required.');
     }
@@ -346,31 +343,43 @@ class Stage081LocalNotificationRepository {
     final explicit = _authorization;
     if (session == null ||
         explicit is! Stage081ExplicitMentionAuthorizationPort ||
-        !_authorization.isSessionCurrent(session, workspaceId, producerUserId)) {
+        !_authorization.isSessionCurrent(
+          session,
+          workspaceId,
+          producerUserId,
+        )) {
       throw const Stage081NotificationAccessDeniedException(
         Stage081NotificationDenial.producer,
       );
     }
-    final recipientAllowed = await (explicit as Stage081ExplicitMentionAuthorizationPort).mayReceiveExplicitMention(
-      transaction,
-      workspaceId: workspaceId,
-      recipientUserId: recipientUserId,
-      visibilityScopeId: visibilityScopeId,
-      target: target,
-    );
-    final producerAllowed = recipientAllowed &&
-        await (explicit as Stage081ExplicitMentionAuthorizationPort).mayProduceExplicitMention(
-          transaction,
-          workspaceId: workspaceId,
-          producerUserId: producerUserId,
-          sourceEventId: sourceEventId,
-          sourceContentId: sourceContentId,
-          contentKind: contentKind,
-          recipientUserId: recipientUserId,
-          visibilityScopeId: visibilityScopeId,
-          target: target,
-        );
-    if (!_authorization.isSessionCurrent(session, workspaceId, producerUserId)) {
+    final recipientAllowed =
+        await (explicit as Stage081ExplicitMentionAuthorizationPort)
+            .mayReceiveExplicitMention(
+              transaction,
+              workspaceId: workspaceId,
+              recipientUserId: recipientUserId,
+              visibilityScopeId: visibilityScopeId,
+              target: target,
+            );
+    final producerAllowed =
+        recipientAllowed &&
+        await (explicit as Stage081ExplicitMentionAuthorizationPort)
+            .mayProduceExplicitMention(
+              transaction,
+              workspaceId: workspaceId,
+              producerUserId: producerUserId,
+              sourceEventId: sourceEventId,
+              sourceContentId: sourceContentId,
+              contentKind: contentKind,
+              recipientUserId: recipientUserId,
+              visibilityScopeId: visibilityScopeId,
+              target: target,
+            );
+    if (!_authorization.isSessionCurrent(
+      session,
+      workspaceId,
+      producerUserId,
+    )) {
       throw const Stage081NotificationAccessDeniedException(
         Stage081NotificationDenial.producer,
       );
@@ -401,24 +410,30 @@ class Stage081LocalNotificationRepository {
     );
     final rows = await transaction.query(
       stage081NotificationsTable,
-      where: 'workspace_id = ? AND recipient_user_id = ? AND deduplication_key = ?',
+      where:
+          'workspace_id = ? AND recipient_user_id = ? AND deduplication_key = ?',
       whereArgs: [workspaceId, recipientUserId, sourceEventId],
       limit: 1,
     );
-    if (rows.isEmpty || !_sameNotificationRequest(
-      rows.single,
-      workspaceId: workspaceId,
-      recipientUserId: recipientUserId,
-      deduplicationKey: sourceEventId,
-      producerKind: 'record.mention',
-      kind: kind,
-      title: title,
-      message: message,
-      target: target,
-    )) {
+    if (rows.isEmpty ||
+        !_sameNotificationRequest(
+          rows.single,
+          workspaceId: workspaceId,
+          recipientUserId: recipientUserId,
+          deduplicationKey: sourceEventId,
+          producerKind: 'record.mention',
+          kind: kind,
+          title: title,
+          message: message,
+          target: target,
+        )) {
       throw Stage081NotificationConflictException(sourceEventId);
     }
-    if (!_authorization.isSessionCurrent(session, workspaceId, producerUserId)) {
+    if (!_authorization.isSessionCurrent(
+      session,
+      workspaceId,
+      producerUserId,
+    )) {
       throw const Stage081NotificationAccessDeniedException(
         Stage081NotificationDenial.producer,
       );
@@ -428,9 +443,9 @@ class Stage081LocalNotificationRepository {
 
   Future<List<Stage081Notification>> inbox(
     String workspaceId,
-    String recipientUserId,
-    {int limit = 200}
-  ) async {
+    String recipientUserId, {
+    int limit = 200,
+  }) async {
     if (limit < 1 || limit > 500) throw ArgumentError.value(limit, 'limit');
     _validateIdentity(workspaceId, 'workspaceId');
     _validateIdentity(recipientUserId, 'recipientUserId');
@@ -448,7 +463,8 @@ class Stage081LocalNotificationRepository {
       }
       final rows = await transaction.query(
         stage081NotificationsTable,
-        where: 'workspace_id = ? AND recipient_user_id = ? AND is_dismissed = 0',
+        where:
+            'workspace_id = ? AND recipient_user_id = ? AND is_dismissed = 0',
         whereArgs: [workspaceId, recipientUserId],
         orderBy: 'created_at_utc DESC, notification_id DESC',
         limit: limit,
@@ -476,7 +492,9 @@ class Stage081LocalNotificationRepository {
           row,
           recipientUserId,
           target,
-        )) continue;
+        )) {
+          continue;
+        }
         visible.add(_notification(row));
       }
       if (!await _mayReceive(
@@ -523,7 +541,8 @@ class Stage081LocalNotificationRepository {
       }
       final rows = await transaction.query(
         stage081NotificationsTable,
-        where: 'notification_id = ? AND workspace_id = ? AND recipient_user_id = ? AND is_dismissed = 0',
+        where:
+            'notification_id = ? AND workspace_id = ? AND recipient_user_id = ? AND is_dismissed = 0',
         whereArgs: [notificationId, workspaceId, recipientUserId],
         limit: 1,
       );
@@ -542,7 +561,9 @@ class Stage081LocalNotificationRepository {
         rows.single,
         recipientUserId,
         target,
-      )) return null;
+      )) {
+        return null;
+      }
       if (!await _mayReceive(
         transaction,
         workspaceId,
@@ -600,7 +621,8 @@ class Stage081LocalNotificationRepository {
       }
       final rows = await transaction.query(
         stage081NotificationsTable,
-        where: 'notification_id = ? AND workspace_id = ? AND recipient_user_id = ?',
+        where:
+            'notification_id = ? AND workspace_id = ? AND recipient_user_id = ?',
         whereArgs: [notificationId, workspaceId, recipientUserId],
         limit: 1,
       );
@@ -619,7 +641,9 @@ class Stage081LocalNotificationRepository {
         rows.single,
         recipientUserId,
         target,
-      )) return false;
+      )) {
+        return false;
+      }
       if (!await _mayReceive(
         transaction,
         workspaceId,
@@ -631,7 +655,8 @@ class Stage081LocalNotificationRepository {
       await transaction.update(
         stage081NotificationsTable,
         {column: 1},
-        where: 'notification_id = ? AND workspace_id = ? AND recipient_user_id = ?',
+        where:
+            'notification_id = ? AND workspace_id = ? AND recipient_user_id = ?',
         whereArgs: [notificationId, workspaceId, recipientUserId],
       );
       if (!_authorization.isSessionCurrent(
@@ -654,12 +679,7 @@ class Stage081LocalNotificationRepository {
     Stage081NotificationTarget? target,
     Object sessionToken,
   ) async {
-    if (!await _mayReceive(
-      executor,
-      workspaceId,
-      recipientId,
-      sessionToken,
-    )) {
+    if (!await _mayReceive(executor, workspaceId, recipientId, sessionToken)) {
       throw const Stage081NotificationAccessDeniedException(
         Stage081NotificationDenial.recipient,
       );
@@ -717,23 +737,29 @@ class Stage081LocalNotificationRepository {
     String recipientUserId,
     Stage081NotificationTarget? target,
   ) async {
-    final isMention = row['producer_kind'] == 'record.mention' ||
+    final isMention =
+        row['producer_kind'] == 'record.mention' ||
         row['kind'] == 'record.mention';
     if (!isMention) return true;
     if (row['producer_kind'] != 'record.mention' ||
         row['kind'] != 'record.mention' ||
         target == null ||
         target.workspaceId != row['workspace_id'] ||
-        row['deduplication_key'] is! String) return false;
+        row['deduplication_key'] is! String) {
+      return false;
+    }
     final authorization = _authorization;
-    if (authorization is! Stage081ExplicitMentionAuthorizationPort) return false;
-    return (authorization as Stage081ExplicitMentionAuthorizationPort).mayReadExplicitMentionEvent(
-      executor,
-      workspaceId: target.workspaceId,
-      recipientUserId: recipientUserId,
-      sourceEventId: row['deduplication_key']! as String,
-      target: target,
-    );
+    if (authorization is! Stage081ExplicitMentionAuthorizationPort) {
+      return false;
+    }
+    return (authorization as Stage081ExplicitMentionAuthorizationPort)
+        .mayReadExplicitMentionEvent(
+          executor,
+          workspaceId: target.workspaceId,
+          recipientUserId: recipientUserId,
+          sourceEventId: row['deduplication_key']! as String,
+          target: target,
+        );
   }
 
   Future<void> _insertNotification(
@@ -747,24 +773,20 @@ class Stage081LocalNotificationRepository {
     required String message,
     required Stage081NotificationTarget? target,
   }) async {
-    await executor.insert(
-      stage081NotificationsTable,
-      {
-        'notification_id': _idGenerator(),
-        'workspace_id': workspaceId,
-        'recipient_user_id': recipientUserId,
-        'deduplication_key': deduplicationKey,
-        'producer_kind': producerKind,
-        'kind': kind,
-        'title': title,
-        'message': message,
-        'created_at_utc': _clock().toUtc().toIso8601String(),
-        'is_read': 0,
-        'is_dismissed': 0,
-        ..._targetValues(target),
-      },
-      conflictAlgorithm: ConflictAlgorithm.ignore,
-    );
+    await executor.insert(stage081NotificationsTable, {
+      'notification_id': _idGenerator(),
+      'workspace_id': workspaceId,
+      'recipient_user_id': recipientUserId,
+      'deduplication_key': deduplicationKey,
+      'producer_kind': producerKind,
+      'kind': kind,
+      'title': title,
+      'message': message,
+      'created_at_utc': _clock().toUtc().toIso8601String(),
+      'is_read': 0,
+      'is_dismissed': 0,
+      ..._targetValues(target),
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
   }
 
   static Map<String, Object?> _targetValues(
@@ -838,18 +860,23 @@ class Stage081LocalNotificationRepository {
 
   static ({String title, String message}) _presentationFor(String kind) =>
       switch (kind) {
-        'task.created' || 'task.assigned' || 'task.updated' =>
-          (title: 'Task activity', message: 'A task you can access was updated.'),
-        'scheduled.alert' =>
-          (title: 'Scheduled reminder', message: 'A scheduled reminder is due.'),
-        _ => throw ArgumentError.value(kind, 'kind', 'Unsupported notification kind.'),
+        'task.created' || 'task.assigned' || 'task.updated' => (
+          title: 'Task activity',
+          message: 'A task you can access was updated.',
+        ),
+        'scheduled.alert' => (
+          title: 'Scheduled reminder',
+          message: 'A scheduled reminder is due.',
+        ),
+        _ => throw ArgumentError.value(
+          kind,
+          'kind',
+          'Unsupported notification kind.',
+        ),
       };
 
   static void _validateProducerKind(String value) {
-    if (!const {
-      'task.history',
-      'scheduled.job',
-    }.contains(value)) {
+    if (!const {'task.history', 'scheduled.job'}.contains(value)) {
       throw ArgumentError.value(value, 'producerKind');
     }
   }
@@ -872,5 +899,4 @@ class Stage081LocalNotificationRepository {
       throw ArgumentError.value(value, name);
     }
   }
-
 }

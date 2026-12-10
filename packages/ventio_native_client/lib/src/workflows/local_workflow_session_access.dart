@@ -5,22 +5,21 @@ import '../identity/local_identity_repository.dart';
 import '../records/local_record_permissions_repository.dart';
 import 'local_workflow_repository.dart';
 
-typedef WorkflowRecordSnapshotReader = Future<Map<String, dynamic>> Function(
-  DatabaseExecutor transaction,
-  WorkflowInstanceReference instance,
-);
+typedef WorkflowRecordSnapshotReader =
+    Future<Map<String, dynamic>> Function(
+      DatabaseExecutor transaction,
+      WorkflowInstanceReference instance,
+    );
 
 /// Binds workflow operations to the active local account and live row policy.
 /// The snapshot reader must read from the supplied transaction and return only
 /// the target record's fields; it is never exposed to the caller.
 final class LocalWorkflowSessionAccess implements LocalWorkflowAccessPort {
   const LocalWorkflowSessionAccess({
-    required LocalOperationAuthorizationPort identity,
-    required LocalRecordPermissionsRepository recordPermissions,
-    required WorkflowRecordSnapshotReader readRecordSnapshot,
-  }) : _identity = identity,
-       _recordPermissions = recordPermissions,
-       _readRecordSnapshot = readRecordSnapshot;
+    required this._identity,
+    required this._recordPermissions,
+    required this._readRecordSnapshot,
+  });
 
   final LocalOperationAuthorizationPort _identity;
   final LocalRecordPermissionsRepository _recordPermissions;
@@ -101,5 +100,7 @@ final class LocalWorkflowSessionAccess implements LocalWorkflowAccessPort {
     if (!identical(session, _identity.authenticatedLocalSession)) _deny();
   }
 
-  Never _deny() => throw StateError('The current local session cannot access this workflow.');
+  Never _deny() => throw StateError(
+    'The current local session cannot access this workflow.',
+  );
 }

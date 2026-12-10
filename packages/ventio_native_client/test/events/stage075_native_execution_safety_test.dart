@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
@@ -39,9 +38,11 @@ Map<String, dynamic> _docType(String name) => {
       'type': 'integer',
       'required': true,
       'label': 'Amount',
-      'labelKey': 'extension.com_example_s075_safety.${name.toLowerCase()}.amount',
+      'labelKey':
+          'extension.com_example_s075_safety.${name.toLowerCase()}.amount',
       if (name == 'Asset')
-        'writePermission': 'extension.com_example_s075_safety.asset.amount.write',
+        'writePermission':
+            'extension.com_example_s075_safety.asset.amount.write',
     },
     if (name == 'Asset')
       {
@@ -50,7 +51,8 @@ Map<String, dynamic> _docType(String name) => {
         'required': false,
         'label': 'Locked amount',
         'labelKey': 'extension.com_example_s075_safety.asset.locked',
-        'writePermission': 'extension.com_example_s075_safety.asset.locked.write',
+        'writePermission':
+            'extension.com_example_s075_safety.asset.locked.write',
       },
     if (name == 'Asset')
       {
@@ -127,7 +129,10 @@ ConditionActionGraph _messageGraph() => ConditionActionGraph.fromJson({
     {
       'id': 'message',
       'kind': 'action',
-      'action': {'kind': 'showMessage', 'messageKey': 'native.ui.form_save_failed'},
+      'action': {
+        'kind': 'showMessage',
+        'messageKey': 'native.ui.form_save_failed',
+      },
       'next': 'done',
     },
     {'id': 'done', 'kind': 'end'},
@@ -439,9 +444,8 @@ void main() {
         final recovery = await fixture.store.recoverPendingLifecycleEvents(
           maxDeliveries: 4,
         );
-        final repeatedRecovery = await fixture.store.recoverPendingLifecycleEvents(
-          maxDeliveries: 4,
-        );
+        final repeatedRecovery = await fixture.store
+            .recoverPendingLifecycleEvents(maxDeliveries: 4);
         final outbox = await _queryRows(
           fixture.path,
           localLifecycleEventOutboxTableName,
@@ -467,7 +471,10 @@ void main() {
         expect(recovery.completedCount, 2);
         expect(recovery.deadLetteredCount, 0);
         expect(repeatedRecovery.dispatchCalls, 1);
-        expect(repeatedRecovery.stopReason, LocalLifecycleRecoveryStopReason.noWork);
+        expect(
+          repeatedRecovery.stopReason,
+          LocalLifecycleRecoveryStopReason.noWork,
+        );
         expect(outbox, hasLength(2));
         expect(outbox.map((row) => row['state']), everyElement('COMPLETED'));
         expect(chain, ['s075_created_trigger', 's075_updated_trigger']);
@@ -587,7 +594,10 @@ void main() {
         expect(outbox, hasLength(1));
         expect(outbox.single['state'], 'DEAD');
         expect(outbox.single['attempts'], 1);
-        expect(outbox.single['last_error_code'], 'AUTOMATION_EXECUTION_REJECTED');
+        expect(
+          outbox.single['last_error_code'],
+          'AUTOMATION_EXECUTION_REJECTED',
+        );
         expect(receipts, isEmpty);
         expect(after?.revision, asset.revision + 1);
         expect(after?.values['amount'], 2);

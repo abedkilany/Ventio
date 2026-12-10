@@ -82,7 +82,13 @@ Map<String, dynamic> _docType() => {
   },
 };
 
-Future<({Directory directory, LocalExtensionStore store, DocTypeDefinition definition})>
+Future<
+  ({
+    Directory directory,
+    LocalExtensionStore store,
+    DocTypeDefinition definition,
+  })
+>
 _openInstalledPage() async {
   final directory = await Directory.systemTemp.createTemp('s056-runtime-');
   final store = await LocalExtensionStore.open(
@@ -178,15 +184,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Installed orders'), findsOneWidget);
       expect(find.text('Order'), findsWidgets);
-      expect(find.byKey(const ValueKey('s056-action:create-action')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('s056-action:create-action')),
+        findsOneWidget,
+      );
       tester.view.physicalSize = const Size(480, 900);
       await tester.pump();
       expect(find.text('Installed orders'), findsOneWidget);
-      expect(find.byKey(const ValueKey('s056-action:create-action')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('s056-action:create-action')),
+        findsOneWidget,
+      );
       await tester.runAsync(
-        () => tester.tap(
-          find.byKey(const ValueKey('s056-action:create-action')),
-        ),
+        () =>
+            tester.tap(find.byKey(const ValueKey('s056-action:create-action'))),
       );
       await _pumpUntilFound(
         tester,
@@ -251,9 +262,7 @@ void main() {
       await _pumpUntilFound(
         tester,
         find.text('Saved from page'),
-        alsoFind: find.byKey(
-          const ValueKey('s056-form-open:create-form'),
-        ),
+        alsoFind: find.byKey(const ValueKey('s056-form-open:create-form')),
         mustNotFind: find.byType(TextFormField),
         reason: 'The page did not return with the newly saved record.',
       );

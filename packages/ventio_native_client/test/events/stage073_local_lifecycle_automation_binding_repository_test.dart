@@ -6,7 +6,6 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/events/local_lifecycle_automation_binding_repository.dart';
 import 'package:ventio_native_client/src/events/local_lifecycle_before_commit_handler.dart';
-import 'package:ventio_native_client/src/events/local_lifecycle_event_dispatcher.dart';
 import 'package:ventio_native_client/src/events/local_lifecycle_event_outbox_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
 import 'package:ventio_native_client/src/records/local_condition_action_models.dart';
@@ -46,7 +45,9 @@ AutomaticActionDefinition _definition({
 ConditionActionGraph _graph() => ConditionActionGraph.fromJson({
   'version': 1,
   'entry': 'end',
-  'nodes': [{'id': 'end', 'kind': 'end'}],
+  'nodes': [
+    {'id': 'end', 'kind': 'end'},
+  ],
 });
 
 LocalLifecycleEventEnvelope _event({
@@ -159,10 +160,8 @@ void main() {
       });
       await _activate(fixture);
       final resolved = await fixture.transactions.runReadTransaction(
-        (transaction) => fixture.repository.resolveCurrentWithin(
-          transaction,
-          _delivery(),
-        ),
+        (transaction) =>
+            fixture.repository.resolveCurrentWithin(transaction, _delivery()),
       );
       expect(resolved, isNotNull);
       expect(resolved!.definition.triggerId, 'invoice_approval');
@@ -249,10 +248,8 @@ void main() {
         );
       });
       final resolved = await fixture.transactions.runReadTransaction(
-        (transaction) => fixture.repository.resolveCurrentWithin(
-          transaction,
-          _delivery(),
-        ),
+        (transaction) =>
+            fixture.repository.resolveCurrentWithin(transaction, _delivery()),
       );
       expect(resolved, isNull);
     },
@@ -286,10 +283,8 @@ void main() {
         throwsA(isA<StateError>()),
       );
       final resolved = await fixture.transactions.runReadTransaction(
-        (transaction) => fixture.repository.resolveCurrentWithin(
-          transaction,
-          _delivery(),
-        ),
+        (transaction) =>
+            fixture.repository.resolveCurrentWithin(transaction, _delivery()),
       );
       expect(resolved, isNull);
     },
@@ -364,9 +359,11 @@ void main() {
         await fixture.directory.delete(recursive: true);
       });
       await fixture.transactions.runRetryingWrite((transaction) async {
-        for (var index = 0;
-            index <= maxLocalLifecycleAutomationTriggersPerEvent;
-            index++) {
+        for (
+          var index = 0;
+          index <= maxLocalLifecycleAutomationTriggersPerEvent;
+          index++
+        ) {
           final suffix = index.toString().padLeft(2, '0');
           final definition = _definition(
             triggerId: 'trigger_$suffix',

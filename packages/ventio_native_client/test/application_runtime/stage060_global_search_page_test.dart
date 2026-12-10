@@ -8,7 +8,6 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/extension_studio_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
-import 'package:ventio_native_client/src/application_runtime/dynamic_record_details_page.dart';
 import 'package:ventio_native_client/src/application_runtime/local_global_search_page.dart';
 import 'package:ventio_native_client/src/database/local_command_queue.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
@@ -180,8 +179,9 @@ void main() {
       await tester.pumpAndSettle();
 
       await openNavigation(tester);
-      final searchNavigation =
-          find.byKey(const ValueKey('workspace-nav-global-search'));
+      final searchNavigation = find.byKey(
+        const ValueKey('workspace-nav-global-search'),
+      );
       expect(searchNavigation, findsOneWidget);
       await tester.tap(searchNavigation);
       final query = find.byKey(const ValueKey('s060-global-search-query'));
@@ -192,13 +192,9 @@ void main() {
       );
       expect(query, findsOneWidget);
       await tester.enterText(query, 'typed search');
-      await tester.tap(
-        find.byKey(const ValueKey('s060-global-search-submit')),
-      );
+      await tester.tap(find.byKey(const ValueKey('s060-global-search-submit')));
       final result = find.byKey(
-        const ValueKey(
-          's060-search-result:$_moduleId::Item::needle-item',
-        ),
+        const ValueKey('s060-search-result:$_moduleId::Item::needle-item'),
       );
       await pumpUntilFound(
         tester,
@@ -232,13 +228,9 @@ void main() {
 
       final query = find.byKey(const ValueKey('s060-global-search-query'));
       await tester.enterText(query, 'typed search');
-      await tester.tap(
-        find.byKey(const ValueKey('s060-global-search-submit')),
-      );
+      await tester.tap(find.byKey(const ValueKey('s060-global-search-submit')));
       final result = find.byKey(
-        const ValueKey(
-          's060-search-result:$_moduleId::Item::needle-item',
-        ),
+        const ValueKey('s060-search-result:$_moduleId::Item::needle-item'),
       );
       await pumpUntilFound(
         tester,
@@ -310,13 +302,9 @@ void main() {
 
       final query = find.byKey(const ValueKey('s060-global-search-query'));
       await tester.enterText(query, 'typed search');
-      await tester.tap(
-        find.byKey(const ValueKey('s060-global-search-submit')),
-      );
+      await tester.tap(find.byKey(const ValueKey('s060-global-search-submit')));
       final result = find.byKey(
-        const ValueKey(
-          's060-search-result:$_moduleId::Item::needle-item',
-        ),
+        const ValueKey('s060-search-result:$_moduleId::Item::needle-item'),
       );
       await pumpUntilFound(
         tester,

@@ -387,14 +387,18 @@ Future<void> _close(_Fixture fixture, {bool deleteDirectory = true}) async {
   if (deleteDirectory) await fixture.directory.delete(recursive: true);
 }
 
-Future<LocalExtensionStore> _reopen(_Fixture fixture) => LocalExtensionStore.open(
-  factory: databaseFactoryFfiNoIsolate,
-  path: fixture.path,
-  enforceLocalIdentity: true,
-  singleInstance: false,
-);
+Future<LocalExtensionStore> _reopen(_Fixture fixture) =>
+    LocalExtensionStore.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: fixture.path,
+      enforceLocalIdentity: true,
+      singleInstance: false,
+    );
 
-Future<Map<String, Object?>?> _readRecordRow(String path, String recordId) async {
+Future<Map<String, Object?>?> _readRecordRow(
+  String path,
+  String recordId,
+) async {
   final database = await databaseFactoryFfiNoIsolate.openDatabase(
     path,
     options: OpenDatabaseOptions(version: 28, singleInstance: false),
@@ -425,13 +429,16 @@ LocalConditionActionActivationRequest _activation(
   graph: ConditionActionGraph.fromJson(graph),
 );
 
-LocalBusinessRuleRecordBinding _binding(String docType, String recordId, int rev) =>
-    LocalBusinessRuleRecordBinding(
-      moduleId: _module,
-      docTypeName: docType,
-      recordId: recordId,
-      expectedRevision: rev,
-    );
+LocalBusinessRuleRecordBinding _binding(
+  String docType,
+  String recordId,
+  int rev,
+) => LocalBusinessRuleRecordBinding(
+  moduleId: _module,
+  docTypeName: docType,
+  recordId: recordId,
+  expectedRevision: rev,
+);
 
 LocalConditionActionRunRequest _run(
   String graphId,
@@ -526,14 +533,21 @@ void main() {
                   'note': _binding('Note', note.recordId, note.revision),
                 }),
               );
-          expect(result.committed, isTrue,
-            reason: 'Graph execution: ${result.rows.map((row) => row.errorCode).join(", ")}');
+          expect(
+            result.committed,
+            isTrue,
+            reason:
+                'Graph execution: ${result.rows.map((row) => row.errorCode).join(", ")}',
+          );
           expect(result.rows.single.status, 'SUCCEEDED');
           expect(result.rows.single.effects.map((effect) => effect.kind), [
             'createRecord',
             'showMessage',
           ]);
-          expect(result.rows.single.effects.last.messageKey, 'native.ui.form_save_failed');
+          expect(
+            result.rows.single.effects.last.messageKey,
+            'native.ui.form_save_failed',
+          );
           expect(result.rows.single.effects.last.messageOrdinal, 0);
           expect(result.rows.single.effects.first.recordId, isNotEmpty);
           final created = await reopened.getRecord(
@@ -573,8 +587,12 @@ void main() {
         final request = _run('update_asset', 'exec_update_01', {
           'asset': _binding('Asset', record.recordId, record.revision),
         });
-        final first = await service.runLocalConditionActionGraph(request: request);
-        final replay = await service.runLocalConditionActionGraph(request: request);
+        final first = await service.runLocalConditionActionGraph(
+          request: request,
+        );
+        final replay = await service.runLocalConditionActionGraph(
+          request: request,
+        );
         expect(first.committed, isTrue);
         expect(replay.replayed, isTrue);
         expect(replay.receiptId, first.receiptId);
@@ -694,7 +712,10 @@ void main() {
           ),
         );
         expect(report.committed, isFalse);
-        expect(report.rows.first.errorCode, 'DUPLICATE_CONDITION_ACTION_TARGET');
+        expect(
+          report.rows.first.errorCode,
+          'DUPLICATE_CONDITION_ACTION_TARGET',
+        );
         final saved = await fixture.store.getRecord(
           moduleId: _module,
           docTypeName: 'Asset',
@@ -748,15 +769,33 @@ void main() {
             executionId: 'exec_branch_01',
             scope: _scope,
             invocations: [
-              LocalBusinessRuleInvocation(recordsByAlias: {
-                'asset': _binding('Asset', trueRecord.recordId, trueRecord.revision),
-              }),
-              LocalBusinessRuleInvocation(recordsByAlias: {
-                'asset': _binding('Asset', falseRecord.recordId, falseRecord.revision),
-              }),
-              LocalBusinessRuleInvocation(recordsByAlias: {
-                'asset': _binding('Asset', nullRecord.recordId, nullRecord.revision),
-              }),
+              LocalBusinessRuleInvocation(
+                recordsByAlias: {
+                  'asset': _binding(
+                    'Asset',
+                    trueRecord.recordId,
+                    trueRecord.revision,
+                  ),
+                },
+              ),
+              LocalBusinessRuleInvocation(
+                recordsByAlias: {
+                  'asset': _binding(
+                    'Asset',
+                    falseRecord.recordId,
+                    falseRecord.revision,
+                  ),
+                },
+              ),
+              LocalBusinessRuleInvocation(
+                recordsByAlias: {
+                  'asset': _binding(
+                    'Asset',
+                    nullRecord.recordId,
+                    nullRecord.revision,
+                  ),
+                },
+              ),
             ],
           ),
         );
@@ -793,7 +832,9 @@ void main() {
       final fixture = await _openFixture();
       try {
         await expectLater(
-          LocalApplicationService(fixture.store).activateLocalConditionActionGraph(
+          LocalApplicationService(
+            fixture.store,
+          ).activateLocalConditionActionGraph(
             request: _activation('created_ref', _createdReferenceGraph()),
           ),
           throwsA(
@@ -966,16 +1007,17 @@ void main() {
           username: _ownerName,
           password: _password,
         );
-        final deniedEvents = (await LocalAuditTrailService(
-          fixture.store,
-        ).readRecent(limit: 100)).where(
-          (event) =>
-              event.actorUserId == memberId &&
-              event.action == 'authorization.denied' &&
-              event.targetKind == 'record' &&
-              event.outcome == LocalAuditOutcome.denied &&
-              event.reasonCode == 'local_permission_denied',
-        );
+        final deniedEvents =
+            (await LocalAuditTrailService(
+              fixture.store,
+            ).readRecent(limit: 100)).where(
+              (event) =>
+                  event.actorUserId == memberId &&
+                  event.action == 'authorization.denied' &&
+                  event.targetKind == 'record' &&
+                  event.outcome == LocalAuditOutcome.denied &&
+                  event.reasonCode == 'local_permission_denied',
+            );
         final unchanged = await fixture.store.getRecord(
           moduleId: _module,
           docTypeName: 'Asset',
@@ -1029,7 +1071,10 @@ void main() {
 
         expect(report.committed, isFalse);
         expect(report.rows.single.status, 'FAILED');
-        expect(report.rows.single.errorCode, 'INVALID_CONDITION_ACTION_REQUEST');
+        expect(
+          report.rows.single.errorCode,
+          'INVALID_CONDITION_ACTION_REQUEST',
+        );
         expect(report.rows.single.effects, isEmpty);
         final unchanged = await _readRecordRow(fixture.path, asset.recordId);
         expect(unchanged?['revision'], asset.revision);
@@ -1068,7 +1113,10 @@ void main() {
 
         expect(report.committed, isFalse);
         expect(report.rows.single.status, 'FAILED');
-        expect(report.rows.single.errorCode, 'CONDITION_ACTION_PACKAGE_UNAVAILABLE');
+        expect(
+          report.rows.single.errorCode,
+          'CONDITION_ACTION_PACKAGE_UNAVAILABLE',
+        );
         expect(report.rows.single.effects, isEmpty);
         final unchanged = await _readRecordRow(fixture.path, asset.recordId);
         expect(unchanged?['revision'], asset.revision);
@@ -1105,10 +1153,7 @@ void main() {
         try {
           await database.update(
             'local_extension_doctypes',
-            {
-              'schema_version': 2,
-              'metadata_json': jsonEncode(metadata),
-            },
+            {'schema_version': 2, 'metadata_json': jsonEncode(metadata)},
             where: 'module_id = ? AND doctype_name = ?',
             whereArgs: [_module, 'Asset'],
           );

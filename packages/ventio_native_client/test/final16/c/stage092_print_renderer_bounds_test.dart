@@ -65,7 +65,11 @@ void main() {
           'blocks': [
             {'type': 'field', 'field': 'description'},
             if (includeTable)
-              {'type': 'table', 'field': 'lines', 'columns': ['item']},
+              {
+                'type': 'table',
+                'field': 'lines',
+                'columns': ['item'],
+              },
           ],
         },
         moduleId: 'com.example.receipts',
@@ -104,7 +108,10 @@ void main() {
 
     expect(parsedStructure, startsWith('%PDF-'));
     expect(parsedStructure, contains('%%EOF'));
-    expect(RegExp(r'/Type\s*/Page\b').allMatches(parsedStructure), hasLength(1));
+    expect(
+      RegExp(r'/Type\s*/Page\b').allMatches(parsedStructure),
+      hasLength(1),
+    );
   });
 
   // D-FINAL16-010 / S092 NOT_RUN: parse PDF content streams and check that
@@ -124,14 +131,17 @@ void main() {
       useSystemFonts: false,
     );
     final parsedStructure = latin1.decode(bytes, allowInvalid: true);
-    final pageCount = RegExp(r'/Type\s*/Page\b')
-        .allMatches(parsedStructure)
-        .length;
+    final pageCount = RegExp(
+      r'/Type\s*/Page\b',
+    ).allMatches(parsedStructure).length;
     final parsedText = _extractPdfContentText(bytes);
 
     expect(pageCount, greaterThan(1));
     expect(pageCount, lessThanOrEqualTo(100));
-    expect(RegExp(r'\bItem\b').allMatches(parsedText), hasLength(greaterThan(1)));
+    expect(
+      RegExp(r'\bItem\b').allMatches(parsedText),
+      hasLength(greaterThan(1)),
+    );
     expect(parsedText, contains('item-499'));
   });
 

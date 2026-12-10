@@ -2050,13 +2050,16 @@ class LocalIdentityRepository
   }
 
   /// Verify owner authority in the caller's existing metadata transaction.
-  Future<void> requireLocalOwnerAuthorityWithin(DatabaseExecutor executor) async {
+  Future<void> requireLocalOwnerAuthorityWithin(
+    DatabaseExecutor executor,
+  ) async {
     _transactions.ensureOpen();
     final session = authenticatedLocalSession;
     await _requireCurrentOwner(executor);
     if (session == null || !identical(session, authenticatedLocalSession)) {
       throw const ExtensionStoreException(
-        'LOCAL_AUTH_REQUIRED', 'The current local identity changed.',
+        'LOCAL_AUTH_REQUIRED',
+        'The current local identity changed.',
       );
     }
   }
@@ -2100,8 +2103,10 @@ class LocalIdentityRepository
     _transactions.ensureOpen();
     final session = authenticatedLocalSession;
     final prefix = 'extension.${moduleId.replaceAll('.', '_')}.';
-    if (!_enforceIdentity || session == null ||
-        !permission.startsWith(prefix) || permission.length <= prefix.length) {
+    if (!_enforceIdentity ||
+        session == null ||
+        !permission.startsWith(prefix) ||
+        permission.length <= prefix.length) {
       throw const ExtensionStoreException(
         'LOCAL_PERMISSION_DENIED',
         'The declared extension permission is unavailable locally.',
@@ -2120,6 +2125,7 @@ class LocalIdentityRepository
         );
       }
     }
+
     if (executor == null) {
       await _transactions.withDatabaseExecutor(check);
     } else {
@@ -2136,7 +2142,8 @@ class LocalIdentityRepository
     required String userId,
     required String permission,
   }) async {
-    if (!_enforceIdentity || !localOperationPermissionKeys.contains(permission)) {
+    if (!_enforceIdentity ||
+        !localOperationPermissionKeys.contains(permission)) {
       return false;
     }
     final workspace = await executor.query(
@@ -2157,7 +2164,8 @@ class LocalIdentityRepository
       return false;
     }
     if (workspace.single['owner_user_id'] == userId) return true;
-    final rows = await executor.rawQuery('''
+    final rows = await executor.rawQuery(
+      '''
       SELECT p.effect FROM $localRoleAssignmentsTableName a
       JOIN $localRolePermissionsTableName p
         ON p.workspace_id = a.workspace_id AND p.role_id = a.role_id
@@ -2167,7 +2175,9 @@ class LocalIdentityRepository
         AND r.role_kind IN ('MEMBER', 'CUSTOM')
         AND p.permission_key = ?
       ORDER BY a.role_id ASC LIMIT 65
-    ''', [workspaceId, userId, permission]);
+    ''',
+      [workspaceId, userId, permission],
+    );
     if (rows.length > 64) return false;
     if (rows.any((row) => !{'ALLOW', 'DENY'}.contains(row['effect']))) {
       return false;

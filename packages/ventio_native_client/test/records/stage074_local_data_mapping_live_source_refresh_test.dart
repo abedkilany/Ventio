@@ -2,7 +2,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
@@ -91,9 +90,7 @@ class _Adapter implements LocalDataMappingTransactionPort {
   int updateCalls = 0;
   bool allowSecondTarget = false;
   final Map<String, int> _revisionsByTarget = {'invoice-01': 3};
-  final Map<String, String> _referencesByTarget = {
-    'invoice-01': 'customer-01',
-  };
+  final Map<String, String> _referencesByTarget = {'invoice-01': 'customer-01'};
   final Set<Transaction> transactions = {};
 
   @override
@@ -333,15 +330,16 @@ Future<_Fixture> _openFixture({
   final transactions = LocalStoreTransactionCoordinator(database, path);
   final adapter = _Adapter();
   final resolver = _Resolver(
-    targets ?? [
-      LocalDataMappingLiveSourceTarget(
-        mapping: _mapping(),
-        targetRecordId: 'invoice-01',
-        expectedTargetRevision: 3,
-        scope: _scope,
-        sourceSchemaVersion: 4,
-      ),
-    ],
+    targets ??
+        [
+          LocalDataMappingLiveSourceTarget(
+            mapping: _mapping(),
+            targetRecordId: 'invoice-01',
+            expectedTargetRevision: 3,
+            scope: _scope,
+            sourceSchemaVersion: 4,
+          ),
+        ],
   );
   final authorization = _Authorization();
   final bindingRevision = _BindingRevision();
@@ -380,26 +378,30 @@ void main() {
       });
 
       final result = await fixture.transactions.runRetryingWrite(
-        (transaction) => fixture.refresh.refreshWithin(
-          transaction,
-          _sourceChange(),
-        ),
+        (transaction) =>
+            fixture.refresh.refreshWithin(transaction, _sourceChange()),
       );
 
       expect(result.executions, hasLength(1));
       expect(result.executions.single.targetRevision, 4);
-      expect(fixture.adapter.targetValues, {'customerName': 'Updated customer'});
+      expect(fixture.adapter.targetValues, {
+        'customerName': 'Updated customer',
+      });
       expect(fixture.adapter.updateCalls, 1);
       expect(fixture.bindingRevision.results, hasLength(1));
       expect(
         fixture.bindingRevision.transactions.single,
         same(fixture.resolver.lastTransaction),
       );
-      expect(fixture.resolver.lastTransaction, same(fixture.authorization.lastTransaction));
+      expect(
+        fixture.resolver.lastTransaction,
+        same(fixture.authorization.lastTransaction),
+      );
       expect(fixture.adapter.transactions, isNotEmpty);
       expect(
         fixture.adapter.transactions.every(
-          (transaction) => identical(transaction, fixture.resolver.lastTransaction),
+          (transaction) =>
+              identical(transaction, fixture.resolver.lastTransaction),
         ),
         isTrue,
       );
@@ -435,16 +437,15 @@ void main() {
       // exact projection and revision contract as the first.
       fixture.adapter.allowSecondTarget = true;
       final result = await fixture.transactions.runRetryingWrite(
-        (transaction) => fixture.refresh.refreshWithin(
-          transaction,
-          _sourceChange(),
-        ),
+        (transaction) =>
+            fixture.refresh.refreshWithin(transaction, _sourceChange()),
       );
       expect(result.executions, hasLength(2));
       expect(fixture.bindingRevision.results, hasLength(2));
       expect(
         fixture.bindingRevision.transactions.every(
-          (transaction) => identical(transaction, fixture.resolver.lastTransaction),
+          (transaction) =>
+              identical(transaction, fixture.resolver.lastTransaction),
         ),
         isTrue,
       );
@@ -501,10 +502,8 @@ void main() {
       });
       await expectLater(
         wrongScope.transactions.runRetryingWrite(
-          (transaction) => wrongScope.refresh.refreshWithin(
-            transaction,
-            _sourceChange(),
-          ),
+          (transaction) =>
+              wrongScope.refresh.refreshWithin(transaction, _sourceChange()),
         ),
         throwsA(
           isA<LocalDataMappingLiveSourceRefreshException>().having(
@@ -533,10 +532,8 @@ void main() {
       });
       await expectLater(
         wrongSchema.transactions.runRetryingWrite(
-          (transaction) => wrongSchema.refresh.refreshWithin(
-            transaction,
-            _sourceChange(),
-          ),
+          (transaction) =>
+              wrongSchema.refresh.refreshWithin(transaction, _sourceChange()),
         ),
         throwsA(isA<LocalDataMappingLiveSourceRefreshException>()),
       );
@@ -575,10 +572,8 @@ void main() {
       });
       await expectLater(
         staleTarget.transactions.runRetryingWrite(
-          (transaction) => staleTarget.refresh.refreshWithin(
-            transaction,
-            _sourceChange(),
-          ),
+          (transaction) =>
+              staleTarget.refresh.refreshWithin(transaction, _sourceChange()),
         ),
         throwsA(isA<LocalDataMappingException>()),
       );
@@ -601,10 +596,8 @@ void main() {
       });
       await expectLater(
         missingTarget.transactions.runRetryingWrite(
-          (transaction) => missingTarget.refresh.refreshWithin(
-            transaction,
-            _sourceChange(),
-          ),
+          (transaction) =>
+              missingTarget.refresh.refreshWithin(transaction, _sourceChange()),
         ),
         throwsA(isA<LocalDataMappingException>()),
       );
@@ -618,10 +611,8 @@ void main() {
       denied.authorization.allow = false;
       await expectLater(
         denied.transactions.runRetryingWrite(
-          (transaction) => denied.refresh.refreshWithin(
-            transaction,
-            _sourceChange(),
-          ),
+          (transaction) =>
+              denied.refresh.refreshWithin(transaction, _sourceChange()),
         ),
         throwsA(isA<LocalDataMappingLiveSourceRefreshException>()),
       );
@@ -668,10 +659,8 @@ void main() {
       });
       await expectLater(
         snapshot.transactions.runRetryingWrite(
-          (transaction) => snapshot.refresh.refreshWithin(
-            transaction,
-            _sourceChange(),
-          ),
+          (transaction) =>
+              snapshot.refresh.refreshWithin(transaction, _sourceChange()),
         ),
         throwsA(
           isA<LocalDataMappingLiveSourceRefreshException>().having(
@@ -733,10 +722,8 @@ void main() {
       });
       await expectLater(
         duplicate.transactions.runRetryingWrite(
-          (transaction) => duplicate.refresh.refreshWithin(
-            transaction,
-            _sourceChange(),
-          ),
+          (transaction) =>
+              duplicate.refresh.refreshWithin(transaction, _sourceChange()),
         ),
         throwsA(isA<LocalDataMappingLiveSourceRefreshException>()),
       );

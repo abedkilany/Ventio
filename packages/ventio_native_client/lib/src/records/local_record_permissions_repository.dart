@@ -220,7 +220,13 @@ class LocalRecordPermissionsRepository {
       try {
         final policy = _decodePolicy(row['policy_json'], definition);
         final decision = unknownFields.isEmpty
-            ? (_evaluate(policy.predicate, values, session.userId, roleIds, definition)
+            ? (_evaluate(
+                    policy.predicate,
+                    values,
+                    session.userId,
+                    roleIds,
+                    definition,
+                  )
                   ? _RowPolicyTruth.trueValue
                   : _RowPolicyTruth.falseValue)
             : _evaluateWithUnknownFields(
@@ -259,8 +265,11 @@ class LocalRecordPermissionsRepository {
     required String operation,
     required Map<String, dynamic> values,
   }) async {
-    if (!operations.contains(operation) || userId.trim().isEmpty ||
-        userId.length > 256) return false;
+    if (!operations.contains(operation) ||
+        userId.trim().isEmpty ||
+        userId.length > 256) {
+      return false;
+    }
     final workspace = await executor.query(
       localWorkspaceTableName,
       columns: const ['owner_user_id'],
@@ -279,14 +288,17 @@ class LocalRecordPermissionsRepository {
       return false;
     }
     if (workspace.single['owner_user_id'] == userId) return true;
-    final assignmentRows = await executor.rawQuery('''
+    final assignmentRows = await executor.rawQuery(
+      '''
       SELECT a.role_id FROM $localRoleAssignmentsTableName a
       JOIN $localRolesTableName r
         ON r.workspace_id = a.workspace_id AND r.role_id = a.role_id
       WHERE a.workspace_id = ? AND a.user_id = ?
         AND r.role_kind IN ('MEMBER', 'CUSTOM')
       ORDER BY a.role_id ASC LIMIT 65
-    ''', [workspaceId, userId]);
+    ''',
+      [workspaceId, userId],
+    );
     if (assignmentRows.isEmpty || assignmentRows.length > 64) return false;
     final roleIds = assignmentRows
         .map((row) => row['role_id'])
@@ -308,16 +320,15 @@ class LocalRecordPermissionsRepository {
     if (policies.length > 256) return false;
     var allowed = false;
     for (final row in policies) {
-      if (row['role_id'] is! String || !roleIds.contains(row['role_id'])) continue;
+      if (row['role_id'] is! String || !roleIds.contains(row['role_id'])) {
+        continue;
+      }
       try {
         final policy = _decodePolicy(row['policy_json'], definition);
-        final decision = _evaluate(
-          policy.predicate,
-          values,
-          userId,
-          roleIds,
-          definition,
-        ) ? _RowPolicyTruth.trueValue : _RowPolicyTruth.falseValue;
+        final decision =
+            _evaluate(policy.predicate, values, userId, roleIds, definition)
+            ? _RowPolicyTruth.trueValue
+            : _RowPolicyTruth.falseValue;
         if (policy.effect == 'DENY') {
           if (decision != _RowPolicyTruth.falseValue) throw _denied();
         } else if (policy.effect == 'ALLOW') {

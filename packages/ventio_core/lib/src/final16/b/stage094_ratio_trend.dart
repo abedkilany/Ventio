@@ -18,7 +18,10 @@ class Stage094RatioDefinition {
         numerator == denominator ||
         outputScale < 0 ||
         outputScale > 9) {
-      throw const ContractError('INVALID_ANALYTICS', 'Ratio definition is invalid.');
+      throw const ContractError(
+        'INVALID_ANALYTICS',
+        'Ratio definition is invalid.',
+      );
     }
   }
 
@@ -40,9 +43,14 @@ class Stage094TrendDefinition {
         valueScale > 9 ||
         this.periods.length < 2 ||
         this.periods.length > stage094MaxTrendPoints ||
-        this.periods.any((period) => period.trim().isEmpty || period.length > 64) ||
+        this.periods.any(
+          (period) => period.trim().isEmpty || period.length > 64,
+        ) ||
         this.periods.toSet().length != this.periods.length) {
-      throw const ContractError('INVALID_ANALYTICS', 'Trend definition is invalid.');
+      throw const ContractError(
+        'INVALID_ANALYTICS',
+        'Trend definition is invalid.',
+      );
     }
   }
 
@@ -63,9 +71,11 @@ class Stage094TrendPoint {
   final String period;
   final AggregateDecimal value;
   final AggregateDecimal change;
+
   /// Percent change is rounded half away from zero to six decimal places.
   /// Null when the prior period is zero, matching period-comparison output.
   final AggregateDecimal? percentChange;
+
   /// Null for unitless values; otherwise retains the common source currency.
   final String? currencyCode;
 }
@@ -83,7 +93,10 @@ class Stage094RatioTrendCalculator {
     final denominator = _readSingle(result, definition.denominator);
     _requireSameCurrency(numerator, denominator);
     if (denominator.value.numerator == BigInt.zero) {
-      throw const ContractError('INVALID_ANALYTICS', 'Ratio denominator is zero.');
+      throw const ContractError(
+        'INVALID_ANALYTICS',
+        'Ratio denominator is zero.',
+      );
     }
     try {
       final quotient = numerator.value.divide(denominator.value);
@@ -93,12 +106,12 @@ class Stage094RatioTrendCalculator {
       if (scaled.denominator != BigInt.one) {
         throw const FormatException('Ratio exceeds exact output scale.');
       }
-      return AggregateDecimal(
-        scaled.numerator,
-        definition.outputScale,
-      );
+      return AggregateDecimal(scaled.numerator, definition.outputScale);
     } on FormatException {
-      throw const ContractError('INVALID_ANALYTICS', 'Ratio cannot be represented at the declared precision.');
+      throw const ContractError(
+        'INVALID_ANALYTICS',
+        'Ratio cannot be represented at the declared precision.',
+      );
     }
   }
 
@@ -108,7 +121,10 @@ class Stage094RatioTrendCalculator {
   }) {
     final snapshots = results.toList(growable: false);
     if (snapshots.length != definition.periods.length) {
-      throw const ContractError('INVALID_ANALYTICS', 'Trend period and result counts do not match.');
+      throw const ContractError(
+        'INVALID_ANALYTICS',
+        'Trend period and result counts do not match.',
+      );
     }
     final values = <_Stage094Numeric>[];
     for (final result in snapshots) {
@@ -133,23 +149,34 @@ class Stage094RatioTrendCalculator {
           ? null
           : _percentChange(change, values[i - 1].value);
       try {
-        output.add(Stage094TrendPoint(
-          period: definition.periods[i],
-          value: AggregateDecimal(
-            values[i].value.quantize(definition.valueScale, halfAwayFromZero: false),
-            definition.valueScale,
+        output.add(
+          Stage094TrendPoint(
+            period: definition.periods[i],
+            value: AggregateDecimal(
+              values[i].value.quantize(
+                definition.valueScale,
+                halfAwayFromZero: false,
+              ),
+              definition.valueScale,
+            ),
+            change: AggregateDecimal(
+              change.quantize(definition.valueScale, halfAwayFromZero: false),
+              definition.valueScale,
+            ),
+            percentChange: percent == null
+                ? null
+                : AggregateDecimal(
+                    percent.quantize(6, halfAwayFromZero: true),
+                    6,
+                  ),
+            currencyCode: first.currencyCode,
           ),
-          change: AggregateDecimal(
-            change.quantize(definition.valueScale, halfAwayFromZero: false),
-            definition.valueScale,
-          ),
-          percentChange: percent == null
-              ? null
-              : AggregateDecimal(percent.quantize(6, halfAwayFromZero: true), 6),
-          currencyCode: first.currencyCode,
-        ));
+        );
       } on FormatException {
-        throw const ContractError('INVALID_ANALYTICS', 'Trend value exceeds the declared precision.');
+        throw const ContractError(
+          'INVALID_ANALYTICS',
+          'Trend value exceeds the declared precision.',
+        );
       }
     }
     return List.unmodifiable(output);
@@ -173,11 +200,17 @@ class _Stage094Numeric {
 
 _Stage094Numeric _readSingle(AggregateQueryResult result, String measure) {
   if (result.groups.length != 1 || !result.groups.single.containsKey(measure)) {
-    throw const ContractError('INVALID_ANALYTICS', 'Calculation requires one declared aggregate value.');
+    throw const ContractError(
+      'INVALID_ANALYTICS',
+      'Calculation requires one declared aggregate value.',
+    );
   }
   final raw = result.groups.single[measure];
   if (raw == null) {
-    throw const ContractError('INVALID_ANALYTICS', 'Calculation input is missing.');
+    throw const ContractError(
+      'INVALID_ANALYTICS',
+      'Calculation input is missing.',
+    );
   }
   if (raw is MoneyAmount) {
     return _Stage094Numeric(
@@ -191,17 +224,23 @@ _Stage094Numeric _readSingle(AggregateQueryResult result, String measure) {
   }
   if (raw is AggregateDecimal) {
     return _Stage094Numeric(
-      ExactRational.fromInteger(raw.coefficient).divide(
-        ExactRational.fromInteger(BigInt.from(10).pow(raw.scale)),
-      ),
+      ExactRational.fromInteger(
+        raw.coefficient,
+      ).divide(ExactRational.fromInteger(BigInt.from(10).pow(raw.scale))),
       null,
       raw.coefficient,
       raw.scale,
     );
   }
-  if (raw is BigInt) return _Stage094Numeric(ExactRational.fromInteger(raw), null, raw, 0);
+  if (raw is BigInt)
+    return _Stage094Numeric(ExactRational.fromInteger(raw), null, raw, 0);
   if (raw is int) {
-    return _Stage094Numeric(ExactRational.fromInteger(BigInt.from(raw)), null, BigInt.from(raw), 0);
+    return _Stage094Numeric(
+      ExactRational.fromInteger(BigInt.from(raw)),
+      null,
+      BigInt.from(raw),
+      0,
+    );
   }
   if (raw is num) {
     try {
@@ -212,10 +251,16 @@ _Stage094Numeric _readSingle(AggregateQueryResult result, String measure) {
         9,
       );
     } on FormatException {
-      throw const ContractError('INVALID_ANALYTICS', 'Calculation input is not an exact supported decimal.');
+      throw const ContractError(
+        'INVALID_ANALYTICS',
+        'Calculation input is not an exact supported decimal.',
+      );
     }
   }
-  throw const ContractError('INVALID_ANALYTICS', 'Calculation input is not numeric.');
+  throw const ContractError(
+    'INVALID_ANALYTICS',
+    'Calculation input is not numeric.',
+  );
 }
 
 bool _fitsScale(_Stage094Numeric value, int scale) {
@@ -228,10 +273,15 @@ bool _fitsScale(_Stage094Numeric value, int scale) {
 
 void _requireSameCurrency(_Stage094Numeric left, _Stage094Numeric right) {
   if (left.currencyCode != right.currencyCode) {
-    throw const ContractError('INVALID_ANALYTICS', 'Calculation currency contexts do not match.');
+    throw const ContractError(
+      'INVALID_ANALYTICS',
+      'Calculation currency contexts do not match.',
+    );
   }
 }
 
 ExactRational _percentChange(ExactRational change, ExactRational baseline) {
-  return change.divide(baseline).multiply(ExactRational.fromInteger(BigInt.from(100)));
+  return change
+      .divide(baseline)
+      .multiply(ExactRational.fromInteger(BigInt.from(100)));
 }

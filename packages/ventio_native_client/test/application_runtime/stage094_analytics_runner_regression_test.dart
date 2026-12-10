@@ -110,26 +110,29 @@ void main() {
     expect(result.comparison!['percentChange'], isNull);
   });
 
-  test('trusted trend preserves explicit period order from aggregate groups', () {
-    final result = execute(
-      definition: Stage094AnalyticsDefinition(
-        kind: Stage094AnalyticsKind.trend,
-        columnField: 'period',
-        measureId: 'sales',
-        periods: const ['p1', 'p2'],
-      ),
-      groups: const [
-        {'period_key': 'p2', 'sales': 15},
-        {'period_key': 'p1', 'sales': 10},
-      ],
-      groupKeyIds: const {'period': 'period_key'},
-      dimensions: const {'period'},
-    );
+  test(
+    'trusted trend preserves explicit period order from aggregate groups',
+    () {
+      final result = execute(
+        definition: Stage094AnalyticsDefinition(
+          kind: Stage094AnalyticsKind.trend,
+          columnField: 'period',
+          measureId: 'sales',
+          periods: const ['p1', 'p2'],
+        ),
+        groups: const [
+          {'period_key': 'p2', 'sales': 15},
+          {'period_key': 'p1', 'sales': 10},
+        ],
+        groupKeyIds: const {'period': 'period_key'},
+        dimensions: const {'period'},
+      );
 
-    expect(result.trend.map((point) => point.period), ['p1', 'p2']);
-    expect(result.trend[0].value.coefficient, BigInt.from(1000));
-    expect(result.trend[1].change.coefficient, BigInt.from(500));
-  });
+      expect(result.trend.map((point) => point.period), ['p1', 'p2']);
+      expect(result.trend[0].value.coefficient, BigInt.from(1000));
+      expect(result.trend[1].change.coefficient, BigInt.from(500));
+    },
+  );
 
   test('date period selection matches canonical installed date groups', () {
     final result = execute(
@@ -182,25 +185,28 @@ void main() {
     ]);
   });
 
-  test('runner rejects a group mapping that disagrees with the executed plan', () {
-    expect(
-      () => execute(
-        definition: Stage094AnalyticsDefinition(
-          kind: Stage094AnalyticsKind.periodComparison,
-          columnField: 'period',
-          measureId: 'sales',
-          periods: const ['p1', 'p2'],
+  test(
+    'runner rejects a group mapping that disagrees with the executed plan',
+    () {
+      expect(
+        () => execute(
+          definition: Stage094AnalyticsDefinition(
+            kind: Stage094AnalyticsKind.periodComparison,
+            columnField: 'period',
+            measureId: 'sales',
+            periods: const ['p1', 'p2'],
+          ),
+          groups: const [
+            {'other_key': 'p1', 'sales': 1},
+            {'other_key': 'p2', 'sales': 2},
+          ],
+          groupKeyIds: const {'period': 'period_key'},
+          dimensions: const {'period'},
         ),
-        groups: const [
-          {'other_key': 'p1', 'sales': 1},
-          {'other_key': 'p2', 'sales': 2},
-        ],
-        groupKeyIds: const {'period': 'period_key'},
-        dimensions: const {'period'},
-      ),
-      throwsA(isA<FormatException>()),
-    );
-  });
+        throwsA(isA<FormatException>()),
+      );
+    },
+  );
 
   test('trusted ratio returns one exact value for each authorized group', () {
     final result = execute(
@@ -234,51 +240,58 @@ void main() {
           numeratorAggregateId: 'sales',
           denominatorAggregateId: 'orders',
         ),
-        groups: const [{'sales': 25, 'orders': 0}],
+        groups: const [
+          {'sales': 25, 'orders': 0},
+        ],
         groupKeyIds: const {},
         dimensions: const {},
       ),
       throwsA(isA<ContractError>()),
     );
     final zeroBaselineTrend = execute(
-        definition: Stage094AnalyticsDefinition(
-          kind: Stage094AnalyticsKind.trend,
-          columnField: 'period',
-          measureId: 'sales',
-          periods: const ['p1', 'p2'],
-        ),
-        groups: const [
-          {'period_key': 'p1', 'sales': 0},
-          {'period_key': 'p2', 'sales': 10},
-        ],
-        groupKeyIds: const {'period': 'period_key'},
-        dimensions: const {'period'},
-      );
+      definition: Stage094AnalyticsDefinition(
+        kind: Stage094AnalyticsKind.trend,
+        columnField: 'period',
+        measureId: 'sales',
+        periods: const ['p1', 'p2'],
+      ),
+      groups: const [
+        {'period_key': 'p1', 'sales': 0},
+        {'period_key': 'p2', 'sales': 10},
+      ],
+      groupKeyIds: const {'period': 'period_key'},
+      dimensions: const {'period'},
+    );
     expect(zeroBaselineTrend.trend, hasLength(2));
     expect(zeroBaselineTrend.trend.last.percentChange, isNull);
   });
 
-  test('comparison and trend fail closed when an explicit period is missing', () {
-    for (final kind in [
-      Stage094AnalyticsKind.periodComparison,
-      Stage094AnalyticsKind.trend,
-    ]) {
-      expect(
-        () => execute(
-          definition: Stage094AnalyticsDefinition(
-            kind: kind,
-            columnField: 'period',
-            measureId: 'sales',
-            periods: const ['p1', 'p2'],
+  test(
+    'comparison and trend fail closed when an explicit period is missing',
+    () {
+      for (final kind in [
+        Stage094AnalyticsKind.periodComparison,
+        Stage094AnalyticsKind.trend,
+      ]) {
+        expect(
+          () => execute(
+            definition: Stage094AnalyticsDefinition(
+              kind: kind,
+              columnField: 'period',
+              measureId: 'sales',
+              periods: const ['p1', 'p2'],
+            ),
+            groups: const [
+              {'period_key': 'p1', 'sales': 10},
+            ],
+            groupKeyIds: const {'period': 'period_key'},
+            dimensions: const {'period'},
           ),
-          groups: const [{'period_key': 'p1', 'sales': 10}],
-          groupKeyIds: const {'period': 'period_key'},
-          dimensions: const {'period'},
-        ),
-        throwsA(isA<FormatException>()),
-      );
-    }
-  });
+          throwsA(isA<FormatException>()),
+        );
+      }
+    },
+  );
 
   test('ratio, trend, and pivot reject incompatible currency contexts', () {
     final usd = MoneyAmount(
@@ -299,7 +312,9 @@ void main() {
           numeratorAggregateId: 'sales',
           denominatorAggregateId: 'orders',
         ),
-        groups: [{'sales': usd, 'orders': eur}],
+        groups: [
+          {'sales': usd, 'orders': eur},
+        ],
         groupKeyIds: const {},
         dimensions: const {},
       ),
@@ -392,7 +407,9 @@ void main() {
           measureId: 'sales',
           periods: const ['p1', 'p2'],
         ),
-        groups: const [{'sales': 10}],
+        groups: const [
+          {'sales': 10},
+        ],
         groupKeyIds: const {'period': 'period_key'},
         dimensions: const {'period'},
       ),

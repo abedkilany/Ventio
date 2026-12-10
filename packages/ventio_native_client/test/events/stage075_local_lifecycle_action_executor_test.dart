@@ -155,217 +155,237 @@ class _Transaction implements Transaction {
 }
 
 void main() {
-  test('S075-NATIVE01 validates event binding and delegates in the caller transaction', () async {
-    final runner = _Runner();
-    final executor = LocalLifecycleActionExecutor(runner: runner);
-    final tx = _Transaction();
-    final delivery = _delivery();
-    final automation = _automation();
-    final authorization = _authorization();
-    final key = const AutomaticActionValidator()
-        .validate(_definition(), approvedGraph: _graphIdentity)
-        .keyFor(
-          event: delivery.event,
-          phase: LocalLifecycleEventPhase.afterCommit,
-        )!;
+  test(
+    'S075-NATIVE01 validates event binding and delegates in the caller transaction',
+    () async {
+      final runner = _Runner();
+      final executor = LocalLifecycleActionExecutor(runner: runner);
+      final tx = _Transaction();
+      final delivery = _delivery();
+      final automation = _automation();
+      final authorization = _authorization();
+      final key = const AutomaticActionValidator()
+          .validate(_definition(), approvedGraph: _graphIdentity)
+          .keyFor(
+            event: delivery.event,
+            phase: LocalLifecycleEventPhase.afterCommit,
+          )!;
 
-    await executor.executeWithin(
-      tx,
-      delivery: delivery,
-      automation: automation,
-      authorization: authorization,
-      idempotencyKey: key,
-    );
-
-    expect(runner.calls, 1);
-    expect(identical(runner.transaction, tx), isTrue);
-    expect(runner.delivery, same(delivery));
-    expect(runner.automation, same(automation));
-    expect(runner.authorization, same(authorization));
-    expect(runner.idempotencyKey, key);
-  });
-
-  test('S075-NATIVE02 maps the full idempotency key to a stable bounded receipt identity', () {
-    final delivery = _delivery();
-    final key = const AutomaticActionValidator()
-        .validate(_definition(), approvedGraph: _graphIdentity)
-        .keyFor(
-          event: delivery.event,
-          phase: LocalLifecycleEventPhase.afterCommit,
-        )!;
-    final first = LocalLifecycleActionReceiptIdentity.fromKey(key);
-    final replay = LocalLifecycleActionReceiptIdentity.fromKey(key);
-    final changedEvent = _delivery(logicalEventId: 's075-native-event-02');
-    final changedKey = const AutomaticActionValidator()
-        .validate(_definition(), approvedGraph: _graphIdentity)
-        .keyFor(
-          event: changedEvent.event,
-          phase: LocalLifecycleEventPhase.afterCommit,
-        )!;
-    final changed = LocalLifecycleActionReceiptIdentity.fromKey(changedKey);
-
-    expect(first.executionId, replay.executionId);
-    expect(first.receiptId, replay.receiptId);
-    expect(first.executionId.length, lessThanOrEqualTo(64));
-    expect(first.receiptId.length, lessThanOrEqualTo(65));
-    expect(changed.receiptId, isNot(first.receiptId));
-  });
-
-  test('S075-NATIVE03 disabled bindings fail closed before runner effects', () async {
-    final runner = _Runner();
-    final delivery = _delivery();
-    final disabled = _definition(enabled: false);
-    final enabledKey = const AutomaticActionValidator()
-        .validate(_definition(), approvedGraph: _graphIdentity)
-        .keyFor(
-          event: delivery.event,
-          phase: LocalLifecycleEventPhase.afterCommit,
-        )!;
-    final key = const AutomaticActionValidator()
-        .validate(disabled, approvedGraph: _graphIdentity)
-        .keyFor(
-          event: delivery.event,
-          phase: LocalLifecycleEventPhase.afterCommit,
-        );
-
-    expect(key, isNull);
-    await expectLater(
-      LocalLifecycleActionExecutor(runner: runner).executeWithin(
-        _Transaction(),
+      await executor.executeWithin(
+        tx,
         delivery: delivery,
-        automation: _automation(definition: disabled),
-        authorization: _authorization(),
-        idempotencyKey: enabledKey,
-      ),
-      throwsA(isA<LocalLifecycleDispatchFailure>()),
-    );
-    expect(runner.calls, 0);
-  });
-
-  test('S075-NATIVE04 event actor, workspace, and tenant scope mismatches never delegate', () async {
-    final runner = _Runner();
-    final delivery = _delivery();
-    final key = const AutomaticActionValidator()
-        .validate(_definition(), approvedGraph: _graphIdentity)
-        .keyFor(
-          event: delivery.event,
-          phase: LocalLifecycleEventPhase.afterCommit,
-        )!;
-    final executor = LocalLifecycleActionExecutor(runner: runner);
-
-    await expectLater(
-      executor.executeWithin(
-        _Transaction(),
-        delivery: delivery,
-        automation: _automation(),
-        authorization: _authorization(actor: 'different_actor'),
+        automation: automation,
+        authorization: authorization,
         idempotencyKey: key,
-      ),
-      throwsA(isA<LocalLifecycleDispatchFailure>()),
-    );
-    await expectLater(
-      executor.executeWithin(
-        _Transaction(),
-        delivery: delivery,
-        automation: _automation(),
-        authorization: _authorization(workspace: 'different_workspace'),
-        idempotencyKey: key,
-      ),
-      throwsA(isA<LocalLifecycleDispatchFailure>()),
-    );
-    await expectLater(
-      executor.executeWithin(
-        _Transaction(),
-        delivery: delivery,
-        automation: _automation(),
-        authorization: _authorization(
-          scope: const RecordScope(
-            organizationId: 'other-org',
-            companyId: 'other-company',
-            branchId: 'other-branch',
-          ),
+      );
+
+      expect(runner.calls, 1);
+      expect(identical(runner.transaction, tx), isTrue);
+      expect(runner.delivery, same(delivery));
+      expect(runner.automation, same(automation));
+      expect(runner.authorization, same(authorization));
+      expect(runner.idempotencyKey, key);
+    },
+  );
+
+  test(
+    'S075-NATIVE02 maps the full idempotency key to a stable bounded receipt identity',
+    () {
+      final delivery = _delivery();
+      final key = const AutomaticActionValidator()
+          .validate(_definition(), approvedGraph: _graphIdentity)
+          .keyFor(
+            event: delivery.event,
+            phase: LocalLifecycleEventPhase.afterCommit,
+          )!;
+      final first = LocalLifecycleActionReceiptIdentity.fromKey(key);
+      final replay = LocalLifecycleActionReceiptIdentity.fromKey(key);
+      final changedEvent = _delivery(logicalEventId: 's075-native-event-02');
+      final changedKey = const AutomaticActionValidator()
+          .validate(_definition(), approvedGraph: _graphIdentity)
+          .keyFor(
+            event: changedEvent.event,
+            phase: LocalLifecycleEventPhase.afterCommit,
+          )!;
+      final changed = LocalLifecycleActionReceiptIdentity.fromKey(changedKey);
+
+      expect(first.executionId, replay.executionId);
+      expect(first.receiptId, replay.receiptId);
+      expect(first.executionId.length, lessThanOrEqualTo(64));
+      expect(first.receiptId.length, lessThanOrEqualTo(65));
+      expect(changed.receiptId, isNot(first.receiptId));
+    },
+  );
+
+  test(
+    'S075-NATIVE03 disabled bindings fail closed before runner effects',
+    () async {
+      final runner = _Runner();
+      final delivery = _delivery();
+      final disabled = _definition(enabled: false);
+      final enabledKey = const AutomaticActionValidator()
+          .validate(_definition(), approvedGraph: _graphIdentity)
+          .keyFor(
+            event: delivery.event,
+            phase: LocalLifecycleEventPhase.afterCommit,
+          )!;
+      final key = const AutomaticActionValidator()
+          .validate(disabled, approvedGraph: _graphIdentity)
+          .keyFor(
+            event: delivery.event,
+            phase: LocalLifecycleEventPhase.afterCommit,
+          );
+
+      expect(key, isNull);
+      await expectLater(
+        LocalLifecycleActionExecutor(runner: runner).executeWithin(
+          _Transaction(),
+          delivery: delivery,
+          automation: _automation(definition: disabled),
+          authorization: _authorization(),
+          idempotencyKey: enabledKey,
         ),
-        idempotencyKey: key,
-      ),
-      throwsA(isA<LocalLifecycleDispatchFailure>()),
-    );
-    expect(runner.calls, 0);
-  });
+        throwsA(isA<LocalLifecycleDispatchFailure>()),
+      );
+      expect(runner.calls, 0);
+    },
+  );
 
-  test('S075-NATIVE05 trigger and target type mismatches are rejected', () async {
-    final runner = _Runner();
-    final delivery = _delivery();
-    final key = const AutomaticActionValidator()
-        .validate(_definition(), approvedGraph: _graphIdentity)
-        .keyFor(
-          event: delivery.event,
-          phase: LocalLifecycleEventPhase.afterCommit,
-        )!;
-    final executor = LocalLifecycleActionExecutor(runner: runner);
+  test(
+    'S075-NATIVE04 event actor, workspace, and tenant scope mismatches never delegate',
+    () async {
+      final runner = _Runner();
+      final delivery = _delivery();
+      final key = const AutomaticActionValidator()
+          .validate(_definition(), approvedGraph: _graphIdentity)
+          .keyFor(
+            event: delivery.event,
+            phase: LocalLifecycleEventPhase.afterCommit,
+          )!;
+      final executor = LocalLifecycleActionExecutor(runner: runner);
 
-    await expectLater(
-      executor.executeWithin(
-        _Transaction(),
-        delivery: delivery,
-        automation: _automation(
-          definition: _definition(triggerId: 'another_trigger'),
+      await expectLater(
+        executor.executeWithin(
+          _Transaction(),
+          delivery: delivery,
+          automation: _automation(),
+          authorization: _authorization(actor: 'different_actor'),
+          idempotencyKey: key,
         ),
-        authorization: _authorization(),
-        idempotencyKey: key,
-      ),
-      throwsA(isA<LocalLifecycleDispatchFailure>()),
-    );
-    await expectLater(
-      executor.executeWithin(
-        _Transaction(),
-        delivery: delivery,
-        automation: _automation(docTypeName: 'OtherType'),
-        authorization: _authorization(),
-        idempotencyKey: key,
-      ),
-      throwsA(isA<LocalLifecycleDispatchFailure>()),
-    );
-    expect(runner.calls, 0);
-  });
-
-  test('S075-NATIVE06 graph and idempotency mismatch fail before transaction effects', () async {
-    final runner = _Runner();
-    final delivery = _delivery();
-    final key = const AutomaticActionValidator()
-        .validate(_definition(), approvedGraph: _graphIdentity)
-        .keyFor(
-          event: delivery.event,
-          phase: LocalLifecycleEventPhase.afterCommit,
-        )!;
-    final wrongKey = const AutomaticActionValidator()
-        .validate(
-          _definition(graph: const AutomaticActionGraphIdentity(
-            id: 'another_graph',
-            version: 1,
-          )),
-          approvedGraph: const AutomaticActionGraphIdentity(
-            id: 'another_graph',
-            version: 1,
+        throwsA(isA<LocalLifecycleDispatchFailure>()),
+      );
+      await expectLater(
+        executor.executeWithin(
+          _Transaction(),
+          delivery: delivery,
+          automation: _automation(),
+          authorization: _authorization(workspace: 'different_workspace'),
+          idempotencyKey: key,
+        ),
+        throwsA(isA<LocalLifecycleDispatchFailure>()),
+      );
+      await expectLater(
+        executor.executeWithin(
+          _Transaction(),
+          delivery: delivery,
+          automation: _automation(),
+          authorization: _authorization(
+            scope: const RecordScope(
+              organizationId: 'other-org',
+              companyId: 'other-company',
+              branchId: 'other-branch',
+            ),
           ),
-        )
-        .keyFor(
-          event: delivery.event,
-          phase: LocalLifecycleEventPhase.afterCommit,
-        )!;
+          idempotencyKey: key,
+        ),
+        throwsA(isA<LocalLifecycleDispatchFailure>()),
+      );
+      expect(runner.calls, 0);
+    },
+  );
 
-    await expectLater(
-      LocalLifecycleActionExecutor(runner: runner).executeWithin(
-        _Transaction(),
-        delivery: delivery,
-        automation: _automation(),
-        authorization: _authorization(),
-        idempotencyKey: wrongKey,
-      ),
-      throwsA(isA<LocalLifecycleDispatchFailure>()),
-    );
-    expect(wrongKey, isNot(key));
-    expect(runner.calls, 0);
-  });
+  test(
+    'S075-NATIVE05 trigger and target type mismatches are rejected',
+    () async {
+      final runner = _Runner();
+      final delivery = _delivery();
+      final key = const AutomaticActionValidator()
+          .validate(_definition(), approvedGraph: _graphIdentity)
+          .keyFor(
+            event: delivery.event,
+            phase: LocalLifecycleEventPhase.afterCommit,
+          )!;
+      final executor = LocalLifecycleActionExecutor(runner: runner);
+
+      await expectLater(
+        executor.executeWithin(
+          _Transaction(),
+          delivery: delivery,
+          automation: _automation(
+            definition: _definition(triggerId: 'another_trigger'),
+          ),
+          authorization: _authorization(),
+          idempotencyKey: key,
+        ),
+        throwsA(isA<LocalLifecycleDispatchFailure>()),
+      );
+      await expectLater(
+        executor.executeWithin(
+          _Transaction(),
+          delivery: delivery,
+          automation: _automation(docTypeName: 'OtherType'),
+          authorization: _authorization(),
+          idempotencyKey: key,
+        ),
+        throwsA(isA<LocalLifecycleDispatchFailure>()),
+      );
+      expect(runner.calls, 0);
+    },
+  );
+
+  test(
+    'S075-NATIVE06 graph and idempotency mismatch fail before transaction effects',
+    () async {
+      final runner = _Runner();
+      final delivery = _delivery();
+      final key = const AutomaticActionValidator()
+          .validate(_definition(), approvedGraph: _graphIdentity)
+          .keyFor(
+            event: delivery.event,
+            phase: LocalLifecycleEventPhase.afterCommit,
+          )!;
+      final wrongKey = const AutomaticActionValidator()
+          .validate(
+            _definition(
+              graph: const AutomaticActionGraphIdentity(
+                id: 'another_graph',
+                version: 1,
+              ),
+            ),
+            approvedGraph: const AutomaticActionGraphIdentity(
+              id: 'another_graph',
+              version: 1,
+            ),
+          )
+          .keyFor(
+            event: delivery.event,
+            phase: LocalLifecycleEventPhase.afterCommit,
+          )!;
+
+      await expectLater(
+        LocalLifecycleActionExecutor(runner: runner).executeWithin(
+          _Transaction(),
+          delivery: delivery,
+          automation: _automation(),
+          authorization: _authorization(),
+          idempotencyKey: wrongKey,
+        ),
+        throwsA(isA<LocalLifecycleDispatchFailure>()),
+      );
+      expect(wrongKey, isNot(key));
+      expect(runner.calls, 0);
+    },
+  );
 
   test(
     'S075-NATIVE12 deterministic graph and capability failures become terminal safe dispatch failures',

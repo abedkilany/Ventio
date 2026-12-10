@@ -86,26 +86,29 @@ void main() {
     expect(authorizationCount, 2);
   });
 
-  test('does not release print bytes when callback authorization is stale', () async {
-    var bytesReleased = false;
-    final service = Stage092PdfFileService(
-      printer: (provideBytes) async {
-        await provideBytes();
-        bytesReleased = true;
-        return true;
-      },
-    );
+  test(
+    'does not release print bytes when callback authorization is stale',
+    () async {
+      var bytesReleased = false;
+      final service = Stage092PdfFileService(
+        printer: (provideBytes) async {
+          await provideBytes();
+          bytesReleased = true;
+          return true;
+        },
+      );
 
-    await expectLater(
-      service.printPdf(
-        pdfBytes: _pdfBytes(),
-        authorizeBeforePrint: () async =>
-            throw StateError('authorization changed'),
-      ),
-      throwsStateError,
-    );
-    expect(bytesReleased, isFalse);
-  });
+      await expectLater(
+        service.printPdf(
+          pdfBytes: _pdfBytes(),
+          authorizeBeforePrint: () async =>
+              throw StateError('authorization changed'),
+        ),
+        throwsStateError,
+      );
+      expect(bytesReleased, isFalse);
+    },
+  );
 
   test('denied publication authorization removes the staged PDF', () async {
     final destination = File('${directory.path}/revoked.pdf');
@@ -234,10 +237,7 @@ void main() {
     );
 
     await expectLater(
-      service.publish(
-        pdfBytes: _pdfBytes(),
-        destination: destination,
-      ),
+      service.publish(pdfBytes: _pdfBytes(), destination: destination),
       throwsA(isA<Stage092PdfDestinationExists>()),
     );
     expect(await destination.readAsString(), 'existing');
@@ -251,10 +251,7 @@ void main() {
     );
 
     await expectLater(
-      service.publish(
-        pdfBytes: _pdfBytes(),
-        destination: destination,
-      ),
+      service.publish(pdfBytes: _pdfBytes(), destination: destination),
       throwsA(isA<Stage092PdfDestinationExists>()),
     );
     expect(await destination.exists(), isFalse);
@@ -269,10 +266,7 @@ void main() {
     );
 
     await expectLater(
-      service.publish(
-        pdfBytes: _pdfBytes(),
-        destination: destination,
-      ),
+      service.publish(pdfBytes: _pdfBytes(), destination: destination),
       throwsA(isA<FileSystemException>()),
     );
     expect(await destination.exists(), isFalse);

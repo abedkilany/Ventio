@@ -54,7 +54,9 @@ class Stage086ReportChartDefinition {
     if (charts.length != 1) return null;
     final chart = charts.single;
     final title = bundle.englishCatalog[chart.titleKey];
-    final type = Stage086ChartType.values.where((value) => value.name == chart.type);
+    final type = Stage086ChartType.values.where(
+      (value) => value.name == chart.type,
+    );
     if (title == null || type.length != 1) return null;
     return Stage086ReportChartDefinition(
       id: chart.id,
@@ -85,18 +87,18 @@ class Stage086ReportChartDefinition {
       maximumPoints <= stage086MaximumChartPoints;
 
   Map<String, Object?> toJson() => {
-        'schemaVersion': 1,
-        'id': id,
-        'moduleId': moduleId,
-        'packageVersion': packageVersion,
-        'reportId': reportId,
-        'aggregateId': aggregateId,
-        'title': title,
-        'type': type.name,
-        if (xAxisLabel != null) 'xAxisLabel': xAxisLabel,
-        if (yAxisLabel != null) 'yAxisLabel': yAxisLabel,
-        'maximumPoints': maximumPoints,
-      };
+    'schemaVersion': 1,
+    'id': id,
+    'moduleId': moduleId,
+    'packageVersion': packageVersion,
+    'reportId': reportId,
+    'aggregateId': aggregateId,
+    'title': title,
+    'type': type.name,
+    if (xAxisLabel != null) 'xAxisLabel': xAxisLabel,
+    if (yAxisLabel != null) 'yAxisLabel': yAxisLabel,
+    'maximumPoints': maximumPoints,
+  };
 
   String encode() => jsonEncode(toJson());
 
@@ -106,21 +108,38 @@ class Stage086ReportChartDefinition {
       if (decoded is! Map<String, dynamic> ||
           decoded['schemaVersion'] is! int ||
           decoded['schemaVersion'] != 1 ||
-          decoded.keys.any((key) => !const {
-                'schemaVersion', 'id', 'moduleId', 'packageVersion',
-                'reportId', 'aggregateId', 'title', 'type', 'xAxisLabel',
-                'yAxisLabel', 'maximumPoints'
-              }.contains(key))) return null;
+          decoded.keys.any(
+            (key) => !const {
+              'schemaVersion',
+              'id',
+              'moduleId',
+              'packageVersion',
+              'reportId',
+              'aggregateId',
+              'title',
+              'type',
+              'xAxisLabel',
+              'yAxisLabel',
+              'maximumPoints',
+            }.contains(key),
+          )) {
+        return null;
+      }
       final type = Stage086ChartType.values.where(
         (value) => value.name == decoded['type'],
       );
       if (type.length != 1 ||
           decoded['maximumPoints'] is! int ||
-          decoded['id'] is! String || decoded['moduleId'] is! String ||
-          decoded['packageVersion'] is! String || decoded['reportId'] is! String ||
-          decoded['aggregateId'] is! String || decoded['title'] is! String ||
+          decoded['id'] is! String ||
+          decoded['moduleId'] is! String ||
+          decoded['packageVersion'] is! String ||
+          decoded['reportId'] is! String ||
+          decoded['aggregateId'] is! String ||
+          decoded['title'] is! String ||
           (decoded['xAxisLabel'] != null && decoded['xAxisLabel'] is! String) ||
-          (decoded['yAxisLabel'] != null && decoded['yAxisLabel'] is! String)) return null;
+          (decoded['yAxisLabel'] != null && decoded['yAxisLabel'] is! String)) {
+        return null;
+      }
       final result = Stage086ReportChartDefinition(
         id: decoded['id'] as String,
         moduleId: decoded['moduleId'] as String,
@@ -154,6 +173,7 @@ class Stage086ChartPoint {
   });
 
   final String label;
+
   /// Double used only for local rendering; the exact canonical source is kept
   /// for labels, audits and downstream consumers.
   final double value;
@@ -178,11 +198,12 @@ class Stage086ChartProjection {
     required Stage086ReportChartDefinition definition,
     required LocalSampleReportResult result,
   }) {
-    final installedDefinition = Stage086ReportChartDefinition.fromInstalledMetadata(
-      bundle: bundle,
-      reportId: definition.reportId,
-      chartId: definition.id,
-    );
+    final installedDefinition =
+        Stage086ReportChartDefinition.fromInstalledMetadata(
+          bundle: bundle,
+          reportId: definition.reportId,
+          chartId: definition.id,
+        );
     if (installedDefinition == null ||
         canonicalJson(installedDefinition.toJson()) !=
             canonicalJson(definition.toJson()) ||
@@ -230,18 +251,17 @@ class Stage086ChartProjection {
           message: 'Pie charts require non-negative values.',
         );
       }
-      points.add(Stage086ChartPoint(
-        label: label,
-        value: value,
-        sourceValue: raw,
-      ));
+      points.add(
+        Stage086ChartPoint(label: label, value: value, sourceValue: raw),
+      );
     }
     if (definition.type == Stage086ChartType.pie &&
         (points.length < 2 || points.every((point) => point.value == 0))) {
       return Stage086ChartProjection._(
         status: Stage086ChartStatus.invalid,
         points: const [],
-        message: 'Pie charts require at least two categories and a positive total.',
+        message:
+            'Pie charts require at least two categories and a positive total.',
       );
     }
     return Stage086ChartProjection._(
@@ -341,7 +361,11 @@ class Stage086ReportChart extends StatelessWidget {
         height: 248,
         child: Column(
           children: [
-            Text(definition.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(
+              definition.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             Expanded(
               child: CustomPaint(
                 key: const ValueKey('stage086-report-chart-surface'),
@@ -383,7 +407,10 @@ class Stage086ReportChart extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              CircleAvatar(radius: 4, backgroundColor: _stage086PieColor(i)),
+                              CircleAvatar(
+                                radius: 4,
+                                backgroundColor: _stage086PieColor(i),
+                              ),
                               const SizedBox(width: 4),
                               Text(projection.points[i].label),
                             ],
@@ -429,19 +456,26 @@ class _Stage086ChartPainter extends CustomPainter {
   }
 
   void _paintCartesian(Canvas canvas, Rect bounds) {
-    final rawMinimum = points.map((point) => point.value).reduce((a, b) => a < b ? a : b);
-    final rawMaximum = points.map((point) => point.value).reduce((a, b) => a > b ? a : b);
+    final rawMinimum = points
+        .map((point) => point.value)
+        .reduce((a, b) => a < b ? a : b);
+    final rawMaximum = points
+        .map((point) => point.value)
+        .reduce((a, b) => a > b ? a : b);
     final minimum = rawMinimum < 0 ? rawMinimum : 0.0;
     final maximum = rawMaximum > 0 ? rawMaximum : 0.0;
     final span = maximum - minimum;
     final baseline = rawMinimum < 0 && rawMaximum > 0
         ? bounds.top + maximum / span * bounds.height
         : rawMaximum < 0
-            ? bounds.top
-            : bounds.bottom;
+        ? bounds.top
+        : bounds.bottom;
     final step = bounds.width / points.length;
     final paint = Paint()..color = color;
-    final linePaint = Paint()..color = color..strokeWidth = 2..style = PaintingStyle.stroke;
+    final linePaint = Paint()
+      ..color = color
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
     final path = Path();
     for (var i = 0; i < points.length; i++) {
       final normalized = span == 0
@@ -452,15 +486,27 @@ class _Stage086ChartPainter extends CustomPainter {
       if (type == Stage086ChartType.bar) {
         final top = y < baseline ? y : baseline;
         final height = (y - baseline).abs();
-        canvas.drawRect(Rect.fromLTWH(x - step * 0.3, top, step * 0.6, height), paint);
+        canvas.drawRect(
+          Rect.fromLTWH(x - step * 0.3, top, step * 0.6, height),
+          paint,
+        );
       } else {
-        if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
+        if (i == 0) {
+          path.moveTo(x, y);
+        } else {
+          path.lineTo(x, y);
+        }
         canvas.drawCircle(Offset(x, y), 3, paint);
       }
     }
     if (type == Stage086ChartType.line) canvas.drawPath(path, linePaint);
-    canvas.drawLine(Offset(bounds.left, baseline), Offset(bounds.right, baseline),
-        Paint()..color = surface.withOpacity(0.45)..strokeWidth = 1);
+    canvas.drawLine(
+      Offset(bounds.left, baseline),
+      Offset(bounds.right, baseline),
+      Paint()
+        ..color = surface.withValues(alpha: 0.45)
+        ..strokeWidth = 1,
+    );
   }
 
   void _paintPie(Canvas canvas, Rect bounds) {
@@ -498,14 +544,19 @@ class _Stage086ChartPainter extends CustomPainter {
       )..layout(maxWidth: step > 0 ? step : 0);
       painter.paint(
         canvas,
-        Offset(bounds.left + step * i + (step - painter.width) / 2, bounds.bottom + 4),
+        Offset(
+          bounds.left + step * i + (step - painter.width) / 2,
+          bounds.bottom + 4,
+        ),
       );
     }
   }
 
   @override
   bool shouldRepaint(_Stage086ChartPainter oldDelegate) =>
-      oldDelegate.type != type || oldDelegate.points != points ||
-      oldDelegate.color != color || oldDelegate.surface != surface ||
+      oldDelegate.type != type ||
+      oldDelegate.points != points ||
+      oldDelegate.color != color ||
+      oldDelegate.surface != surface ||
       oldDelegate.labelColor != labelColor;
 }

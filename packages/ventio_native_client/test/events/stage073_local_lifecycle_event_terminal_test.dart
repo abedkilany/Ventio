@@ -2,7 +2,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
@@ -53,15 +52,20 @@ Future<_Fixture> _openFixture({required DateTime Function() clock}) async {
     enforceIdentity: true,
     clock: clock,
   );
-  await identity.authenticateLocalOwner(username: _username, password: _password);
+  await identity.authenticateLocalOwner(
+    username: _username,
+    password: _password,
+  );
   final repository = LocalLifecycleEventOutboxRepository(
     transactions: transactions,
     identity: identity,
     identityIds: identity,
     clock: clock,
   );
-  await transactions.runRetryingWrite((transaction) =>
-      LocalLifecycleEventOutboxRepository.createTable(transaction));
+  await transactions.runRetryingWrite(
+    (transaction) =>
+        LocalLifecycleEventOutboxRepository.createTable(transaction),
+  );
   return _Fixture(
     directory: directory,
     database: database,
@@ -87,7 +91,8 @@ LocalLifecycleEventOutboxRequest _request() => LocalLifecycleEventOutboxRequest(
 
 Future<LocalLifecycleOutboxDelivery> _enqueueAndClaim(_Fixture fixture) async {
   await fixture.transactions.runRetryingWrite(
-    (transaction) => fixture.repository.enqueueAfterCommit(transaction, _request()),
+    (transaction) =>
+        fixture.repository.enqueueAfterCommit(transaction, _request()),
   );
   final delivery = await fixture.transactions.runRetryingWrite(
     (transaction) => fixture.repository.claimNext(
@@ -116,60 +121,73 @@ LocalLifecycleOutboxDelivery _withToken(
 void main() {
   setUpAll(sqfliteFfiInit);
 
-  test('S073-NATIVE15 current unexpired lease transitions to DEAD and clears lease fields', () async {
-    final now = DateTime.utc(2026, 12, 5, 19);
-    final fixture = await _openFixture(clock: () => now);
-    addTearDown(() async {
-      await fixture.transactions.close();
-      await fixture.directory.delete(recursive: true);
-    });
-    final delivery = await _enqueueAndClaim(fixture);
+  test(
+    'S073-NATIVE15 current unexpired lease transitions to DEAD and clears lease fields',
+    () async {
+      final now = DateTime.utc(2026, 12, 5, 19);
+      final fixture = await _openFixture(clock: () => now);
+      addTearDown(() async {
+        await fixture.transactions.close();
+        await fixture.directory.delete(recursive: true);
+      });
+      final delivery = await _enqueueAndClaim(fixture);
 
-    final changed = await fixture.transactions.runRetryingWrite((transaction) =>
-        fixture.repository.markDead(
+      final changed = await fixture.transactions.runRetryingWrite(
+        (transaction) => fixture.repository.markDead(
           transaction,
           delivery,
           failureCode: 'PERMISSION_DENIED',
-        ));
-    expect(changed, isTrue);
-    final row = (await fixture.database.query(localLifecycleEventOutboxTableName)).single;
-    expect(row['state'], 'DEAD');
-    expect(row['last_error_code'], 'PERMISSION_DENIED');
-    expect(row['lease_token'], isNull);
-    expect(row['lease_expires_at_ms'], isNull);
-    expect(row['completed_at_ms'], isNull);
-  });
+        ),
+      );
+      expect(changed, isTrue);
+      final row = (await fixture.database.query(
+        localLifecycleEventOutboxTableName,
+      )).single;
+      expect(row['state'], 'DEAD');
+      expect(row['last_error_code'], 'PERMISSION_DENIED');
+      expect(row['lease_token'], isNull);
+      expect(row['lease_expires_at_ms'], isNull);
+      expect(row['completed_at_ms'], isNull);
+    },
+  );
 
-  test('S073-NATIVE16 mismatched token and expired lease cannot mark delivery DEAD', () async {
-    var now = DateTime.utc(2026, 12, 5, 19);
-    final fixture = await _openFixture(clock: () => now);
-    addTearDown(() async {
-      await fixture.transactions.close();
-      await fixture.directory.delete(recursive: true);
-    });
-    final delivery = await _enqueueAndClaim(fixture);
+  test(
+    'S073-NATIVE16 mismatched token and expired lease cannot mark delivery DEAD',
+    () async {
+      var now = DateTime.utc(2026, 12, 5, 19);
+      final fixture = await _openFixture(clock: () => now);
+      addTearDown(() async {
+        await fixture.transactions.close();
+        await fixture.directory.delete(recursive: true);
+      });
+      final delivery = await _enqueueAndClaim(fixture);
 
-    final wrongToken = await fixture.transactions.runRetryingWrite((transaction) =>
-        fixture.repository.markDead(
+      final wrongToken = await fixture.transactions.runRetryingWrite(
+        (transaction) => fixture.repository.markDead(
           transaction,
           _withToken(delivery, 'stale-lease-token'),
           failureCode: 'PERMISSION_DENIED',
-        ));
-    expect(wrongToken, isFalse);
+        ),
+      );
+      expect(wrongToken, isFalse);
 
-    now = delivery.leaseExpiresAtUtc!.add(const Duration(milliseconds: 1));
-    final expired = await fixture.transactions.runRetryingWrite((transaction) =>
-        fixture.repository.markDead(
+      now = delivery.leaseExpiresAtUtc!.add(const Duration(milliseconds: 1));
+      final expired = await fixture.transactions.runRetryingWrite(
+        (transaction) => fixture.repository.markDead(
           transaction,
           delivery,
           failureCode: 'PERMISSION_DENIED',
-        ));
-    expect(expired, isFalse);
-    final row = (await fixture.database.query(localLifecycleEventOutboxTableName)).single;
-    expect(row['state'], 'LEASED');
-    expect(row['lease_token'], delivery.leaseToken);
-    expect(row['completed_at_ms'], isNull);
-  });
+        ),
+      );
+      expect(expired, isFalse);
+      final row = (await fixture.database.query(
+        localLifecycleEventOutboxTableName,
+      )).single;
+      expect(row['state'], 'LEASED');
+      expect(row['lease_token'], delivery.leaseToken);
+      expect(row['completed_at_ms'], isNull);
+    },
+  );
 
   test('S073-NATIVE17 malformed terminal failure code is rejected', () async {
     final now = DateTime.utc(2026, 12, 5, 19);
@@ -181,15 +199,18 @@ void main() {
     final delivery = await _enqueueAndClaim(fixture);
 
     await expectLater(
-      fixture.transactions.runRetryingWrite((transaction) =>
-          fixture.repository.markDead(
-            transaction,
-            delivery,
-            failureCode: 'permission denied: private detail',
-          )),
+      fixture.transactions.runRetryingWrite(
+        (transaction) => fixture.repository.markDead(
+          transaction,
+          delivery,
+          failureCode: 'permission denied: private detail',
+        ),
+      ),
       throwsA(isA<ContractError>()),
     );
-    final row = (await fixture.database.query(localLifecycleEventOutboxTableName)).single;
+    final row = (await fixture.database.query(
+      localLifecycleEventOutboxTableName,
+    )).single;
     expect(row['state'], 'LEASED');
   });
 }

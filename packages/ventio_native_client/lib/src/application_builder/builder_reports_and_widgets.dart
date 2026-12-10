@@ -72,8 +72,12 @@ class BuilderReportResultProjection {
         result.appliedFilters.keys.any(
           (field) => !report.filterFields.contains(field),
         ) ||
-        result.appliedFilters.values.any((value) => !_isSupportedFilterValue(value))) {
-      throw const FormatException('The report result does not match its definition.');
+        result.appliedFilters.values.any(
+          (value) => !_isSupportedFilterValue(value),
+        )) {
+      throw const FormatException(
+        'The report result does not match its definition.',
+      );
     }
     final analyticsResult = result.analyticsResult;
     if ((report.analytics == null) != (analyticsResult == null) ||
@@ -91,10 +95,14 @@ class BuilderReportResultProjection {
                     report.analytics!.rowField!,
                   if (report.analytics!.columnField != null)
                     report.analytics!.columnField!,
-                }.any((field) =>
-                    !sourceScalarFields.contains(field) ||
-                    !permittedFields.contains(field))))) {
-      throw const FormatException('The analytics result does not match its report context.');
+                }.any(
+                  (field) =>
+                      !sourceScalarFields.contains(field) ||
+                      !permittedFields.contains(field),
+                )))) {
+      throw const FormatException(
+        'The analytics result does not match its report context.',
+      );
     }
 
     if (report.reportType == 'detail') {
@@ -114,7 +122,9 @@ class BuilderReportResultProjection {
           result.groups.isNotEmpty ||
           result.rows.length != result.rowCount ||
           result.rows.length > maximumRows) {
-        throw const FormatException('The detail report shape is not supported.');
+        throw const FormatException(
+          'The detail report shape is not supported.',
+        );
       }
 
       final allowedFields = detailFields
@@ -124,7 +134,9 @@ class BuilderReportResultProjection {
       final projectedRows = <BuilderReportDetailRow>[];
       for (final row in result.rows) {
         if (row.recordId.isEmpty || !recordIds.add(row.recordId)) {
-          throw const FormatException('The detail report row identity is invalid.');
+          throw const FormatException(
+            'The detail report row identity is invalid.',
+          );
         }
         if (row.values.keys.any((field) => !allowedFields.contains(field))) {
           throw const FormatException(
@@ -164,9 +176,13 @@ class BuilderReportResultProjection {
         result.groups.length > maximumRows) {
       throw const FormatException('The summary report shape is not supported.');
     }
-    final aggregateIds = report.aggregates.map((aggregate) => aggregate.id).toSet();
+    final aggregateIds = report.aggregates
+        .map((aggregate) => aggregate.id)
+        .toSet();
     if (aggregateIds.length != report.aggregates.length) {
-      throw const FormatException('The summary aggregate identities are invalid.');
+      throw const FormatException(
+        'The summary aggregate identities are invalid.',
+      );
     }
     final summaryFields = <String>{
       if (report.groupBy != null) report.groupBy!,
@@ -175,16 +191,21 @@ class BuilderReportResultProjection {
     };
     if (summaryFields.any(
       (field) =>
-          !sourceScalarFields.contains(field) || !permittedFields.contains(field),
+          !sourceScalarFields.contains(field) ||
+          !permittedFields.contains(field),
     )) {
-      throw const FormatException('The summary binds an unavailable source field.');
+      throw const FormatException(
+        'The summary binds an unavailable source field.',
+      );
     }
     final projectedGroups = <LocalSampleReportGroup>[];
     for (final group in result.groups) {
       if (group.aggregates.keys.toSet().length != aggregateIds.length ||
           !group.aggregates.keys.toSet().containsAll(aggregateIds) ||
           !_isSupportedResultValue(group.key) ||
-          group.aggregates.values.any((value) => !_isSupportedResultValue(value))) {
+          group.aggregates.values.any(
+            (value) => !_isSupportedResultValue(value),
+          )) {
         throw const FormatException('The summary result group is invalid.');
       }
       projectedGroups.add(
@@ -203,7 +224,9 @@ class BuilderReportResultProjection {
   }
 
   static bool _isSupportedFilterValue(Object? value) =>
-      value is String || value is bool || value is int ||
+      value is String ||
+      value is bool ||
+      value is int ||
       value is double && value.isFinite;
 
   static bool _isSupportedResultValue(Object? value) =>
@@ -255,8 +278,7 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
   String? _detailFieldsError;
   String? _summaryFieldsError;
 
-  static const int _maximumDetailFields =
-      ReportDefinition.maxDetailFields;
+  static const int _maximumDetailFields = ReportDefinition.maxDetailFields;
   static const int _maximumSummaryAggregates = 8;
   static const int _maximumSummarySumFields = _maximumSummaryAggregates - 1;
 
@@ -284,7 +306,9 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
   void _save() {
     if (!_formKey.currentState!.validate()) return;
     if (_chartType != null && _group == null) {
-      setState(() => _summaryFieldsError = 'Choose a group field for the chart.');
+      setState(
+        () => _summaryFieldsError = 'Choose a group field for the chart.',
+      );
       return;
     }
     if (_reportType == 'detail' && _selectedDetailFields.isEmpty) {
@@ -353,7 +377,7 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
         'sortBy': 'sum_1',
       'descending': true,
       'aggregates': aggregates,
-      if (analytics != null) 'analytics': analytics,
+      'analytics': ?analytics,
       if (charts.isNotEmpty) 'charts': charts,
     });
   }
@@ -418,14 +442,8 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
                 initialValue: _reportType,
                 decoration: const InputDecoration(labelText: 'Report type'),
                 items: const [
-                  DropdownMenuItem(
-                    value: 'detail',
-                    child: Text('Detail rows'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'summary',
-                    child: Text('Summary'),
-                  ),
+                  DropdownMenuItem(value: 'detail', child: Text('Detail rows')),
+                  DropdownMenuItem(value: 'summary', child: Text('Summary')),
                 ],
                 onChanged: (value) => setState(() {
                   _reportType = value ?? 'summary';
@@ -480,7 +498,8 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
   }) {
     final fields = _fields
         .where(
-          (field) => field['type'] != 'currency' &&
+          (field) =>
+              field['type'] != 'currency' &&
               (!numericOnly ||
                   const {'integer', 'decimal'}.contains(field['type'])),
         )
@@ -520,11 +539,14 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
     final Map<String, Object?> metadata;
     switch (kind) {
       case 'pivot':
-        if (_analyticsRowField == null || _analyticsColumnField == null ||
+        if (_analyticsRowField == null ||
+            _analyticsColumnField == null ||
             _analyticsRowField == _analyticsColumnField ||
             measure(_analyticsMeasureId) == null) {
-          setState(() => _summaryFieldsError =
-              'Choose two distinct dimensions and a report aggregate for the pivot.');
+          setState(
+            () => _summaryFieldsError =
+                'Choose two distinct dimensions and a report aggregate for the pivot.',
+          );
           return null;
         }
         metadata = {
@@ -551,8 +573,10 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
             periodsInvalid ||
             periods.toSet().length != periods.length ||
             periods.any((value) => value.length > 64)) {
-          setState(() => _summaryFieldsError =
-              'Choose a readable period field, an aggregate, and 2–120 unique period keys.');
+          setState(
+            () => _summaryFieldsError =
+                'Choose a readable period field, an aggregate, and 2–120 unique period keys.',
+          );
           return null;
         }
         metadata = {
@@ -568,8 +592,10 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
         if (measure(_analyticsNumeratorId) == null ||
             measure(_analyticsDenominatorId) == null ||
             _analyticsNumeratorId == _analyticsDenominatorId) {
-          setState(() => _summaryFieldsError =
-              'Choose two different report aggregates for the ratio.');
+          setState(
+            () => _summaryFieldsError =
+                'Choose two different report aggregates for the ratio.',
+          );
           return null;
         }
         metadata = {
@@ -599,8 +625,10 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
           aggregateIds: aggregateIds.toSet(),
         );
       } on ContractError {
-        setState(() => _summaryFieldsError =
-            'Enter period keys that match the selected field type.');
+        setState(
+          () => _summaryFieldsError =
+              'Enter period keys that match the selected field type.',
+        );
         return null;
       }
     }
@@ -609,14 +637,23 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
 
   Widget _analyticsPicker() {
     final dimensions = _fields
-        .where((field) => const {'text', 'integer', 'decimal', 'boolean'}
-                .contains(field['type']) &&
-            field['readPermission'] == null)
+        .where(
+          (field) =>
+              const {
+                'text',
+                'integer',
+                'decimal',
+                'boolean',
+              }.contains(field['type']) &&
+              field['readPermission'] == null,
+        )
         .toList(growable: false);
     final periods = _fields
-        .where((field) =>
-            const {'text', 'date', 'datetime'}.contains(field['type']) &&
-            field['readPermission'] == null)
+        .where(
+          (field) =>
+              const {'text', 'date', 'datetime'}.contains(field['type']) &&
+              field['readPermission'] == null,
+        )
         .toList(growable: false);
     final selectedPeriodFields = periods
         .where((field) => field['name'] == _analyticsColumnField)
@@ -629,36 +666,50 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
       'datetime' => 'Use ISO 8601 values with Z or an explicit UTC offset.',
       _ => 'Use exact text values from the selected field.',
     };
-    final groupItems = (List<Map<String, dynamic>> fields) => fields
-        .map((field) => DropdownMenuItem<String>(
-              value: field['name'] as String,
-              child: Text(field['label'] as String),
-            ))
+    List<DropdownMenuItem<String>> groupItems(
+      List<Map<String, dynamic>> fields,
+    ) => fields
+        .map(
+          (field) => DropdownMenuItem<String>(
+            value: field['name'] as String,
+            child: Text(field['label'] as String),
+          ),
+        )
         .toList(growable: false);
     final aggregateItems = _availableAnalyticsAggregateIds
         .map((id) => DropdownMenuItem(value: id, child: Text(id)))
         .toList(growable: false);
-    Widget fieldPicker(String key, String? value, List<Map<String, dynamic>> fields,
-        ValueChanged<String?> onChanged, {bool nullable = false}) =>
-        DropdownButtonFormField<String>(
-          key: ValueKey('report.analytics.$key'),
-          initialValue: value,
-          decoration: InputDecoration(labelText: key),
-          items: [
-            if (nullable)
-              const DropdownMenuItem<String>(value: null, child: Text('No row split')),
-            ...groupItems(fields),
-          ],
-          onChanged: onChanged,
-        );
-    Widget aggregatePicker(String key, String? value, ValueChanged<String?> onChanged) =>
-        DropdownButtonFormField<String>(
-          key: ValueKey('report.analytics.$key'),
-          initialValue: value,
-          decoration: InputDecoration(labelText: key),
-          items: aggregateItems,
-          onChanged: onChanged,
-        );
+    Widget fieldPicker(
+      String key,
+      String? value,
+      List<Map<String, dynamic>> fields,
+      ValueChanged<String?> onChanged, {
+      bool nullable = false,
+    }) => DropdownButtonFormField<String>(
+      key: ValueKey('report.analytics.$key'),
+      initialValue: value,
+      decoration: InputDecoration(labelText: key),
+      items: [
+        if (nullable)
+          const DropdownMenuItem<String>(
+            value: null,
+            child: Text('No row split'),
+          ),
+        ...groupItems(fields),
+      ],
+      onChanged: onChanged,
+    );
+    Widget aggregatePicker(
+      String key,
+      String? value,
+      ValueChanged<String?> onChanged,
+    ) => DropdownButtonFormField<String>(
+      key: ValueKey('report.analytics.$key'),
+      initialValue: value,
+      decoration: InputDecoration(labelText: key),
+      items: aggregateItems,
+      onChanged: onChanged,
+    );
     return Column(
       children: [
         DropdownButtonFormField<String>(
@@ -666,9 +717,15 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
           initialValue: _analyticsKind,
           decoration: const InputDecoration(labelText: 'Advanced analysis'),
           items: const [
-            DropdownMenuItem<String>(value: null, child: Text('No advanced analysis')),
+            DropdownMenuItem<String>(
+              value: null,
+              child: Text('No advanced analysis'),
+            ),
             DropdownMenuItem(value: 'pivot', child: Text('Pivot / cross-tab')),
-            DropdownMenuItem(value: 'periodComparison', child: Text('Period comparison')),
+            DropdownMenuItem(
+              value: 'periodComparison',
+              child: Text('Period comparison'),
+            ),
             DropdownMenuItem(value: 'ratio', child: Text('Ratio')),
             DropdownMenuItem(value: 'trend', child: Text('Trend')),
           ],
@@ -680,18 +737,37 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
           }),
         ),
         if (_analyticsKind == 'pivot') ...[
-          fieldPicker('row dimension', _analyticsRowField, dimensions,
-              (value) => setState(() => _analyticsRowField = value)),
-          fieldPicker('column dimension', _analyticsColumnField, dimensions,
-              (value) => setState(() => _analyticsColumnField = value)),
-          aggregatePicker('pivot measure', _analyticsMeasureId,
-              (value) => setState(() => _analyticsMeasureId = value)),
+          fieldPicker(
+            'row dimension',
+            _analyticsRowField,
+            dimensions,
+            (value) => setState(() => _analyticsRowField = value),
+          ),
+          fieldPicker(
+            'column dimension',
+            _analyticsColumnField,
+            dimensions,
+            (value) => setState(() => _analyticsColumnField = value),
+          ),
+          aggregatePicker(
+            'pivot measure',
+            _analyticsMeasureId,
+            (value) => setState(() => _analyticsMeasureId = value),
+          ),
         ],
-        if (_analyticsKind == 'periodComparison' || _analyticsKind == 'trend') ...[
-          fieldPicker('period field', _analyticsColumnField, periods,
-              (value) => setState(() => _analyticsColumnField = value)),
-          aggregatePicker('period measure', _analyticsMeasureId,
-              (value) => setState(() => _analyticsMeasureId = value)),
+        if (_analyticsKind == 'periodComparison' ||
+            _analyticsKind == 'trend') ...[
+          fieldPicker(
+            'period field',
+            _analyticsColumnField,
+            periods,
+            (value) => setState(() => _analyticsColumnField = value),
+          ),
+          aggregatePicker(
+            'period measure',
+            _analyticsMeasureId,
+            (value) => setState(() => _analyticsMeasureId = value),
+          ),
           TextField(
             key: const ValueKey('report.analytics.periods'),
             controller: _analyticsPeriods,
@@ -702,19 +778,31 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
           ),
         ],
         if (_analyticsKind == 'ratio') ...[
-          fieldPicker('optional ratio row dimension', _analyticsRowField,
-              dimensions, (value) => setState(() => _analyticsRowField = value),
-              nullable: true),
-          aggregatePicker('ratio numerator', _analyticsNumeratorId,
-              (value) => setState(() => _analyticsNumeratorId = value)),
-          aggregatePicker('ratio denominator', _analyticsDenominatorId,
-              (value) => setState(() => _analyticsDenominatorId = value)),
+          fieldPicker(
+            'optional ratio row dimension',
+            _analyticsRowField,
+            dimensions,
+            (value) => setState(() => _analyticsRowField = value),
+            nullable: true,
+          ),
+          aggregatePicker(
+            'ratio numerator',
+            _analyticsNumeratorId,
+            (value) => setState(() => _analyticsNumeratorId = value),
+          ),
+          aggregatePicker(
+            'ratio denominator',
+            _analyticsDenominatorId,
+            (value) => setState(() => _analyticsDenominatorId = value),
+          ),
         ],
         if (_summaryFieldsError != null)
           Align(
             alignment: Alignment.centerLeft,
-            child: Text(_summaryFieldsError!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            child: Text(
+              _summaryFieldsError!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
           ),
       ],
     );
@@ -726,7 +814,8 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
         .toList(growable: false);
     return InputDecorator(
       decoration: InputDecoration(
-        labelText: 'Additional sums (count plus up to $_maximumSummarySumFields)',
+        labelText:
+            'Additional sums (count plus up to $_maximumSummarySumFields)',
         errorText: _summaryFieldsError,
       ),
       child: Wrap(

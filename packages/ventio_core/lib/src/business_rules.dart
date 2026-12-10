@@ -113,12 +113,7 @@ class BusinessRuleFieldReference {
 
   factory BusinessRuleFieldReference.fromJson(Object? value) {
     final json = requireMap(value, 'field');
-    _rejectUnknownKeys(json, const {
-      'record',
-      'moduleId',
-      'docType',
-      'field',
-    });
+    _rejectUnknownKeys(json, const {'record', 'moduleId', 'docType', 'field'});
     final result = BusinessRuleFieldReference(
       recordAlias: requireString(json, 'record'),
       moduleId: requireString(json, 'moduleId'),
@@ -153,7 +148,8 @@ class BusinessRuleFieldReference {
       other.fieldName == fieldName;
 
   @override
-  int get hashCode => Object.hash(recordAlias, moduleId, docTypeName, fieldName);
+  int get hashCode =>
+      Object.hash(recordAlias, moduleId, docTypeName, fieldName);
 }
 
 sealed class BusinessRuleExpression {
@@ -181,7 +177,9 @@ sealed class BusinessRuleExpression {
       if (type == null) _invalidRule('Literal type is not supported.');
       return BusinessRuleLiteralExpression(type!, literal['value']);
     }
-    if (json.length == 2 && json.containsKey('op') && json.containsKey('args')) {
+    if (json.length == 2 &&
+        json.containsKey('op') &&
+        json.containsKey('args')) {
       final operator = BusinessRuleOperator.parse(json['op']);
       final rawArgs = json['args'];
       if (operator == null || rawArgs is! List) {
@@ -190,7 +188,9 @@ sealed class BusinessRuleExpression {
       if (rawArgs.length > 16) _invalidRule('Too many operator arguments.');
       return BusinessRuleCallExpression(
         operator!,
-        rawArgs.map((item) => BusinessRuleExpression._fromJson(item, depth + 1)),
+        rawArgs.map(
+          (item) => BusinessRuleExpression._fromJson(item, depth + 1),
+        ),
       );
     }
     _invalidRule('Expression shape is unknown or ambiguous.');
@@ -378,7 +378,8 @@ class BusinessRuleDefinition {
     required this.condition,
     required Iterable<BusinessRuleOperation> operations,
   }) : operations = List.unmodifiable(operations) {
-    if (!_ruleIdentifier.hasMatch(id) || version != 1 ||
+    if (!_ruleIdentifier.hasMatch(id) ||
+        version != 1 ||
         this.operations.isEmpty ||
         this.operations.length > maxBusinessRuleOperations) {
       _invalidRule('Rule identity, version, or operation count is invalid.');
@@ -386,7 +387,10 @@ class BusinessRuleDefinition {
     var nodes = _nodeCount(condition, 1);
     for (final operation in this.operations) {
       nodes += switch (operation) {
-        BusinessRuleAssertOperation(:final condition) => _nodeCount(condition, 1),
+        BusinessRuleAssertOperation(:final condition) => _nodeCount(
+          condition,
+          1,
+        ),
         BusinessRuleSetFieldOperation(:final value) => _nodeCount(value, 1),
       };
     }
@@ -401,7 +405,12 @@ class BusinessRuleDefinition {
   final List<BusinessRuleOperation> operations;
 
   factory BusinessRuleDefinition.fromJson(Map<String, dynamic> json) {
-    _rejectUnknownKeys(json, const {'id', 'version', 'condition', 'operations'});
+    _rejectUnknownKeys(json, const {
+      'id',
+      'version',
+      'condition',
+      'operations',
+    });
     final version = requireInt(json, 'version', min: 1);
     final rawOperations = requireList(json, 'operations');
     if (rawOperations.length > maxBusinessRuleOperations) {
@@ -520,7 +529,9 @@ class BusinessRuleValidator {
         ):
           if (!_rulePermission.hasMatch(permission) ||
               permission.startsWith('platform.')) {
-            _invalidRule('A set-field permission is invalid or reserved for the platform.');
+            _invalidRule(
+              'A set-field permission is invalid or reserved for the platform.',
+            );
           }
           final targetField = _resolve(target);
           if (!targetField.writable) {
@@ -531,11 +542,13 @@ class BusinessRuleValidator {
             _invalidRule('Set-field value type does not match its target.');
           }
           _validateEnumDomain(targetField, typed);
-          operations.add(TypedBusinessRuleSetField(
-            target: target,
-            value: typed,
-            permission: permission,
-          ));
+          operations.add(
+            TypedBusinessRuleSetField(
+              target: target,
+              value: typed,
+              permission: permission,
+            ),
+          );
           break;
       }
     }
@@ -616,11 +629,14 @@ class BusinessRuleValidator {
     BusinessRuleOperator operator,
     List<TypedBusinessRuleExpression> args,
   ) {
-    bool all(BusinessRuleValueType type) => args.every((arg) => arg.valueType == type);
+    bool all(BusinessRuleValueType type) =>
+        args.every((arg) => arg.valueType == type);
     switch (operator) {
       case BusinessRuleOperator.and:
       case BusinessRuleOperator.or:
-        if (args.length < 2 || args.length > 16 || !all(BusinessRuleValueType.boolean)) {
+        if (args.length < 2 ||
+            args.length > 16 ||
+            !all(BusinessRuleValueType.boolean)) {
           _invalidRule('Logical operators require two to sixteen booleans.');
         }
         break;
@@ -646,7 +662,8 @@ class BusinessRuleValidator {
       case BusinessRuleOperator.greaterThanOrEqual:
       case BusinessRuleOperator.lessThan:
       case BusinessRuleOperator.lessThanOrEqual:
-        if (args.length != 2 || args[0].valueType != args[1].valueType ||
+        if (args.length != 2 ||
+            args[0].valueType != args[1].valueType ||
             !const {
               BusinessRuleValueType.integer,
               BusinessRuleValueType.decimal,
@@ -685,7 +702,9 @@ BusinessRuleAssertOperation _parseAssertOperation(Map<String, dynamic> json) {
   );
 }
 
-BusinessRuleSetFieldOperation _parseSetFieldOperation(Map<String, dynamic> json) {
+BusinessRuleSetFieldOperation _parseSetFieldOperation(
+  Map<String, dynamic> json,
+) {
   _rejectUnknownKeys(json, const {'kind', 'target', 'value', 'permission'});
   return BusinessRuleSetFieldOperation(
     target: BusinessRuleFieldReference.fromJson(json['target']),
@@ -697,22 +716,29 @@ BusinessRuleSetFieldOperation _parseSetFieldOperation(Map<String, dynamic> json)
 void _validateLiteral(BusinessRuleValueType type, Object? value) {
   final valid = switch (type) {
     BusinessRuleValueType.boolean => value is bool,
-    BusinessRuleValueType.integer => value is int && value.abs() <= 1000000000000,
-    BusinessRuleValueType.decimal => value is num && value.isFinite && value.abs() <= 1000000000000,
-    BusinessRuleValueType.text || BusinessRuleValueType.longText =>
-      value is String && value.length <= 4096,
-    BusinessRuleValueType.date => value is String && _ruleDate.hasMatch(value) && _validDate(value),
-    BusinessRuleValueType.datetime => value is String && value.length <= 40 && DateTime.tryParse(value) != null,
+    BusinessRuleValueType.integer =>
+      value is int && value.abs() <= 1000000000000,
+    BusinessRuleValueType.decimal =>
+      value is num && value.isFinite && value.abs() <= 1000000000000,
+    BusinessRuleValueType.text ||
+    BusinessRuleValueType.longText => value is String && value.length <= 4096,
+    BusinessRuleValueType.date =>
+      value is String && _ruleDate.hasMatch(value) && _validDate(value),
+    BusinessRuleValueType.datetime =>
+      value is String && value.length <= 40 && DateTime.tryParse(value) != null,
     BusinessRuleValueType.enumeration => value is String && value.length <= 128,
     BusinessRuleValueType.reference => value is String && value.length <= 128,
   };
-  if (!valid) _invalidRule('A literal value does not match its declared type or bound.');
+  if (!valid)
+    _invalidRule('A literal value does not match its declared type or bound.');
 }
 
 bool _validDate(String value) {
   final parts = value.split('-').map(int.parse).toList(growable: false);
   final date = DateTime.utc(parts[0], parts[1], parts[2]);
-  return date.year == parts[0] && date.month == parts[1] && date.day == parts[2];
+  return date.year == parts[0] &&
+      date.month == parts[1] &&
+      date.day == parts[2];
 }
 
 int _nodeCount(BusinessRuleExpression expression, int depth) {
@@ -721,7 +747,11 @@ int _nodeCount(BusinessRuleExpression expression, int depth) {
   }
   return switch (expression) {
     BusinessRuleCallExpression(:final arguments) =>
-      1 + arguments.fold<int>(0, (sum, child) => sum + _nodeCount(child, depth + 1)),
+      1 +
+          arguments.fold<int>(
+            0,
+            (sum, child) => sum + _nodeCount(child, depth + 1),
+          ),
     _ => 1,
   };
 }

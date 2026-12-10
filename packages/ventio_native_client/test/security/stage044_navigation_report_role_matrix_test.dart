@@ -148,7 +148,9 @@ void main() {
       await tester.scrollUntilVisible(
         report,
         240,
-        scrollable: find.descendant(of: list, matching: find.byType(Scrollable)).first,
+        scrollable: find
+            .descendant(of: list, matching: find.byType(Scrollable))
+            .first,
         maxScrolls: 40,
       );
     }

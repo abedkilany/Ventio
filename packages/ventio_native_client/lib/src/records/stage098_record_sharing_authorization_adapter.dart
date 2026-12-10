@@ -3,7 +3,6 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../identity/local_identity_repository.dart';
 import '../local_data/local_store_contracts.dart';
-import '../schema/schema_models.dart';
 import 'local_record_models.dart';
 import 'local_record_permissions_repository.dart';
 import 'local_record_repository.dart';
@@ -16,14 +15,11 @@ import 'stage098_local_record_sharing.dart';
 final class Stage098LocalRecordSharingAuthorizationAdapter
     implements LocalRecordSharingAuthorizationPort {
   const Stage098LocalRecordSharingAuthorizationAdapter({
-    required LocalIdentityRepository identity,
-    required LocalSchemaReadPort schema,
-    required LocalRecordPermissionsRepository rowPermissions,
-    required LocalRecordRepository records,
-  }) : _identity = identity,
-       _schema = schema,
-       _rowPermissions = rowPermissions,
-       _records = records;
+    required this._identity,
+    required this._schema,
+    required this._rowPermissions,
+    required this._records,
+  });
 
   final LocalIdentityRepository _identity;
   final LocalSchemaReadPort _schema;
@@ -36,7 +32,8 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
   @override
   bool isSessionCurrent(Object token, String workspaceId, String userId) {
     final session = _identity.authenticatedLocalSession;
-    return identical(token, session) && session?.workspaceId == workspaceId &&
+    return identical(token, session) &&
+        session?.workspaceId == workspaceId &&
         session?.userId == userId;
   }
 
@@ -63,8 +60,11 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
     LocalRecordShareAccess requestedAccess = LocalRecordShareAccess.read,
   }) async {
     final session = _identity.authenticatedLocalSession;
-    if (session == null || session.workspaceId != target.workspaceId ||
-        session.userId != actorUserId) throw _denied();
+    if (session == null ||
+        session.workspaceId != target.workspaceId ||
+        session.userId != actorUserId) {
+      throw _denied();
+    }
     final workspace = await executor.query(
       localWorkspaceTableName,
       columns: const ['owner_user_id'],
@@ -75,14 +75,22 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
     if (workspace.isEmpty || workspace.single['owner_user_id'] != actorUserId) {
       throw _denied();
     }
-    if (await requireAuthenticatedUserId(executor) != actorUserId) throw _denied();
-    await _identity.requireLocalPermissionWithin(executor,
+    if (await requireAuthenticatedUserId(executor) != actorUserId) {
+      throw _denied();
+    }
+    await _identity.requireLocalPermissionWithin(
+      executor,
       requestedAccess == LocalRecordShareAccess.write
           ? 'platform.records.update'
-          : 'platform.records.read');
-    final definition = DocTypeDefinition.fromJson(await _schema.loadActiveDocType(
-      executor, target.moduleId, target.docTypeName,
-    ));
+          : 'platform.records.read',
+    );
+    final definition = DocTypeDefinition.fromJson(
+      await _schema.loadActiveDocType(
+        executor,
+        target.moduleId,
+        target.docTypeName,
+      ),
+    );
     _schema.requireOperation(definition, 'read');
     final rows = await executor.query(
       localRecordsTableName,
@@ -91,8 +99,11 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
         AND is_deleted = 0 AND authority_state = 'LOCAL_ONLY'
         AND pending_command_id IS NULL''',
       whereArgs: [
-        target.recordId, target.moduleId, target.docTypeName,
-        target.scope.organizationId, target.scope.companyId,
+        target.recordId,
+        target.moduleId,
+        target.docTypeName,
+        target.scope.organizationId,
+        target.scope.companyId,
         target.scope.branchId,
       ],
       limit: 1,
@@ -126,7 +137,8 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
     String actorUserId,
   ) async {
     final session = _identity.authenticatedLocalSession;
-    if (session == null || session.workspaceId != target.workspaceId ||
+    if (session == null ||
+        session.workspaceId != target.workspaceId ||
         session.userId != actorUserId) {
       throw _denied();
     }
@@ -144,7 +156,8 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
       whereArgs: [target.workspaceId, actorUserId],
       limit: 1,
     );
-    if (workspace.isEmpty || workspace.single['owner_user_id'] != actorUserId ||
+    if (workspace.isEmpty ||
+        workspace.single['owner_user_id'] != actorUserId ||
         users.isEmpty) {
       throw _denied();
     }
@@ -318,7 +331,8 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
     required String workspaceId,
     required String userId,
   }) async {
-    final rows = await executor.rawQuery('''
+    final rows = await executor.rawQuery(
+      '''
       SELECT a.role_id FROM $localRoleAssignmentsTableName a
       JOIN $localUsersTableName u
         ON u.workspace_id = a.workspace_id AND u.user_id = a.user_id
@@ -327,7 +341,9 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
       WHERE a.workspace_id = ? AND a.user_id = ?
         AND u.state = 'ACTIVE' AND r.role_kind IN ('MEMBER', 'CUSTOM')
       ORDER BY a.role_id ASC LIMIT 65
-    ''', [workspaceId, userId]);
+    ''',
+      [workspaceId, userId],
+    );
     if (rows.length > 64) return const {};
     return rows.map((row) => row['role_id']).whereType<String>().toSet();
   }
@@ -342,7 +358,8 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
     String? recipientRoleId,
   }) async {
     final session = _identity.authenticatedLocalSession;
-    if (session == null || session.workspaceId != target.workspaceId ||
+    if (session == null ||
+        session.workspaceId != target.workspaceId ||
         session.userId != userId ||
         (operation != 'read' && operation != 'write') ||
         (grantAccess != LocalRecordShareAccess.read &&
@@ -354,9 +371,13 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
         ? 'platform.records.read'
         : 'platform.records.update';
     await _identity.requireLocalPermissionWithin(executor, permission);
-    final definition = DocTypeDefinition.fromJson(await _schema.loadActiveDocType(
-      executor, target.moduleId, target.docTypeName,
-    ));
+    final definition = DocTypeDefinition.fromJson(
+      await _schema.loadActiveDocType(
+        executor,
+        target.moduleId,
+        target.docTypeName,
+      ),
+    );
     final schemaOperation = operation == 'write' ? 'update' : 'read';
     _schema.requireOperation(definition, schemaOperation);
     if (operation == 'write') {
@@ -413,8 +434,10 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
     String? recipientRoleId,
   }) async {
     if (operation != 'read' ||
-        (grantAccess != LocalRecordShareAccess.read && grantAccess != LocalRecordShareAccess.write) ||
-        userId.trim().isEmpty || userId.length > 256) {
+        (grantAccess != LocalRecordShareAccess.read &&
+            grantAccess != LocalRecordShareAccess.write) ||
+        userId.trim().isEmpty ||
+        userId.length > 256) {
       return false;
     }
     if (!await _identity.userHasPermissionWithin(
@@ -422,10 +445,16 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
       workspaceId: target.workspaceId,
       userId: userId,
       permission: 'platform.records.read',
-    )) return false;
-    final definition = DocTypeDefinition.fromJson(await _schema.loadActiveDocType(
-      executor, target.moduleId, target.docTypeName,
-    ));
+    )) {
+      return false;
+    }
+    final definition = DocTypeDefinition.fromJson(
+      await _schema.loadActiveDocType(
+        executor,
+        target.moduleId,
+        target.docTypeName,
+      ),
+    );
     _schema.requireOperation(definition, 'read');
     final rows = await executor.query(
       localRecordsTableName,
@@ -448,6 +477,7 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
   }
 
   static ExtensionStoreException _denied() => const ExtensionStoreException(
-    'LOCAL_RECORD_PERMISSION_DENIED', 'The record is not available.',
+    'LOCAL_RECORD_PERMISSION_DENIED',
+    'The record is not available.',
   );
 }

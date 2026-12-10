@@ -6,7 +6,6 @@ import 'package:ventio_core/ventio_core.dart';
 import '../application_manager/local_extension_store.dart';
 import '../platform/applications/local_application_service.dart';
 import '../platform/applications/local_calendar_preferences_service.dart';
-import '../records/local_record_models.dart';
 import 'dynamic_record_form_page.dart';
 
 @visibleForTesting
@@ -532,7 +531,9 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
   Widget _monthGrid(List<DateTime> days) {
     final offset = days.first.weekday - DateTime.monday;
     final cells = <DateTime?>[...List<DateTime?>.filled(offset, null), ...days];
-    while (cells.length % 7 != 0) cells.add(null);
+    while (cells.length % 7 != 0) {
+      cells.add(null);
+    }
     return GridView.builder(
       padding: const EdgeInsets.all(8),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -609,7 +610,6 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
 /// Converts a date field as a timezone-free civil date and a datetime field
 /// as an instant in device-local time. Calendar-day arithmetic uses civil
 /// components instead of elapsed 24-hour durations across DST changes.
-@visibleForTesting
 DateTime? calendarCivilDate(Object? value, String fieldType) {
   if (value is! String || value.isEmpty) return null;
   if (fieldType == 'date') {
@@ -633,7 +633,6 @@ DateTime? calendarCivilDate(Object? value, String fieldType) {
 
 DateTime _calendarDay(DateTime value) => calendarCivilDay(value);
 
-@visibleForTesting
 DateTime calendarCivilDay(DateTime value) =>
     DateTime.utc(value.year, value.month, value.day);
 
@@ -646,8 +645,7 @@ bool calendarEventCoversDay(DateTime start, DateTime end, DateTime day) =>
 bool calendarHasOverflow({
   required int firstPageCount,
   required bool overflowProbeHasRecord,
-}) =>
-    firstPageCount >= calendarRecordPageLimit && overflowProbeHasRecord;
+}) => firstPageCount >= calendarRecordPageLimit && overflowProbeHasRecord;
 
 int _compareCalendarDays(DateTime left, DateTime right) {
   final year = left.year.compareTo(right.year);

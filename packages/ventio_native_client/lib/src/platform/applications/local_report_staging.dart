@@ -7,10 +7,7 @@ import 'package:path/path.dart' as p;
 /// open mode. Never open/truncate a candidate in the shared destination folder.
 /// Final publication remains the caller's platform-specific no-replace move.
 final class LocalReportStaging {
-  LocalReportStaging._(
-    this._directory,
-    this.file,
-  );
+  LocalReportStaging._(this._directory, this.file);
 
   final Directory _directory;
   final File file;
@@ -23,8 +20,9 @@ final class LocalReportStaging {
       FileSystemEntity.identical(left, right);
 
   static Future<LocalReportStaging> create(String targetPath) async {
-    final directory = await Directory(p.dirname(targetPath))
-        .createTemp('.ventio-report-');
+    final directory = await Directory(
+      p.dirname(targetPath),
+    ).createTemp('.ventio-report-');
     final staging = LocalReportStaging._(
       directory,
       File(p.join(directory.path, 'report.partial')),

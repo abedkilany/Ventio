@@ -664,7 +664,7 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
               card.componentId == component.componentId,
         )) {
       return;
-      }
+    }
     setState(() {
       var suffix = 1;
       while (_cards.any((card) => card.id == 'dashboard_card_$suffix')) {

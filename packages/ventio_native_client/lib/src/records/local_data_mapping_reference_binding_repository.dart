@@ -5,13 +5,11 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../identity/local_identity_repository.dart';
 import '../local_data/local_store_contracts.dart';
-import '../local_data/local_store_transaction.dart';
 import 'local_data_mapping_executor.dart';
 import 'local_data_mapping_live_source_refresh.dart';
 import 'local_record_models.dart';
 
-const localDataMappingActivationsTableName =
-    'local_data_mapping_activations';
+const localDataMappingActivationsTableName = 'local_data_mapping_activations';
 const localDataMappingReferenceBindingsTableName =
     'local_data_mapping_reference_bindings';
 const maxLocalDataMappingReferenceBindings = 100;
@@ -30,12 +28,10 @@ final class LocalDataMappingReferenceBindingRepository
         LocalDataMappingLiveBindingRevisionPort,
         LocalDataMappingSourceChangeAuthorizationPort {
   LocalDataMappingReferenceBindingRepository({
-    required LocalStoreTransactionBoundary transactions,
-    required LocalOperationAuthorizationPort identity,
-    required LocalDataMappingTransactionPort adapter,
-  }) : _transactions = transactions,
-       _identity = identity,
-       _adapter = adapter;
+    required this._transactions,
+    required this._identity,
+    required this._adapter,
+  });
 
   final LocalStoreTransactionBoundary _transactions;
   final LocalOperationAuthorizationPort _identity;
@@ -74,7 +70,8 @@ final class LocalDataMappingReferenceBindingRepository
       throw _invalid('DATA_MAPPING_EVENT_UNAUTHORIZED');
     }
     if (!identical(before, _identity.authenticatedLocalSession) ||
-        _identity.authenticatedLocalSession?.userId != event.event.actorUserId) {
+        _identity.authenticatedLocalSession?.userId !=
+            event.event.actorUserId) {
       throw _invalid('DATA_MAPPING_EVENT_UNAUTHORIZED');
     }
   }
@@ -168,7 +165,8 @@ final class LocalDataMappingReferenceBindingRepository
 
     await transaction.delete(
       localDataMappingActivationsTableName,
-      where: 'workspace_id = ? AND organization_id = ? AND company_id = ? '
+      where:
+          'workspace_id = ? AND organization_id = ? AND company_id = ? '
           'AND branch_id = ? AND target_module_id = ? AND target_doc_type = ? '
           'AND mapping_id = ?',
       whereArgs: [
@@ -183,7 +181,8 @@ final class LocalDataMappingReferenceBindingRepository
     );
     await transaction.delete(
       localDataMappingReferenceBindingsTableName,
-      where: 'workspace_id = ? AND organization_id = ? AND company_id = ? '
+      where:
+          'workspace_id = ? AND organization_id = ? AND company_id = ? '
           'AND branch_id = ? AND target_module_id = ? AND target_doc_type = ? '
           'AND mapping_id = ?',
       whereArgs: [
@@ -235,7 +234,8 @@ final class LocalDataMappingReferenceBindingRepository
     }
     await transaction.delete(
       localDataMappingReferenceBindingsTableName,
-      where: 'workspace_id = ? AND organization_id = ? AND company_id = ? '
+      where:
+          'workspace_id = ? AND organization_id = ? AND company_id = ? '
           'AND branch_id = ? AND target_module_id = ? AND target_doc_type = ? '
           'AND mapping_id = ? AND mapping_version = 1',
       whereArgs: [
@@ -250,7 +250,8 @@ final class LocalDataMappingReferenceBindingRepository
     );
     final removed = await transaction.delete(
       localDataMappingActivationsTableName,
-      where: 'workspace_id = ? AND organization_id = ? AND company_id = ? '
+      where:
+          'workspace_id = ? AND organization_id = ? AND company_id = ? '
           'AND branch_id = ? AND target_module_id = ? AND target_doc_type = ? '
           'AND mapping_id = ? AND mapping_version = 1',
       whereArgs: [
@@ -278,7 +279,10 @@ final class LocalDataMappingReferenceBindingRepository
   }) async {
     _transactions.ensureOpen();
     scope.validate();
-    final session = await _sessionWithin(transaction, 'platform.records.update');
+    final session = await _sessionWithin(
+      transaction,
+      'platform.records.update',
+    );
     final mapping = await _readActiveMappingWithin(
       transaction,
       workspaceId: session.workspaceId,
@@ -301,14 +305,18 @@ final class LocalDataMappingReferenceBindingRepository
   }) async {
     _transactions.ensureOpen();
     scope.validate();
-    final session = await _sessionWithin(transaction, 'platform.extensions.read');
+    final session = await _sessionWithin(
+      transaction,
+      'platform.extensions.read',
+    );
     if (!isValidModuleId(moduleId) || !_bindingDocType.hasMatch(docTypeName)) {
       throw _invalid('DATA_MAPPING_UNAVAILABLE');
     }
     final rows = await transaction.query(
       localDataMappingActivationsTableName,
       columns: const ['mapping_version', 'mapping_id', 'mapping_json'],
-      where: 'workspace_id = ? AND organization_id = ? AND company_id = ? '
+      where:
+          'workspace_id = ? AND organization_id = ? AND company_id = ? '
           'AND branch_id = ? AND target_module_id = ? AND target_doc_type = ?',
       whereArgs: [
         session.workspaceId,
@@ -358,8 +366,12 @@ final class LocalDataMappingReferenceBindingRepository
   }) async {
     _transactions.ensureOpen();
     scope.validate();
-    final session = await _sessionWithin(transaction, 'platform.records.update');
-    if (selection.trigger != LocalDataMappingRefreshTrigger.referenceSelection ||
+    final session = await _sessionWithin(
+      transaction,
+      'platform.records.update',
+    );
+    if (selection.trigger !=
+            LocalDataMappingRefreshTrigger.referenceSelection ||
         !_bindingRecordId.hasMatch(selection.targetRecordId) ||
         !_bindingRecordId.hasMatch(selection.referenceRecordId) ||
         selection.targetRevision < 1 ||
@@ -380,7 +392,8 @@ final class LocalDataMappingReferenceBindingRepository
     if (!_isSourceChangeMapping(mapping)) {
       await transaction.delete(
         localDataMappingReferenceBindingsTableName,
-        where: 'workspace_id = ? AND organization_id = ? AND company_id = ? '
+        where:
+            'workspace_id = ? AND organization_id = ? AND company_id = ? '
             'AND branch_id = ? AND target_module_id = ? AND target_doc_type = ? '
             'AND target_record_id = ? AND mapping_id = ? AND mapping_version = 1',
         whereArgs: [
@@ -405,7 +418,8 @@ final class LocalDataMappingReferenceBindingRepository
     }
     await transaction.delete(
       localDataMappingReferenceBindingsTableName,
-      where: 'workspace_id = ? AND organization_id = ? AND company_id = ? '
+      where:
+          'workspace_id = ? AND organization_id = ? AND company_id = ? '
           'AND branch_id = ? AND target_module_id = ? AND target_doc_type = ? '
           'AND target_record_id = ? AND mapping_id = ? AND mapping_version = 1',
       whereArgs: [
@@ -452,7 +466,10 @@ final class LocalDataMappingReferenceBindingRepository
   }) async {
     _transactions.ensureOpen();
     scope.validate();
-    final session = await _sessionWithin(transaction, 'platform.records.update');
+    final session = await _sessionWithin(
+      transaction,
+      'platform.records.update',
+    );
     if (!_bindingRecordId.hasMatch(targetRecordId) ||
         expectedTargetRevision < 1) {
       throw _invalid('DATA_MAPPING_SELECTION_INVALID');
@@ -494,7 +511,8 @@ final class LocalDataMappingReferenceBindingRepository
     _assertCurrentSession(session);
     final removed = await transaction.delete(
       localDataMappingReferenceBindingsTableName,
-      where: 'workspace_id = ? AND organization_id = ? AND company_id = ? '
+      where:
+          'workspace_id = ? AND organization_id = ? AND company_id = ? '
           'AND branch_id = ? AND target_module_id = ? AND target_doc_type = ? '
           'AND target_record_id = ? AND mapping_id = ? AND mapping_version = 1',
       whereArgs: [
@@ -523,7 +541,10 @@ final class LocalDataMappingReferenceBindingRepository
   }) async {
     _transactions.ensureOpen();
     scope.validate();
-    final session = await _sessionWithin(transaction, 'platform.records.update');
+    final session = await _sessionWithin(
+      transaction,
+      'platform.records.update',
+    );
     if (result.trigger != LocalDataMappingRefreshTrigger.sourceChange ||
         !_bindingRecordId.hasMatch(result.targetRecordId) ||
         !_bindingRecordId.hasMatch(result.referenceRecordId) ||
@@ -548,7 +569,8 @@ final class LocalDataMappingReferenceBindingRepository
     final existing = await transaction.query(
       localDataMappingReferenceBindingsTableName,
       columns: const ['expected_target_revision'],
-      where: 'workspace_id = ? AND organization_id = ? AND company_id = ? '
+      where:
+          'workspace_id = ? AND organization_id = ? AND company_id = ? '
           'AND branch_id = ? AND target_module_id = ? AND target_doc_type = ? '
           'AND target_record_id = ? AND mapping_id = ? AND mapping_version = 1 '
           'AND source_module_id = ? AND source_doc_type = ? '
@@ -585,7 +607,8 @@ final class LocalDataMappingReferenceBindingRepository
         'expected_target_revision': result.targetRevision,
         'source_schema_version': sourceSchemaVersion,
       },
-      where: 'workspace_id = ? AND organization_id = ? AND company_id = ? '
+      where:
+          'workspace_id = ? AND organization_id = ? AND company_id = ? '
           'AND branch_id = ? AND target_module_id = ? AND target_doc_type = ? '
           'AND target_record_id = ? AND mapping_id = ? AND mapping_version = 1 '
           'AND source_module_id = ? AND source_doc_type = ? '
@@ -678,7 +701,8 @@ final class LocalDataMappingReferenceBindingRepository
         throw _invalid('DATA_MAPPING_TARGET_AMBIGUOUS');
       }
       final mapping = _parseMappingJson(row['mapping_json']);
-      if (mapping.id != parsed.mappingId || _mappingVersion(mapping) != parsed.mappingVersion) {
+      if (mapping.id != parsed.mappingId ||
+          _mappingVersion(mapping) != parsed.mappingVersion) {
         throw _invalid('DATA_MAPPING_STALE_MAPPING');
       }
       final identity = _requireMappingIdentity(mapping);
@@ -757,7 +781,8 @@ final class LocalDataMappingReferenceBindingRepository
     final rows = await transaction.query(
       localDataMappingActivationsTableName,
       columns: const ['mapping_version', 'mapping_json'],
-      where: 'workspace_id = ? AND organization_id = ? AND company_id = ? '
+      where:
+          'workspace_id = ? AND organization_id = ? AND company_id = ? '
           'AND branch_id = ? AND target_module_id = ? AND target_doc_type = ? '
           'AND mapping_id = ?',
       whereArgs: [
@@ -801,9 +826,7 @@ final class LocalDataMappingReferenceBindingRepository
     }
   }
 
-  _MappingIdentity _requireMappingIdentity(
-    DataMappingDefinition mapping,
-  ) {
+  _MappingIdentity _requireMappingIdentity(DataMappingDefinition mapping) {
     if (mapping.rules.isEmpty ||
         mapping.rules.length > maxLocalDataMappingCopyFields) {
       throw _invalid('DATA_MAPPING_INVALID');

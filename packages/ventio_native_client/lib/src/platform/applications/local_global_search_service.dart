@@ -2,7 +2,6 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../../application_manager/local_extension_store.dart';
 import '../../applications/local_application_navigation_catalog.dart';
-import '../../records/local_record_models.dart';
 import 'local_application_service.dart';
 
 /// Typed identity and safe display metadata for one authorized local result.
@@ -67,10 +66,7 @@ class LocalGlobalSearchService {
   Future<LocalGlobalSearchResponse> search(String rawQuery) async {
     final query = _validateQuery(rawQuery);
     if (query.isEmpty) {
-      return const LocalGlobalSearchResponse(
-        results: [],
-        isTruncated: false,
-      );
+      return const LocalGlobalSearchResponse(results: [], isTruncated: false);
     }
 
     final targets = await _catalog.loadEntries();

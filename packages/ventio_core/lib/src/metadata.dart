@@ -14,10 +14,10 @@ const childRowIdentityKey = '__ventio_child_row_id';
 const currentDateDefaultContext = 'currentDate';
 
 String _formatDefaultDate(DateTime value) => [
-      value.year.toString().padLeft(4, '0'),
-      value.month.toString().padLeft(2, '0'),
-      value.day.toString().padLeft(2, '0'),
-    ].join('-');
+  value.year.toString().padLeft(4, '0'),
+  value.month.toString().padLeft(2, '0'),
+  value.day.toString().padLeft(2, '0'),
+].join('-');
 
 class FieldDefinition {
   final String name;
@@ -692,27 +692,23 @@ class FieldCalculationDefinition {
   }
 
   Map<String, dynamic> toJson() => switch (type) {
-        'multiply' => {
-            'type': 'multiply',
-            'leftField': leftField,
-            'rightField': rightField,
-          },
-        'sum' => {
-            'type': 'sum',
-            'rowsField': rowsField,
-            'valueField': valueField
-          },
-        'expression' => {
-            'type': 'expression',
-            'version': version,
-            'expression': expression!.toJson(),
-            'rounding': rounding,
-          },
-        _ => throw const ContractError(
-            'INVALID_CALCULATION',
-            'Unsupported calculation.',
-          ),
-      };
+    'multiply' => {
+      'type': 'multiply',
+      'leftField': leftField,
+      'rightField': rightField,
+    },
+    'sum' => {'type': 'sum', 'rowsField': rowsField, 'valueField': valueField},
+    'expression' => {
+      'type': 'expression',
+      'version': version,
+      'expression': expression!.toJson(),
+      'rounding': rounding,
+    },
+    _ => throw const ContractError(
+      'INVALID_CALCULATION',
+      'Unsupported calculation.',
+    ),
+  };
 }
 
 class _CalculationBudget {
@@ -886,45 +882,39 @@ class CalculationExpression {
   }
 
   Map<String, dynamic> toJson() => switch (op) {
-        'literal' => {'op': op, 'value': value},
-        'field' => {'op': op, 'name': name},
-        'add' ||
-        'subtract' ||
-        'multiply' ||
-        'divide' ||
-        'equal' ||
-        'notEqual' ||
-        'lessThan' ||
-        'lessThanOrEqual' ||
-        'greaterThan' ||
-        'greaterThanOrEqual' =>
-          {
-            'op': op,
-            'left': left!.toJson(),
-            'right': right!.toJson(),
-          },
-        'and' || 'or' => {
-            'op': op,
-            'values':
-                values.map((item) => item.toJson()).toList(growable: false),
-          },
-        'not' => {'op': op, 'value': left!.toJson()},
-        'if' => {
-            'op': op,
-            'condition': condition!.toJson(),
-            'then': thenExpression!.toJson(),
-            'else': elseExpression!.toJson(),
-          },
-        'sum' => {
-            'op': op,
-            'rowsField': rowsField,
-            'value': childValue!.toJson()
-          },
-        _ => throw const ContractError(
-            'INVALID_CALCULATION',
-            'Unsupported expression operation.',
-          ),
-      };
+    'literal' => {'op': op, 'value': value},
+    'field' => {'op': op, 'name': name},
+    'add' ||
+    'subtract' ||
+    'multiply' ||
+    'divide' ||
+    'equal' ||
+    'notEqual' ||
+    'lessThan' ||
+    'lessThanOrEqual' ||
+    'greaterThan' ||
+    'greaterThanOrEqual' => {
+      'op': op,
+      'left': left!.toJson(),
+      'right': right!.toJson(),
+    },
+    'and' || 'or' => {
+      'op': op,
+      'values': values.map((item) => item.toJson()).toList(growable: false),
+    },
+    'not' => {'op': op, 'value': left!.toJson()},
+    'if' => {
+      'op': op,
+      'condition': condition!.toJson(),
+      'then': thenExpression!.toJson(),
+      'else': elseExpression!.toJson(),
+    },
+    'sum' => {'op': op, 'rowsField': rowsField, 'value': childValue!.toJson()},
+    _ => throw const ContractError(
+      'INVALID_CALCULATION',
+      'Unsupported expression operation.',
+    ),
+  };
 }
 
 class DocTypeReferenceValue {
@@ -963,8 +953,8 @@ class SharedOperationDefinition {
     final keys = kind == 'record.lookup'
         ? const {'id', 'version', 'kind'}
         : kind == 'record.updateFields'
-            ? const {'id', 'version', 'kind', 'fields'}
-            : const <String>{};
+        ? const {'id', 'version', 'kind', 'fields'}
+        : const <String>{};
     final id = requireString(json, 'id');
     final version = requireInt(json, 'version', min: 1);
     if (keys.isEmpty ||
@@ -997,11 +987,11 @@ class SharedOperationDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'version': version,
-        'kind': kind,
-        if (kind == 'record.updateFields') 'fields': fields,
-      };
+    'id': id,
+    'version': version,
+    'kind': kind,
+    if (kind == 'record.updateFields') 'fields': fields,
+  };
 }
 
 final RegExp _messageKey = RegExp(r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$');
@@ -1030,13 +1020,7 @@ class LocalUiActionDefinition {
   final String targetDocType;
 
   factory LocalUiActionDefinition.fromJson(Map<String, dynamic> json) {
-    const exactKeys = {
-      'id',
-      'labelKey',
-      'placement',
-      'kind',
-      'targetDocType',
-    };
+    const exactKeys = {'id', 'labelKey', 'placement', 'kind', 'targetDocType'};
     final id = requireString(json, 'id');
     final labelKey = requireString(json, 'labelKey');
     final placement = requireString(json, 'placement');
@@ -1075,9 +1059,10 @@ class LocalUiActionDefinition {
       throw const ContractError('INVALID_DOCTYPE', 'ui.actions is invalid.');
     }
     final wrapper = Map<String, dynamic>.from(raw);
-    if (wrapper.keys
-            .toSet()
-            .difference(const {'version', 'items'}).isNotEmpty ||
+    if (wrapper.keys.toSet().difference(const {
+          'version',
+          'items',
+        }).isNotEmpty ||
         wrapper.keys.toSet().length != 2 ||
         wrapper['version'] != 1 ||
         wrapper['version'] is! int ||
@@ -1086,9 +1071,11 @@ class LocalUiActionDefinition {
       throw const ContractError('INVALID_DOCTYPE', 'ui.actions is invalid.');
     }
     final actions = (wrapper['items'] as List)
-        .map((item) => LocalUiActionDefinition.fromJson(
-              requireMap(item, 'ui.actions.items[]'),
-            ))
+        .map(
+          (item) => LocalUiActionDefinition.fromJson(
+            requireMap(item, 'ui.actions.items[]'),
+          ),
+        )
         .toList(growable: false);
     if (actions.map((item) => item.id).toSet().length != actions.length) {
       throw const ContractError(
@@ -1100,12 +1087,12 @@ class LocalUiActionDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'labelKey': labelKey,
-        'placement': placement,
-        'kind': kind,
-        'targetDocType': targetDocType,
-      };
+    'id': id,
+    'labelKey': labelKey,
+    'placement': placement,
+    'kind': kind,
+    'targetDocType': targetDocType,
+  };
 }
 
 /// A bounded versioned tree for a native declarative local page.
@@ -1172,10 +1159,7 @@ class PageLayoutDefinition {
     return PageLayoutDefinition(version: currentVersion, root: root);
   }
 
-  Map<String, dynamic> toJson() => {
-    'version': version,
-    'root': root.toJson(),
-  };
+  Map<String, dynamic> toJson() => {'version': version, 'root': root.toJson()};
 }
 
 class PageLayoutNode {
@@ -1308,9 +1292,7 @@ class PageLayoutNode {
       return PageLayoutNode(
         id: id,
         type: type,
-        binding: PageLayoutBinding.fromJson(
-          json['binding'],
-        ),
+        binding: PageLayoutBinding.fromJson(json['binding']),
       );
     }
 
@@ -1341,25 +1323,13 @@ class PageLayoutNode {
 
     if (type == 'metric') {
       const requiredKeys = {'id', 'type', 'binding', 'aggregation'};
-      const allowedKeys = {
-        'id',
-        'type',
-        'binding',
-        'aggregation',
-        'field',
-      };
+      const allowedKeys = {'id', 'type', 'binding', 'aggregation', 'field'};
       final aggregation = requireString(json, 'aggregation');
       final rawField = json['field'];
       final field = rawField == null
           ? null
           : requireString({'field': rawField}, 'field');
-      const aggregations = {
-        'count',
-        'sum',
-        'average',
-        'minimum',
-        'maximum',
-      };
+      const aggregations = {'count', 'sum', 'average', 'minimum', 'maximum'};
       if (json.keys.toSet().difference(allowedKeys).isNotEmpty ||
           requiredKeys.difference(json.keys.toSet()).isNotEmpty ||
           !aggregations.contains(aggregation) ||
@@ -1421,11 +1391,7 @@ class PageLayoutNode {
       'direction': direction,
       'children': children.map((child) => child.toJson()).toList(),
     },
-    'list' || 'form' => {
-      'id': id,
-      'type': type,
-      'binding': binding!.toJson(),
-    },
+    'list' || 'form' => {'id': id, 'type': type, 'binding': binding!.toJson()},
     'section' => {
       'id': id,
       'type': type,
@@ -1460,9 +1426,7 @@ class PageLayoutBinding {
   final String moduleId;
   final String docType;
 
-  factory PageLayoutBinding.fromJson(
-    Object? raw,
-  ) {
+  factory PageLayoutBinding.fromJson(Object? raw) {
     final json = requireMap(raw, 'ui.pageLayout.binding');
     const keys = {'moduleId', 'docType'};
     final moduleId = requireString(json, 'moduleId');
@@ -1479,10 +1443,7 @@ class PageLayoutBinding {
     return PageLayoutBinding(moduleId: moduleId, docType: docType);
   }
 
-  Map<String, dynamic> toJson() => {
-    'moduleId': moduleId,
-    'docType': docType,
-  };
+  Map<String, dynamic> toJson() => {'moduleId': moduleId, 'docType': docType};
 }
 
 Iterable<String> _pageLayoutActionIds(PageLayoutNode node) sync* {
@@ -1637,13 +1598,13 @@ class DocumentNamingSeries {
     final datePart = dateFormat == null
         ? ''
         : dateFormat!
-            .replaceAll('yyyy', timestamp.year.toString().padLeft(4, '0'))
-            .replaceAll(
-              'yy',
-              (timestamp.year % 100).toString().padLeft(2, '0'),
-            )
-            .replaceAll('MM', timestamp.month.toString().padLeft(2, '0'))
-            .replaceAll('dd', timestamp.day.toString().padLeft(2, '0'));
+              .replaceAll('yyyy', timestamp.year.toString().padLeft(4, '0'))
+              .replaceAll(
+                'yy',
+                (timestamp.year % 100).toString().padLeft(2, '0'),
+              )
+              .replaceAll('MM', timestamp.month.toString().padLeft(2, '0'))
+              .replaceAll('dd', timestamp.day.toString().padLeft(2, '0'));
     return '$prefix${datePart.isEmpty ? '' : '$datePart-'}'
         '${number.toString().padLeft(padding, '0')}';
   }
@@ -1711,15 +1672,15 @@ class DocumentNamingSeries {
   }
 
   Map<String, dynamic> toJson() => {
-        'seriesId': seriesId,
-        'field': field,
-        'prefix': prefix,
-        'padding': padding,
-        if (dateFormat != null) 'dateFormat': dateFormat,
-        if (resetPolicy != 'never') 'resetPolicy': resetPolicy,
-        if (gapPolicy != 'preserve') 'gapPolicy': gapPolicy,
-        if (scope != 'doctype') 'scope': scope,
-      };
+    'seriesId': seriesId,
+    'field': field,
+    'prefix': prefix,
+    'padding': padding,
+    if (dateFormat != null) 'dateFormat': dateFormat,
+    if (resetPolicy != 'never') 'resetPolicy': resetPolicy,
+    if (gapPolicy != 'preserve') 'gapPolicy': gapPolicy,
+    if (scope != 'doctype') 'scope': scope,
+  };
 }
 
 class UniqueConstraintDefinition {
@@ -1791,9 +1752,9 @@ class HierarchyDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-        'parentField': parentField,
-        'maxDepth': maxDepth,
-      };
+    'parentField': parentField,
+    'maxDepth': maxDepth,
+  };
 }
 
 class FormSectionDefinition {
@@ -1889,8 +1850,9 @@ class FormFieldConditionExpression {
       if (target is! String ||
           !formFields.contains(target) ||
           definitions.any((item) => item.field == target) ||
-          map.keys
-              .any((key) => key != 'field' && !conditionKeys.contains(key)) ||
+          map.keys.any(
+            (key) => key != 'field' && !conditionKeys.contains(key),
+          ) ||
           !conditionKeys.any(map.containsKey)) {
         throw const ContractError(
           'INVALID_DOCTYPE',
@@ -1989,9 +1951,11 @@ class FormFieldConditionExpression {
     }
     final op = map['op'];
     if (op == 'and' || op == 'or') {
-      if (map.keys
-              .toSet()
-              .difference({'version', 'op', 'children'}).isNotEmpty ||
+      if (map.keys.toSet().difference({
+            'version',
+            'op',
+            'children',
+          }).isNotEmpty ||
           map.keys.toSet().length != 3 ||
           map['children'] is! List ||
           (map['children'] as List).isEmpty) {
@@ -2001,11 +1965,13 @@ class FormFieldConditionExpression {
         );
       }
       final children = (map['children'] as List)
-          .map((child) => _parseFormFieldConditionNode(
-                child,
-                depth: depth + 1,
-                nodes: nodes,
-              ))
+          .map(
+            (child) => _parseFormFieldConditionNode(
+              child,
+              depth: depth + 1,
+              nodes: nodes,
+            ),
+          )
           .toList(growable: false);
       return FormFieldConditionExpression._(
         op: op as String,
@@ -2095,7 +2061,9 @@ class FormFieldConditionExpression {
   }
 
   bool evaluate(
-      Map<String, dynamic> values, Map<String, FieldDefinition> fields) {
+    Map<String, dynamic> values,
+    Map<String, FieldDefinition> fields,
+  ) {
     if (op == 'and')
       return children.every((child) => child.evaluate(values, fields));
     if (op == 'or')
@@ -2120,26 +2088,28 @@ class FormFieldConditionExpression {
     final operand = value;
     final equal = switch (declaredType) {
       'decimal' => current is num && operand is num && current == operand,
-      'datetime' => current is String &&
-          operand is String &&
-          DateTime.parse(current).toUtc().isAtSameMomentAs(
-                DateTime.parse(operand).toUtc(),
-              ),
+      'datetime' =>
+        current is String &&
+            operand is String &&
+            DateTime.parse(
+              current,
+            ).toUtc().isAtSameMomentAs(DateTime.parse(operand).toUtc()),
       _ => current == operand,
     };
     return op == 'eq' ? equal : !equal;
   }
 
   Map<String, dynamic> toJson() => switch (op) {
-        'and' || 'or' => {
-            'version': 1,
-            'op': op,
-            'children':
-                children.map((child) => child.toJson()).toList(growable: false),
-          },
-        'isNull' || 'notNull' => {'version': 1, 'op': op, 'field': field},
-        _ => {'version': 1, 'op': op, 'field': field, 'value': value},
-      };
+    'and' || 'or' => {
+      'version': 1,
+      'op': op,
+      'children': children
+          .map((child) => child.toJson())
+          .toList(growable: false),
+    },
+    'isNull' || 'notNull' => {'version': 1, 'op': op, 'field': field},
+    _ => {'version': 1, 'op': op, 'field': field, 'value': value},
+  };
 }
 
 class FormFieldConditionDefinition {
@@ -2156,18 +2126,20 @@ class FormFieldConditionDefinition {
   final FormFieldConditionExpression? requiredWhen;
 
   List<FormFieldConditionExpression> get expressions => [
-        if (visibleWhen != null) visibleWhen!,
-        if (enabledWhen != null) enabledWhen!,
-        if (requiredWhen != null) requiredWhen!,
-      ];
+    if (visibleWhen != null) visibleWhen!,
+    if (enabledWhen != null) enabledWhen!,
+    if (requiredWhen != null) requiredWhen!,
+  ];
 
   bool isVisible(
-          Map<String, dynamic> values, Map<String, FieldDefinition> fields) =>
-      visibleWhen?.evaluate(values, fields) ?? true;
+    Map<String, dynamic> values,
+    Map<String, FieldDefinition> fields,
+  ) => visibleWhen?.evaluate(values, fields) ?? true;
 
   bool isEnabled(
-          Map<String, dynamic> values, Map<String, FieldDefinition> fields) =>
-      enabledWhen?.evaluate(values, fields) ?? true;
+    Map<String, dynamic> values,
+    Map<String, FieldDefinition> fields,
+  ) => enabledWhen?.evaluate(values, fields) ?? true;
 
   bool isRequired(
     Map<String, dynamic> values,
@@ -2178,11 +2150,11 @@ class FormFieldConditionDefinition {
           (requiredWhen?.evaluate(values, fields) ?? false));
 
   Map<String, dynamic> toJson() => {
-        'field': field,
-        if (visibleWhen != null) 'visibleWhen': visibleWhen!.toJson(),
-        if (enabledWhen != null) 'enabledWhen': enabledWhen!.toJson(),
-        if (requiredWhen != null) 'requiredWhen': requiredWhen!.toJson(),
-      };
+    'field': field,
+    if (visibleWhen != null) 'visibleWhen': visibleWhen!.toJson(),
+    if (enabledWhen != null) 'enabledWhen': enabledWhen!.toJson(),
+    if (requiredWhen != null) 'requiredWhen': requiredWhen!.toJson(),
+  };
 }
 
 class DocTypeDefinition {
@@ -2244,8 +2216,8 @@ class DocTypeDefinition {
     this.crossFieldValidations = const [],
     this.uniqueConstraints = const [],
     this.hierarchy,
-  })  : pageTitle = pageTitle ?? label,
-        pageTitleKey = pageTitleKey ?? labelKey;
+  }) : pageTitle = pageTitle ?? label,
+       pageTitleKey = pageTitleKey ?? labelKey;
 
   factory DocTypeDefinition.fromJson(Map<String, dynamic> json) {
     final name = requireString(json, 'name');
@@ -2307,12 +2279,12 @@ class DocTypeDefinition {
     final crossFieldValidations = rawCrossFieldRules == null
         ? const <CrossFieldValidationRule>[]
         : (rawCrossFieldRules as List)
-            .map(
-              (raw) => CrossFieldValidationRule.fromJson(
-                requireMap(raw, 'crossFieldValidations[]'),
-              ),
-            )
-            .toList(growable: false);
+              .map(
+                (raw) => CrossFieldValidationRule.fromJson(
+                  requireMap(raw, 'crossFieldValidations[]'),
+                ),
+              )
+              .toList(growable: false);
     final rawUnique = json['uniqueConstraints'];
     if (json.containsKey('uniqueConstraints') && rawUnique is! List) {
       throw const ContractError(
@@ -2323,12 +2295,12 @@ class DocTypeDefinition {
     final uniqueConstraints = rawUnique == null
         ? const <UniqueConstraintDefinition>[]
         : (rawUnique as List)
-            .map(
-              (raw) => UniqueConstraintDefinition.fromJson(
-                requireMap(raw, 'uniqueConstraints[]'),
-              ),
-            )
-            .toList(growable: false);
+              .map(
+                (raw) => UniqueConstraintDefinition.fromJson(
+                  requireMap(raw, 'uniqueConstraints[]'),
+                ),
+              )
+              .toList(growable: false);
     if (uniqueConstraints.length > 32 ||
         uniqueConstraints.map((constraint) => constraint.id).toSet().length !=
             uniqueConstraints.length) {
@@ -2380,8 +2352,7 @@ class DocTypeDefinition {
         );
       }
       documentLifecycle.validateAgainst(
-        permissionPrefix:
-            'extension.${moduleId.replaceAll('.', '_')}.',
+        permissionPrefix: 'extension.${moduleId.replaceAll('.', '_')}.',
         fieldType: stateField.type,
         fieldRequired: stateField.required,
         fieldReadOnly: stateField.readOnly,
@@ -2401,7 +2372,8 @@ class DocTypeDefinition {
       }
       final equalityOperator =
           rule.operator == 'equals' || rule.operator == 'notEquals';
-      final comparableType = target.type == 'integer' ||
+      final comparableType =
+          target.type == 'integer' ||
           target.type == 'decimal' ||
           target.type == 'date' ||
           target.type == 'datetime';
@@ -2422,12 +2394,12 @@ class DocTypeDefinition {
     final businessOperations = json['businessOperations'] == null
         ? const <BusinessOperationDefinition>[]
         : requireList(json, 'businessOperations')
-            .map(
-              (operation) => BusinessOperationDefinition.fromJson(
-                requireMap(operation, 'businessOperations[]'),
-              ),
-            )
-            .toList(growable: false);
+              .map(
+                (operation) => BusinessOperationDefinition.fromJson(
+                  requireMap(operation, 'businessOperations[]'),
+                ),
+              )
+              .toList(growable: false);
     if (businessOperations.length > 32 ||
         businessOperations.map((item) => item.id).toSet().length !=
             businessOperations.length) {
@@ -2451,12 +2423,12 @@ class DocTypeDefinition {
     final sharedOperations = json['sharedOperations'] == null
         ? const <SharedOperationDefinition>[]
         : requireList(json, 'sharedOperations')
-            .map(
-              (operation) => SharedOperationDefinition.fromJson(
-                requireMap(operation, 'sharedOperations[]'),
-              ),
-            )
-            .toList(growable: false);
+              .map(
+                (operation) => SharedOperationDefinition.fromJson(
+                  requireMap(operation, 'sharedOperations[]'),
+                ),
+              )
+              .toList(growable: false);
     if (sharedOperations.length > 32 ||
         sharedOperations.map((item) => item.id).toSet().length !=
             sharedOperations.length) {
@@ -2494,21 +2466,20 @@ class DocTypeDefinition {
     final migrations = rawMigrations == null
         ? const <DocTypeMigration>[]
         : requireList(json, 'migrations')
-            .map(
-              (migration) => DocTypeMigration.fromJson(
-                requireMap(migration, 'migrations[]'),
-              ),
-            )
-            .toList(growable: false);
+              .map(
+                (migration) => DocTypeMigration.fromJson(
+                  requireMap(migration, 'migrations[]'),
+                ),
+              )
+              .toList(growable: false);
     if (migrations.length > 128 ||
         migrations.map((migration) => migration.fromVersion).toSet().length !=
             migrations.length ||
         migrations.asMap().entries.any(
-              (entry) =>
-                  entry.key > 0 &&
-                  migrations[entry.key - 1].fromVersion >=
-                      entry.value.fromVersion,
-            )) {
+          (entry) =>
+              entry.key > 0 &&
+              migrations[entry.key - 1].fromVersion >= entry.value.fromVersion,
+        )) {
       throw const ContractError(
         'INVALID_MIGRATION',
         'Migrations must be unique, ordered, and bounded.',
@@ -2522,7 +2493,8 @@ class DocTypeDefinition {
       );
     }
     if (namingSeries != null) {
-      final formattedLength = namingSeries.prefix.length +
+      final formattedLength =
+          namingSeries.prefix.length +
           (namingSeries.dateFormat?.length ?? 0) +
           (namingSeries.dateFormat == null ? 0 : 1) +
           namingSeries.padding;
@@ -2606,15 +2578,18 @@ class DocTypeDefinition {
       formFields: formFields,
     );
     final hasFormSections = ui?.containsKey('formSections') ?? false;
-    final rawFormSections =
-        hasFormSections ? requireList(ui!, 'formSections') : null;
+    final rawFormSections = hasFormSections
+        ? requireList(ui!, 'formSections')
+        : null;
     final formSections = rawFormSections == null
         ? const <FormSectionDefinition>[]
         : rawFormSections
-            .map((raw) => FormSectionDefinition.fromJson(
+              .map(
+                (raw) => FormSectionDefinition.fromJson(
                   requireMap(raw, 'ui.formSections[]'),
-                ))
-            .toList(growable: false);
+                ),
+              )
+              .toList(growable: false);
     if (hasFormSections && formSections.isEmpty) {
       throw const ContractError(
         'INVALID_DOCTYPE',
@@ -2641,10 +2616,7 @@ class DocTypeDefinition {
     }
     final actions = LocalUiActionDefinition.parse(ui?['actions']);
     final pageLayout = ui != null && ui.containsKey('pageLayout')
-        ? PageLayoutDefinition.fromJson(
-            ui['pageLayout'],
-            actions: actions,
-          )
+        ? PageLayoutDefinition.fromJson(ui['pageLayout'], actions: actions)
         : null;
     const supportedPageIcons = {
       'list',
@@ -2702,8 +2674,9 @@ class DocTypeDefinition {
     }
     if (formSections.isNotEmpty) {
       final ids = formSections.map((section) => section.id).toSet();
-      final flattened =
-          formSections.expand((section) => section.fields).toList();
+      final flattened = formSections
+          .expand((section) => section.fields)
+          .toList();
       if (ids.length != formSections.length ||
           flattened.toSet().length != flattened.length ||
           canonicalJson(flattened) != canonicalJson(formFields) ||
@@ -2815,48 +2788,50 @@ class DocTypeDefinition {
             'Calculation table exceeds the row bound.',
           );
         }
-        values[field.name] = rows.map((rawRow) {
-          budget.visit();
-          if (rawRow is! Map) return rawRow;
-          final row = _applyChildDefaults(
-            rawRow,
-            child,
-            now: now,
-            applyDefaults: applyDefaults,
-          );
-          for (final childField in _calculationOrder(child.fields)) {
-            final calculation = childField.calculation;
-            if (calculation == null) continue;
-            budget.visit();
-            final calculated = calculation.type == 'expression'
-                ? _evaluateExpressionField(
-                    childField,
-                    calculation,
-                    row,
-                    child.fields,
-                    values,
-                    budget,
-                  )
-                : _calculateField(
-                    childField,
-                    calculation,
-                    row,
-                    budget: budget,
-                    childPrecision: {
-                      for (final item in child.fields)
-                        item.name: item.precision,
-                    },
-                  );
-            _verifySuppliedCalculation(
-              childField,
-              row,
-              calculated,
-              verifyCalculatedFields.contains(field.name),
-            );
-            row[childField.name] = calculated;
-          }
-          return row;
-        }).toList(growable: false);
+        values[field.name] = rows
+            .map((rawRow) {
+              budget.visit();
+              if (rawRow is! Map) return rawRow;
+              final row = _applyChildDefaults(
+                rawRow,
+                child,
+                now: now,
+                applyDefaults: applyDefaults,
+              );
+              for (final childField in _calculationOrder(child.fields)) {
+                final calculation = childField.calculation;
+                if (calculation == null) continue;
+                budget.visit();
+                final calculated = calculation.type == 'expression'
+                    ? _evaluateExpressionField(
+                        childField,
+                        calculation,
+                        row,
+                        child.fields,
+                        values,
+                        budget,
+                      )
+                    : _calculateField(
+                        childField,
+                        calculation,
+                        row,
+                        budget: budget,
+                        childPrecision: {
+                          for (final item in child.fields)
+                            item.name: item.precision,
+                        },
+                      );
+                _verifySuppliedCalculation(
+                  childField,
+                  row,
+                  calculated,
+                  verifyCalculatedFields.contains(field.name),
+                );
+                row[childField.name] = calculated;
+              }
+              return row;
+            })
+            .toList(growable: false);
       }
     }
     for (final field in _calculationOrder(fields)) {
@@ -3143,8 +3118,9 @@ class DocTypeDefinition {
       final sourceField = child.fields.singleWhere(
         (field) => field.name == calculation.valueField,
       );
-      final sourceScale =
-          sourceField.type == 'integer' ? 0 : sourceField.precision!;
+      final sourceScale = sourceField.type == 'integer'
+          ? 0
+          : sourceField.precision!;
       var total = BigInt.zero;
       for (final row in rows) {
         budget?.visit();
@@ -3343,8 +3319,9 @@ bool _hasProtectedCalculationInput(
     ) {
       if (node.op == 'field' && protectedField(node.name, fields)) return true;
       if (node.op == 'sum') {
-        final table =
-            fields.where((item) => item.name == node.rowsField).firstOrNull;
+        final table = fields
+            .where((item) => item.name == node.rowsField)
+            .firstOrNull;
         if (table?.readPermission != null) return true;
         final childFields = table?.childDocType?.fields;
         if (childFields != null &&
@@ -3370,8 +3347,9 @@ bool _hasProtectedCalculationInput(
           protectedField(calculation.rightField, scope);
     }
     if (calculation.type == 'sum') {
-      final table =
-          scope.where((item) => item.name == calculation.rowsField).firstOrNull;
+      final table = scope
+          .where((item) => item.name == calculation.rowsField)
+          .firstOrNull;
       if (table?.readPermission != null) return true;
       final child = table?.childDocType;
       return child != null &&
@@ -3517,8 +3495,9 @@ _ExpressionType _validateExpression(
 }
 
 List<FieldDefinition> _calculationOrder(List<FieldDefinition> fields) {
-  final calculated =
-      fields.where((field) => field.calculation != null).toList();
+  final calculated = fields
+      .where((field) => field.calculation != null)
+      .toList();
   final byName = {for (final field in fields) field.name: field};
   final dependencies = <String, Set<String>>{};
   void collect(CalculationExpression node, Set<String> names) {
@@ -3542,8 +3521,9 @@ List<FieldDefinition> _calculationOrder(List<FieldDefinition> fields) {
       refs.addAll([calculation.leftField!, calculation.rightField!]);
     if (calculation.type == 'expression')
       collect(calculation.expression!, refs);
-    dependencies[field.name] =
-        refs.where((name) => byName[name]?.calculation != null).toSet();
+    dependencies[field.name] = refs
+        .where((name) => byName[name]?.calculation != null)
+        .toSet();
   }
   final result = <FieldDefinition>[];
   final active = <String>{};
@@ -3616,24 +3596,24 @@ class DocTypeMigration {
   }
 
   Map<String, dynamic> toJson() => {
-        'fromVersion': fromVersion,
-        'toVersion': toVersion,
-        'steps': steps.map((step) => step.toJson()).toList(growable: false),
-      };
+    'fromVersion': fromVersion,
+    'toVersion': toVersion,
+    'steps': steps.map((step) => step.toJson()).toList(growable: false),
+  };
 }
 
 class DocTypeMigrationStep {
   const DocTypeMigrationStep.rename({required this.from, required this.to})
-      : operation = 'renameField',
-        field = null,
-        value = null;
+    : operation = 'renameField',
+      field = null,
+      value = null;
 
   const DocTypeMigrationStep.setDefault({
     required this.field,
     required this.value,
-  })  : operation = 'setDefault',
-        from = null,
-        to = null;
+  }) : operation = 'setDefault',
+       from = null,
+       to = null;
 
   final String operation;
   final String? from;
@@ -3686,10 +3666,10 @@ class DocTypeMigrationStep {
   }
 
   Map<String, dynamic> toJson() => switch (operation) {
-        'renameField' => {'op': operation, 'from': from, 'to': to},
-        'setDefault' => {'op': operation, 'field': field, 'value': value},
-        _ => throw StateError('Unsupported migration operation: $operation'),
-      };
+    'renameField' => {'op': operation, 'from': from, 'to': to},
+    'setDefault' => {'op': operation, 'field': field, 'value': value},
+    _ => throw StateError('Unsupported migration operation: $operation'),
+  };
 }
 
 final RegExp _fieldIdentifier = RegExp(r'^[a-z][a-z0-9_]{0,79}$');
@@ -3828,14 +3808,15 @@ Map<String, dynamic> applyDocTypeMigrations(
     );
   }
   final current = Map<String, dynamic>.from(values);
-  final path = migrations
-      .where(
-        (migration) =>
-            migration.fromVersion >= fromVersion &&
-            migration.toVersion <= toVersion,
-      )
-      .toList()
-    ..sort((left, right) => left.fromVersion.compareTo(right.fromVersion));
+  final path =
+      migrations
+          .where(
+            (migration) =>
+                migration.fromVersion >= fromVersion &&
+                migration.toVersion <= toVersion,
+          )
+          .toList()
+        ..sort((left, right) => left.fromVersion.compareTo(right.fromVersion));
   var cursor = fromVersion;
   for (final migration in path) {
     if (migration.fromVersion != cursor) {

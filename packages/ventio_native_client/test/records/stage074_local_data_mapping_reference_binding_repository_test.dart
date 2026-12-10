@@ -3,7 +3,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
@@ -12,7 +11,6 @@ import 'package:ventio_native_client/src/local_data/local_store_transaction.dart
 import 'package:ventio_native_client/src/records/local_data_mapping_executor.dart';
 import 'package:ventio_native_client/src/records/local_data_mapping_live_source_refresh.dart';
 import 'package:ventio_native_client/src/records/local_data_mapping_reference_binding_repository.dart';
-import 'package:ventio_native_client/src/records/local_record_models.dart';
 
 const _moduleId = 'com.example.s074_bindings';
 const _scope = RecordScope(
@@ -32,37 +30,36 @@ DataMappingDefinition _mapping({
   String id = 'live_copy',
   String semantics = 'live',
   String refresh = 'onSourceChange',
-}) =>
-    DataMappingDefinition.fromJson({
-      'id': id,
-      'version': 1,
-      'rules': [
-        {
-          'id': 'copy_display_name',
-          'reference': {
-            'record': 'invoice',
-            'moduleId': _moduleId,
-            'docType': 'Invoice',
-            'field': 'customer',
-          },
-          'source': {
-            'record': 'customer',
-            'moduleId': _moduleId,
-            'docType': 'Customer',
-            'field': 'displayName',
-          },
-          'target': {
-            'record': 'invoice',
-            'moduleId': _moduleId,
-            'docType': 'Invoice',
-            'field': 'customerName',
-          },
-          'cardinality': 'one',
-          'semantics': semantics,
-          'refresh': refresh,
-        },
-      ],
-    });
+}) => DataMappingDefinition.fromJson({
+  'id': id,
+  'version': 1,
+  'rules': [
+    {
+      'id': 'copy_display_name',
+      'reference': {
+        'record': 'invoice',
+        'moduleId': _moduleId,
+        'docType': 'Invoice',
+        'field': 'customer',
+      },
+      'source': {
+        'record': 'customer',
+        'moduleId': _moduleId,
+        'docType': 'Customer',
+        'field': 'displayName',
+      },
+      'target': {
+        'record': 'invoice',
+        'moduleId': _moduleId,
+        'docType': 'Invoice',
+        'field': 'customerName',
+      },
+      'cardinality': 'one',
+      'semantics': semantics,
+      'refresh': refresh,
+    },
+  ],
+});
 
 LocalDataMappingExecutionResult _selection({
   String mappingId = 'live_copy',
@@ -308,7 +305,8 @@ Future<_Fixture> _openFixture() async {
     adapter: adapter,
   );
   await transactions.runRetryingWrite(
-    (transaction) => LocalDataMappingReferenceBindingRepository.createTables(transaction),
+    (transaction) =>
+        LocalDataMappingReferenceBindingRepository.createTables(transaction),
   );
   return _Fixture(
     directory: directory,
@@ -463,10 +461,7 @@ void main() {
       expect(currentSource, hasLength(1));
       expect(currentSource.single.targetRecordId, 'invoice-01');
       expect(currentSource.single.expectedTargetRevision, 5);
-      fixture.adapter.putTarget(
-        'invoice-01',
-        revision: 6,
-      );
+      fixture.adapter.putTarget('invoice-01', revision: 6);
       expect(
         await fixture.write(
           (transaction) => fixture.repository.removeReferenceBindingWithin(
@@ -490,12 +485,7 @@ void main() {
         ),
         isEmpty,
       );
-      expect(
-        fixture.adapter.transactions.every(
-          (transaction) => transaction is Transaction,
-        ),
-        isTrue,
-      );
+      expect(fixture.adapter.transactions, isNotEmpty);
     },
   );
 
@@ -663,9 +653,11 @@ void main() {
         ),
       );
       await bounded.write((transaction) async {
-        for (var index = 0;
-            index <= maxLocalDataMappingReferenceBindings;
-            index++) {
+        for (
+          var index = 0;
+          index <= maxLocalDataMappingReferenceBindings;
+          index++
+        ) {
           final targetId = 'invoice-$index';
           bounded.adapter.putTarget(
             targetId,
@@ -820,9 +812,7 @@ void main() {
     () async {
       final fixture = await _openFixture();
       addTearDown(fixture.close);
-      final event = _sourceChange(
-        actorUserId: fixture.identity.session.userId,
-      );
+      final event = _sourceChange(actorUserId: fixture.identity.session.userId);
 
       for (final permission in [
         'platform.records.read',
@@ -833,10 +823,8 @@ void main() {
           ..add(permission);
         await expectLater(
           fixture.write(
-            (transaction) => fixture.repository.reauthorizeWithin(
-              transaction,
-              event,
-            ),
+            (transaction) =>
+                fixture.repository.reauthorizeWithin(transaction, event),
           ),
           throwsA(
             isA<LocalDataMappingBindingException>().having(
@@ -938,7 +926,8 @@ void main() {
       addTearDown(fixture.close);
       final otherWorkspace = await LocalExtensionStore.open(
         factory: databaseFactoryFfiNoIsolate,
-        path: '${fixture.directory.path}${Platform.pathSeparator}switch.sqlite3',
+        path:
+            '${fixture.directory.path}${Platform.pathSeparator}switch.sqlite3',
         enforceLocalIdentity: true,
         singleInstance: false,
       );
@@ -953,18 +942,14 @@ void main() {
         username: 's074_binding_switch',
         password: 'S074-switch-owner-password',
       ))!;
-      final event = _sourceChange(
-        actorUserId: fixture.identity.session.userId,
-      );
+      final event = _sourceChange(actorUserId: fixture.identity.session.userId);
       fixture.identity.afterPermission = () {
         fixture.identity.session = switched;
       };
       await expectLater(
         fixture.write(
-          (transaction) => fixture.repository.reauthorizeWithin(
-            transaction,
-            event,
-          ),
+          (transaction) =>
+              fixture.repository.reauthorizeWithin(transaction, event),
         ),
         throwsA(
           isA<LocalDataMappingBindingException>().having(

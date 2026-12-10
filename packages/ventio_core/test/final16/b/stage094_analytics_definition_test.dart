@@ -50,10 +50,7 @@ void main() {
       kind: Stage094AnalyticsKind.periodComparison,
       columnField: 'occurredAt',
       measureId: 'orders',
-      periods: const [
-        '2026-01-01T03:00:00+03:00',
-        '2026-01-02T00:00:00Z',
-      ],
+      periods: const ['2026-01-01T03:00:00+03:00', '2026-01-02T00:00:00Z'],
     );
     expect(
       definition.canonicalizedPeriods({'occurredAt': 'datetime'}).periods,
@@ -74,10 +71,7 @@ void main() {
       kind: Stage094AnalyticsKind.periodComparison,
       columnField: 'occurredAt',
       measureId: 'orders',
-      periods: const [
-        '2026-01-01T03:00:00',
-        '2026-01-02T00:00:00Z',
-      ],
+      periods: const ['2026-01-01T03:00:00', '2026-01-02T00:00:00Z'],
     );
     expect(
       () => definition.canonicalizedPeriods({'occurredAt': 'datetime'}),

@@ -73,10 +73,8 @@ class DataMappingEditorPage extends StatefulWidget {
   final RecordScope scope;
   final Future<List<DataMappingDefinition>> Function(RecordScope scope)
   loadActiveMappings;
-  final Future<void> Function(
-    DataMappingDefinition mapping,
-    RecordScope scope,
-  ) activateMapping;
+  final Future<void> Function(DataMappingDefinition mapping, RecordScope scope)
+  activateMapping;
   final Future<void> Function(String mappingId, RecordScope scope)
   deactivateMapping;
   final LocalDataMappingDraftStore drafts;
@@ -92,7 +90,8 @@ class DataMappingEditorPage extends StatefulWidget {
     required Future<void> Function(
       DataMappingDefinition mapping,
       RecordScope scope,
-    ) activateMapping,
+    )
+    activateMapping,
     required Future<void> Function(String mappingId, RecordScope scope)
     deactivateMapping,
     required String workspaceId,
@@ -153,7 +152,9 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     final seed = 'mapping_${widget.docTypeName.toLowerCase()}';
-    _mappingIdController.text = seed.length <= 64 ? seed : seed.substring(0, 64);
+    _mappingIdController.text = seed.length <= 64
+        ? seed
+        : seed.substring(0, 64);
     _loadInitial();
   }
 
@@ -203,7 +204,9 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
       final activeMappings = await widget.loadActiveMappings(widget.scope);
       if (!mounted) return;
       if (_selectedReferenceKey != null &&
-          !catalog.references.any((item) => item.key == _selectedReferenceKey)) {
+          !catalog.references.any(
+            (item) => item.key == _selectedReferenceKey,
+          )) {
         setState(() {
           _catalog = null;
           _message = context.ventioText(
@@ -217,21 +220,20 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
           .where((item) => item.key == _selectedReferenceKey)
           .firstOrNull;
       if (selected == null ||
-          !sourceFieldsFor(selected).any(
-            (field) => field.name == _sourceFieldController.text,
-          )) {
+          !sourceFieldsFor(
+            selected,
+          ).any((field) => field.name == _sourceFieldController.text)) {
         _sourceFieldController.clear();
       }
-      if (!_copyableFields(catalog.target, read: false).any(
-        (field) => field.name == _targetFieldController.text,
-      )) {
+      if (!_copyableFields(
+        catalog.target,
+        read: false,
+      ).any((field) => field.name == _targetFieldController.text)) {
         _targetFieldController.clear();
       }
       setState(() {
         _catalog = catalog;
-        _activeMappingIds = activeMappings
-            .map((mapping) => mapping.id)
-            .toSet();
+        _activeMappingIds = activeMappings.map((mapping) => mapping.id).toSet();
         _message = null;
       });
     } on Object catch (error) {
@@ -366,9 +368,10 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
     }
     _validateCurrentMapping(catalog);
     if (!sourceFieldsFor(reference).any((field) => field.name == sourceField) ||
-        !_copyableFields(catalog.target, read: false).any(
-          (field) => field.name == targetField,
-        )) {
+        !_copyableFields(
+          catalog.target,
+          read: false,
+        ).any((field) => field.name == targetField)) {
       setState(() {
         _catalog = null;
         _message = context.ventioText('native.ui.s074_mapping_catalog_changed');
@@ -378,7 +381,9 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
     if (_rules.length >= maxDataMappingRules ||
         _rules.any((rule) => rule.target.fieldName == targetField)) {
       setState(() {
-        _message = context.ventioText('native.ui.s074_mapping_rule_limit_or_duplicate');
+        _message = context.ventioText(
+          'native.ui.s074_mapping_rule_limit_or_duplicate',
+        );
       });
       return;
     }
@@ -547,9 +552,7 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
           ? const Center(child: CircularProgressIndicator())
           : catalog == null
           ? Center(
-              child: VentioText(
-                'native.ui.s074_mapping_catalog_unavailable',
-              ),
+              child: VentioText('native.ui.s074_mapping_catalog_unavailable'),
             )
           : Center(
               child: ConstrainedBox(
@@ -573,14 +576,18 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
                       maxLength: 64,
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
-                        labelText: context.ventioText('native.ui.s074_mapping_id'),
+                        labelText: context.ventioText(
+                          'native.ui.s074_mapping_id',
+                        ),
                       ),
                     ),
                     DropdownButtonFormField<String>(
                       key: const ValueKey('s074-reference-field'),
-                      value: _selectedReferenceKey,
+                      initialValue: _selectedReferenceKey,
                       decoration: InputDecoration(
-                        labelText: context.ventioText('native.ui.s074_reference_field'),
+                        labelText: context.ventioText(
+                          'native.ui.s074_reference_field',
+                        ),
                       ),
                       items: [
                         for (final item in catalog.references)
@@ -601,11 +608,13 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       key: const ValueKey('s074-source-field'),
-                      value: _sourceFieldController.text.isEmpty
+                      initialValue: _sourceFieldController.text.isEmpty
                           ? null
                           : _sourceFieldController.text,
                       decoration: InputDecoration(
-                        labelText: context.ventioText('native.ui.s074_source_field'),
+                        labelText: context.ventioText(
+                          'native.ui.s074_source_field',
+                        ),
                       ),
                       items: [
                         for (final field in sourceFields)
@@ -616,16 +625,20 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
                       ],
                       onChanged: !canEdit
                           ? null
-                          : (value) => setState(() => _sourceFieldController.text = value ?? ''),
+                          : (value) => setState(
+                              () => _sourceFieldController.text = value ?? '',
+                            ),
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       key: const ValueKey('s074-target-field'),
-                      value: _targetFieldController.text.isEmpty
+                      initialValue: _targetFieldController.text.isEmpty
                           ? null
                           : _targetFieldController.text,
                       decoration: InputDecoration(
-                        labelText: context.ventioText('native.ui.s074_target_field'),
+                        labelText: context.ventioText(
+                          'native.ui.s074_target_field',
+                        ),
                       ),
                       items: [
                         for (final field in targetFields)
@@ -636,23 +649,31 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
                       ],
                       onChanged: !canEdit
                           ? null
-                          : (value) => setState(() => _targetFieldController.text = value ?? ''),
+                          : (value) => setState(
+                              () => _targetFieldController.text = value ?? '',
+                            ),
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<DataMappingSemantics>(
                       key: const ValueKey('s074-semantics'),
-                      value: _semantics,
+                      initialValue: _semantics,
                       decoration: InputDecoration(
-                        labelText: context.ventioText('native.ui.s074_semantics'),
+                        labelText: context.ventioText(
+                          'native.ui.s074_semantics',
+                        ),
                       ),
                       items: [
                         DropdownMenuItem(
                           value: DataMappingSemantics.snapshot,
-                          child: Text(context.ventioText('native.ui.s074_snapshot')),
+                          child: Text(
+                            context.ventioText('native.ui.s074_snapshot'),
+                          ),
                         ),
                         DropdownMenuItem(
                           value: DataMappingSemantics.live,
-                          child: Text(context.ventioText('native.ui.s074_live')),
+                          child: Text(
+                            context.ventioText('native.ui.s074_live'),
+                          ),
                         ),
                       ],
                       onChanged: !canEdit ? null : _selectSemantics,
@@ -667,18 +688,28 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
                       const SizedBox(height: 12),
                       DropdownButtonFormField<DataMappingRefresh>(
                         key: const ValueKey('s074-refresh-policy'),
-                        value: _refresh,
+                        initialValue: _refresh,
                         decoration: InputDecoration(
-                          labelText: context.ventioText('native.ui.s074_refresh_policy'),
+                          labelText: context.ventioText(
+                            'native.ui.s074_refresh_policy',
+                          ),
                         ),
                         items: [
                           DropdownMenuItem(
                             value: DataMappingRefresh.manual,
-                            child: Text(context.ventioText('native.ui.s074_manual_refresh')),
+                            child: Text(
+                              context.ventioText(
+                                'native.ui.s074_manual_refresh',
+                              ),
+                            ),
                           ),
                           DropdownMenuItem(
                             value: DataMappingRefresh.onSourceChange,
-                            child: Text(context.ventioText('native.ui.s074_on_source_change')),
+                            child: Text(
+                              context.ventioText(
+                                'native.ui.s074_on_source_change',
+                              ),
+                            ),
                           ),
                         ],
                         onChanged: !canEdit ? null : _selectRefresh,
@@ -716,7 +747,9 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
                             onPressed: _saving
                                 ? null
                                 : () => setState(() {
-                                    _rules.removeWhere((item) => item.id == rule.id);
+                                    _rules.removeWhere(
+                                      (item) => item.id == rule.id,
+                                    );
                                     _hasDraft = false;
                                   }),
                             icon: const Icon(Icons.delete_outline),
@@ -736,8 +769,8 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
                           key: const ValueKey('s074-save-mapping-draft'),
                           onPressed: !_saving && !_loading
                               ? (_rules.isEmpty || _catalog == null
-                                  ? null
-                                  : _saveDraft)
+                                    ? null
+                                    : _saveDraft)
                               : null,
                           icon: const Icon(Icons.save_outlined),
                           label: const VentioText('native.ui.s074_save_draft'),
@@ -779,7 +812,9 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
                             key: const ValueKey('s074-delete-mapping-draft'),
                             onPressed: _saving ? null : _deleteDraft,
                             icon: const Icon(Icons.delete_outline),
-                            label: const VentioText('native.ui.s074_delete_draft'),
+                            label: const VentioText(
+                              'native.ui.s074_delete_draft',
+                            ),
                           ),
                       ],
                     ),
@@ -792,6 +827,5 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
 }
 
 extension on Iterable<DataMappingEditorReferenceChoice> {
-  DataMappingEditorReferenceChoice? get firstOrNull =>
-      isEmpty ? null : first;
+  DataMappingEditorReferenceChoice? get firstOrNull => isEmpty ? null : first;
 }

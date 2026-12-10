@@ -2,7 +2,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
@@ -10,7 +9,6 @@ import 'package:ventio_native_client/src/events/local_lifecycle_event_dispatcher
 import 'package:ventio_native_client/src/events/local_lifecycle_event_outbox_repository.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
-import 'package:ventio_native_client/src/records/local_record_models.dart';
 
 const _username = 's073_dispatch_owner';
 const _password = 'S073-dispatch-owner-password-2026!';
@@ -62,7 +60,10 @@ Future<_Fixture> _openFixture({DateTime Function()? clock}) async {
     enforceIdentity: true,
     clock: clock ?? DateTime.now,
   );
-  await identity.authenticateLocalOwner(username: _username, password: _password);
+  await identity.authenticateLocalOwner(
+    username: _username,
+    password: _password,
+  );
   final outbox = LocalLifecycleEventOutboxRepository(
     transactions: transactions,
     identity: identity,
@@ -71,7 +72,9 @@ Future<_Fixture> _openFixture({DateTime Function()? clock}) async {
   );
   await transactions.runRetryingWrite((transaction) async {
     await LocalLifecycleEventOutboxRepository.createTable(transaction);
-    await transaction.execute('CREATE TABLE dispatch_effects (id INTEGER PRIMARY KEY, event_id TEXT NOT NULL)');
+    await transaction.execute(
+      'CREATE TABLE dispatch_effects (id INTEGER PRIMARY KEY, event_id TEXT NOT NULL)',
+    );
   });
   return _Fixture(
     directory: directory,
@@ -114,7 +117,9 @@ LocalLifecycleActiveAutomation _automation() {
     graph: ConditionActionGraph.fromJson({
       'version': 1,
       'entry': 'end',
-      'nodes': [{'id': 'end', 'kind': 'end'}],
+      'nodes': [
+        {'id': 'end', 'kind': 'end'},
+      ],
     }),
     scope: _scope,
     moduleId: 'com.example.s073_dispatch',
@@ -123,7 +128,7 @@ LocalLifecycleActiveAutomation _automation() {
 }
 
 class _Resolver implements LocalLifecycleAutomationResolverPort {
-  _Resolver(this.automation, {this.missing = false, this.sequence});
+  _Resolver(this.automation, {this.sequence}) : missing = false;
   final LocalLifecycleActiveAutomation automation;
   final bool missing;
   final List<String>? sequence;
@@ -139,7 +144,11 @@ class _Resolver implements LocalLifecycleAutomationResolverPort {
 }
 
 class _Authorization implements LocalLifecycleEventReauthorizationPort {
-  _Authorization({this.deny = false, this.failureCode = 'PERMISSION_DENIED', this.sequence});
+  _Authorization({
+    this.deny = false,
+    this.failureCode = 'PERMISSION_DENIED',
+    this.sequence,
+  });
   final bool deny;
   final String failureCode;
   final List<String>? sequence;
@@ -181,7 +190,9 @@ class _Executor implements LocalLifecycleActionExecutorPort {
     callCount++;
     sequence?.add('execute');
     observedKeys.add(idempotencyKey.toJson().toString());
-    await transaction.insert('dispatch_effects', {'event_id': delivery.event.logicalEventId});
+    await transaction.insert('dispatch_effects', {
+      'event_id': delivery.event.logicalEventId,
+    });
     afterInsert?.call();
     if (failureCode != null) {
       throw LocalLifecycleDispatchFailure(failureCode!, retryable: true);
@@ -215,123 +226,177 @@ Future<void> _enqueue(_Fixture fixture) async {
 void main() {
   setUpAll(sqfliteFfiInit);
 
-  test('S073-NATIVE06 dispatches one item manually after current trigger and actor reauthorization', () async {
-    final fixture = await _openFixture();
-    addTearDown(() async {
-      await fixture.transactions.close();
-      await fixture.directory.delete(recursive: true);
-    });
-    await _enqueue(fixture);
-    final sequence = <String>[];
-    final resolver = _Resolver(_automation(), sequence: sequence);
-    final authorization = _Authorization(sequence: sequence);
-    final executor = _Executor(sequence: sequence);
-    final dispatcher = _dispatcher(
-      fixture,
-      resolver: resolver,
-      authorization: authorization,
-      executor: executor,
-    );
+  test(
+    'S073-NATIVE06 dispatches one item manually after current trigger and actor reauthorization',
+    () async {
+      final fixture = await _openFixture();
+      addTearDown(() async {
+        await fixture.transactions.close();
+        await fixture.directory.delete(recursive: true);
+      });
+      await _enqueue(fixture);
+      final sequence = <String>[];
+      final resolver = _Resolver(_automation(), sequence: sequence);
+      final authorization = _Authorization(sequence: sequence);
+      final executor = _Executor(sequence: sequence);
+      final dispatcher = _dispatcher(
+        fixture,
+        resolver: resolver,
+        authorization: authorization,
+        executor: executor,
+      );
 
-    expect(await dispatcher.dispatchNext(), LocalLifecycleDispatchResult.completed);
-    expect(sequence, ['resolve', 'authorize', 'execute']);
-    expect(executor.callCount, 1);
-    expect(await fixture.database.query('dispatch_effects'), hasLength(1));
-    expect((await fixture.database.query(localLifecycleEventOutboxTableName)).single['state'], 'COMPLETED');
-    expect(await dispatcher.dispatchNext(), LocalLifecycleDispatchResult.noWork);
-  });
+      expect(
+        await dispatcher.dispatchNext(),
+        LocalLifecycleDispatchResult.completed,
+      );
+      expect(sequence, ['resolve', 'authorize', 'execute']);
+      expect(executor.callCount, 1);
+      expect(await fixture.database.query('dispatch_effects'), hasLength(1));
+      expect(
+        (await fixture.database.query(
+          localLifecycleEventOutboxTableName,
+        )).single['state'],
+        'COMPLETED',
+      );
+      expect(
+        await dispatcher.dispatchNext(),
+        LocalLifecycleDispatchResult.noWork,
+      );
+    },
+  );
 
-  test('S073-NATIVE07 permission revocation dead-letters before action effects', () async {
-    final fixture = await _openFixture();
-    addTearDown(() async {
-      await fixture.transactions.close();
-      await fixture.directory.delete(recursive: true);
-    });
-    await _enqueue(fixture);
-    final executor = _Executor();
-    final dispatcher = _dispatcher(
-      fixture,
-      resolver: _Resolver(_automation()),
-      authorization: _Authorization(deny: true),
-      executor: executor,
-    );
+  test(
+    'S073-NATIVE07 permission revocation dead-letters before action effects',
+    () async {
+      final fixture = await _openFixture();
+      addTearDown(() async {
+        await fixture.transactions.close();
+        await fixture.directory.delete(recursive: true);
+      });
+      await _enqueue(fixture);
+      final executor = _Executor();
+      final dispatcher = _dispatcher(
+        fixture,
+        resolver: _Resolver(_automation()),
+        authorization: _Authorization(deny: true),
+        executor: executor,
+      );
 
-    expect(await dispatcher.dispatchNext(), LocalLifecycleDispatchResult.deadLettered);
-    expect(executor.callCount, 0);
-    final row = (await fixture.database.query(localLifecycleEventOutboxTableName)).single;
-    expect(row['state'], 'DEAD');
-    expect(row['last_error_code'], 'PERMISSION_DENIED');
-  });
+      expect(
+        await dispatcher.dispatchNext(),
+        LocalLifecycleDispatchResult.deadLettered,
+      );
+      expect(executor.callCount, 0);
+      final row = (await fixture.database.query(
+        localLifecycleEventOutboxTableName,
+      )).single;
+      expect(row['state'], 'DEAD');
+      expect(row['last_error_code'], 'PERMISSION_DENIED');
+    },
+  );
 
-  test('S073-NATIVE08 expired lease cannot acknowledge or commit stale action effects', () async {
-    var now = DateTime.utc(2026, 12, 5, 18);
-    final fixture = await _openFixture(clock: () => now);
-    addTearDown(() async {
-      await fixture.transactions.close();
-      await fixture.directory.delete(recursive: true);
-    });
-    await _enqueue(fixture);
-    final executor = _Executor(afterInsert: () {
-      now = now.add(const Duration(seconds: 31));
-    });
-    final dispatcher = _dispatcher(
-      fixture,
-      resolver: _Resolver(_automation()),
-      authorization: _Authorization(),
-      executor: executor,
-      clock: () => now,
-    );
+  test(
+    'S073-NATIVE08 expired lease cannot acknowledge or commit stale action effects',
+    () async {
+      var now = DateTime.utc(2026, 12, 5, 18);
+      final fixture = await _openFixture(clock: () => now);
+      addTearDown(() async {
+        await fixture.transactions.close();
+        await fixture.directory.delete(recursive: true);
+      });
+      await _enqueue(fixture);
+      final executor = _Executor(
+        afterInsert: () {
+          now = now.add(const Duration(seconds: 31));
+        },
+      );
+      final dispatcher = _dispatcher(
+        fixture,
+        resolver: _Resolver(_automation()),
+        authorization: _Authorization(),
+        executor: executor,
+        clock: () => now,
+      );
 
-    expect(await dispatcher.dispatchNext(), LocalLifecycleDispatchResult.leaseLost);
-    expect(executor.callCount, 1);
-    expect(await fixture.database.query('dispatch_effects'), isEmpty);
-    final row = (await fixture.database.query(localLifecycleEventOutboxTableName)).single;
-    expect(row['state'], 'LEASED');
-    expect(row['completed_at_ms'], isNull);
-  });
+      expect(
+        await dispatcher.dispatchNext(),
+        LocalLifecycleDispatchResult.leaseLost,
+      );
+      expect(executor.callCount, 1);
+      expect(await fixture.database.query('dispatch_effects'), isEmpty);
+      final row = (await fixture.database.query(
+        localLifecycleEventOutboxTableName,
+      )).single;
+      expect(row['state'], 'LEASED');
+      expect(row['completed_at_ms'], isNull);
+    },
+  );
 
-  test('S073-NATIVE09 unsafe port failure codes are reduced to a bounded visible code', () async {
-    final fixture = await _openFixture();
-    addTearDown(() async {
-      await fixture.transactions.close();
-      await fixture.directory.delete(recursive: true);
-    });
-    await _enqueue(fixture);
-    final dispatcher = _dispatcher(
-      fixture,
-      resolver: _Resolver(_automation()),
-      authorization: _Authorization(deny: true, failureCode: 'permission denied: secret'),
-      executor: _Executor(),
-    );
+  test(
+    'S073-NATIVE09 unsafe port failure codes are reduced to a bounded visible code',
+    () async {
+      final fixture = await _openFixture();
+      addTearDown(() async {
+        await fixture.transactions.close();
+        await fixture.directory.delete(recursive: true);
+      });
+      await _enqueue(fixture);
+      final dispatcher = _dispatcher(
+        fixture,
+        resolver: _Resolver(_automation()),
+        authorization: _Authorization(
+          deny: true,
+          failureCode: 'permission denied: secret',
+        ),
+        executor: _Executor(),
+      );
 
-    expect(await dispatcher.dispatchNext(), LocalLifecycleDispatchResult.deadLettered);
-    final row = (await fixture.database.query(localLifecycleEventOutboxTableName)).single;
-    expect(row['state'], 'DEAD');
-    expect(row['last_error_code'], 'DISPATCH_FAILED');
-  });
+      expect(
+        await dispatcher.dispatchNext(),
+        LocalLifecycleDispatchResult.deadLettered,
+      );
+      final row = (await fixture.database.query(
+        localLifecycleEventOutboxTableName,
+      )).single;
+      expect(row['state'], 'DEAD');
+      expect(row['last_error_code'], 'DISPATCH_FAILED');
+    },
+  );
 
-  test('S073-NATIVE10 retryable action failure rolls back effects and schedules one bounded retry', () async {
-    var now = DateTime.utc(2026, 12, 5, 18);
-    final fixture = await _openFixture(clock: () => now);
-    addTearDown(() async {
-      await fixture.transactions.close();
-      await fixture.directory.delete(recursive: true);
-    });
-    await _enqueue(fixture);
-    final dispatcher = _dispatcher(
-      fixture,
-      resolver: _Resolver(_automation()),
-      authorization: _Authorization(),
-      executor: _Executor(failureCode: 'ACTION_TRANSIENT'),
-      clock: () => now,
-    );
+  test(
+    'S073-NATIVE10 retryable action failure rolls back effects and schedules one bounded retry',
+    () async {
+      var now = DateTime.utc(2026, 12, 5, 18);
+      final fixture = await _openFixture(clock: () => now);
+      addTearDown(() async {
+        await fixture.transactions.close();
+        await fixture.directory.delete(recursive: true);
+      });
+      await _enqueue(fixture);
+      final dispatcher = _dispatcher(
+        fixture,
+        resolver: _Resolver(_automation()),
+        authorization: _Authorization(),
+        executor: _Executor(failureCode: 'ACTION_TRANSIENT'),
+        clock: () => now,
+      );
 
-    expect(await dispatcher.dispatchNext(), LocalLifecycleDispatchResult.retryScheduled);
-    expect(await fixture.database.query('dispatch_effects'), isEmpty);
-    final row = (await fixture.database.query(localLifecycleEventOutboxTableName)).single;
-    expect(row['state'], 'PENDING');
-    expect(row['attempts'], 1);
-    expect(row['last_error_code'], 'ACTION_TRANSIENT');
-    expect(row['available_at_ms'], now.add(const Duration(seconds: 1)).millisecondsSinceEpoch);
-  });
+      expect(
+        await dispatcher.dispatchNext(),
+        LocalLifecycleDispatchResult.retryScheduled,
+      );
+      expect(await fixture.database.query('dispatch_effects'), isEmpty);
+      final row = (await fixture.database.query(
+        localLifecycleEventOutboxTableName,
+      )).single;
+      expect(row['state'], 'PENDING');
+      expect(row['attempts'], 1);
+      expect(row['last_error_code'], 'ACTION_TRANSIENT');
+      expect(
+        row['available_at_ms'],
+        now.add(const Duration(seconds: 1)).millisecondsSinceEpoch,
+      );
+    },
+  );
 }

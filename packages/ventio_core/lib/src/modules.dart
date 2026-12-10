@@ -24,14 +24,18 @@ class ModuleRegistry {
     if (capability.executor != 'host' ||
         capability.executionKind != 'trusted_builtin' ||
         capability.transactionMode != 'required') {
-      throw const ContractError('UNSUPPORTED_CAPABILITY',
-          'Only transactional trusted host capabilities are supported');
+      throw const ContractError(
+        'UNSUPPORTED_CAPABILITY',
+        'Only transactional trusted host capabilities are supported',
+      );
     }
     _capabilities[capability.id] = capability;
   }
 
   void validateInstall(
-      ModuleManifest module, List<DocTypeDefinition> docTypes) {
+    ModuleManifest module,
+    List<DocTypeDefinition> docTypes,
+  ) {
     if (!isValidModuleId(module.moduleId) ||
         isReservedModuleId(module.moduleId) ||
         module.dependencies.any(
@@ -68,9 +72,13 @@ class ModuleRegistry {
           !capability.requiredPermissions.contains(command.permission)) {
         throw ContractError('INVALID_COMMAND_CAPABILITY', command.type);
       }
-      if (_modules.values.any((existing) => existing.commands.any((previous) =>
-          previous.type == command.type &&
-          previous.version == command.version))) {
+      if (_modules.values.any(
+        (existing) => existing.commands.any(
+          (previous) =>
+              previous.type == command.type &&
+              previous.version == command.version,
+        ),
+      )) {
         throw ContractError('DUPLICATE_COMMAND', command.type);
       }
     }
@@ -87,7 +95,9 @@ class ModuleRegistry {
         actual.difference(expected).isNotEmpty ||
         docTypes.any((type) => type.moduleId != module.moduleId)) {
       throw const ContractError(
-          'INVALID_MODULE', 'DocTypes do not match module manifest');
+        'INVALID_MODULE',
+        'DocTypes do not match module manifest',
+      );
     }
   }
 
@@ -101,8 +111,9 @@ class ModuleRegistry {
 
   ModuleManifest? moduleForCommand(String type, int version) {
     for (final module in _modules.values) {
-      if (module.commands
-          .any((cmd) => cmd.type == type && cmd.version == version)) {
+      if (module.commands.any(
+        (cmd) => cmd.type == type && cmd.version == version,
+      )) {
         return module;
       }
     }

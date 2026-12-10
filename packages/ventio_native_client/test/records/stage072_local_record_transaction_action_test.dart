@@ -3,13 +3,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
-import 'package:ventio_native_client/src/records/local_condition_action_models.dart';
 import 'package:ventio_native_client/src/records/local_condition_action_repository.dart';
 import 'package:ventio_native_client/src/records/local_numbering_repository.dart';
 import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
@@ -94,47 +92,48 @@ ConditionActionGraph _setAmountGraph() => ConditionActionGraph.fromJson({
   ],
 });
 
-ConditionActionGraph _secondActionFailureGraph() => ConditionActionGraph.fromJson({
-  'version': 1,
-  'entry': 'first_update',
-  'nodes': [
-    ConditionActionPerformNode(
-      id: 'first_update',
-      action: ConditionActionSetField(
-        target: BusinessRuleFieldReference(
-          recordAlias: 'asset',
-          moduleId: _module,
-          docTypeName: 'Asset',
-          fieldName: 'amount',
-        ),
-        value: const BusinessRuleLiteralExpression(
-          BusinessRuleValueType.integer,
-          9,
-        ),
-        permission: 'extension.com_example_s072_workflow_tx.asset.update',
-      ),
-      next: 'second_update',
-    ).toJson(),
-    ConditionActionPerformNode(
-      id: 'second_update',
-      action: ConditionActionSetField(
-        target: BusinessRuleFieldReference(
-          recordAlias: 'asset',
-          moduleId: _module,
-          docTypeName: 'Asset',
-          fieldName: 'name',
-        ),
-        value: const BusinessRuleLiteralExpression(
-          BusinessRuleValueType.text,
-          'Second action must be denied',
-        ),
-        permission: 'extension.com_example_s072_workflow_tx.asset.update',
-      ),
-      next: 'done',
-    ).toJson(),
-    const ConditionActionEndNode(id: 'done').toJson(),
-  ],
-});
+ConditionActionGraph _secondActionFailureGraph() =>
+    ConditionActionGraph.fromJson({
+      'version': 1,
+      'entry': 'first_update',
+      'nodes': [
+        ConditionActionPerformNode(
+          id: 'first_update',
+          action: ConditionActionSetField(
+            target: BusinessRuleFieldReference(
+              recordAlias: 'asset',
+              moduleId: _module,
+              docTypeName: 'Asset',
+              fieldName: 'amount',
+            ),
+            value: const BusinessRuleLiteralExpression(
+              BusinessRuleValueType.integer,
+              9,
+            ),
+            permission: 'extension.com_example_s072_workflow_tx.asset.update',
+          ),
+          next: 'second_update',
+        ).toJson(),
+        ConditionActionPerformNode(
+          id: 'second_update',
+          action: ConditionActionSetField(
+            target: BusinessRuleFieldReference(
+              recordAlias: 'asset',
+              moduleId: _module,
+              docTypeName: 'Asset',
+              fieldName: 'name',
+            ),
+            value: const BusinessRuleLiteralExpression(
+              BusinessRuleValueType.text,
+              'Second action must be denied',
+            ),
+            permission: 'extension.com_example_s072_workflow_tx.asset.update',
+          ),
+          next: 'done',
+        ).toJson(),
+        const ConditionActionEndNode(id: 'done').toJson(),
+      ],
+    });
 
 ConditionActionGraph _conditionGraph(
   int amount, {
@@ -150,23 +149,17 @@ ConditionActionGraph _conditionGraph(
     'nodes': [
       ConditionActionBranchNode(
         id: 'check_amount',
-        condition: BusinessRuleCallExpression(
-          BusinessRuleOperator.equal,
-          [
-            BusinessRuleFieldExpression(
-              BusinessRuleFieldReference(
-                recordAlias: 'asset',
-                moduleId: _module,
-                docTypeName: 'Asset',
-                fieldName: 'amount',
-              ),
+        condition: BusinessRuleCallExpression(BusinessRuleOperator.equal, [
+          BusinessRuleFieldExpression(
+            BusinessRuleFieldReference(
+              recordAlias: 'asset',
+              moduleId: _module,
+              docTypeName: 'Asset',
+              fieldName: 'amount',
             ),
-            BusinessRuleLiteralExpression(
-              BusinessRuleValueType.integer,
-              amount,
-            ),
-          ],
-        ),
+          ),
+          BusinessRuleLiteralExpression(BusinessRuleValueType.integer, amount),
+        ]),
         whenTrue: trueEdge,
         whenFalse: omitFalseTerminal ? trueTerminal : falseTerminal,
         whenNull: omitFalseTerminal ? trueTerminal : falseTerminal,
@@ -282,7 +275,10 @@ Future<_Fixture> _prepareFixture() async {
       username: _username,
       password: _password,
     );
-    await store.authenticateLocalOwner(username: _username, password: _password);
+    await store.authenticateLocalOwner(
+      username: _username,
+      password: _password,
+    );
     await store.createExtension(
       moduleId: _module,
       displayName: 'S072 workflow transaction fixture',
@@ -321,7 +317,10 @@ Future<_Fixture> _prepareFixture() async {
     final writerRole = await store.createLocalRole(
       name: 'S072 workflow writer role',
     );
-    await store.assignLocalRole(userId: writer.userId, roleId: writerRole.roleId);
+    await store.assignLocalRole(
+      userId: writer.userId,
+      roleId: writerRole.roleId,
+    );
     for (final permission in [
       'platform.records.read',
       'platform.records.update',
@@ -437,7 +436,10 @@ Future<_ActionRepositoryFixture> _openActionRepository(
     clock: _clock,
   );
   if (writer) {
-    await identity.authenticateLocalOwner(username: _username, password: _password);
+    await identity.authenticateLocalOwner(
+      username: _username,
+      password: _password,
+    );
   } else if (member) {
     await identity.authenticateLocalUser(
       username: 's072_condition_denied',
@@ -687,8 +689,7 @@ void main() {
       try {
         Future<LocalConditionActionRunReport> invoke() =>
             actionFixture.transactions.runRetryingWrite(
-              (transaction) =>
-                  repository.executeWorkflowTransitionActionWithin(
+              (transaction) => repository.executeWorkflowTransitionActionWithin(
                 transaction,
                 before: _reference(
                   state: 'draft',
@@ -735,8 +736,7 @@ void main() {
       try {
         await expectLater(
           actionFixture.transactions.runRetryingWrite(
-            (transaction) =>
-                repository.executeWorkflowTransitionActionWithin(
+            (transaction) => repository.executeWorkflowTransitionActionWithin(
               transaction,
               before: _reference(
                 state: 'draft',
@@ -820,17 +820,17 @@ void main() {
         };
         for (final entry in expectedResults.entries) {
           final result = await actionFixture.transactions.runRetryingWrite(
-              (transaction) =>
-                  repository.evaluateLocalWorkflowConditionGraphWithin(
-                transaction,
-                _reference(
-                  state: 'draft',
-                  revision: 12,
-                  recordId: fixture.recordId,
+            (transaction) =>
+                repository.evaluateLocalWorkflowConditionGraphWithin(
+                  transaction,
+                  _reference(
+                    state: 'draft',
+                    revision: 12,
+                    recordId: fixture.recordId,
+                  ),
+                  _conditionTransition(graphId: entry.key),
                 ),
-                _conditionTransition(graphId: entry.key),
-              ),
-            );
+          );
           expect(result, entry.value);
         }
         final unchanged = await repository.getRecord(
@@ -867,14 +867,14 @@ void main() {
             actionFixture.transactions.runRetryingWrite(
               (transaction) =>
                   repository.evaluateLocalWorkflowConditionGraphWithin(
-                transaction,
-                _reference(
-                  state: 'draft',
-                  revision: 2,
-                  recordId: fixture.recordId,
-                ),
-                transition,
-              ),
+                    transaction,
+                    _reference(
+                      state: 'draft',
+                      revision: 2,
+                      recordId: fixture.recordId,
+                    ),
+                    transition,
+                  ),
             ),
             throwsA(
               isA<ExtensionStoreException>().having(
@@ -890,12 +890,14 @@ void main() {
           ('workflow_condition_true', 2),
         ]) {
           await expectLater(
-            actionFixture.transactions.runRetryingWrite((transaction) =>
-                repository.requireConditionOnlyGraphProfileWithin(
-                  transaction,
-                  graphId: graph.$1,
-                  graphVersion: graph.$2,
-                )),
+            actionFixture.transactions.runRetryingWrite(
+              (transaction) =>
+                  repository.requireConditionOnlyGraphProfileWithin(
+                    transaction,
+                    graphId: graph.$1,
+                    graphVersion: graph.$2,
+                  ),
+            ),
             throwsA(
               isA<ExtensionStoreException>().having(
                 (error) => error.code,
@@ -922,7 +924,8 @@ void main() {
       try {
         const expectedFailures = {
           'workflow_condition_unknown': 'INVALID_WORKFLOW_CONDITION_RESULTS',
-          'workflow_condition_missing_result': 'INVALID_WORKFLOW_CONDITION_RESULTS',
+          'workflow_condition_missing_result':
+              'INVALID_WORKFLOW_CONDITION_RESULTS',
           'workflow_condition_action': 'WORKFLOW_CONDITION_GRAPH_HAS_ACTIONS',
         };
         for (final entry in expectedFailures.entries) {
@@ -930,14 +933,14 @@ void main() {
             actionFixture.transactions.runRetryingWrite(
               (transaction) =>
                   repository.evaluateLocalWorkflowConditionGraphWithin(
-                transaction,
-                _reference(
-                  state: 'draft',
-                  revision: 5,
-                  recordId: fixture.recordId,
-                ),
-                _conditionTransition(graphId: entry.key),
-              ),
+                    transaction,
+                    _reference(
+                      state: 'draft',
+                      revision: 5,
+                      recordId: fixture.recordId,
+                    ),
+                    _conditionTransition(graphId: entry.key),
+                  ),
             ),
             throwsA(
               isA<ExtensionStoreException>().having(
@@ -948,12 +951,14 @@ void main() {
             ),
           );
           await expectLater(
-            actionFixture.transactions.runRetryingWrite((transaction) =>
-                repository.requireConditionOnlyGraphProfileWithin(
-                  transaction,
-                  graphId: entry.key,
-                  graphVersion: 1,
-                )),
+            actionFixture.transactions.runRetryingWrite(
+              (transaction) =>
+                  repository.requireConditionOnlyGraphProfileWithin(
+                    transaction,
+                    graphId: entry.key,
+                    graphVersion: 1,
+                  ),
+            ),
             throwsA(isA<ExtensionStoreException>()),
           );
         }
@@ -1007,24 +1012,26 @@ void main() {
             actionFixture.transactions.runRetryingWrite(
               (transaction) =>
                   repository.evaluateLocalWorkflowConditionGraphWithin(
-                transaction,
-                _reference(
-                  state: 'draft',
-                  revision: 1,
-                  recordId: fixture.recordId,
-                ),
-                _conditionTransition(graphId: 'workflow_condition_true'),
-              ),
+                    transaction,
+                    _reference(
+                      state: 'draft',
+                      revision: 1,
+                      recordId: fixture.recordId,
+                    ),
+                    _conditionTransition(graphId: 'workflow_condition_true'),
+                  ),
             ),
             throwsA(isA<ContractError>()),
           );
           await expectLater(
-            actionFixture.transactions.runRetryingWrite((transaction) =>
-                repository.requireConditionOnlyGraphProfileWithin(
-                  transaction,
-                  graphId: 'workflow_condition_true',
-                  graphVersion: 1,
-                )),
+            actionFixture.transactions.runRetryingWrite(
+              (transaction) =>
+                  repository.requireConditionOnlyGraphProfileWithin(
+                    transaction,
+                    graphId: 'workflow_condition_true',
+                    graphVersion: 1,
+                  ),
+            ),
             throwsA(anything),
           );
         }
@@ -1066,14 +1073,14 @@ void main() {
           actionFixture.transactions.runRetryingWrite(
             (transaction) =>
                 repository.evaluateLocalWorkflowConditionGraphWithin(
-              transaction,
-              _reference(
-                state: 'draft',
-                revision: 1,
-                recordId: fixture.recordId,
-              ),
-              _conditionTransition(graphId: 'workflow_condition_true'),
-            ),
+                  transaction,
+                  _reference(
+                    state: 'draft',
+                    revision: 1,
+                    recordId: fixture.recordId,
+                  ),
+                  _conditionTransition(graphId: 'workflow_condition_true'),
+                ),
           ),
           throwsA(isA<ExtensionStoreException>()),
         );

@@ -16,7 +16,8 @@ final class LocalWorkflowBuilderPage extends StatefulWidget {
   final Future<void> Function(WorkflowDefinition definition) onPublish;
 
   @override
-  State<LocalWorkflowBuilderPage> createState() => _LocalWorkflowBuilderPageState();
+  State<LocalWorkflowBuilderPage> createState() =>
+      _LocalWorkflowBuilderPageState();
 }
 
 final class _WorkflowDraftState {
@@ -47,10 +48,13 @@ final class _WorkflowDraftTransition {
   String? actionGraphVersion;
 }
 
-final class _LocalWorkflowBuilderPageState extends State<LocalWorkflowBuilderPage> {
+final class _LocalWorkflowBuilderPageState
+    extends State<LocalWorkflowBuilderPage> {
   final _stateIdController = TextEditingController();
   final _stateLabelController = TextEditingController();
-  final _transitionRoleController = TextEditingController(text: 'workflow_approver');
+  final _transitionRoleController = TextEditingController(
+    text: 'workflow_approver',
+  );
   final _conditionGraphController = TextEditingController();
   final _conditionVersionController = TextEditingController();
   final _actionGraphController = TextEditingController();
@@ -102,24 +106,26 @@ final class _LocalWorkflowBuilderPageState extends State<LocalWorkflowBuilderPag
     if (_states.length < 2) return;
     final next = _transitions.length + 1;
     setState(() {
-      _transitions.add(_WorkflowDraftTransition(
-        id: 'transition_$next',
-        from: _states.first.id,
-        to: _states.last.id,
-        roles: _transitionRoleController.text.trim(),
-        conditionGraphId: _conditionGraphController.text.trim().isEmpty
-            ? null
-            : _conditionGraphController.text.trim(),
-        conditionGraphVersion: _conditionVersionController.text.trim().isEmpty
-            ? null
-            : _conditionVersionController.text.trim(),
-        actionGraphId: _actionGraphController.text.trim().isEmpty
-            ? null
-            : _actionGraphController.text.trim(),
-        actionGraphVersion: _actionVersionController.text.trim().isEmpty
-            ? null
-            : _actionVersionController.text.trim(),
-      ));
+      _transitions.add(
+        _WorkflowDraftTransition(
+          id: 'transition_$next',
+          from: _states.first.id,
+          to: _states.last.id,
+          roles: _transitionRoleController.text.trim(),
+          conditionGraphId: _conditionGraphController.text.trim().isEmpty
+              ? null
+              : _conditionGraphController.text.trim(),
+          conditionGraphVersion: _conditionVersionController.text.trim().isEmpty
+              ? null
+              : _conditionVersionController.text.trim(),
+          actionGraphId: _actionGraphController.text.trim().isEmpty
+              ? null
+              : _actionGraphController.text.trim(),
+          actionGraphVersion: _actionVersionController.text.trim().isEmpty
+              ? null
+              : _actionVersionController.text.trim(),
+        ),
+      );
       _error = null;
     });
   }
@@ -135,43 +141,43 @@ final class _LocalWorkflowBuilderPageState extends State<LocalWorkflowBuilderPag
         'version': widget.version,
         'initialState': _initialStateId,
         'states': _states
-            .map((state) => {
-                  'id': state.id,
-                  'label': state.label,
-                  'terminal': state.terminal,
-                })
+            .map(
+              (state) => {
+                'id': state.id,
+                'label': state.label,
+                'terminal': state.terminal,
+              },
+            )
             .toList(growable: false),
-        'transitions': _transitions.map((transition) {
-          final roles = transition.roles
-              .split(',')
-              .map((role) => role.trim())
-              .where((role) => role.isNotEmpty)
-              .toList(growable: false);
-          return {
-            'id': transition.id,
-            'from': transition.from,
-            'to': transition.to,
-            'roles': roles,
-            if (transition.conditionGraphId != null &&
-                transition.conditionGraphId!.isNotEmpty)
-              'conditionGraphId': transition.conditionGraphId,
-            if (transition.conditionGraphVersion != null &&
-                transition.conditionGraphVersion!.isNotEmpty)
-              'conditionGraphVersion': int.tryParse(
-                    transition.conditionGraphVersion!,
-                  ) ??
-                  -1,
-            if (transition.actionGraphId != null &&
-                transition.actionGraphId!.isNotEmpty)
-              'actionGraphId': transition.actionGraphId,
-            if (transition.actionGraphVersion != null &&
-                transition.actionGraphVersion!.isNotEmpty)
-              'actionGraphVersion': int.tryParse(
-                    transition.actionGraphVersion!,
-                  ) ??
-                  -1,
-          };
-        }).toList(growable: false),
+        'transitions': _transitions
+            .map((transition) {
+              final roles = transition.roles
+                  .split(',')
+                  .map((role) => role.trim())
+                  .where((role) => role.isNotEmpty)
+                  .toList(growable: false);
+              return {
+                'id': transition.id,
+                'from': transition.from,
+                'to': transition.to,
+                'roles': roles,
+                if (transition.conditionGraphId != null &&
+                    transition.conditionGraphId!.isNotEmpty)
+                  'conditionGraphId': transition.conditionGraphId,
+                if (transition.conditionGraphVersion != null &&
+                    transition.conditionGraphVersion!.isNotEmpty)
+                  'conditionGraphVersion':
+                      int.tryParse(transition.conditionGraphVersion!) ?? -1,
+                if (transition.actionGraphId != null &&
+                    transition.actionGraphId!.isNotEmpty)
+                  'actionGraphId': transition.actionGraphId,
+                if (transition.actionGraphVersion != null &&
+                    transition.actionGraphVersion!.isNotEmpty)
+                  'actionGraphVersion':
+                      int.tryParse(transition.actionGraphVersion!) ?? -1,
+              };
+            })
+            .toList(growable: false),
       });
       await widget.onPublish(definition);
       if (mounted) {
@@ -197,27 +203,39 @@ final class _LocalWorkflowBuilderPageState extends State<LocalWorkflowBuilderPag
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text('Version ${widget.version}', style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            'Version ${widget.version}',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             initialValue: _initialStateId,
             decoration: const InputDecoration(labelText: 'Initial state'),
             items: _states
-                .map((state) => DropdownMenuItem(value: state.id, child: Text(state.label)))
+                .map(
+                  (state) => DropdownMenuItem(
+                    value: state.id,
+                    child: Text(state.label),
+                  ),
+                )
                 .toList(growable: false),
-            onChanged: (value) => setState(() => _initialStateId = value ?? _initialStateId),
+            onChanged: (value) =>
+                setState(() => _initialStateId = value ?? _initialStateId),
           ),
           const SizedBox(height: 16),
           Text('States', style: Theme.of(context).textTheme.titleLarge),
           for (final state in _states)
             Card(
               child: ListTile(
-                leading: Icon(state.terminal ? Icons.flag_outlined : Icons.circle_outlined),
+                leading: Icon(
+                  state.terminal ? Icons.flag_outlined : Icons.circle_outlined,
+                ),
                 title: Text(state.label),
                 subtitle: Text(state.id),
                 trailing: Checkbox(
                   value: state.terminal,
-                  onChanged: (value) => setState(() => state.terminal = value ?? false),
+                  onChanged: (value) =>
+                      setState(() => state.terminal = value ?? false),
                 ),
               ),
             ),
@@ -246,15 +264,22 @@ final class _LocalWorkflowBuilderPageState extends State<LocalWorkflowBuilderPag
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(transition.id, style: Theme.of(context).textTheme.titleSmall),
+                    Text(
+                      transition.id,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
                     DropdownButtonFormField<String>(
                       initialValue: transition.from,
-                      decoration: const InputDecoration(labelText: 'From state'),
+                      decoration: const InputDecoration(
+                        labelText: 'From state',
+                      ),
                       items: _states
-                          .map((state) => DropdownMenuItem(
-                                value: state.id,
-                                child: Text(state.label),
-                              ))
+                          .map(
+                            (state) => DropdownMenuItem(
+                              value: state.id,
+                              child: Text(state.label),
+                            ),
+                          )
                           .toList(growable: false),
                       onChanged: (value) => setState(() {
                         if (value != null) transition.from = value;
@@ -264,10 +289,12 @@ final class _LocalWorkflowBuilderPageState extends State<LocalWorkflowBuilderPag
                       initialValue: transition.to,
                       decoration: const InputDecoration(labelText: 'To state'),
                       items: _states
-                          .map((state) => DropdownMenuItem(
-                                value: state.id,
-                                child: Text(state.label),
-                              ))
+                          .map(
+                            (state) => DropdownMenuItem(
+                              value: state.id,
+                              child: Text(state.label),
+                            ),
+                          )
                           .toList(growable: false),
                       onChanged: (value) => setState(() {
                         if (value != null) transition.to = value;
@@ -288,25 +315,35 @@ final class _LocalWorkflowBuilderPageState extends State<LocalWorkflowBuilderPag
             ),
           TextField(
             controller: _transitionRoleController,
-            decoration: const InputDecoration(labelText: 'Transition roles (comma separated)'),
+            decoration: const InputDecoration(
+              labelText: 'Transition roles (comma separated)',
+            ),
           ),
           TextField(
             controller: _conditionGraphController,
-            decoration: const InputDecoration(labelText: 'Optional condition graph ID'),
+            decoration: const InputDecoration(
+              labelText: 'Optional condition graph ID',
+            ),
           ),
           TextField(
             controller: _conditionVersionController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Optional condition graph version'),
+            decoration: const InputDecoration(
+              labelText: 'Optional condition graph version',
+            ),
           ),
           TextField(
             controller: _actionGraphController,
-            decoration: const InputDecoration(labelText: 'Optional action graph ID'),
+            decoration: const InputDecoration(
+              labelText: 'Optional action graph ID',
+            ),
           ),
           TextField(
             controller: _actionVersionController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Optional action graph version'),
+            decoration: const InputDecoration(
+              labelText: 'Optional action graph version',
+            ),
           ),
           Align(
             alignment: Alignment.centerLeft,
@@ -318,7 +355,10 @@ final class _LocalWorkflowBuilderPageState extends State<LocalWorkflowBuilderPag
           ),
           if (_error != null) ...[
             const SizedBox(height: 8),
-            Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            Text(
+              _error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
           ],
           const SizedBox(height: 16),
           FilledButton.icon(

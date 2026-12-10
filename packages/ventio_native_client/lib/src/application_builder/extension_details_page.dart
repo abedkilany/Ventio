@@ -37,8 +37,6 @@ import 'local_business_rule_run_page.dart';
 import 'doctype_builder_page.dart' show DocTypeBuilderPage, DynamicDocTypePage;
 import '../workflows/local_workflow_builder_page.dart';
 import '../application_runtime/dynamic_record_calendar_page.dart';
-import '../application_runtime/stage087_report_kpi.dart';
-import '../application_runtime/stage088_dashboard_composition.dart';
 import '../application_runtime/stage088_dashboard_editor.dart';
 import '../application_runtime/stage088_dashboard_layout.dart';
 import '../application_runtime/stage088_dashboard_page.dart';
@@ -527,7 +525,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     for (final metadata in _docTypes) {
       final definition = DocTypeDefinition.fromJson(metadata);
       final fields = definition.fields
-          .where((field) => BusinessRuleValueType.fromFieldType(field.type) != null)
+          .where(
+            (field) => BusinessRuleValueType.fromFieldType(field.type) != null,
+          )
           .map(BusinessRuleFieldDefinition.fromField)
           .toList(growable: false);
       if (fields.isEmpty) continue;
@@ -552,9 +552,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     return List.unmodifiable(resources);
   }
 
-  Future<void> _openConditionActionEditor(
-    Map<String, dynamic> metadata,
-  ) async {
+  Future<void> _openConditionActionEditor(Map<String, dynamic> metadata) async {
     try {
       final resources = _conditionActionResources();
       if (resources.isEmpty ||
@@ -563,7 +561,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         return;
       }
       final session = widget.store.authenticatedLocalSession;
-      if (session == null || session.workspaceId.isEmpty || session.userId.isEmpty) {
+      if (session == null ||
+          session.workspaceId.isEmpty ||
+          session.userId.isEmpty) {
         throw const ContractError(
           'LOCAL_GRAPH_DRAFT_AUTH_REQUIRED',
           'Sign in to a local workspace before authoring a condition/action draft.',
@@ -612,8 +612,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
           name: field.name,
           type: field.type,
           readable:
-              field.readPermission == null && readableFields.contains(field.name),
-          writable: field.writePermission == null &&
+              field.readPermission == null &&
+              readableFields.contains(field.name),
+          writable:
+              field.writePermission == null &&
               !field.readOnly &&
               field.calculation == null &&
               writableFields.contains(field.name),
@@ -767,8 +769,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
           writableFields: const {},
         );
         if (!sourceResource.definition.fields.any(
-          (candidate) =>
-              candidate.type != 'reference' && candidate.readable,
+          (candidate) => candidate.type != 'reference' && candidate.readable,
         )) {
           continue;
         }
@@ -780,7 +781,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
               docTypeName: targetDocTypeName,
               fieldName: field.name,
             ),
-            label: '${targetDefinition.label} · ${field.label} → ${sourceDefinition.label}',
+            label:
+                '${targetDefinition.label} · ${field.label} → ${sourceDefinition.label}',
             source: sourceResource,
           ),
         );
@@ -806,6 +808,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
   Future<void> _openDataMappingEditor(Map<String, dynamic> metadata) async {
     try {
       await widget.store.requireLocalPermission('platform.extensions.manage');
+      if (!mounted) return;
       final targetDocTypeName = metadata['name'];
       if (targetDocTypeName is! String) {
         throw const ContractError(
@@ -832,16 +835,14 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
           userId: session.userId,
         ),
         scope: widget.scope,
-        loadActiveMappings: (scope) => _applications.listActiveLocalDataMappings(
-          moduleId: widget.moduleId,
-          docTypeName: targetDocTypeName,
-          scope: scope,
-        ),
-        activateMapping: (mapping, scope) =>
-            _applications.activateLocalDataMapping(
-              mapping: mapping,
+        loadActiveMappings: (scope) =>
+            _applications.listActiveLocalDataMappings(
+              moduleId: widget.moduleId,
+              docTypeName: targetDocTypeName,
               scope: scope,
             ),
+        activateMapping: (mapping, scope) => _applications
+            .activateLocalDataMapping(mapping: mapping, scope: scope),
         deactivateMapping: (mappingId, scope) =>
             _applications.deactivateLocalDataMapping(
               moduleId: widget.moduleId,
@@ -919,11 +920,13 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         .substring(0, moduleSlug.length > 50 ? 50 : moduleSlug.length)
         .replaceAll(RegExp(r'_+$'), '');
     final idController = TextEditingController(
-      text: 'workflow_${boundedModuleSlug.isEmpty ? 'extension' : boundedModuleSlug}',
+      text:
+          'workflow_${boundedModuleSlug.isEmpty ? 'extension' : boundedModuleSlug}',
     );
     final versionController = TextEditingController(text: '1');
     try {
       await widget.store.requireLocalPermission('platform.extensions.manage');
+      if (!mounted) return;
       final identity = await showDialog<(String, int)>(
         context: context,
         builder: (context) => AlertDialog(
@@ -970,9 +973,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
           builder: (context) => LocalWorkflowBuilderPage(
             workflowId: identity.$1,
             version: identity.$2,
-            onPublish: (definition) => widget.store.publishLocalWorkflow(
-              definition: definition,
-            ),
+            onPublish: (definition) =>
+                widget.store.publishLocalWorkflow(definition: definition),
           ),
         ),
       );
@@ -1003,7 +1005,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         moduleId: widget.moduleId,
         docTypes: docTypes,
       );
-      final source = docTypes.singleWhere((item) => item.name == report.docType);
+      final source = docTypes.singleWhere(
+        (item) => item.name == report.docType,
+      );
       await _applications.requireReadableReportFields(
         moduleId: widget.moduleId,
         docTypeName: report.docType,
@@ -1013,14 +1017,18 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         entrySession,
         entryModuleId,
         entryScopeIdentity,
-      )) throw const LocalReportCsvExportContextChanged();
+      )) {
+        throw const LocalReportCsvExportContextChanged();
+      }
       final filters = await _collectDeclaredReportFilters(report, source);
       if (filters == null) return;
       if (!_reportContextIsCurrent(
         entrySession,
         entryModuleId,
         entryScopeIdentity,
-      )) throw const LocalReportCsvExportContextChanged();
+      )) {
+        throw const LocalReportCsvExportContextChanged();
+      }
       // The filter dialog yields control to the user. Resolve current field
       // permissions again immediately before running the report.
       final readableFields = await _applications.requireReadableReportFields(
@@ -1032,7 +1040,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         entrySession,
         entryModuleId,
         entryScopeIdentity,
-      )) throw const LocalReportCsvExportContextChanged();
+      )) {
+        throw const LocalReportCsvExportContextChanged();
+      }
       final result = await _applications.runLocalReport(
         moduleId: widget.moduleId,
         reportId: report.id,
@@ -1043,7 +1053,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         entrySession,
         entryModuleId,
         entryScopeIdentity,
-      )) throw const LocalReportCsvExportContextChanged();
+      )) {
+        throw const LocalReportCsvExportContextChanged();
+      }
       if (!_matchesSubmittedReportFilters(result.appliedFilters, filters)) {
         throw const FormatException('The report filters do not match.');
       }
@@ -1107,9 +1119,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
               if (projection.analyticsResult case final analyticsResult?)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Stage094AnalyticsResultView(
-                    result: analyticsResult,
-                  ),
+                  child: Stage094AnalyticsResultView(result: analyticsResult),
                 ),
               const SizedBox(height: 12),
               if (projection.appliedFilters.isNotEmpty)
@@ -1136,14 +1146,14 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                   ),
               if (projection.analyticsResult == null)
                 for (final group in projection.groups) ...[
-                if (projection.groups.length > 1 || group.key != null)
-                  Text('Group: ${_formatReportValue(group.key)}'),
-                for (final aggregate in group.aggregates.entries)
-                  Text(
-                    '${aggregate.key}: ${_formatReportValue(aggregate.value)}',
-                  ),
-                const SizedBox(height: 8),
-              ],
+                  if (projection.groups.length > 1 || group.key != null)
+                    Text('Group: ${_formatReportValue(group.key)}'),
+                  for (final aggregate in group.aggregates.entries)
+                    Text(
+                      '${aggregate.key}: ${_formatReportValue(aggregate.value)}',
+                    ),
+                  const SizedBox(height: 8),
+                ],
             ],
           ),
           actions: [
@@ -1266,17 +1276,22 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: const Text('Export report as CSV'),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text(
-              'Choose a file name in Ventio Reports. This point-in-time report will be reauthorized before publication.',
-            ),
-            TextField(
-              controller: destinationName,
-              autofocus: true,
-              maxLength: 120,
-              decoration: const InputDecoration(labelText: 'File name (without extension)'),
-            ),
-          ]),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Choose a file name in Ventio Reports. This point-in-time report will be reauthorized before publication.',
+              ),
+              TextField(
+                controller: destinationName,
+                autofocus: true,
+                maxLength: 120,
+                decoration: const InputDecoration(
+                  labelText: 'File name (without extension)',
+                ),
+              ),
+            ],
+          ),
           actions: [
             TextButton(
               key: const ValueKey('report.export.csv.cancel'),
@@ -1284,7 +1299,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
               child: const Text('Cancel'),
             ),
             FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, destinationName.text.trim()),
+              onPressed: () =>
+                  Navigator.pop(dialogContext, destinationName.text.trim()),
               child: const Text('Export'),
             ),
           ],
@@ -1292,14 +1308,18 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       );
       destinationName.dispose();
       if (!mounted || selectedName == null) return;
-      if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$').hasMatch(selectedName)) {
+      if (!RegExp(
+        r'^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$',
+      ).hasMatch(selectedName)) {
         throw const LocalReportCsvExportContextChanged();
       }
       if (!_reportContextIsCurrent(
         initialContext.sessionIdentity,
         initialContext.moduleId,
         initialContext.scopeIdentity,
-      )) throw const LocalReportCsvExportContextChanged();
+      )) {
+        throw const LocalReportCsvExportContextChanged();
+      }
       final columns = report.reportType == 'detail'
           ? [
               ...report.detailFields.map(
@@ -1339,7 +1359,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         initialContext.sessionIdentity,
         initialContext.moduleId,
         initialContext.scopeIdentity,
-      )) throw const LocalReportCsvExportContextChanged();
+      )) {
+        throw const LocalReportCsvExportContextChanged();
+      }
       final outputDirectory = Directory(
         '${documents.path}${Platform.pathSeparator}Ventio Reports',
       );
@@ -1370,15 +1392,20 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
             moduleId: widget.moduleId,
             docTypeName: report.docType,
           );
-          final currentRequired = requiredReportCsvSourceFields(currentReports.single);
-          if (currentRequired.any((field) => !currentReadable.contains(field))) {
+          final currentRequired = requiredReportCsvSourceFields(
+            currentReports.single,
+          );
+          if (currentRequired.any(
+            (field) => !currentReadable.contains(field),
+          )) {
             throw const LocalReportCsvExportContextChanged();
           }
           if (!_reportContextIsCurrent(
-            initialContext.sessionIdentity,
-            initialContext.moduleId,
-            initialContext.scopeIdentity,
-          ) || !identical(currentSession, initialContext.sessionIdentity)) {
+                initialContext.sessionIdentity,
+                initialContext.moduleId,
+                initialContext.scopeIdentity,
+              ) ||
+              !identical(currentSession, initialContext.sessionIdentity)) {
             throw const LocalReportCsvExportContextChanged();
           }
           return LocalReportCsvExportContext(
@@ -1387,7 +1414,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
             scopeIdentity: _reportScopeIdentity(widget.scope),
             packageVersion: bundle.version,
             reportId: report.id,
-            reportMetadataIdentity: canonicalJson(currentReports.single.toJson()),
+            reportMetadataIdentity: canonicalJson(
+              currentReports.single.toJson(),
+            ),
             resolvedFilters: resolvedFilters,
           );
         },
@@ -1411,12 +1440,16 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
               currentReport.length != 1 ||
               canonicalJson(currentReport.single.toJson()) !=
                   canonicalJson(report.toJson())) {
-            throw const FormatException('The installed report package changed.');
+            throw const FormatException(
+              'The installed report package changed.',
+            );
           }
           final currentSource = installedBundle.docTypes.singleWhere(
             (item) => item.name == report.docType,
           );
-          final currentRequiredFields = requiredReportCsvSourceFields(currentReport.single);
+          final currentRequiredFields = requiredReportCsvSourceFields(
+            currentReport.single,
+          );
           if (currentSource.name != source.name ||
               currentRequiredFields.any(
                 (field) => !readableFields.contains(field),
@@ -1461,15 +1494,22 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: const Text('Export report as PDF'),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('The authorized report is rechecked before local publication.'),
-            TextField(
-              controller: nameController,
-              autofocus: true,
-              maxLength: 120,
-              decoration: const InputDecoration(labelText: 'File name (without extension)'),
-            ),
-          ]),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'The authorized report is rechecked before local publication.',
+              ),
+              TextField(
+                controller: nameController,
+                autofocus: true,
+                maxLength: 120,
+                decoration: const InputDecoration(
+                  labelText: 'File name (without extension)',
+                ),
+              ),
+            ],
+          ),
           actions: [
             TextButton(
               key: const ValueKey('report.export.pdf.cancel'),
@@ -1477,7 +1517,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
               child: const Text('Cancel'),
             ),
             FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, nameController.text.trim()),
+              onPressed: () =>
+                  Navigator.pop(dialogContext, nameController.text.trim()),
               child: const Text('Export'),
             ),
           ],
@@ -1485,7 +1526,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       );
       nameController.dispose();
       if (!mounted || selectedName == null) return;
-      if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$').hasMatch(selectedName) ||
+      if (!RegExp(
+            r'^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$',
+          ).hasMatch(selectedName) ||
           !_reportContextIsCurrent(
             initialContext.sessionIdentity,
             initialContext.moduleId,
@@ -1498,7 +1541,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
               ...report.detailFields.map(
                 (name) => LocalReportCsvColumn.detailField(
                   fieldName: name,
-                  label: source.fields.singleWhere((field) => field.name == name).label,
+                  label: source.fields
+                      .singleWhere((field) => field.name == name)
+                      .label,
                 ),
               ),
               for (final calculated in report.calculatedColumns)
@@ -1510,7 +1555,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
           : [
               if (report.groupBy case final groupBy?)
                 LocalReportCsvColumn.groupKey(
-                  label: source.fields.singleWhere((field) => field.name == groupBy).label,
+                  label: source.fields
+                      .singleWhere((field) => field.name == groupBy)
+                      .label,
                 ),
               for (final aggregate in report.aggregates)
                 LocalReportCsvColumn.aggregate(
@@ -1528,7 +1575,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         initialContext.sessionIdentity,
         initialContext.moduleId,
         initialContext.scopeIdentity,
-      )) throw const LocalReportCsvExportContextChanged();
+      )) {
+        throw const LocalReportCsvExportContextChanged();
+      }
       final outputDirectory = Directory(
         '${documents.path}${Platform.pathSeparator}Ventio Reports',
       );
@@ -1544,18 +1593,24 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
           if (currentSession == null) {
             throw const LocalReportCsvExportContextChanged();
           }
-          final bundle = await widget.store.readInstalledBundle(widget.moduleId);
-          final reports = bundle.reports.where((item) => item.id == report.id).toList();
+          final bundle = await widget.store.readInstalledBundle(
+            widget.moduleId,
+          );
+          final reports = bundle.reports
+              .where((item) => item.id == report.id)
+              .toList();
           if (reports.length != 1 ||
-              canonicalJson(reports.single.toJson()) != initialContext.reportMetadataIdentity) {
+              canonicalJson(reports.single.toJson()) !=
+                  initialContext.reportMetadataIdentity) {
             throw const LocalReportCsvExportContextChanged();
           }
           final readable = await _applications.listReadableLocalFields(
             moduleId: widget.moduleId,
             docTypeName: report.docType,
           );
-          if (requiredReportCsvSourceFields(reports.single)
-              .any((field) => !readable.contains(field))) {
+          if (requiredReportCsvSourceFields(
+            reports.single,
+          ).any((field) => !readable.contains(field))) {
             throw const LocalReportCsvExportContextChanged();
           }
           if (!_reportContextIsCurrent(
@@ -1582,17 +1637,28 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
             moduleId: widget.moduleId,
             docTypeName: report.docType,
           );
-          if (requiredReportCsvSourceFields(report)
-              .any((field) => !readable.contains(field))) {
+          if (requiredReportCsvSourceFields(
+            report,
+          ).any((field) => !readable.contains(field))) {
             throw const FormatException('A report field is unavailable.');
           }
-          final bundle = await widget.store.readInstalledBundle(widget.moduleId);
-          final current = bundle.reports.where((item) => item.id == report.id).toList();
-          if (bundle.version.isEmpty || current.length != 1 ||
-              canonicalJson(current.single.toJson()) != canonicalJson(report.toJson())) {
-            throw const FormatException('The installed report package changed.');
+          final bundle = await widget.store.readInstalledBundle(
+            widget.moduleId,
+          );
+          final current = bundle.reports
+              .where((item) => item.id == report.id)
+              .toList();
+          if (bundle.version.isEmpty ||
+              current.length != 1 ||
+              canonicalJson(current.single.toJson()) !=
+                  canonicalJson(report.toJson())) {
+            throw const FormatException(
+              'The installed report package changed.',
+            );
           }
-          final currentSource = bundle.docTypes.singleWhere((item) => item.name == report.docType);
+          final currentSource = bundle.docTypes.singleWhere(
+            (item) => item.name == report.docType,
+          );
           if (currentSource.name != source.name) {
             throw const FormatException('The report source changed.');
           }
@@ -1624,7 +1690,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     Object sessionIdentity,
     String moduleId,
     String scopeIdentity,
-  ) => mounted && identical(sessionIdentity, widget.store.authenticatedLocalSession) &&
+  ) =>
+      mounted &&
+      identical(sessionIdentity, widget.store.authenticatedLocalSession) &&
       moduleId == widget.moduleId &&
       scopeIdentity == _reportScopeIdentity(widget.scope);
 
@@ -1718,13 +1786,15 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         moduleId: widget.moduleId,
         docTypes: bundle.docTypes,
       );
-      final current = bundle.printTemplateCatalog ??
+      final current =
+          bundle.printTemplateCatalog ??
           PrintTemplateCatalog(templates: const []);
       final safeSuffix = format.id
           .toLowerCase()
           .replaceAll(RegExp(r'[^a-z0-9_]+'), '_')
           .replaceAll(RegExp(r'^_+|_+$'), '');
-      final templateId = 'template_${safeSuffix.substring(0, safeSuffix.length > 55 ? 55 : safeSuffix.length)}';
+      final templateId =
+          'template_${safeSuffix.substring(0, safeSuffix.length > 55 ? 55 : safeSuffix.length)}';
       final previous = current.templates
           .where((template) => template.id == templateId)
           .toList(growable: false);
@@ -1753,7 +1823,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       await _load();
     } on Object {
       if (mounted) {
-        _message('The package must be a current editable draft to publish a reusable template.');
+        _message(
+          'The package must be a current editable draft to publish a reusable template.',
+        );
       }
     }
   }
@@ -1786,10 +1858,13 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     }
     try {
       final bundle = await widget.store.readInstalledBundle(widget.moduleId);
-      final templates = bundle.printTemplateCatalog?.templates
-              .where((item) =>
-                  item.moduleId == widget.moduleId &&
-                  item.layout.docType == docTypeName)
+      final templates =
+          bundle.printTemplateCatalog?.templates
+              .where(
+                (item) =>
+                    item.moduleId == widget.moduleId &&
+                    item.layout.docType == docTypeName,
+              )
               .toList(growable: false) ??
           const [];
       if (!identical(session, widget.store.authenticatedLocalSession)) return;
@@ -1797,6 +1872,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         moduleId: widget.moduleId,
         docTypeName: docTypeName,
       );
+      if (!mounted) return;
       if (templates.isEmpty) {
         _message('No compatible packaged templates are available.');
         return;
@@ -1815,9 +1891,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                   for (final template in templates)
                     ListTile(
                       title: Text(template.layout.label),
-                      subtitle: Text(
-                        '${template.id} · v${template.version}',
-                      ),
+                      subtitle: Text('${template.id} · v${template.version}'),
                       trailing: TextButton(
                         onPressed: () async {
                           try {
@@ -1870,7 +1944,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                                     );
                                 setDialogState(() {});
                               } on Object {
-                                _message('The template copy could not be edited.');
+                                _message(
+                                  'The template copy could not be edited.',
+                                );
                               }
                             },
                             icon: const Icon(Icons.edit_outlined),
@@ -1887,7 +1963,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                                     );
                                 setDialogState(() {});
                               } on Object {
-                                _message('The template default could not be saved.');
+                                _message(
+                                  'The template default could not be saved.',
+                                );
                               }
                             },
                             icon: const Icon(Icons.star_outline),
@@ -1904,7 +1982,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                                     );
                                 setDialogState(() {});
                               } on Object {
-                                _message('The template copy could not be deleted.');
+                                _message(
+                                  'The template copy could not be deleted.',
+                                );
                               }
                             },
                             icon: const Icon(Icons.delete_outline),
@@ -2061,9 +2141,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         initialMetadata: instance.format.toJson(),
       ),
     );
-    if (!mounted ||
-        metadata == null ||
-        !contextCurrent()) {
+    if (!mounted || metadata == null || !contextCurrent()) {
       return null;
     }
     try {
@@ -2103,7 +2181,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         return;
       }
       final existing = await widget.store.loadDashboardLayout(widget.moduleId);
-      final initial = existing ??
+      final initial =
+          existing ??
           Stage088DashboardLayout(
             id: 'analytics_dashboard',
             title: 'Analytics dashboard',
@@ -2119,6 +2198,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
               ),
             ],
           );
+      if (!mounted) return;
       await showDialog<void>(
         context: context,
         useRootNavigator: false,
@@ -2175,13 +2255,16 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         return;
       }
       final bundle = await widget.store.readInstalledBundle(widget.moduleId);
-      if (!mounted || !identical(session, widget.store.authenticatedLocalSession)) {
+      if (!mounted ||
+          !identical(session, widget.store.authenticatedLocalSession)) {
         _message('A saved dashboard is unavailable.');
         return;
       }
       final catalog = _dashboardEditorCatalog(bundle);
       if (!Stage088DashboardEditor.validateLayout(layout, catalog.components)) {
-        _message('The saved dashboard is incompatible with the current package.');
+        _message(
+          'The saved dashboard is incompatible with the current package.',
+        );
         return;
       }
       await Navigator.of(context).push<void>(
@@ -2196,7 +2279,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         ),
       );
     } on Object {
-      if (mounted) _message('The dashboard is unavailable under current access.');
+      if (mounted) {
+        _message('The dashboard is unavailable under current access.');
+      }
     }
   }
 
@@ -2219,7 +2304,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       _message('Sign in to edit print layouts.');
       return;
     }
-    bool contextCurrent() => mounted &&
+    bool contextCurrent() =>
+        mounted &&
         identical(session, widget.store.authenticatedLocalSession) &&
         widget.moduleId == docType.moduleId &&
         widget.scope.organizationId == previewScope.organizationId &&
@@ -2245,20 +2331,27 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         loadAuthorizedPreviewSnapshot: () async {
           if (!contextCurrent()) {
             throw const ExtensionStoreException(
-              'PRINT_PREVIEW_UNAVAILABLE', 'The current local context changed.',
+              'PRINT_PREVIEW_UNAVAILABLE',
+              'The current local context changed.',
             );
           }
           final snapshot = await widget.store.readLocalPrintPreviewSnapshot(
-            moduleId: widget.moduleId, docTypeName: docTypeName,
-            scope: previewScope, recordId: previewRecordId,
+            moduleId: widget.moduleId,
+            docTypeName: docTypeName,
+            scope: previewScope,
+            recordId: previewRecordId,
           );
           if (!contextCurrent()) {
             throw const ExtensionStoreException(
-              'PRINT_PREVIEW_UNAVAILABLE', 'The current local context changed.',
+              'PRINT_PREVIEW_UNAVAILABLE',
+              'The current local context changed.',
             );
           }
           previewRecordId ??= snapshot.recordId;
-          return (values: snapshot.values, permittedFields: snapshot.permittedFields);
+          return (
+            values: snapshot.values,
+            permittedFields: snapshot.permittedFields,
+          );
         },
         loadCurrentPermittedFields: () async {
           if (!identical(session, widget.store.authenticatedLocalSession) ||
@@ -2293,7 +2386,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         widget.scope.organizationId != previewScope.organizationId ||
         widget.scope.companyId != previewScope.companyId ||
         widget.scope.branchId != previewScope.branchId) {
-      _message('The active identity or record scope changed. Reopen the layout editor.');
+      _message(
+        'The active identity or record scope changed. Reopen the layout editor.',
+      );
       return;
     }
     await _run(() async {
@@ -3259,7 +3354,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                               key: const ValueKey('s071-open-runner'),
                               onPressed: _busy ? null : _openBusinessRuleRunner,
                               icon: const Icon(Icons.rule_folder_outlined),
-                              label: const VentioText('native.ui.s071_run_rules'),
+                              label: const VentioText(
+                                'native.ui.s071_run_rules',
+                              ),
                             ),
                           if (extension.isInstalled &&
                               extension.state == ExtensionState.active)
@@ -3330,32 +3427,36 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                                   _openPreview(metadata, previewOnly: false),
                             ),
                             Wrap(
-                                alignment: WrapAlignment.end,
-                                spacing: 8,
-                                children: [
-                                  TextButton.icon(
-                                    key: ValueKey(
-                                      's072-open-graph-${metadata['name']}',
-                                    ),
-                                    onPressed: _busy
-                                        ? null
-                                        : () => _openConditionActionEditor(metadata),
-                                    icon: const Icon(Icons.account_tree_outlined),
-                                    label: Text(
-                                      context.ventioText(
-                                        'native.ui.s072_condition_action_graph',
-                                      ),
+                              alignment: WrapAlignment.end,
+                              spacing: 8,
+                              children: [
+                                TextButton.icon(
+                                  key: ValueKey(
+                                    's072-open-graph-${metadata['name']}',
+                                  ),
+                                  onPressed: _busy
+                                      ? null
+                                      : () => _openConditionActionEditor(
+                                          metadata,
+                                        ),
+                                  icon: const Icon(Icons.account_tree_outlined),
+                                  label: Text(
+                                    context.ventioText(
+                                      'native.ui.s072_condition_action_graph',
                                     ),
                                   ),
-                                  if (extension.isInstalled &&
-                                      extension.state == ExtensionState.active) ...[
+                                ),
+                                if (extension.isInstalled &&
+                                    extension.state ==
+                                        ExtensionState.active) ...[
                                   TextButton.icon(
                                     key: ValueKey(
                                       's074-open-mapping-${metadata['name']}',
                                     ),
                                     onPressed: _busy
                                         ? null
-                                        : () => _openDataMappingEditor(metadata),
+                                        : () =>
+                                              _openDataMappingEditor(metadata),
                                     icon: const Icon(Icons.compare_arrows),
                                     label: const VentioText(
                                       'native.ui.s074_open_mapping',
@@ -3405,9 +3506,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                                       ),
                                       label: const Text('Open tree'),
                                     ),
-                                  ],
                                 ],
-                              ),
+                              ],
+                            ),
                           ],
                         ),
                     const SizedBox(height: 24),
@@ -3564,11 +3665,17 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                                   icon: const Icon(Icons.edit_outlined),
                                 ),
                                 IconButton(
-                                  key: ValueKey('stage091-publish:${format['id']}'),
-                                  tooltip: extension.state == ExtensionState.draft
+                                  key: ValueKey(
+                                    'stage091-publish:${format['id']}',
+                                  ),
+                                  tooltip:
+                                      extension.state == ExtensionState.draft
                                       ? 'Publish reusable template to draft package'
                                       : 'Create an editable package draft to publish this template',
-                                  onPressed: _busy || extension.state != ExtensionState.draft
+                                  onPressed:
+                                      _busy ||
+                                          extension.state !=
+                                              ExtensionState.draft
                                       ? null
                                       : () => _publishPrintFormatAsTemplate(
                                           Map<String, dynamic>.from(format),

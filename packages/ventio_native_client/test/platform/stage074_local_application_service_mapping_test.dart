@@ -5,7 +5,6 @@ import 'package:ventio_native_client/src/application_manager/local_extension_sto
 import 'package:ventio_native_client/src/diagnostics/local_diagnostics.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 import 'package:ventio_native_client/src/records/local_data_mapping_executor.dart';
-import 'package:ventio_native_client/src/records/local_record_models.dart';
 
 const _scope = RecordScope(
   organizationId: 's074-service-org',
@@ -186,146 +185,81 @@ class _DiagnosticSource implements DiagnosticEventSource {
 }
 
 void main() {
-  test('S074-NATIVE24 activation forwards an explicit definition and diagnoses store failure', () async {
-    final repository = _Store();
-    final diagnostics = _DiagnosticSource();
-    final service = LocalApplicationService(
-      repository,
-      diagnosticEventSource: diagnostics,
-    );
-    final mapping = _mapping();
-
-    await service.activateLocalDataMapping(mapping: mapping, scope: _scope);
-
-    expect(repository.activateCalls, 1);
-    expect(repository.observedActivationArguments, [mapping, _scope]);
-
-    repository.failure = const ExtensionStoreException(
-      'DATA_MAPPING_ACTIVATION_DENIED',
-      'private mapping activation detail',
-    );
-    await expectLater(
-      service.activateLocalDataMapping(mapping: mapping, scope: _scope),
-      throwsA(isA<ExtensionStoreException>()),
-    );
-    expect(repository.activateCalls, 2);
-    expect(diagnostics.input?.code, 'DATA_MAPPING_ACTIVATION_DENIED');
-    expect(diagnostics.input?.component, 'local.database.application');
-    expect(diagnostics.input?.safeExplanation, isNot(contains('private')));
-  });
-
-  test('S074-NATIVE25 deactivation forwards the exact active mapping key and diagnoses failure', () async {
-    final repository = _Store()
-      ..failure = const ExtensionStoreException(
-        'DATA_MAPPING_DEACTIVATION_DENIED',
-        'private mapping deactivation detail',
+  test(
+    'S074-NATIVE24 activation forwards an explicit definition and diagnoses store failure',
+    () async {
+      final repository = _Store();
+      final diagnostics = _DiagnosticSource();
+      final service = LocalApplicationService(
+        repository,
+        diagnosticEventSource: diagnostics,
       );
-    final diagnostics = _DiagnosticSource();
-    final service = LocalApplicationService(
-      repository,
-      diagnosticEventSource: diagnostics,
-    );
+      final mapping = _mapping();
 
-    await expectLater(
-      service.deactivateLocalDataMapping(
-        moduleId: 'com.example.s074_service',
-        docTypeName: 'Invoice',
-        mappingId: 'invoice_copy',
-        scope: _scope,
-      ),
-      throwsA(isA<ExtensionStoreException>()),
-    );
+      await service.activateLocalDataMapping(mapping: mapping, scope: _scope);
 
-    expect(repository.deactivateCalls, 1);
-    expect(repository.observedDeactivationArguments, [
-      'com.example.s074_service',
-      'Invoice',
-      'invoice_copy',
-      _scope,
-    ]);
-    expect(diagnostics.input?.code, 'DATA_MAPPING_DEACTIVATION_DENIED');
-    expect(diagnostics.input?.component, 'local.database.application');
-    expect(diagnostics.input?.safeExplanation, isNot(contains('private')));
-  });
+      expect(repository.activateCalls, 1);
+      expect(repository.observedActivationArguments, [mapping, _scope]);
 
-  test('S074-NATIVE21 selection delegates active mapping identity and revisions', () async {
-    final repository = _Store();
-    final service = LocalApplicationService(repository);
-
-    final result = await service.selectLocalDataMappingReference(
-      moduleId: 'com.example.s074_service',
-      docTypeName: 'Invoice',
-      mappingId: 'invoice_copy',
-      mappingVersion: 4,
-      targetRecordId: 'invoice-01',
-      scope: _scope,
-      expectedTargetRevision: 7,
-      expectedSourceRevision: 11,
-      selectedReferenceRecordId: 'customer-01',
-    );
-
-    expect(repository.selectCalls, 1);
-    expect(repository.observedSelectArguments, [
-      'invoice_copy',
-      4,
-      'com.example.s074_service',
-      'Invoice',
-      'invoice-01',
-      _scope,
-      7,
-      11,
-      'customer-01',
-    ]);
-    expect(result.mappingId, 'invoice_copy');
-    expect(result.targetRevision, 8);
-    expect(result.trigger, LocalDataMappingRefreshTrigger.referenceSelection);
-  });
-
-  test('S074-NATIVE22 refresh delegates the active identity and optional selected reference', () async {
-    final repository = _Store();
-    final service = LocalApplicationService(repository);
-
-    final result = await service.refreshLocalDataMapping(
-      moduleId: 'com.example.s074_service',
-      docTypeName: 'Invoice',
-      mappingId: 'invoice_copy',
-      mappingVersion: 4,
-      targetRecordId: 'invoice-01',
-      scope: _scope,
-      expectedTargetRevision: 7,
-      expectedSourceRevision: 11,
-    );
-
-    expect(repository.refreshCalls, 1);
-    expect(repository.observedRefreshArguments, [
-      'invoice_copy',
-      4,
-      'com.example.s074_service',
-      'Invoice',
-      'invoice-01',
-      _scope,
-      7,
-      11,
-      null,
-    ]);
-    expect(result.mappingId, 'invoice_copy');
-    expect(result.trigger, LocalDataMappingRefreshTrigger.manualRefresh);
-  });
-
-  test('S074-NATIVE23 mapping failures retain the safe diagnostic operation path', () async {
-    final repository = _Store()
-      ..failure = const LocalDataMappingException(
-        'DATA_MAPPING_STALE_SOURCE',
-        'private source-value sentinel',
+      repository.failure = const ExtensionStoreException(
+        'DATA_MAPPING_ACTIVATION_DENIED',
+        'private mapping activation detail',
       );
-    final diagnostics = _DiagnosticSource();
-    final service = LocalApplicationService(
-      repository,
-      diagnosticEventSource: diagnostics,
-    );
+      await expectLater(
+        service.activateLocalDataMapping(mapping: mapping, scope: _scope),
+        throwsA(isA<ExtensionStoreException>()),
+      );
+      expect(repository.activateCalls, 2);
+      expect(diagnostics.input?.code, 'DATA_MAPPING_ACTIVATION_DENIED');
+      expect(diagnostics.input?.component, 'local.database.application');
+      expect(diagnostics.input?.safeExplanation, isNot(contains('private')));
+    },
+  );
 
-    await expectLater(
-      service.refreshLocalDataMapping(
+  test(
+    'S074-NATIVE25 deactivation forwards the exact active mapping key and diagnoses failure',
+    () async {
+      final repository = _Store()
+        ..failure = const ExtensionStoreException(
+          'DATA_MAPPING_DEACTIVATION_DENIED',
+          'private mapping deactivation detail',
+        );
+      final diagnostics = _DiagnosticSource();
+      final service = LocalApplicationService(
+        repository,
+        diagnosticEventSource: diagnostics,
+      );
+
+      await expectLater(
+        service.deactivateLocalDataMapping(
+          moduleId: 'com.example.s074_service',
+          docTypeName: 'Invoice',
+          mappingId: 'invoice_copy',
+          scope: _scope,
+        ),
+        throwsA(isA<ExtensionStoreException>()),
+      );
+
+      expect(repository.deactivateCalls, 1);
+      expect(repository.observedDeactivationArguments, [
+        'com.example.s074_service',
+        'Invoice',
+        'invoice_copy',
+        _scope,
+      ]);
+      expect(diagnostics.input?.code, 'DATA_MAPPING_DEACTIVATION_DENIED');
+      expect(diagnostics.input?.component, 'local.database.application');
+      expect(diagnostics.input?.safeExplanation, isNot(contains('private')));
+    },
+  );
+
+  test(
+    'S074-NATIVE21 selection delegates active mapping identity and revisions',
+    () async {
+      final repository = _Store();
+      final service = LocalApplicationService(repository);
+
+      final result = await service.selectLocalDataMappingReference(
         moduleId: 'com.example.s074_service',
         docTypeName: 'Invoice',
         mappingId: 'invoice_copy',
@@ -335,14 +269,94 @@ void main() {
         expectedTargetRevision: 7,
         expectedSourceRevision: 11,
         selectedReferenceRecordId: 'customer-01',
-      ),
-      throwsA(isA<LocalDataMappingException>()),
-    );
+      );
 
-    expect(repository.refreshCalls, 1);
-    expect(diagnostics.input?.code, 'LOCAL_RUNTIME_OPERATION_FAILED');
-    expect(diagnostics.input?.component, 'local.runtime.record');
-    expect(diagnostics.input?.safeExplanation, isNot(contains('private')));
-    expect(diagnostics.input?.recommendedAction, isNot(contains('sentinel')));
-  });
+      expect(repository.selectCalls, 1);
+      expect(repository.observedSelectArguments, [
+        'invoice_copy',
+        4,
+        'com.example.s074_service',
+        'Invoice',
+        'invoice-01',
+        _scope,
+        7,
+        11,
+        'customer-01',
+      ]);
+      expect(result.mappingId, 'invoice_copy');
+      expect(result.targetRevision, 8);
+      expect(result.trigger, LocalDataMappingRefreshTrigger.referenceSelection);
+    },
+  );
+
+  test(
+    'S074-NATIVE22 refresh delegates the active identity and optional selected reference',
+    () async {
+      final repository = _Store();
+      final service = LocalApplicationService(repository);
+
+      final result = await service.refreshLocalDataMapping(
+        moduleId: 'com.example.s074_service',
+        docTypeName: 'Invoice',
+        mappingId: 'invoice_copy',
+        mappingVersion: 4,
+        targetRecordId: 'invoice-01',
+        scope: _scope,
+        expectedTargetRevision: 7,
+        expectedSourceRevision: 11,
+      );
+
+      expect(repository.refreshCalls, 1);
+      expect(repository.observedRefreshArguments, [
+        'invoice_copy',
+        4,
+        'com.example.s074_service',
+        'Invoice',
+        'invoice-01',
+        _scope,
+        7,
+        11,
+        null,
+      ]);
+      expect(result.mappingId, 'invoice_copy');
+      expect(result.trigger, LocalDataMappingRefreshTrigger.manualRefresh);
+    },
+  );
+
+  test(
+    'S074-NATIVE23 mapping failures retain the safe diagnostic operation path',
+    () async {
+      final repository = _Store()
+        ..failure = const LocalDataMappingException(
+          'DATA_MAPPING_STALE_SOURCE',
+          'private source-value sentinel',
+        );
+      final diagnostics = _DiagnosticSource();
+      final service = LocalApplicationService(
+        repository,
+        diagnosticEventSource: diagnostics,
+      );
+
+      await expectLater(
+        service.refreshLocalDataMapping(
+          moduleId: 'com.example.s074_service',
+          docTypeName: 'Invoice',
+          mappingId: 'invoice_copy',
+          mappingVersion: 4,
+          targetRecordId: 'invoice-01',
+          scope: _scope,
+          expectedTargetRevision: 7,
+          expectedSourceRevision: 11,
+          selectedReferenceRecordId: 'customer-01',
+        ),
+        throwsA(isA<LocalDataMappingException>()),
+      );
+
+      expect(repository.refreshCalls, 1);
+      expect(diagnostics.input?.code, 'LOCAL_RUNTIME_OPERATION_FAILED');
+      expect(diagnostics.input?.component, 'local.runtime.record');
+      expect(diagnostics.input?.safeExplanation, isNot(contains('private')));
+      expect(diagnostics.input?.recommendedAction, isNot(contains('sentinel')));
+    },
+  );
 }

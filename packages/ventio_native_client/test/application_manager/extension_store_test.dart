@@ -3240,233 +3240,244 @@ void main() {
     },
   );
 
-  test('USER and ROLE shares appear in direct, unqueued and count reads only while active', () async {
-    await store.close();
-    store = await LocalExtensionStore.open(
-      factory: databaseFactoryFfi,
-      path: '${directory.path}${Platform.pathSeparator}sharing-read-paths.sqlite3',
-      clock: () => DateTime.utc(2026, 10, 24, 2, sequence++),
-      enforceLocalIdentity: true,
-    );
-    const ownerPassword = 'Share-Owner-Password-2026!';
-    const memberPassword = 'Share-Member-Password-2026!';
-    await store.createLocalWorkspace(
-      workspaceName: 'Record sharing workspace',
-      ownerDisplayName: 'Record Owner',
-      username: 'record-owner',
-      password: ownerPassword,
-    );
-    await createActiveExtension();
-    final member = await store.createLocalUser(
-      username: 'share-member',
-      displayName: 'Share Member',
-      password: memberPassword,
-    );
-    final role = await store.createLocalRole(name: 'Share Readers');
-    await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
-    await store.setLocalRolePermission(
-      roleId: role.roleId,
-      permission: 'platform.records.read',
-      effect: LocalPermissionEffect.allow,
-    );
-    for (final row in [
-      ('asset-share-user', 'Direct share'),
-      ('asset-share-role', 'Role share'),
-      ('asset-share-hidden', 'No share'),
-      ('asset-share-denied', 'Explicitly denied'),
-    ]) {
-      await store.createRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        scope: _scope,
-        recordId: row.$1,
-        values: {'name': row.$2},
+  test(
+    'USER and ROLE shares appear in direct, unqueued and count reads only while active',
+    () async {
+      await store.close();
+      store = await LocalExtensionStore.open(
+        factory: databaseFactoryFfi,
+        path:
+            '${directory.path}${Platform.pathSeparator}sharing-read-paths.sqlite3',
+        clock: () => DateTime.utc(2026, 10, 24, 2, sequence++),
+        enforceLocalIdentity: true,
       );
-    }
-    final userTarget = LocalRecordSharingTarget(
-      workspaceId: store.authenticatedLocalSession!.workspaceId,
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: 'asset-share-user',
-      scope: _scope,
-    );
-    final roleTarget = LocalRecordSharingTarget(
-      workspaceId: userTarget.workspaceId,
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: 'asset-share-role',
-      scope: _scope,
-    );
-    final userGrant = await store.recordSharing.createGrant(
-      target: userTarget,
-      recipientUserId: member.userId,
-      access: LocalRecordShareAccess.read,
-    );
-    final roleGrant = await store.recordSharing.createRoleGrant(
-      target: roleTarget,
-      recipientRoleId: role.roleId,
-      access: LocalRecordShareAccess.read,
-    );
-    final denyRole = await store.createLocalRole(name: 'Share Deny Readers');
-    await store.assignLocalRole(userId: member.userId, roleId: denyRole.roleId);
-    await store.setLocalRolePermission(
-      roleId: denyRole.roleId,
-      permission: 'platform.records.read',
-      effect: LocalPermissionEffect.allow,
-    );
-    await store.setLocalRecordPolicy(
-      roleId: denyRole.roleId,
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      operation: 'read',
-      effect: 'DENY',
-      predicate: const {
-        'op': 'eq',
-        'field': 'name',
-        'value': 'Explicitly denied',
-      },
-    );
-    final deniedTarget = LocalRecordSharingTarget(
-      workspaceId: userTarget.workspaceId,
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: 'asset-share-denied',
-      scope: _scope,
-    );
-    final deniedGrant = await store.recordSharing.createGrant(
-      target: deniedTarget,
-      recipientUserId: member.userId,
-      access: LocalRecordShareAccess.read,
-    );
-
-    store.signOutLocalOwner();
-    expect(
-      await store.internalAuthenticateLocalUser(
+      const ownerPassword = 'Share-Owner-Password-2026!';
+      const memberPassword = 'Share-Member-Password-2026!';
+      await store.createLocalWorkspace(
+        workspaceName: 'Record sharing workspace',
+        ownerDisplayName: 'Record Owner',
+        username: 'record-owner',
+        password: ownerPassword,
+      );
+      await createActiveExtension();
+      final member = await store.createLocalUser(
         username: 'share-member',
+        displayName: 'Share Member',
         password: memberPassword,
-      ),
-      isNotNull,
-    );
-    expect(
-      (await store.listRecords(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        scope: _scope,
-      )).map((record) => record.recordId).toSet(),
-      {'asset-share-user', 'asset-share-role'},
-    );
-    expect(
-      await store.getRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        recordId: 'asset-share-denied',
-        scope: _scope,
-      ),
-      isNull,
-      reason: 'An active direct share cannot override an explicit row DENY.',
-    );
-    expect(
-      (await store.listUnqueuedRecords(scope: _scope))
-          .map((record) => record.recordId).toSet(),
-      {'asset-share-user', 'asset-share-role'},
-    );
-    expect(await store.countRecords(_moduleId), 2);
-    expect(
-      (await store.listRecords(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        scope: _scope,
-      )).any((record) => record.recordId == 'asset-share-denied'),
-      isFalse,
-    );
-    expect(
-      (await store.listUnqueuedRecords(scope: _scope))
-          .any((record) => record.recordId == 'asset-share-denied'),
-      isFalse,
-    );
-    expect(
-      await store.getRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        recordId: 'asset-share-hidden',
-        scope: _scope,
-      ),
-      isNull,
-    );
-
-    store.signOutLocalOwner();
-    await store.authenticateLocalOwner(
-      username: 'record-owner',
-      password: ownerPassword,
-    );
-    await store.revokeLocalRole(userId: member.userId, roleId: role.roleId);
-    store.signOutLocalOwner();
-    await store.internalAuthenticateLocalUser(
-      username: 'share-member',
-      password: memberPassword,
-    );
-    expect(
-      (await store.getRecord(
+      );
+      final role = await store.createLocalRole(name: 'Share Readers');
+      await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+      await store.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: 'platform.records.read',
+        effect: LocalPermissionEffect.allow,
+      );
+      for (final row in [
+        ('asset-share-user', 'Direct share'),
+        ('asset-share-role', 'Role share'),
+        ('asset-share-hidden', 'No share'),
+        ('asset-share-denied', 'Explicitly denied'),
+      ]) {
+        await store.createRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+          recordId: row.$1,
+          values: {'name': row.$2},
+        );
+      }
+      final userTarget = LocalRecordSharingTarget(
+        workspaceId: store.authenticatedLocalSession!.workspaceId,
         moduleId: _moduleId,
         docTypeName: 'Asset',
         recordId: 'asset-share-user',
         scope: _scope,
-      ))?.recordId,
-      'asset-share-user',
-    );
-    expect(
-      (await store.getRecord(
+      );
+      final roleTarget = LocalRecordSharingTarget(
+        workspaceId: userTarget.workspaceId,
         moduleId: _moduleId,
         docTypeName: 'Asset',
         recordId: 'asset-share-role',
         scope: _scope,
-      )),
-      isNull,
-      reason: 'Removing live role membership immediately removes direct access.',
-    );
-    expect(
-      (await store.listRecords(
+      );
+      final userGrant = await store.recordSharing.createGrant(
+        target: userTarget,
+        recipientUserId: member.userId,
+        access: LocalRecordShareAccess.read,
+      );
+      final roleGrant = await store.recordSharing.createRoleGrant(
+        target: roleTarget,
+        recipientRoleId: role.roleId,
+        access: LocalRecordShareAccess.read,
+      );
+      final denyRole = await store.createLocalRole(name: 'Share Deny Readers');
+      await store.assignLocalRole(
+        userId: member.userId,
+        roleId: denyRole.roleId,
+      );
+      await store.setLocalRolePermission(
+        roleId: denyRole.roleId,
+        permission: 'platform.records.read',
+        effect: LocalPermissionEffect.allow,
+      );
+      await store.setLocalRecordPolicy(
+        roleId: denyRole.roleId,
         moduleId: _moduleId,
         docTypeName: 'Asset',
+        operation: 'read',
+        effect: 'DENY',
+        predicate: const {
+          'op': 'eq',
+          'field': 'name',
+          'value': 'Explicitly denied',
+        },
+      );
+      final deniedTarget = LocalRecordSharingTarget(
+        workspaceId: userTarget.workspaceId,
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'asset-share-denied',
         scope: _scope,
-      )).map((record) => record.recordId).toSet(),
-      {'asset-share-user'},
-      reason: 'Removing live role membership immediately removes ROLE access.',
-    );
-    expect(await store.countRecords(_moduleId), 1);
+      );
+      final deniedGrant = await store.recordSharing.createGrant(
+        target: deniedTarget,
+        recipientUserId: member.userId,
+        access: LocalRecordShareAccess.read,
+      );
 
-    store.signOutLocalOwner();
-    await store.authenticateLocalOwner(
-      username: 'record-owner',
-      password: ownerPassword,
-    );
-    await store.recordSharing.revokeGrant(
-      target: userTarget,
-      grantId: userGrant.grantId,
-    );
-    await store.recordSharing.revokeGrant(
-      target: roleTarget,
-      grantId: roleGrant.grantId,
-    );
-    await store.recordSharing.revokeGrant(
-      target: deniedTarget,
-      grantId: deniedGrant.grantId,
-    );
-    store.signOutLocalOwner();
-    await store.internalAuthenticateLocalUser(
-      username: 'share-member',
-      password: memberPassword,
-    );
-    expect(
-      (await store.listRecords(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        scope: _scope,
-      )),
-      isEmpty,
-    );
-    expect(await store.countRecords(_moduleId), 0);
-  });
+      store.signOutLocalOwner();
+      expect(
+        await store.internalAuthenticateLocalUser(
+          username: 'share-member',
+          password: memberPassword,
+        ),
+        isNotNull,
+      );
+      expect(
+        (await store.listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+        )).map((record) => record.recordId).toSet(),
+        {'asset-share-user', 'asset-share-role'},
+      );
+      expect(
+        await store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'asset-share-denied',
+          scope: _scope,
+        ),
+        isNull,
+        reason: 'An active direct share cannot override an explicit row DENY.',
+      );
+      expect(
+        (await store.listUnqueuedRecords(
+          scope: _scope,
+        )).map((record) => record.recordId).toSet(),
+        {'asset-share-user', 'asset-share-role'},
+      );
+      expect(await store.countRecords(_moduleId), 2);
+      expect(
+        (await store.listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+        )).any((record) => record.recordId == 'asset-share-denied'),
+        isFalse,
+      );
+      expect(
+        (await store.listUnqueuedRecords(
+          scope: _scope,
+        )).any((record) => record.recordId == 'asset-share-denied'),
+        isFalse,
+      );
+      expect(
+        await store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'asset-share-hidden',
+          scope: _scope,
+        ),
+        isNull,
+      );
+
+      store.signOutLocalOwner();
+      await store.authenticateLocalOwner(
+        username: 'record-owner',
+        password: ownerPassword,
+      );
+      await store.revokeLocalRole(userId: member.userId, roleId: role.roleId);
+      store.signOutLocalOwner();
+      await store.internalAuthenticateLocalUser(
+        username: 'share-member',
+        password: memberPassword,
+      );
+      expect(
+        (await store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'asset-share-user',
+          scope: _scope,
+        ))?.recordId,
+        'asset-share-user',
+      );
+      expect(
+        (await store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'asset-share-role',
+          scope: _scope,
+        )),
+        isNull,
+        reason:
+            'Removing live role membership immediately removes direct access.',
+      );
+      expect(
+        (await store.listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+        )).map((record) => record.recordId).toSet(),
+        {'asset-share-user'},
+        reason:
+            'Removing live role membership immediately removes ROLE access.',
+      );
+      expect(await store.countRecords(_moduleId), 1);
+
+      store.signOutLocalOwner();
+      await store.authenticateLocalOwner(
+        username: 'record-owner',
+        password: ownerPassword,
+      );
+      await store.recordSharing.revokeGrant(
+        target: userTarget,
+        grantId: userGrant.grantId,
+      );
+      await store.recordSharing.revokeGrant(
+        target: roleTarget,
+        grantId: roleGrant.grantId,
+      );
+      await store.recordSharing.revokeGrant(
+        target: deniedTarget,
+        grantId: deniedGrant.grantId,
+      );
+      store.signOutLocalOwner();
+      await store.internalAuthenticateLocalUser(
+        username: 'share-member',
+        password: memberPassword,
+      );
+      expect(
+        (await store.listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+        )),
+        isEmpty,
+      );
+      expect(await store.countRecords(_moduleId), 0);
+    },
+  );
 
   test(
     'DocType names are unique within a module and isolated across modules',

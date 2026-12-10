@@ -118,12 +118,12 @@ class _HostState {
   });
 
   factory _HostState.empty() => const _HostState(
-        records: {},
-        journal: {},
-        audit: [],
-        outbox: [],
-        cursor: 0,
-      );
+    records: {},
+    journal: {},
+    audit: [],
+    outbox: [],
+    cursor: 0,
+  );
 }
 
 /// Single-process, in-memory Host prototype.
@@ -273,7 +273,8 @@ class InMemoryHost {
       return failure('REJECTED', 'INVALID_PAYLOAD');
     }
     for (final reference in docType.referencesIn(normalizedValues)) {
-      final targetKey = '${command.tenantId}\u0000${command.companyId}\u0000'
+      final targetKey =
+          '${command.tenantId}\u0000${command.companyId}\u0000'
           '${command.branchId}\u0000${module.moduleId}\u0000'
           '${reference.targetDocType}\u0000${reference.recordId}';
       if (!_state.records.containsKey(targetKey)) {
@@ -367,12 +368,14 @@ class InMemoryHost {
           type.permissions['read'] ?? '',
           companyId,
           branchId,
-        )) return null;
-    final record = _state.records[
-        '${principal.tenantId}\u0000$companyId\u0000$branchId\u0000${type.moduleId}\u0000$docType\u0000$aggregateId'];
+        ))
+      return null;
+    final record = _state
+        .records['${principal.tenantId}\u0000$companyId\u0000$branchId\u0000${type.moduleId}\u0000$docType\u0000$aggregateId'];
     if (record == null ||
         record.companyId != companyId ||
-        record.branchId != branchId) return null;
+        record.branchId != branchId)
+      return null;
     final readableFields = type.fields
         .where(
           (field) =>

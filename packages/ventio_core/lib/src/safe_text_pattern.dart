@@ -13,7 +13,8 @@ class SafeTextPattern {
     final runes = source.runes.toList(growable: false);
     if (runes.isEmpty || runes.length > maxPatternScalars) {
       throw const FormatException(
-          'Pattern length is outside its allowed bound.');
+        'Pattern length is outside its allowed bound.',
+      );
     }
     final atoms = <_PatternAtom>[];
     var index = 0;
@@ -44,7 +45,8 @@ class SafeTextPattern {
             final last = _readClassRune(runes, index + 1);
             if (first.rune > last.rune) {
               throw const FormatException(
-                  'Pattern character range is reversed.');
+                'Pattern character range is reversed.',
+              );
             }
             ranges.add(_CharacterRange(first.rune, last.rune));
             index = last.nextIndex;
@@ -129,51 +131,54 @@ class SafeTextPattern {
   }
 
   static ({int rune, int nextIndex}) _readClassRune(
-      List<int> runes, int index) {
+    List<int> runes,
+    int index,
+  ) {
     final rune = runes[index];
     if (rune != 0x5C) return (rune: rune, nextIndex: index + 1);
     if (index + 1 >= runes.length || !_isClassEscapable(runes[index + 1])) {
       throw const FormatException(
-          'Pattern character class escape is unsupported.');
+        'Pattern character class escape is unsupported.',
+      );
     }
     return (rune: runes[index + 1], nextIndex: index + 2);
   }
 
   static bool _isEscapable(int rune) => const {
-        0x5C,
-        0x2E,
-        0x5B,
-        0x5D,
-        0x2A,
-        0x2B,
-        0x3F,
-        0x5E,
-        0x24,
-        0x7C,
-        0x28,
-        0x29,
-        0x7B,
-        0x7D
-      }.contains(rune);
+    0x5C,
+    0x2E,
+    0x5B,
+    0x5D,
+    0x2A,
+    0x2B,
+    0x3F,
+    0x5E,
+    0x24,
+    0x7C,
+    0x28,
+    0x29,
+    0x7B,
+    0x7D,
+  }.contains(rune);
 
   static bool _isClassEscapable(int rune) =>
       const {0x5C, 0x5D, 0x5B, 0x2D, 0x5E}.contains(rune);
 
   static bool _isUnsupportedMeta(int rune) => const {
-        0x5C,
-        0x5B,
-        0x5D,
-        0x2A,
-        0x2B,
-        0x3F,
-        0x5E,
-        0x24,
-        0x7C,
-        0x28,
-        0x29,
-        0x7B,
-        0x7D
-      }.contains(rune);
+    0x5C,
+    0x5B,
+    0x5D,
+    0x2A,
+    0x2B,
+    0x3F,
+    0x5E,
+    0x24,
+    0x7C,
+    0x28,
+    0x29,
+    0x7B,
+    0x7D,
+  }.contains(rune);
 }
 
 enum _PatternRepetition { once, optional, zeroOrMore, oneOrMore }
@@ -207,7 +212,7 @@ class _AnyCharacterMatcher implements _CharacterMatcher {
 
 class _CharacterClassMatcher implements _CharacterMatcher {
   _CharacterClassMatcher(List<_CharacterRange> ranges, this.negated)
-      : ranges = List.unmodifiable(ranges);
+    : ranges = List.unmodifiable(ranges);
 
   final List<_CharacterRange> ranges;
   final bool negated;

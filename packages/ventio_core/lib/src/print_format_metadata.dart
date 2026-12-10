@@ -40,7 +40,8 @@ class PrintFormatBlockDefinition {
         _checkPrintKeys(json, const {'type', 'field'});
         final fieldName = requireString(json, 'field');
         final field = docType.fields.where((item) => item.name == fieldName);
-        if (field.length != 1 || field.single.type == 'table' ||
+        if (field.length != 1 ||
+            field.single.type == 'table' ||
             (permittedFields != null && !permittedFields.contains(fieldName))) {
           throw const ContractError(
             'INVALID_PRINT_FORMAT',
@@ -52,7 +53,8 @@ class PrintFormatBlockDefinition {
         _checkPrintKeys(json, const {'type', 'field', 'columns'});
         final fieldName = requireString(json, 'field');
         final matches = docType.fields.where((item) => item.name == fieldName);
-        if (matches.length != 1 || matches.single.childDocType == null ||
+        if (matches.length != 1 ||
+            matches.single.childDocType == null ||
             (permittedFields != null && !permittedFields.contains(fieldName))) {
           throw const ContractError(
             'INVALID_PRINT_FORMAT',
@@ -71,10 +73,12 @@ class PrintFormatBlockDefinition {
                         childField.name == column && childField.type != 'table',
                   ),
             ) ||
-            (permittedFields != null && rawColumns.any(
-              (column) => column is! String ||
-                  !permittedFields.contains('$fieldName.$column'),
-            )) ||
+            (permittedFields != null &&
+                rawColumns.any(
+                  (column) =>
+                      column is! String ||
+                      !permittedFields.contains('$fieldName.$column'),
+                )) ||
             rawColumns.toSet().length != rawColumns.length) {
           throw const ContractError(
             'INVALID_PRINT_FORMAT',
@@ -98,11 +102,11 @@ class PrintFormatBlockDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-        'type': type,
-        if (text != null) 'text': text,
-        if (field != null) 'field': field,
-        if (type == 'table') 'columns': columns,
-      };
+    'type': type,
+    if (text != null) 'text': text,
+    if (field != null) 'field': field,
+    if (type == 'table') 'columns': columns,
+  };
 }
 
 /// A bounded printable layout that contains no executable template language.
@@ -227,17 +231,17 @@ class PrintFormatDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'version': version,
-        'docType': docType,
-        'label': label,
-        'labelKey': labelKey,
-        'pageSize': pageSize,
-        'orientation': orientation,
-        if (header != null) 'header': header,
-        if (footer != null) 'footer': footer,
-        'blocks': blocks.map((block) => block.toJson()).toList(),
-      };
+    'id': id,
+    'version': version,
+    'docType': docType,
+    'label': label,
+    'labelKey': labelKey,
+    'pageSize': pageSize,
+    'orientation': orientation,
+    if (header != null) 'header': header,
+    if (footer != null) 'footer': footer,
+    'blocks': blocks.map((block) => block.toJson()).toList(),
+  };
 
   /// Renders a deterministic preview over a caller-supplied authorized
   /// projection. Layout metadata never supplies or widens permissions.
@@ -284,10 +288,12 @@ class PrintFormatDefinition {
           }
           rows.add(List.unmodifiable(cells));
         }
-        elements.add(PrintPreviewTable(
-          columns: block.columns,
-          rows: List.unmodifiable(rows),
-        ));
+        elements.add(
+          PrintPreviewTable(
+            columns: block.columns,
+            rows: List.unmodifiable(rows),
+          ),
+        );
       } else {
         elements.add(const PrintPreviewPageBreak());
       }

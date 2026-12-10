@@ -69,6 +69,7 @@ class WorkflowTransitionDefinition {
   final int? conditionGraphVersion;
   final String? actionGraphId;
   final int? actionGraphVersion;
+
   /// Whether the requester may perform this transition when also authorized
   /// for it. The value is part of the immutable workflow version.
   final bool allowRequesterDecision;
@@ -91,10 +92,12 @@ class WorkflowTransitionDefinition {
     final from = requireString(json, 'from');
     final to = requireString(json, 'to');
     final rawRoles = requireList(json, 'roles');
-    final roles = rawRoles.map((role) {
-      if (role is! String) _invalidWorkflow('A workflow role is invalid.');
-      return role as String;
-    }).toList(growable: false);
+    final roles = rawRoles
+        .map((role) {
+          if (role is! String) _invalidWorkflow('A workflow role is invalid.');
+          return role as String;
+        })
+        .toList(growable: false);
     final graphId = json['conditionGraphId'];
     final graphVersion = json['conditionGraphVersion'];
     final actionGraphId = json['actionGraphId'];
@@ -112,7 +115,9 @@ class WorkflowTransitionDefinition {
         (graphId != null &&
             (graphId is! String || !_workflowIdPattern.hasMatch(graphId))) ||
         (graphVersion != null &&
-            (graphVersion is! int || graphVersion < 1 || graphVersion > 2147483647)) ||
+            (graphVersion is! int ||
+                graphVersion < 1 ||
+                graphVersion > 2147483647)) ||
         ((actionGraphId == null) != (actionGraphVersion == null)) ||
         (actionGraphId != null &&
             (actionGraphId is! String ||
@@ -223,10 +228,12 @@ class WorkflowDefinition {
     }
     final statesById = {for (final state in states) state.id: state};
     if (!statesById.containsKey(initial) ||
-        transitions.any((transition) =>
-            !statesById.containsKey(transition.fromStateId) ||
-            !statesById.containsKey(transition.toStateId) ||
-            statesById[transition.fromStateId]!.terminal)) {
+        transitions.any(
+          (transition) =>
+              !statesById.containsKey(transition.fromStateId) ||
+              !statesById.containsKey(transition.toStateId) ||
+              statesById[transition.fromStateId]!.terminal,
+        )) {
       _invalidWorkflow('A workflow transition references an invalid state.');
     }
     if (!states.any((state) => state.terminal)) {
@@ -246,8 +253,12 @@ class WorkflowDefinition {
     if (reachable.length != states.length ||
         states
             .where((state) => !state.terminal)
-            .any((state) => !transitions.any((t) => t.fromStateId == state.id))) {
-      _invalidWorkflow('Every workflow state must be reachable and able to advance.');
+            .any(
+              (state) => !transitions.any((t) => t.fromStateId == state.id),
+            )) {
+      _invalidWorkflow(
+        'Every workflow state must be reachable and able to advance.',
+      );
     }
     return WorkflowDefinition._(
       id: id,
@@ -565,8 +576,7 @@ class WorkflowApprovalRequest {
     if (decidedByUserId != null) 'decidedByUserId': decidedByUserId,
     if (decisionReason != null) 'decisionReason': decisionReason,
     'createdAtUtc': createdAtUtc.toIso8601String(),
-    if (decidedAtUtc != null)
-      'decidedAtUtc': decidedAtUtc!.toIso8601String(),
+    if (decidedAtUtc != null) 'decidedAtUtc': decidedAtUtc!.toIso8601String(),
     'revision': revision,
   };
 
@@ -603,8 +613,8 @@ class WorkflowApprovalRequest {
     final decision = decisionName == null
         ? null
         : WorkflowApprovalDecision.values
-            .where((value) => value.name == decisionName)
-            .firstOrNull;
+              .where((value) => value.name == decisionName)
+              .firstOrNull;
     final createdAt = DateTime.tryParse(requireString(json, 'createdAtUtc'));
     final decidedAtValue = json['decidedAtUtc'];
     final decidedAt = decidedAtValue == null
@@ -621,7 +631,8 @@ class WorkflowApprovalRequest {
         (json['requestComment'] != null && json['requestComment'] is! String) ||
         (json['assignedUserId'] != null && json['assignedUserId'] is! String) ||
         (json['assignedRoleId'] != null && json['assignedRoleId'] is! String) ||
-        (json['decidedByUserId'] != null && json['decidedByUserId'] is! String) ||
+        (json['decidedByUserId'] != null &&
+            json['decidedByUserId'] is! String) ||
         (json['decisionReason'] != null && json['decisionReason'] is! String)) {
       throw const ContractError(
         'INVALID_WORKFLOW_APPROVAL',
@@ -680,10 +691,7 @@ class WorkflowApprovalPolicy {
 Never _invalidWorkflow(String message) =>
     throw ContractError('INVALID_WORKFLOW', message);
 
-void _workflowRejectUnknown(
-  Map<String, dynamic> json,
-  Set<String> allowed,
-) {
+void _workflowRejectUnknown(Map<String, dynamic> json, Set<String> allowed) {
   if (json.keys.any((key) => !allowed.contains(key))) {
     _invalidWorkflow('Workflow metadata contains an unsupported property.');
   }

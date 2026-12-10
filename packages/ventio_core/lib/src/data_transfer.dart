@@ -15,11 +15,7 @@ enum CsvImportDelimiter {
   final String value;
 }
 
-enum CsvImportMatchMode {
-  createOnly,
-  updateOnly,
-  createOrUpdateByRecordId,
-}
+enum CsvImportMatchMode { createOnly, updateOnly, createOrUpdateByRecordId }
 
 enum CsvImportOperation { create, update, none }
 
@@ -29,12 +25,15 @@ class StructuredCsv {
   static const maxColumns = 100;
   static const maxCellLength = 65535;
 
-  static List<List<String>> decode(
-    String source, {
-    String delimiter = ',',
-  }) {
-    if (delimiter.length != 1 || delimiter == '"' || delimiter == '\r' || delimiter == '\n') {
-      throw const ContractError('INVALID_CSV_DELIMITER', 'Unsupported CSV delimiter.');
+  static List<List<String>> decode(String source, {String delimiter = ','}) {
+    if (delimiter.length != 1 ||
+        delimiter == '"' ||
+        delimiter == '\r' ||
+        delimiter == '\n') {
+      throw const ContractError(
+        'INVALID_CSV_DELIMITER',
+        'Unsupported CSV delimiter.',
+      );
     }
     if (utf8.encode(source).length > maxBytes) {
       throw const ContractError(
@@ -141,7 +140,8 @@ class StructuredCsv {
         'CSV exceeds the import bound.',
       );
     }
-    final bytes = source.length >= 3 &&
+    final bytes =
+        source.length >= 3 &&
             source[0] == 0xef &&
             source[1] == 0xbb &&
             source[2] == 0xbf
@@ -164,8 +164,8 @@ class StructuredCsv {
       var text = value == null
           ? ''
           : value is Map || value is List
-              ? jsonEncode(value)
-              : '$value';
+          ? jsonEncode(value)
+          : '$value';
       if (value is String &&
           (RegExp(r'^[\s]*[=+@-]').hasMatch(text) || text.startsWith('\t')))
         text = "'$text";
@@ -228,8 +228,7 @@ Map<String, dynamic> _freezeCsvMap(Map<String, dynamic> source) =>
 
 Object? _freezeCsvValue(Object? value) => switch (value) {
   Map() => Map.unmodifiable({
-    for (final entry in value.entries)
-      entry.key: _freezeCsvValue(entry.value),
+    for (final entry in value.entries) entry.key: _freezeCsvValue(entry.value),
   }),
   List() => List.unmodifiable(value.map(_freezeCsvValue)),
   _ => value,
@@ -267,10 +266,10 @@ class CsvImportPreview {
   final Set<String> writableFields;
   final List<CsvImportPreviewRow> rows;
 
-  bool get canApply => rows.isNotEmpty &&
+  bool get canApply =>
+      rows.isNotEmpty &&
       rows.every(
-        (row) =>
-            row.errors.isEmpty && row.operation != CsvImportOperation.none,
+        (row) => row.errors.isEmpty && row.operation != CsvImportOperation.none,
       );
 
   bool equivalentTo(CsvImportPreview other) =>
@@ -328,7 +327,6 @@ bool _sameBytes(List<int> left, List<int> right) {
     if (left[index] != right[index]) return false;
   }
   return true;
-
 }
 
 CsvImportPreview previewLocalCsvImport({
@@ -344,7 +342,10 @@ CsvImportPreview previewLocalCsvImport({
   required Map<String, CsvImportExistingRecord> existingRecords,
 }) {
   final resolvedDefaultTime = defaultTimeUtc?.toUtc() ?? DateTime.now().toUtc();
-  final records = StructuredCsv.decodeUtf8Bytes(sourceBytes, delimiter: delimiter);
+  final records = StructuredCsv.decodeUtf8Bytes(
+    sourceBytes,
+    delimiter: delimiter,
+  );
   final headers = records.first;
   if (!headers.contains(recordIdHeader) ||
       mapping.isEmpty ||
@@ -378,100 +379,109 @@ CsvImportPreview previewLocalCsvImport({
     }
   }
 
-  final previewRows = records.skip(1).indexed.map((entry) {
-    final sourceRow = entry.$1 + 2;
-    final row = entry.$2;
-    final errors = <String>[];
-    if (row.length != headers.length) {
-      return CsvImportPreviewRow(
-        sourceRow: sourceRow,
-        recordId: '',
-        operation: CsvImportOperation.none,
-        expectedRevision: null,
-        patchValues: const {},
-        effectiveValues: const {},
-        errors: const ['COLUMN_COUNT_MISMATCH'],
-      );
-    }
-    final recordId = row[idIndex];
-    if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$').hasMatch(recordId)) {
-      errors.add('INVALID_RECORD_ID');
-    }
-    if (idCounts[recordId]! > 1) errors.add('DUPLICATE_RECORD_ID');
+  final previewRows = records
+      .skip(1)
+      .indexed
+      .map((entry) {
+        final sourceRow = entry.$1 + 2;
+        final row = entry.$2;
+        final errors = <String>[];
+        if (row.length != headers.length) {
+          return CsvImportPreviewRow(
+            sourceRow: sourceRow,
+            recordId: '',
+            operation: CsvImportOperation.none,
+            expectedRevision: null,
+            patchValues: const {},
+            effectiveValues: const {},
+            errors: const ['COLUMN_COUNT_MISMATCH'],
+          );
+        }
+        final recordId = row[idIndex];
+        if (!RegExp(
+          r'^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$',
+        ).hasMatch(recordId)) {
+          errors.add('INVALID_RECORD_ID');
+        }
+        if (idCounts[recordId]! > 1) errors.add('DUPLICATE_RECORD_ID');
 
-    final patch = <String, dynamic>{};
-    for (final entry in mapping.entries) {
-      final field = fields[entry.value]!;
-      final text = row[headers.indexOf(entry.key)];
-      Object? value;
-      if (text.isEmpty) {
-        value = null;
-      } else {
-        value = switch (field.type) {
-          'integer' => RegExp(r'^[+-]?[0-9]+$').hasMatch(text)
-              ? int.tryParse(text)
-              : null,
-          'decimal' => _decimalCell(text, field.precision),
-          'table' => _tableCell(text),
-          'boolean' => switch (text) {
-            'true' => true,
-            'false' => false,
-            _ => null,
-          },
-          _ => text,
-        };
-        if (value == null) errors.add('${field.name}:INVALID_${field.type.toUpperCase()}');
-      }
-      patch[field.name] = value;
-    }
+        final patch = <String, dynamic>{};
+        for (final entry in mapping.entries) {
+          final field = fields[entry.value]!;
+          final text = row[headers.indexOf(entry.key)];
+          Object? value;
+          if (text.isEmpty) {
+            value = null;
+          } else {
+            value = switch (field.type) {
+              'integer' =>
+                RegExp(r'^[+-]?[0-9]+$').hasMatch(text)
+                    ? int.tryParse(text)
+                    : null,
+              'decimal' => _decimalCell(text, field.precision),
+              'table' => _tableCell(text),
+              'boolean' => switch (text) {
+                'true' => true,
+                'false' => false,
+                _ => null,
+              },
+              _ => text,
+            };
+            if (value == null)
+              errors.add('${field.name}:INVALID_${field.type.toUpperCase()}');
+          }
+          patch[field.name] = value;
+        }
 
-    final existing = existingRecords[recordId];
-    var operation = CsvImportOperation.none;
-    int? expectedRevision;
-    Map<String, dynamic> effective = const {};
-    if (errors.isEmpty) {
-      if (matchMode == CsvImportMatchMode.createOnly && existing != null) {
-        errors.add('RECORD_ALREADY_EXISTS');
-      } else if (matchMode == CsvImportMatchMode.updateOnly && existing == null) {
-        errors.add('RECORD_UNAVAILABLE');
-      } else if (existing != null &&
-          matchMode != CsvImportMatchMode.createOnly) {
-        operation = CsvImportOperation.update;
-        expectedRevision = existing.revision;
-        effective = Map<String, dynamic>.of(existing.values)..addAll(patch);
-      } else {
-        operation = CsvImportOperation.create;
-        effective = patch;
-      }
-    }
+        final existing = existingRecords[recordId];
+        var operation = CsvImportOperation.none;
+        int? expectedRevision;
+        Map<String, dynamic> effective = const {};
+        if (errors.isEmpty) {
+          if (matchMode == CsvImportMatchMode.createOnly && existing != null) {
+            errors.add('RECORD_ALREADY_EXISTS');
+          } else if (matchMode == CsvImportMatchMode.updateOnly &&
+              existing == null) {
+            errors.add('RECORD_UNAVAILABLE');
+          } else if (existing != null &&
+              matchMode != CsvImportMatchMode.createOnly) {
+            operation = CsvImportOperation.update;
+            expectedRevision = existing.revision;
+            effective = Map<String, dynamic>.of(existing.values)..addAll(patch);
+          } else {
+            operation = CsvImportOperation.create;
+            effective = patch;
+          }
+        }
 
-    if (errors.isEmpty) {
-      try {
-        effective = definition.calculateValues(
-          effective,
-          applyDefaults: operation == CsvImportOperation.create,
-          now: resolvedDefaultTime,
+        if (errors.isEmpty) {
+          try {
+            effective = definition.calculateValues(
+              effective,
+              applyDefaults: operation == CsvImportOperation.create,
+              now: resolvedDefaultTime,
+            );
+            final validation = definition.validatePayload(
+              effective,
+              partial: operation == CsvImportOperation.update,
+            );
+            errors.addAll(validation);
+          } on ContractError catch (error) {
+            errors.add(error.code);
+          }
+        }
+        if (errors.isNotEmpty) operation = CsvImportOperation.none;
+        return CsvImportPreviewRow(
+          sourceRow: sourceRow,
+          recordId: recordId,
+          operation: operation,
+          expectedRevision: expectedRevision,
+          patchValues: patch,
+          effectiveValues: effective,
+          errors: errors,
         );
-        final validation = definition.validatePayload(
-          effective,
-          partial: operation == CsvImportOperation.update,
-        );
-        errors.addAll(validation);
-      } on ContractError catch (error) {
-        errors.add(error.code);
-      }
-    }
-    if (errors.isNotEmpty) operation = CsvImportOperation.none;
-    return CsvImportPreviewRow(
-      sourceRow: sourceRow,
-      recordId: recordId,
-      operation: operation,
-      expectedRevision: expectedRevision,
-      patchValues: patch,
-      effectiveValues: effective,
-      errors: errors,
-    );
-  }).toList(growable: false);
+      })
+      .toList(growable: false);
 
   return CsvImportPreview(
     sourceBytes: sourceBytes,
@@ -501,11 +511,11 @@ class ImportPreviewRow {
   final Map<String, dynamic> values;
   final List<String> errors;
   Map<String, dynamic> toJson() => {
-        'rowNumber': rowNumber,
-        'recordId': recordId,
-        'values': values,
-        'errors': errors,
-      };
+    'rowNumber': rowNumber,
+    'recordId': recordId,
+    'values': values,
+    'errors': errors,
+  };
 }
 
 /// Mapping is header -> metadata field. Record identity is explicit, making
@@ -571,16 +581,17 @@ List<ImportPreviewRow> previewCsvImport({
           value = null;
         } else {
           value = switch (field.type) {
-            'integer' => RegExp(r'^[+-]?[0-9]+$').hasMatch(text)
-                ? int.tryParse(text)
-                : null,
+            'integer' =>
+              RegExp(r'^[+-]?[0-9]+$').hasMatch(text)
+                  ? int.tryParse(text)
+                  : null,
             'decimal' => _decimalCell(text, field.precision),
             'table' => _tableCell(text),
             'boolean' => switch (text) {
-                'true' => true,
-                'false' => false,
-                _ => null,
-              },
+              'true' => true,
+              'false' => false,
+              _ => null,
+            },
             _ => text,
           };
           if (value == null)

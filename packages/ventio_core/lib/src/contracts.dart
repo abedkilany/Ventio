@@ -19,10 +19,12 @@ bool isValidModuleId(String value) =>
     RegExp(r'^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$').hasMatch(value);
 
 /// Namespaces owned by the platform and unavailable to user-created modules.
-bool isReservedModuleId(String value) =>
-    const {'ventio', 'platform', 'system', 'core'}.any(
-      (namespace) => value == namespace || value.startsWith('$namespace.'),
-    );
+bool isReservedModuleId(String value) => const {
+  'ventio',
+  'platform',
+  'system',
+  'core',
+}.any((namespace) => value == namespace || value.startsWith('$namespace.'));
 
 Map<String, dynamic> requireMap(Object? value, String path) {
   if (value is! Map)
@@ -33,8 +35,11 @@ Map<String, dynamic> requireMap(Object? value, String path) {
   return Map<String, dynamic>.from(value);
 }
 
-String requireString(Map<String, dynamic> value, String name,
-    {bool nonEmpty = true}) {
+String requireString(
+  Map<String, dynamic> value,
+  String name, {
+  bool nonEmpty = true,
+}) {
   final raw = value[name];
   if (raw is! String || (nonEmpty && raw.trim().isEmpty)) {
     throw ContractError('INVALID_CONTRACT', '$name must be a nonempty string');
@@ -42,8 +47,12 @@ String requireString(Map<String, dynamic> value, String name,
   return raw;
 }
 
-int requireInt(Map<String, dynamic> value, String name,
-    {int min = 0, int? max}) {
+int requireInt(
+  Map<String, dynamic> value,
+  String name, {
+  int min = 0,
+  int? max,
+}) {
   final raw = value[name];
   if (raw is! int || raw < min || (max != null && raw > max)) {
     final bounds = max == null ? '>= $min' : 'between $min and $max';
@@ -79,7 +88,9 @@ List<String> strings(List<dynamic> raw, String path) {
   for (final entry in raw) {
     if (entry is! String || entry.isEmpty) {
       throw ContractError(
-          'INVALID_CONTRACT', '$path must contain nonempty strings');
+        'INVALID_CONTRACT',
+        '$path must contain nonempty strings',
+      );
     }
     result.add(entry);
   }
@@ -89,13 +100,16 @@ List<String> strings(List<dynamic> raw, String path) {
   return List.unmodifiable(result);
 }
 
-final RegExp _semverPattern =
-    RegExp(r'^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$');
+final RegExp _semverPattern = RegExp(
+  r'^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$',
+);
 
 List<int> semverParts(String version) {
   if (!_semverPattern.hasMatch(version)) {
     throw ContractError(
-        'INVALID_VERSION', '$version is not a supported version');
+      'INVALID_VERSION',
+      '$version is not a supported version',
+    );
   }
   return version.split('.').map(int.parse).toList();
 }
@@ -126,15 +140,20 @@ String canonicalJson(Object? value) {
 /// Top-level Map.unmodifiable alone leaves nested maps/lists mutable.
 Object? immutableJson(Object? value) {
   if (value is Map) {
-    return Map<String, dynamic>.unmodifiable(requireMap(value, 'json')
-        .map((key, item) => MapEntry(key, immutableJson(item))));
+    return Map<String, dynamic>.unmodifiable(
+      requireMap(
+        value,
+        'json',
+      ).map((key, item) => MapEntry(key, immutableJson(item))),
+    );
   }
   if (value is List)
     return List<dynamic>.unmodifiable(value.map(immutableJson));
   if (value == null ||
       value is String ||
       value is bool ||
-      (value is num && value.isFinite)) return value;
+      (value is num && value.isFinite))
+    return value;
   throw const ContractError('INVALID_CONTRACT', 'Value is not finite JSON');
 }
 
@@ -144,14 +163,19 @@ class CommandDefinition {
   final String capabilityId;
   final String permission;
   const CommandDefinition(
-      this.type, this.version, this.capabilityId, this.permission);
+    this.type,
+    this.version,
+    this.capabilityId,
+    this.permission,
+  );
 
   factory CommandDefinition.fromJson(Map<String, dynamic> json) {
     return CommandDefinition(
-        requireString(json, 'type'),
-        requireInt(json, 'version', min: 1),
-        requireString(json, 'capabilityId'),
-        requireString(json, 'permission'));
+      requireString(json, 'type'),
+      requireInt(json, 'version', min: 1),
+      requireString(json, 'capabilityId'),
+      requireString(json, 'permission'),
+    );
   }
 }
 
@@ -173,26 +197,29 @@ class ModuleManifest {
   final bool offlineEnabled;
   final List<String> offlineCommands;
 
-  const ModuleManifest(
-      {required this.moduleId,
-      required this.version,
-      required this.minPlatformApi,
-      required this.displayName,
-      this.description = '',
-      required this.displayNameKey,
-      required this.englishCatalog,
-      required this.dependencies,
-      required this.docTypes,
-      this.entryPoints = const [],
-      required this.commands,
-      required this.requiredCapabilities,
-      required this.offlineEnabled,
-      required this.offlineCommands});
+  const ModuleManifest({
+    required this.moduleId,
+    required this.version,
+    required this.minPlatformApi,
+    required this.displayName,
+    this.description = '',
+    required this.displayNameKey,
+    required this.englishCatalog,
+    required this.dependencies,
+    required this.docTypes,
+    this.entryPoints = const [],
+    required this.commands,
+    required this.requiredCapabilities,
+    required this.offlineEnabled,
+    required this.offlineCommands,
+  });
 
   factory ModuleManifest.fromJson(Map<String, dynamic> json) {
     if (requireInt(json, 'manifestVersion') != 0) {
       throw const ContractError(
-          'UNSUPPORTED_VERSION', 'Only manifestVersion 0 is supported');
+        'UNSUPPORTED_VERSION',
+        'Only manifestVersion 0 is supported',
+      );
     }
     final version = requireString(json, 'version');
     final minApi = requireString(json, 'minPlatformApi');
@@ -200,34 +227,47 @@ class ModuleManifest {
     semverParts(minApi);
     final offline = requireMap(json['offline'], 'offline');
     final commands = requireList(json, 'commands')
-        .map((item) =>
-            CommandDefinition.fromJson(requireMap(item, 'commands[]')))
+        .map(
+          (item) => CommandDefinition.fromJson(requireMap(item, 'commands[]')),
+        )
         .toList(growable: false);
     final types = commands
         .map((command) => '${command.type}@${command.version}')
         .toList();
     if (types.toSet().length != types.length) {
       throw const ContractError(
-          'INVALID_CONTRACT', 'Duplicate command registration');
+        'INVALID_CONTRACT',
+        'Duplicate command registration',
+      );
     }
     final required = strings(
-        requireList(json, 'requiredCapabilities'), 'requiredCapabilities');
+      requireList(json, 'requiredCapabilities'),
+      'requiredCapabilities',
+    );
     for (final command in commands) {
       if (!required.contains(command.capabilityId)) {
-        throw ContractError('MISSING_CAPABILITY',
-            '${command.type} references undeclared capability');
+        throw ContractError(
+          'MISSING_CAPABILITY',
+          '${command.type} references undeclared capability',
+        );
       }
     }
     final allowed = strings(
-        requireList(offline, 'allowedCommands'), 'offline.allowedCommands');
+      requireList(offline, 'allowedCommands'),
+      'offline.allowedCommands',
+    );
     if (!requireBool(offline, 'enabled') && allowed.isNotEmpty) {
-      throw const ContractError('INVALID_CONTRACT',
-          'Offline commands declared while offline disabled');
+      throw const ContractError(
+        'INVALID_CONTRACT',
+        'Offline commands declared while offline disabled',
+      );
     }
     for (final command in allowed) {
       if (!commands.any((item) => item.type == command)) {
         throw ContractError(
-            'INVALID_CONTRACT', 'Offline command $command is not declared');
+          'INVALID_CONTRACT',
+          'Offline command $command is not declared',
+        );
       }
     }
     final moduleId = requireString(json, 'moduleId');
@@ -299,15 +339,16 @@ class Capability {
   final List<String> requiredPermissions;
   final List<String> effects;
 
-  const Capability(
-      {required this.id,
-      required this.provider,
-      required this.executor,
-      required this.executionKind,
-      required this.transactionMode,
-      required this.offlineMode,
-      required this.requiredPermissions,
-      required this.effects});
+  const Capability({
+    required this.id,
+    required this.provider,
+    required this.executor,
+    required this.executionKind,
+    required this.transactionMode,
+    required this.offlineMode,
+    required this.requiredPermissions,
+    required this.effects,
+  });
 
   factory Capability.fromJson(Map<String, dynamic> json) {
     final executor = requireString(json, 'executor');
@@ -315,33 +356,46 @@ class Capability {
     final transactionMode = requireString(json, 'transactionMode');
     final offlineMode = requireString(json, 'offlineMode');
     if (!['host', 'local_preview', 'both'].contains(executor) ||
-        !['trusted_builtin', 'trusted_deployed_module', 'bounded_rules']
-            .contains(executionKind) ||
+        ![
+          'trusted_builtin',
+          'trusted_deployed_module',
+          'bounded_rules',
+        ].contains(executionKind) ||
         !['required', 'read_only', 'none'].contains(transactionMode) ||
         !['not_allowed', 'provisional', 'local_only'].contains(offlineMode)) {
       throw const ContractError(
-          'INVALID_CAPABILITY', 'Unsupported capability properties');
+        'INVALID_CAPABILITY',
+        'Unsupported capability properties',
+      );
     }
     if (requireBool(json, 'deterministic') != true) {
-      throw const ContractError('INVALID_CAPABILITY',
-          'Prototype only supports deterministic capabilities');
+      throw const ContractError(
+        'INVALID_CAPABILITY',
+        'Prototype only supports deterministic capabilities',
+      );
     }
     // Validate references even when the prototype does not execute their schemas yet.
     requireString(json, 'inputSchemaRef');
     requireString(json, 'outputSchemaRef');
     final permissions = strings(
-        requireList(json, 'requiredPermissions'), 'requiredPermissions');
+      requireList(json, 'requiredPermissions'),
+      'requiredPermissions',
+    );
     if (permissions.isEmpty)
       throw const ContractError(
-          'INVALID_CAPABILITY', 'Permission list must not be empty');
+        'INVALID_CAPABILITY',
+        'Permission list must not be empty',
+      );
     final effects = strings(requireList(json, 'effects'), 'effects');
-    if (effects.any((effect) => ![
-          'records',
-          'inventory',
-          'ledger',
-          'outbox',
-          'audit'
-        ].contains(effect))) {
+    if (effects.any(
+      (effect) => ![
+        'records',
+        'inventory',
+        'ledger',
+        'outbox',
+        'audit',
+      ].contains(effect),
+    )) {
       throw const ContractError('INVALID_CAPABILITY', 'Unsupported effect');
     }
     return Capability(
@@ -358,7 +412,8 @@ class Capability {
 }
 
 final RegExp _uuid = RegExp(
-    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
+  r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$',
+);
 
 class CommandEnvelope {
   final String commandId;
@@ -377,47 +432,57 @@ class CommandEnvelope {
   final int docTypeVersion;
   final Map<String, dynamic> original;
 
-  const CommandEnvelope._(
-      {required this.commandId,
-      required this.type,
-      required this.typeVersion,
-      required this.tenantId,
-      required this.companyId,
-      required this.branchId,
-      required this.aggregateId,
-      required this.expectedRevision,
-      required this.dependsOn,
-      required this.payload,
-      required this.deviceId,
-      required this.actorId,
-      required this.moduleVersion,
-      required this.docTypeVersion,
-      required this.original});
+  const CommandEnvelope._({
+    required this.commandId,
+    required this.type,
+    required this.typeVersion,
+    required this.tenantId,
+    required this.companyId,
+    required this.branchId,
+    required this.aggregateId,
+    required this.expectedRevision,
+    required this.dependsOn,
+    required this.payload,
+    required this.deviceId,
+    required this.actorId,
+    required this.moduleVersion,
+    required this.docTypeVersion,
+    required this.original,
+  });
 
   factory CommandEnvelope.fromJson(Map<String, dynamic> json) {
     if (requireInt(json, 'protocolVersion') != 0) {
       throw const ContractError(
-          'UNSUPPORTED_VERSION', 'Only protocolVersion 0 is supported');
+        'UNSUPPORTED_VERSION',
+        'Only protocolVersion 0 is supported',
+      );
     }
     final commandId = requireString(json, 'commandId');
     if (!_uuid.hasMatch(commandId))
       throw const ContractError(
-          'INVALID_COMMAND_ID', 'commandId must be a UUID');
+        'INVALID_COMMAND_ID',
+        'commandId must be a UUID',
+      );
     final ctx = requireMap(json['clientContext'], 'clientContext');
     final moduleVersion = requireString(ctx, 'moduleVersion');
     semverParts(moduleVersion);
     final dependent = strings(
-        json['dependsOn'] == null ? [] : requireList(json, 'dependsOn'),
-        'dependsOn');
+      json['dependsOn'] == null ? [] : requireList(json, 'dependsOn'),
+      'dependsOn',
+    );
     for (final id in dependent) {
       if (!_uuid.hasMatch(id))
         throw const ContractError(
-            'INVALID_CONTRACT', 'dependsOn must contain UUIDs');
+          'INVALID_CONTRACT',
+          'dependsOn must contain UUIDs',
+        );
     }
     final rawRev = json['expectedRevision'];
     if (rawRev != null && (rawRev is! int || rawRev < 0)) {
-      throw const ContractError('INVALID_CONTRACT',
-          'expectedRevision must be null or a nonnegative integer');
+      throw const ContractError(
+        'INVALID_CONTRACT',
+        'expectedRevision must be null or a nonnegative integer',
+      );
     }
     return CommandEnvelope._(
       commandId: commandId,
@@ -429,8 +494,9 @@ class CommandEnvelope {
       aggregateId: requireString(json, 'aggregateId'),
       expectedRevision: rawRev as int?,
       dependsOn: dependent,
-      payload: immutableJson(requireMap(json['payload'], 'payload'))
-          as Map<String, dynamic>,
+      payload:
+          immutableJson(requireMap(json['payload'], 'payload'))
+              as Map<String, dynamic>,
       deviceId: requireString(ctx, 'deviceId'),
       actorId: requireString(ctx, 'actorId'),
       moduleVersion: moduleVersion,
@@ -454,27 +520,27 @@ class CommandReceipt {
   final Map<String, dynamic>? output;
   final Map<String, dynamic>? messageParams;
 
-  CommandReceipt(
-      {required this.commandId,
-      required this.status,
-      String? serverTimestamp,
-      this.reasonCode,
-      this.messageKey,
-      this.officialNumber,
-      this.publicMessage,
-      this.hostRevision,
-      this.scopeCursor,
-      this.currentRevision,
-      Map<String, dynamic>? output,
-      Map<String, dynamic>? messageParams})
-      : output = output == null
-            ? null
-            : immutableJson(output) as Map<String, dynamic>,
-        messageParams = messageParams == null
-            ? null
-            : immutableJson(messageParams) as Map<String, dynamic>,
-        serverTimestamp =
-            serverTimestamp ?? DateTime.now().toUtc().toIso8601String();
+  CommandReceipt({
+    required this.commandId,
+    required this.status,
+    String? serverTimestamp,
+    this.reasonCode,
+    this.messageKey,
+    this.officialNumber,
+    this.publicMessage,
+    this.hostRevision,
+    this.scopeCursor,
+    this.currentRevision,
+    Map<String, dynamic>? output,
+    Map<String, dynamic>? messageParams,
+  }) : output = output == null
+           ? null
+           : immutableJson(output) as Map<String, dynamic>,
+       messageParams = messageParams == null
+           ? null
+           : immutableJson(messageParams) as Map<String, dynamic>,
+       serverTimestamp =
+           serverTimestamp ?? DateTime.now().toUtc().toIso8601String();
 
   /// Reads a Host receipt using the shared v0 wire contract.
   ///
@@ -505,7 +571,9 @@ class CommandReceipt {
     }
     if (requireInt(json, 'protocolVersion') != 0) {
       throw const ContractError(
-          'UNSUPPORTED_VERSION', 'Only protocolVersion 0 is supported');
+        'UNSUPPORTED_VERSION',
+        'Only protocolVersion 0 is supported',
+      );
     }
     final commandId = requireString(json, 'commandId');
     if (!_uuid.hasMatch(commandId)) invalid('commandId must be a UUID');
@@ -551,8 +619,9 @@ class CommandReceipt {
       invalid('reasonCode has an invalid format');
     }
     if (messageKey != null &&
-        !RegExp(r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$')
-            .hasMatch(messageKey)) {
+        !RegExp(
+          r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$',
+        ).hasMatch(messageKey)) {
       invalid('messageKey has an invalid format');
     }
     if (publicMessage != null && publicMessage.length > 500) {
@@ -563,13 +632,16 @@ class CommandReceipt {
     final messageParams = objectField('messageParams');
     if (messageParams != null &&
         (messageParams.length > 20 ||
-            messageParams.keys
-                .any((key) => !RegExp(r'^[a-z][A-Za-z0-9_]*$').hasMatch(key)) ||
-            messageParams.values.any((value) =>
-                value != null &&
-                value is! String &&
-                value is! bool &&
-                (value is! num || !value.isFinite)))) {
+            messageParams.keys.any(
+              (key) => !RegExp(r'^[a-z][A-Za-z0-9_]*$').hasMatch(key),
+            ) ||
+            messageParams.values.any(
+              (value) =>
+                  value != null &&
+                  value is! String &&
+                  value is! bool &&
+                  (value is! num || !value.isFinite),
+            ))) {
       invalid('messageParams has an invalid shape');
     }
 
@@ -592,19 +664,19 @@ class CommandReceipt {
   bool get accepted => status == 'ACCEPTED';
 
   Map<String, dynamic> toJson() => {
-        'protocolVersion': 0,
-        'commandId': commandId,
-        'status': status,
-        'serverTimestamp': serverTimestamp,
-        'retryable': status == 'RETRY_LATER',
-        if (hostRevision != null) 'hostRevision': hostRevision,
-        if (scopeCursor != null) 'scopeCursor': scopeCursor,
-        if (officialNumber != null) 'officialNumber': officialNumber,
-        if (reasonCode != null) 'reasonCode': reasonCode,
-        if (messageKey != null) 'messageKey': messageKey,
-        if (messageParams != null) 'messageParams': messageParams,
-        if (publicMessage != null) 'publicMessage': publicMessage,
-        if (currentRevision != null) 'currentRevision': currentRevision,
-        if (output != null) 'output': output,
-      };
+    'protocolVersion': 0,
+    'commandId': commandId,
+    'status': status,
+    'serverTimestamp': serverTimestamp,
+    'retryable': status == 'RETRY_LATER',
+    if (hostRevision != null) 'hostRevision': hostRevision,
+    if (scopeCursor != null) 'scopeCursor': scopeCursor,
+    if (officialNumber != null) 'officialNumber': officialNumber,
+    if (reasonCode != null) 'reasonCode': reasonCode,
+    if (messageKey != null) 'messageKey': messageKey,
+    if (messageParams != null) 'messageParams': messageParams,
+    if (publicMessage != null) 'publicMessage': publicMessage,
+    if (currentRevision != null) 'currentRevision': currentRevision,
+    if (output != null) 'output': output,
+  };
 }

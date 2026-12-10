@@ -221,10 +221,11 @@ class SystemSettingsStore implements SystemSettingsRepository {
       'theme' => value is String && {'system', 'light', 'dark'}.contains(value),
       'accent' => value is String && AppearanceTokens.accents.contains(value),
       'typographyScale' =>
-          value is String && AppearanceTokens.typographyScales.contains(value),
-      'density' => value is String && AppearanceTokens.densities.contains(value),
+        value is String && AppearanceTokens.typographyScales.contains(value),
+      'density' =>
+        value is String && AppearanceTokens.densities.contains(value),
       'componentStyle' =>
-          value is String && AppearanceTokens.componentStyles.contains(value),
+        value is String && AppearanceTokens.componentStyles.contains(value),
       'language' => value == 'en',
       'displayName' =>
         value is String && value.trim().isNotEmpty && value.length <= 80,

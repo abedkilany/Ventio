@@ -20,12 +20,12 @@ final class LocalWorkflowTransitionJobHandler implements LocalJobHandler {
   }) async {
     final payload = job.payload;
     if (payload.keys.toSet().difference(const {
-      'instanceId',
-      'transitionId',
-      'expectedRevision',
-      'eventId',
-      'occurredAtUtc',
-    }).isNotEmpty ||
+          'instanceId',
+          'transitionId',
+          'expectedRevision',
+          'eventId',
+          'occurredAtUtc',
+        }).isNotEmpty ||
         payload.length != 5 ||
         payload['instanceId'] is! String ||
         payload['transitionId'] is! String ||

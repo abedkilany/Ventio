@@ -22,8 +22,13 @@ sealed class LocalTaskTarget {
     final kind = json['kind'];
     if (kind == 'record') {
       _rejectUnknown(json, const {
-        'kind', 'moduleId', 'docTypeName', 'recordId', 'organizationId',
-        'companyId', 'branchId',
+        'kind',
+        'moduleId',
+        'docTypeName',
+        'recordId',
+        'organizationId',
+        'companyId',
+        'branchId',
       });
       final target = LocalTaskRecordTarget(
         moduleId: _requiredString(json, 'moduleId'),
@@ -81,14 +86,19 @@ final class LocalTaskRecordTarget extends LocalTaskTarget {
         !RegExp(r'^[A-Z][A-Za-z0-9_]{0,79}$').hasMatch(docTypeName) ||
         recordId.trim().isEmpty ||
         recordId.length > 200 ||
-        organizationId.trim().isEmpty || organizationId.length > 200 ||
-        companyId.trim().isEmpty || companyId.length > 200 ||
-        branchId.trim().isEmpty || branchId.length > 200) {
+        organizationId.trim().isEmpty ||
+        organizationId.length > 200 ||
+        companyId.trim().isEmpty ||
+        companyId.length > 200 ||
+        branchId.trim().isEmpty ||
+        branchId.length > 200) {
       throw const FormatException('A local task record target is invalid.');
     }
     scope.validate();
     if (utf8.encode(canonicalJson(toJson())).length > 16 * 1024) {
-      throw const FormatException('A local task target exceeds its size limit.');
+      throw const FormatException(
+        'A local task target exceeds its size limit.',
+      );
     }
   }
 
@@ -126,7 +136,9 @@ final class LocalTaskWorkflowTarget extends LocalTaskTarget {
   void validate() {
     reference.validate();
     if (utf8.encode(canonicalJson(reference.toJson())).length > 16 * 1024) {
-      throw const FormatException('A local task target exceeds its size limit.');
+      throw const FormatException(
+        'A local task target exceeds its size limit.',
+      );
     }
   }
 
@@ -139,7 +151,13 @@ final class LocalTaskWorkflowTarget extends LocalTaskTarget {
 
 enum LocalTaskStatus { open, inProgress, completed, cancelled }
 
-enum LocalTaskHistoryAction { created, assigned, reassigned, completed, cancelled }
+enum LocalTaskHistoryAction {
+  created,
+  assigned,
+  reassigned,
+  completed,
+  cancelled,
+}
 
 class LocalTask {
   const LocalTask({

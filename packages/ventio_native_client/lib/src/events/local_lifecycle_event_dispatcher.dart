@@ -79,20 +79,16 @@ abstract interface class LocalLifecycleActionExecutorPort {
 /// validation fails, both are rolled back.
 class LocalLifecycleEventDispatcher {
   LocalLifecycleEventDispatcher({
-    required LocalStoreTransactionBoundary transactions,
-    required LocalLifecycleEventOutboxRepository outbox,
-    required LocalLifecycleAutomationResolverPort automationResolver,
-    required LocalLifecycleEventReauthorizationPort authorization,
-    required LocalLifecycleActionExecutorPort executor,
+    required this._transactions,
+    required this._outbox,
+    required this._automationResolver,
+    required this._authorization,
+    required this._executor,
     DateTime Function()? clock,
     this.leaseDuration = const Duration(minutes: 2),
-  }) : _transactions = transactions,
-       _outbox = outbox,
-       _automationResolver = automationResolver,
-       _authorization = authorization,
-       _executor = executor,
-       _clock = clock ?? DateTime.now {
-    if (leaseDuration <= Duration.zero || leaseDuration > maxLocalLifecycleOutboxLease) {
+  }) : _clock = clock ?? DateTime.now {
+    if (leaseDuration <= Duration.zero ||
+        leaseDuration > maxLocalLifecycleOutboxLease) {
       throw ArgumentError.value(leaseDuration, 'leaseDuration');
     }
   }
@@ -112,10 +108,8 @@ class LocalLifecycleEventDispatcher {
     _dispatching = true;
     try {
       final delivery = await _transactions.runRetryingWrite(
-        (transaction) => _outbox.claimNext(
-          transaction,
-          leaseDuration: leaseDuration,
-        ),
+        (transaction) =>
+            _outbox.claimNext(transaction, leaseDuration: leaseDuration),
       );
       if (delivery == null) return LocalLifecycleDispatchResult.noWork;
 
@@ -188,7 +182,10 @@ class LocalLifecycleEventDispatcher {
           if (authorization.actorUserId != delivery.event.actorUserId ||
               authorization.workspaceId != delivery.workspaceId ||
               !_sameScope(authorization.scope, automation.scope) ||
-              !_scopeMatchesTarget(authorization.scope, delivery.event.target)) {
+              !_scopeMatchesTarget(
+                authorization.scope,
+                delivery.event.target,
+              )) {
             throw const LocalLifecycleDispatchFailure(
               'EVENT_ACTOR_SCOPE_DENIED',
               retryable: false,
@@ -233,7 +230,9 @@ class LocalLifecycleEventDispatcher {
   ) async {
     final safeFailure = _safeFailure(failure);
     final policy = automation?.definition.retryPolicy;
-    if (safeFailure.retryable && policy != null && delivery.attempt < policy.maxAttempts) {
+    if (safeFailure.retryable &&
+        policy != null &&
+        delivery.attempt < policy.maxAttempts) {
       final delay = policy.delayBeforeAttempt(delivery.attempt + 1);
       final scheduled = await _transactions.runRetryingWrite(
         (transaction) => _outbox.retry(
@@ -287,17 +286,24 @@ class LocalLifecycleDispatchFailure implements Exception {
 
   void validate() {
     if (!_dispatchFailureCode.hasMatch(code)) {
-      throw const FormatException('Unsafe local lifecycle dispatch failure code.');
+      throw const FormatException(
+        'Unsafe local lifecycle dispatch failure code.',
+      );
     }
   }
 }
 
-LocalLifecycleDispatchFailure _safeFailure(LocalLifecycleDispatchFailure failure) {
+LocalLifecycleDispatchFailure _safeFailure(
+  LocalLifecycleDispatchFailure failure,
+) {
   try {
     failure.validate();
     return failure;
   } on FormatException {
-    return const LocalLifecycleDispatchFailure('DISPATCH_FAILED', retryable: false);
+    return const LocalLifecycleDispatchFailure(
+      'DISPATCH_FAILED',
+      retryable: false,
+    );
   }
 }
 

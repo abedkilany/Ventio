@@ -86,13 +86,16 @@ class _Stage079ScheduleControlsState extends State<Stage079ScheduleControls> {
   }
 
   DateTime? _parseLocalDateTime(String value) {
-    final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$')
-        .firstMatch(value.trim());
+    final match = RegExp(
+      r'^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$',
+    ).firstMatch(value.trim());
     if (match == null) return null;
     final parts = [for (var i = 1; i <= 5; i++) int.parse(match[i]!)];
     final result = DateTime(parts[0], parts[1], parts[2], parts[3], parts[4]);
-    if (result.year != parts[0] || result.month != parts[1] ||
-        result.day != parts[2] || result.hour != parts[3] ||
+    if (result.year != parts[0] ||
+        result.month != parts[1] ||
+        result.day != parts[2] ||
+        result.hour != parts[3] ||
         result.minute != parts[4]) {
       return null;
     }
@@ -109,14 +112,17 @@ class _Stage079ScheduleControlsState extends State<Stage079ScheduleControls> {
       return 'Choose an available job type.';
     }
     final local = _parseLocalDateTime(_dateTime.text);
-    if (local == null) return 'Enter a valid local date and time as YYYY-MM-DD HH:MM.';
+    if (local == null) {
+      return 'Enter a valid local date and time as YYYY-MM-DD HH:MM.';
+    }
     final zone = _timeZone.text.trim();
     if (zone.length > 100 ||
         !RegExp(r'^[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+.-]+)*$').hasMatch(zone)) {
       return 'Enter a named IANA time zone, such as America/New_York.';
     }
     final prefix = _idempotencyPrefix.text.trim();
-    if (prefix.isEmpty || prefix.length > 120 ||
+    if (prefix.isEmpty ||
+        prefix.length > 120 ||
         !RegExp(r'^[A-Za-z0-9][A-Za-z0-9._:-]*$').hasMatch(prefix)) {
       return 'Enter a valid idempotency prefix (up to 120 characters).';
     }
@@ -130,7 +136,8 @@ class _Stage079ScheduleControlsState extends State<Stage079ScheduleControls> {
       return 'Payload must be a JSON object with string keys.';
     }
     final payload = Map<String, Object?>.from(decoded);
-    if (utf8.encode(jsonEncode(payload)).length > localScheduleMaxPayloadBytes) {
+    if (utf8.encode(jsonEncode(payload)).length >
+        localScheduleMaxPayloadBytes) {
       return 'Payload exceeds the local schedule size limit.';
     }
 
@@ -141,7 +148,8 @@ class _Stage079ScheduleControlsState extends State<Stage079ScheduleControls> {
       if (days == null || days < 1 || days > 365) {
         return 'Repeat interval must be between 1 and 365 days.';
       }
-      if (maximum == null || maximum < 1 ||
+      if (maximum == null ||
+          maximum < 1 ||
           maximum > localScheduleMaxOccurrences) {
         return 'Maximum occurrences must be between 1 and $localScheduleMaxOccurrences.';
       }
@@ -199,7 +207,8 @@ class _Stage079ScheduleControlsState extends State<Stage079ScheduleControls> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          _message = 'Schedule could not be saved. Check permissions and schedule details.';
+          _message =
+              'Schedule could not be saved. Check permissions and schedule details.';
           _messageIsError = true;
         });
       }
@@ -229,7 +238,8 @@ class _Stage079ScheduleControlsState extends State<Stage079ScheduleControls> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          _message = 'Schedule could not be updated. It may no longer be available.';
+          _message =
+              'Schedule could not be updated. It may no longer be available.';
           _messageIsError = true;
         });
       }
@@ -257,8 +267,11 @@ class _Stage079ScheduleControlsState extends State<Stage079ScheduleControls> {
       ),
     );
     if (confirmed == true && mounted) {
-      await _runAction(schedule.scheduleId, widget.cancelSchedule,
-        'Schedule cancelled.');
+      await _runAction(
+        schedule.scheduleId,
+        widget.cancelSchedule,
+        'Schedule cancelled.',
+      );
     }
   }
 
@@ -278,11 +291,15 @@ class _Stage079ScheduleControlsState extends State<Stage079ScheduleControls> {
             padding: const EdgeInsets.only(bottom: 12),
             child: Semantics(
               liveRegion: true,
-              child: Text(message,
+              child: Text(
+                message,
                 key: const ValueKey('stage079-schedule-status'),
-                style: TextStyle(color: _messageIsError
-                    ? Theme.of(context).colorScheme.error
-                    : null)),
+                style: TextStyle(
+                  color: _messageIsError
+                      ? Theme.of(context).colorScheme.error
+                      : null,
+                ),
+              ),
             ),
           ),
         if (widget.visibleSchedules.isEmpty)
@@ -296,9 +313,11 @@ class _Stage079ScheduleControlsState extends State<Stage079ScheduleControls> {
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
           key: const ValueKey('stage079-job-type'),
-          value: selectedJobType,
-          items: [for (final value in jobTypes)
-            DropdownMenuItem(value: value, child: Text(value))],
+          initialValue: selectedJobType,
+          items: [
+            for (final value in jobTypes)
+              DropdownMenuItem(value: value, child: Text(value)),
+          ],
           onChanged: _saving || jobTypes.isEmpty
               ? null
               : (value) => setState(() => _jobType = value),
@@ -317,7 +336,9 @@ class _Stage079ScheduleControlsState extends State<Stage079ScheduleControls> {
           key: const ValueKey('stage079-time-zone'),
           controller: _timeZone,
           decoration: const InputDecoration(
-            labelText: 'IANA time zone', hintText: 'America/New_York'),
+            labelText: 'IANA time zone',
+            hintText: 'America/New_York',
+          ),
         ),
         TextField(
           key: const ValueKey('stage079-idempotency-prefix'),
@@ -335,7 +356,9 @@ class _Stage079ScheduleControlsState extends State<Stage079ScheduleControls> {
           contentPadding: EdgeInsets.zero,
           title: const Text('Repeat on a bounded schedule'),
           value: _recurring,
-          onChanged: _saving ? null : (value) => setState(() => _recurring = value),
+          onChanged: _saving
+              ? null
+              : (value) => setState(() => _recurring = value),
         ),
         if (_recurring) ...[
           TextField(
@@ -353,15 +376,26 @@ class _Stage079ScheduleControlsState extends State<Stage079ScheduleControls> {
         ],
         DropdownButtonFormField<LocalMissedRunPolicy>(
           key: const ValueKey('stage079-missed-policy'),
-          value: _missedPolicy,
+          initialValue: _missedPolicy,
           items: const [
-            DropdownMenuItem(value: LocalMissedRunPolicy.skip, child: Text('Skip missed runs')),
-            DropdownMenuItem(value: LocalMissedRunPolicy.runOnce, child: Text('Run once after a miss')),
-            DropdownMenuItem(value: LocalMissedRunPolicy.catchUp, child: Text('Catch up bounded runs')),
+            DropdownMenuItem(
+              value: LocalMissedRunPolicy.skip,
+              child: Text('Skip missed runs'),
+            ),
+            DropdownMenuItem(
+              value: LocalMissedRunPolicy.runOnce,
+              child: Text('Run once after a miss'),
+            ),
+            DropdownMenuItem(
+              value: LocalMissedRunPolicy.catchUp,
+              child: Text('Catch up bounded runs'),
+            ),
           ],
-          onChanged: _saving ? null : (value) {
-            if (value != null) setState(() => _missedPolicy = value);
-          },
+          onChanged: _saving
+              ? null
+              : (value) {
+                  if (value != null) setState(() => _missedPolicy = value);
+                },
           decoration: const InputDecoration(labelText: 'Missed-run policy'),
         ),
         if (_missedPolicy == LocalMissedRunPolicy.catchUp)
@@ -369,15 +403,20 @@ class _Stage079ScheduleControlsState extends State<Stage079ScheduleControls> {
             key: const ValueKey('stage079-max-catch-up'),
             controller: _maxCatchUp,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Maximum catch-up per pass'),
+            decoration: const InputDecoration(
+              labelText: 'Maximum catch-up per pass',
+            ),
           ),
         const SizedBox(height: 12),
         FilledButton.icon(
           key: const ValueKey('stage079-create-button'),
           onPressed: _saving ? null : _create,
           icon: _saving
-              ? const SizedBox(width: 16, height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2))
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
               : const Icon(Icons.schedule),
           label: Text(_saving ? 'Saving…' : 'Save schedule'),
         ),
@@ -387,45 +426,63 @@ class _Stage079ScheduleControlsState extends State<Stage079ScheduleControls> {
 
   Widget _scheduleCard(LocalScheduleSnapshot schedule) {
     final busy = _busyScheduleId == schedule.scheduleId;
-    final isTerminal = schedule.state == LocalScheduleState.cancelled ||
+    final isTerminal =
+        schedule.state == LocalScheduleState.cancelled ||
         schedule.state == LocalScheduleState.completed;
     final isPaused = schedule.state == LocalScheduleState.paused;
     return Card(
       key: ValueKey('stage079-schedule-${schedule.scheduleId}'),
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(schedule.jobType, style: Theme.of(context).textTheme.titleSmall),
-          Text('Status: ${schedule.state.name}'),
-          if (schedule.lastErrorCode != null)
-            Text('Paused reason: ${schedule.lastErrorCode}'),
-          Text('Time zone: ${schedule.timeZoneId}'),
-          Text('Next run (UTC): ${schedule.nextRunUtc.toIso8601String()}'),
-          Text(schedule.intervalDays == null
-              ? 'One-time'
-              : 'Every ${schedule.intervalDays} day(s), up to ${schedule.maximumOccurrences} occurrences'),
-          Text('Missed-run policy: ${schedule.missedPolicy.name}'),
-          if (!isTerminal)
-            Wrap(spacing: 8, children: [
-              OutlinedButton(
-                key: ValueKey('stage079-${isPaused ? 'resume' : 'pause'}-${schedule.scheduleId}'),
-                onPressed: _saving || busy || _busyScheduleId != null
-                    ? null
-                    : () => _runAction(schedule.scheduleId,
-                      isPaused ? widget.resumeSchedule : widget.pauseSchedule,
-                      isPaused ? 'Schedule resumed.' : 'Schedule paused.'),
-                child: Text(isPaused ? 'Resume' : 'Pause'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              schedule.jobType,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            Text('Status: ${schedule.state.name}'),
+            if (schedule.lastErrorCode != null)
+              Text('Paused reason: ${schedule.lastErrorCode}'),
+            Text('Time zone: ${schedule.timeZoneId}'),
+            Text('Next run (UTC): ${schedule.nextRunUtc.toIso8601String()}'),
+            Text(
+              schedule.intervalDays == null
+                  ? 'One-time'
+                  : 'Every ${schedule.intervalDays} day(s), up to ${schedule.maximumOccurrences} occurrences',
+            ),
+            Text('Missed-run policy: ${schedule.missedPolicy.name}'),
+            if (!isTerminal)
+              Wrap(
+                spacing: 8,
+                children: [
+                  OutlinedButton(
+                    key: ValueKey(
+                      'stage079-${isPaused ? 'resume' : 'pause'}-${schedule.scheduleId}',
+                    ),
+                    onPressed: _saving || busy || _busyScheduleId != null
+                        ? null
+                        : () => _runAction(
+                            schedule.scheduleId,
+                            isPaused
+                                ? widget.resumeSchedule
+                                : widget.pauseSchedule,
+                            isPaused ? 'Schedule resumed.' : 'Schedule paused.',
+                          ),
+                    child: Text(isPaused ? 'Resume' : 'Pause'),
+                  ),
+                  TextButton(
+                    key: ValueKey('stage079-cancel-${schedule.scheduleId}'),
+                    onPressed: _saving || busy || _busyScheduleId != null
+                        ? null
+                        : () => _confirmCancel(schedule),
+                    child: const Text('Cancel'),
+                  ),
+                ],
               ),
-              TextButton(
-                key: ValueKey('stage079-cancel-${schedule.scheduleId}'),
-                onPressed: _saving || busy || _busyScheduleId != null
-                    ? null
-                    : () => _confirmCancel(schedule),
-                child: const Text('Cancel'),
-              ),
-            ]),
-          if (busy) const LinearProgressIndicator(),
-        ]),
+            if (busy) const LinearProgressIndicator(),
+          ],
+        ),
       ),
     );
   }

@@ -448,7 +448,8 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.printing_requires_host_accepted_current_record':
       'Printing requires a Host-accepted record with no pending command.',
   'native.ui.print_failed': 'The authorized record could not be printed.',
-  'native.ui.print_font_unavailable': 'A required local font is unavailable; no PDF was created.',
+  'native.ui.print_font_unavailable':
+      'A required local font is unavailable; no PDF was created.',
   'native.ui.save_pdf': 'Save PDF',
   'native.ui.pdf_saved': 'Authorized PDF saved in Documents/Ventio/Reports.',
   'native.ui.print': 'Print',
@@ -1074,7 +1075,8 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.s072_match_conditions': 'Match conditions',
   'native.ui.s072_match_all': 'All conditions',
   'native.ui.s072_match_any': 'Any condition',
-  'native.ui.s072_unconditional_branch': 'No clauses yet; this branch condition is true.',
+  'native.ui.s072_unconditional_branch':
+      'No clauses yet; this branch condition is true.',
   'native.ui.s072_add_condition_clause': 'Add condition clause',
   'native.ui.s072_add_nested_condition': 'Add nested condition',
   'native.ui.s072_nested_group': 'Nested condition group',
@@ -1119,7 +1121,8 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.s074_no_copy_rules': 'No fields are mapped yet.',
   'native.ui.s074_save_draft': 'Save mapping draft',
   'native.ui.s074_delete_draft': 'Delete mapping draft',
-  'native.ui.s074_mapping_draft_saved': 'Data mapping draft saved on this device.',
+  'native.ui.s074_mapping_draft_saved':
+      'Data mapping draft saved on this device.',
   'native.ui.s074_mapping_draft_deleted': 'Data mapping draft deleted.',
   'native.ui.s074_mapping_catalog_unavailable':
       'The active schema or current field permissions are unavailable.',
@@ -1143,8 +1146,10 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.s072_assignment_field': 'Field to set',
   'native.ui.s072_record_id': 'Record ID reference',
   'native.ui.s072_no_action_targets': 'No writable action target is available.',
-  'native.ui.s072_no_set_field_target': 'No writable update field is available.',
-  'native.ui.s072_requires_scalar_fields': 'Add at least one supported scalar field before authoring conditions or actions.',
+  'native.ui.s072_no_set_field_target':
+      'No writable update field is available.',
+  'native.ui.s072_requires_scalar_fields':
+      'Add at least one supported scalar field before authoring conditions or actions.',
   'native.ui.s072_value_type': 'Value ({value1})',
   'native.ui.s072_route_when_true': 'When true, continue to',
   'native.ui.s072_route_when_false': 'When false, continue to',

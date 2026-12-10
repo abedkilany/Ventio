@@ -197,14 +197,19 @@ void main() {
 
   Future<void> revealReportAction(WidgetTester tester) async {
     final list = find.byKey(const ValueKey('extension-details-scroll'));
-    await waitForGap044(tester, () => list.evaluate().length == 1,
-        'Extension details must load before scrolling');
+    await waitForGap044(
+      tester,
+      () => list.evaluate().length == 1,
+      'Extension details must load before scrolling',
+    );
     final runButton = find.byTooltip('Run local report');
     if (runButton.evaluate().isEmpty) {
       await tester.scrollUntilVisible(
         runButton,
         240,
-        scrollable: find.descendant(of: list, matching: find.byType(Scrollable)).first,
+        scrollable: find
+            .descendant(of: list, matching: find.byType(Scrollable))
+            .first,
         maxScrolls: 40,
       );
     }

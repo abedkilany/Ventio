@@ -43,15 +43,15 @@ class VentioThemeModeController extends ChangeNotifier {
       : 'system';
 }
 
-class VentioThemeModeScope extends InheritedNotifier<VentioThemeModeController> {
+class VentioThemeModeScope
+    extends InheritedNotifier<VentioThemeModeController> {
   const VentioThemeModeScope({
     required VentioThemeModeController controller,
     required super.child,
     super.key,
   }) : super(notifier: controller);
 
-  static VentioThemeModeController? maybeOf(BuildContext context) =>
-      context
-          .dependOnInheritedWidgetOfExactType<VentioThemeModeScope>()
-          ?.notifier;
+  static VentioThemeModeController? maybeOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<VentioThemeModeScope>()
+      ?.notifier;
 }

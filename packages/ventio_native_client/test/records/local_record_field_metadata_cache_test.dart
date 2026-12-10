@@ -1,6 +1,5 @@
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
 
 Future<void> _withTransaction(
@@ -35,27 +34,30 @@ void main() {
     });
   });
 
-  test('metadata cache bypasses oversized entries and releases on dispose', () async {
-    await _withTransaction((transaction) async {
-      final cache = LocalRecordFieldMetadataCache(transaction);
-      cache.cacheWorkspaceOwner('oversized', 'x' * (256 * 1024));
+  test(
+    'metadata cache bypasses oversized entries and releases on dispose',
+    () async {
+      await _withTransaction((transaction) async {
+        final cache = LocalRecordFieldMetadataCache(transaction);
+        cache.cacheWorkspaceOwner('oversized', 'x' * (256 * 1024));
 
-      expect(cache.hasWorkspaceOwner('oversized'), isFalse);
-      expect(cache.stats.admissionBypasses, 1);
-      expect(cache.stats.peakEstimatedBytes, 0);
+        expect(cache.hasWorkspaceOwner('oversized'), isFalse);
+        expect(cache.stats.admissionBypasses, 1);
+        expect(cache.stats.peakEstimatedBytes, 0);
 
-      cache.cacheWorkspaceOwner('retained', 'owner');
-      expect(cache.hasWorkspaceOwner('retained'), isTrue);
-      cache.dispose();
-      expect(cache.disposed, isTrue);
-      expect(cache.stats.disposals, 1);
-      expect(cache.hasWorkspaceOwner('retained'), isFalse);
-      expect(cache.workspaceOwner('retained'), isNull);
-      cache.cacheWorkspaceOwner('after-dispose', 'owner');
-      expect(cache.stats.admissionBypasses, 2);
-      expect(cache.isBoundTo(transaction), isFalse);
-    });
-  });
+        cache.cacheWorkspaceOwner('retained', 'owner');
+        expect(cache.hasWorkspaceOwner('retained'), isTrue);
+        cache.dispose();
+        expect(cache.disposed, isTrue);
+        expect(cache.stats.disposals, 1);
+        expect(cache.hasWorkspaceOwner('retained'), isFalse);
+        expect(cache.workspaceOwner('retained'), isNull);
+        cache.cacheWorkspaceOwner('after-dispose', 'owner');
+        expect(cache.stats.admissionBypasses, 2);
+        expect(cache.isBoundTo(transaction), isFalse);
+      });
+    },
+  );
 
   test('transaction cache rejects a different executor', () async {
     final firstDatabase = await databaseFactoryFfi.openDatabase(

@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:ventio_core/ventio_core.dart';
 
-typedef AuthorizedPrintPreviewLoader =
-    Future<Map<String, dynamic>> Function();
+typedef AuthorizedPrintPreviewLoader = Future<Map<String, dynamic>> Function();
 typedef CurrentPrintPermittedFields = Future<Set<String>> Function();
 typedef AuthorizedPrintPreviewSnapshotLoader =
-    Future<({Map<String, dynamic> values, Set<String> permittedFields})> Function();
+    Future<({Map<String, dynamic> values, Set<String> permittedFields})>
+    Function();
 
 /// Visual editor for a bounded, data-only print layout.
 ///
@@ -43,7 +43,8 @@ class Stage090PrintLayoutEditorDialog extends StatefulWidget {
 }
 
 class _Stage090PrintLayoutEditorDialogState
-    extends State<Stage090PrintLayoutEditorDialog> with WidgetsBindingObserver {
+    extends State<Stage090PrintLayoutEditorDialog>
+    with WidgetsBindingObserver {
   final _formKey = GlobalKey<FormState>();
   final _id = TextEditingController();
   final _label = TextEditingController();
@@ -70,32 +71,37 @@ class _Stage090PrintLayoutEditorDialogState
   List<FieldDefinition> get _scalarFields {
     final permitted = _permittedFields;
     return widget.docType.fields
-        .where((field) =>
-            field.type != 'table' && permitted.contains(field.name))
+        .where(
+          (field) => field.type != 'table' && permitted.contains(field.name),
+        )
         .toList(growable: false);
   }
 
   List<FieldDefinition> get _tableFields {
     final permitted = _permittedFields;
     return widget.docType.fields
-        .where((field) =>
-            field.type == 'table' &&
-            field.childDocType != null &&
-            permitted.contains(field.name) &&
-            field.childDocType!.fields.any(
-              (child) =>
-                  child.type != 'table' &&
-                  permitted.contains('${field.name}.${child.name}'),
-            ))
+        .where(
+          (field) =>
+              field.type == 'table' &&
+              field.childDocType != null &&
+              permitted.contains(field.name) &&
+              field.childDocType!.fields.any(
+                (child) =>
+                    child.type != 'table' &&
+                    permitted.contains('${field.name}.${child.name}'),
+              ),
+        )
         .toList(growable: false);
   }
 
   List<FieldDefinition> _readableChildFields(FieldDefinition table) {
     final permitted = _permittedFields;
     return table.childDocType!.fields
-        .where((field) =>
-            field.type != 'table' &&
-            permitted.contains('${table.name}.${field.name}'))
+        .where(
+          (field) =>
+              field.type != 'table' &&
+              permitted.contains('${table.name}.${field.name}'),
+        )
         .take(PrintFormatDefinition.maxColumnsPerTable)
         .toList(growable: false);
   }
@@ -117,9 +123,11 @@ class _Stage090PrintLayoutEditorDialogState
     _initialDocType = initial?['docType'] as String?;
     final rawBlocks = initial?['blocks'];
     if (rawBlocks is List) {
-      _blocks.addAll(rawBlocks.whereType<Map>().map(
-        (block) => Map<String, dynamic>.from(block),
-      ));
+      _blocks.addAll(
+        rawBlocks.whereType<Map>().map(
+          (block) => Map<String, dynamic>.from(block),
+        ),
+      );
     }
   }
 
@@ -141,7 +149,8 @@ class _Stage090PrintLayoutEditorDialogState
   void didUpdateWidget(covariant Stage090PrintLayoutEditorDialog oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.previewContextKey != widget.previewContextKey ||
-        oldWidget.loadAuthorizedPreviewSnapshot != widget.loadAuthorizedPreviewSnapshot ||
+        oldWidget.loadAuthorizedPreviewSnapshot !=
+            widget.loadAuthorizedPreviewSnapshot ||
         oldWidget.isPreviewContextCurrent != widget.isPreviewContextCurrent ||
         oldWidget.moduleId != widget.moduleId ||
         oldWidget.docType.name != widget.docType.name ||
@@ -181,7 +190,9 @@ class _Stage090PrintLayoutEditorDialogState
       final current = await widget.loadCurrentPermittedFields();
       if (!mounted || refresh != _permissionRefresh) return;
       setState(() {
-        _displayedPermittedFields = _contextCurrent ? Set.unmodifiable(current) : const {};
+        _displayedPermittedFields = _contextCurrent
+            ? Set.unmodifiable(current)
+            : const {};
         if (!_contextCurrent) _preview = null;
       });
     } catch (_) {
@@ -211,9 +222,9 @@ class _Stage090PrintLayoutEditorDialogState
   Map<String, dynamic> _metadata() {
     final id = _id.text.trim();
     final slug = widget.moduleId.toLowerCase().replaceAll(
-          RegExp(r'[^a-z0-9]+'),
-          '_',
-        );
+      RegExp(r'[^a-z0-9]+'),
+      '_',
+    );
     return {
       'id': id,
       'version': _version,
@@ -224,7 +235,9 @@ class _Stage090PrintLayoutEditorDialogState
       'orientation': _orientation,
       if (_header.text.isNotEmpty) 'header': _header.text,
       if (_footer.text.isNotEmpty) 'footer': _footer.text,
-      'blocks': _blocks.map((block) => Map<String, dynamic>.from(block)).toList(),
+      'blocks': _blocks
+          .map((block) => Map<String, dynamic>.from(block))
+          .toList(),
     };
   }
 
@@ -235,11 +248,11 @@ class _Stage090PrintLayoutEditorDialogState
       );
     }
     return PrintFormatDefinition.fromJson(
-        _metadata(),
-        moduleId: widget.moduleId,
-        docTypes: [widget.docType],
-        permittedFields: permittedFields,
-      );
+      _metadata(),
+      moduleId: widget.moduleId,
+      docTypes: [widget.docType],
+      permittedFields: permittedFields,
+    );
   }
 
   Future<void> _showPreview() async {
@@ -255,8 +268,10 @@ class _Stage090PrintLayoutEditorDialogState
       final loader = widget.loadAuthorizedPreviewSnapshot;
       if (loader != null) {
         final snapshot = await loader();
-        if (!mounted || request != _previewRequest ||
-            contextKey != widget.previewContextKey || !_contextCurrent) {
+        if (!mounted ||
+            request != _previewRequest ||
+            contextKey != widget.previewContextKey ||
+            !_contextCurrent) {
           return;
         }
         sample = snapshot.values;
@@ -266,19 +281,21 @@ class _Stage090PrintLayoutEditorDialogState
         // always supplies the single transaction-bound snapshot loader.
         sample = await widget.loadAuthorizedPreviewData();
         if (!mounted ||
-          request != _previewRequest ||
-          contextKey != widget.previewContextKey || !_contextCurrent) {
-        return;
+            request != _previewRequest ||
+            contextKey != widget.previewContextKey ||
+            !_contextCurrent) {
+          return;
         }
         // Permissions are read after the asynchronous row projection completes,
         // so a policy change during the fetch cannot authorize stale bindings.
         permittedFields = Set.unmodifiable(
-        await widget.loadCurrentPermittedFields(),
+          await widget.loadCurrentPermittedFields(),
         );
         if (!mounted ||
-          request != _previewRequest ||
-          contextKey != widget.previewContextKey || !_contextCurrent) {
-        return;
+            request != _previewRequest ||
+            contextKey != widget.previewContextKey ||
+            !_contextCurrent) {
+          return;
         }
         // Recheck the exact authorized projection after the field policy read.
         // This closes the gap where a row or child-row grant changes while the
@@ -286,15 +303,16 @@ class _Stage090PrintLayoutEditorDialogState
         // discarded instead of being rendered from the earlier read.
         final confirmedSample = await widget.loadAuthorizedPreviewData();
         if (!mounted ||
-          request != _previewRequest ||
-          contextKey != widget.previewContextKey || !_contextCurrent) {
-        return;
+            request != _previewRequest ||
+            contextKey != widget.previewContextKey ||
+            !_contextCurrent) {
+          return;
         }
         if (jsonEncode(sample) != jsonEncode(confirmedSample)) {
-        throw const ContractError(
-          'PERMISSION_DENIED',
-          'The authorized preview row changed while it was being loaded.',
-        );
+          throw const ContractError(
+            'PERMISSION_DENIED',
+            'The authorized preview row changed while it was being loaded.',
+          );
         }
       }
       if (!_contextCurrent) return;
@@ -304,7 +322,8 @@ class _Stage090PrintLayoutEditorDialogState
       final preview = definition.preview(Map.unmodifiable(sample));
       if (!mounted ||
           request != _previewRequest ||
-          contextKey != widget.previewContextKey || !_contextCurrent) {
+          contextKey != widget.previewContextKey ||
+          !_contextCurrent) {
         return;
       }
       setState(() {
@@ -314,7 +333,8 @@ class _Stage090PrintLayoutEditorDialogState
     } on ContractError catch (error) {
       if (!mounted ||
           request != _previewRequest ||
-          contextKey != widget.previewContextKey || !_contextCurrent) {
+          contextKey != widget.previewContextKey ||
+          !_contextCurrent) {
         return;
       }
       setState(() {
@@ -324,7 +344,8 @@ class _Stage090PrintLayoutEditorDialogState
     } on FormatException catch (error) {
       if (!mounted ||
           request != _previewRequest ||
-          contextKey != widget.previewContextKey || !_contextCurrent) {
+          contextKey != widget.previewContextKey ||
+          !_contextCurrent) {
         return;
       }
       setState(() {
@@ -334,7 +355,8 @@ class _Stage090PrintLayoutEditorDialogState
     } catch (_) {
       if (!mounted ||
           request != _previewRequest ||
-          contextKey != widget.previewContextKey || !_contextCurrent) {
+          contextKey != widget.previewContextKey ||
+          !_contextCurrent) {
         return;
       }
       setState(() {
@@ -354,7 +376,8 @@ class _Stage090PrintLayoutEditorDialogState
       );
       if (!mounted ||
           request != _saveRequest ||
-          contextKey != widget.previewContextKey || !_contextCurrent) {
+          contextKey != widget.previewContextKey ||
+          !_contextCurrent) {
         return;
       }
       _permissionRefresh++;
@@ -364,7 +387,8 @@ class _Stage090PrintLayoutEditorDialogState
     } on ContractError catch (error) {
       if (!mounted ||
           request != _saveRequest ||
-          contextKey != widget.previewContextKey || !_contextCurrent) {
+          contextKey != widget.previewContextKey ||
+          !_contextCurrent) {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
@@ -373,7 +397,8 @@ class _Stage090PrintLayoutEditorDialogState
     } on FormatException catch (error) {
       if (!mounted ||
           request != _saveRequest ||
-          contextKey != widget.previewContextKey || !_contextCurrent) {
+          contextKey != widget.previewContextKey ||
+          !_contextCurrent) {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
@@ -382,231 +407,273 @@ class _Stage090PrintLayoutEditorDialogState
     } catch (_) {
       if (!mounted ||
           request != _saveRequest ||
-          contextKey != widget.previewContextKey || !_contextCurrent) {
+          contextKey != widget.previewContextKey ||
+          !_contextCurrent) {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Current permissions could not be verified.')),
+        const SnackBar(
+          content: Text('Current permissions could not be verified.'),
+        ),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(widget.initialMetadata == null
-            ? 'Create print layout'
-            : 'Edit print layout'),
-        content: SizedBox(
-          width: 680,
-          child: Form(
-            key: _formKey,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+    title: Text(
+      widget.initialMetadata == null
+          ? 'Create print layout'
+          : 'Edit print layout',
+    ),
+    content: SizedBox(
+      width: 680,
+      child: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormField(
+                controller: _id,
+                decoration: const InputDecoration(labelText: 'Layout ID'),
+                validator: (value) =>
+                    RegExp(
+                      r'^[a-z][a-z0-9_]{0,63}$',
+                    ).hasMatch(value?.trim() ?? '')
+                    ? null
+                    : 'Use a lowercase ID of up to 64 characters.',
+              ),
+              TextFormField(
+                controller: _label,
+                decoration: const InputDecoration(labelText: 'Label'),
+                validator: (value) =>
+                    value?.trim().isNotEmpty == true &&
+                        value!.trim().length <= 120
+                    ? null
+                    : 'Enter a label of up to 120 characters.',
+              ),
+              TextFormField(
+                controller: _header,
+                maxLength: PrintFormatDefinition.maxTextLength,
+                decoration: const InputDecoration(labelText: 'Header'),
+              ),
+              TextFormField(
+                controller: _footer,
+                maxLength: PrintFormatDefinition.maxTextLength,
+                decoration: const InputDecoration(labelText: 'Footer'),
+              ),
+              Row(
                 children: [
-                  TextFormField(
-                    controller: _id,
-                    decoration: const InputDecoration(labelText: 'Layout ID'),
-                    validator: (value) => RegExp(r'^[a-z][a-z0-9_]{0,63}$')
-                            .hasMatch(value?.trim() ?? '')
-                        ? null
-                        : 'Use a lowercase ID of up to 64 characters.',
-                  ),
-                  TextFormField(
-                    controller: _label,
-                    decoration: const InputDecoration(labelText: 'Label'),
-                    validator: (value) => value?.trim().isNotEmpty == true &&
-                            value!.trim().length <= 120
-                        ? null
-                        : 'Enter a label of up to 120 characters.',
-                  ),
-                  TextFormField(
-                    controller: _header,
-                    maxLength: PrintFormatDefinition.maxTextLength,
-                    decoration: const InputDecoration(labelText: 'Header'),
-                  ),
-                  TextFormField(
-                    controller: _footer,
-                    maxLength: PrintFormatDefinition.maxTextLength,
-                    decoration: const InputDecoration(labelText: 'Footer'),
-                  ),
-                  Row(children: [
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        initialValue: _pageSize,
-                        decoration: const InputDecoration(labelText: 'Page size'),
-                        items: const [
-                          DropdownMenuItem(value: 'a4', child: Text('A4')),
-                          DropdownMenuItem(value: 'letter', child: Text('Letter')),
-                        ],
-                        onChanged: (value) => setState(() => _pageSize = value!),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        initialValue: _orientation,
-                        decoration: const InputDecoration(labelText: 'Orientation'),
-                        items: const [
-                          DropdownMenuItem(value: 'portrait', child: Text('Portrait')),
-                          DropdownMenuItem(value: 'landscape', child: Text('Landscape')),
-                        ],
-                        onChanged: (value) => setState(() => _orientation = value!),
-                      ),
-                    ),
-                  ]),
-                  if (_scalarFields.isNotEmpty)
-                    Row(children: [
-                      Expanded(
-                        child: DropdownButtonFormField<String>(
-                          initialValue: _scalarFields.any((field) => field.name == _field)
-                              ? _field
-                              : null,
-                          decoration: const InputDecoration(labelText: 'Permitted field'),
-                          items: _scalarFields
-                              .map((field) => DropdownMenuItem(
-                                    value: field.name,
-                                    child: Text(field.label),
-                                  ))
-                              .toList(growable: false),
-                          onChanged: (value) => setState(() => _field = value),
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      initialValue: _pageSize,
+                      decoration: const InputDecoration(labelText: 'Page size'),
+                      items: const [
+                        DropdownMenuItem(value: 'a4', child: Text('A4')),
+                        DropdownMenuItem(
+                          value: 'letter',
+                          child: Text('Letter'),
                         ),
+                      ],
+                      onChanged: (value) => setState(() => _pageSize = value!),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      initialValue: _orientation,
+                      decoration: const InputDecoration(
+                        labelText: 'Orientation',
                       ),
-                      IconButton(
-                        tooltip: 'Add field',
-                        onPressed: _field == null
-                            ? null
-                            : () => _append({'type': 'field', 'field': _field}),
-                        icon: const Icon(Icons.add),
-                      ),
-                    ]),
-                  Row(children: [
+                      items: const [
+                        DropdownMenuItem(
+                          value: 'portrait',
+                          child: Text('Portrait'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'landscape',
+                          child: Text('Landscape'),
+                        ),
+                      ],
+                      onChanged: (value) =>
+                          setState(() => _orientation = value!),
+                    ),
+                  ),
+                ],
+              ),
+              if (_scalarFields.isNotEmpty)
+                Row(
+                  children: [
                     Expanded(
-                      child: TextField(
-                        key: const ValueKey('s090-static-text'),
-                        controller: _text,
-                        maxLength: PrintFormatDefinition.maxTextLength,
-                        decoration: const InputDecoration(labelText: 'Static text block'),
-                        onChanged: (_) => setState(() {}),
+                      child: DropdownButtonFormField<String>(
+                        initialValue:
+                            _scalarFields.any((field) => field.name == _field)
+                            ? _field
+                            : null,
+                        decoration: const InputDecoration(
+                          labelText: 'Permitted field',
+                        ),
+                        items: _scalarFields
+                            .map(
+                              (field) => DropdownMenuItem(
+                                value: field.name,
+                                child: Text(field.label),
+                              ),
+                            )
+                            .toList(growable: false),
+                        onChanged: (value) => setState(() => _field = value),
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Add text',
-                      onPressed: _text.text.isEmpty
+                      tooltip: 'Add field',
+                      onPressed: _field == null
                           ? null
-                            : () => _append({'type': 'text', 'text': _text.text}),
+                          : () => _append({'type': 'field', 'field': _field}),
                       icon: const Icon(Icons.add),
                     ),
-                  ]),
-                  if (_tableFields.isNotEmpty)
-                    Row(children: [
-                      Expanded(
-                        child: DropdownButtonFormField<String>(
-                          initialValue: _tableFields.any((field) => field.name == _table)
-                              ? _table
-                              : null,
-                          decoration: const InputDecoration(labelText: 'Permitted child table'),
-                          items: _tableFields
-                              .map((field) => DropdownMenuItem(
-                                    value: field.name,
-                                    child: Text(field.label),
-                                  ))
-                              .toList(growable: false),
-                          onChanged: (value) => setState(() {
-                            _table = value;
-                            final selected = _tableFields
-                                .where((field) => field.name == value);
-                            _tableColumns = selected.length == 1
-                                ? _readableChildFields(selected.single)
-                                    .map((field) => field.name)
-                                    .toSet()
-                                : <String>{};
-                          }),
-                        ),
+                  ],
+                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      key: const ValueKey('s090-static-text'),
+                      controller: _text,
+                      maxLength: PrintFormatDefinition.maxTextLength,
+                      decoration: const InputDecoration(
+                        labelText: 'Static text block',
                       ),
-                      IconButton(
-                        tooltip: 'Add table',
-                        onPressed: _table == null ? null : _appendTable,
-                        icon: const Icon(Icons.add),
-                      ),
-                    ]),
-                  if (_table != null)
-                    Wrap(
-                      spacing: 8,
-                      children: _tableFields
-                          .where((field) => field.name == _table)
-                          .expand(_readableChildFields)
-                          .map((field) => FilterChip(
-                                label: Text(field.label),
-                                selected: _tableColumns.contains(field.name),
-                                onSelected: (selected) => setState(() {
-                                  if (selected &&
-                                      _tableColumns.length <
-                                          PrintFormatDefinition.maxColumnsPerTable) {
-                                    _tableColumns.add(field.name);
-                                  } else if (!selected) {
-                                    _tableColumns.remove(field.name);
-                                  }
-                                }),
-                              ))
-                          .toList(growable: false),
-                    ),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: _blocks.length >= PrintFormatDefinition.maxBlocks
-                          ? null
-                          : () => _append({'type': 'page_break'}),
-                      icon: const Icon(Icons.insert_page_break_outlined),
-                      label: const Text('Add page break'),
+                      onChanged: (_) => setState(() {}),
                     ),
                   ),
-                  for (var index = 0; index < _blocks.length; index++)
-                    ListTile(
-                      dense: true,
-                      title: Text(_blockLabel(_blocks[index])),
-                      leading: IconButton(
-                        tooltip: 'Move up',
-                        onPressed: index == 0
-                            ? null
-                            : () => setState(() {
-                                  final block = _blocks.removeAt(index);
-                                  _blocks.insert(index - 1, block);
-                                }),
-                        icon: const Icon(Icons.arrow_upward),
-                      ),
-                      trailing: IconButton(
-                        tooltip: 'Remove block',
-                        onPressed: () => setState(() => _blocks.removeAt(index)),
-                        icon: const Icon(Icons.remove_circle_outline),
-                      ),
-                    ),
-                  OutlinedButton.icon(
-                    onPressed: _blocks.isEmpty ? null : () => _showPreview(),
-                    icon: const Icon(Icons.preview_outlined),
-                    label: const Text('Preview authorized data'),
+                  IconButton(
+                    tooltip: 'Add text',
+                    onPressed: _text.text.isEmpty
+                        ? null
+                        : () => _append({'type': 'text', 'text': _text.text}),
+                    icon: const Icon(Icons.add),
                   ),
-                  if (_previewError != null)
-                    Text('Preview unavailable: $_previewError',
-                        style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                  if (_contextCurrent && _preview != null) _buildPreview(_preview!),
                 ],
               ),
-            ),
+              if (_tableFields.isNotEmpty)
+                Row(
+                  children: [
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        initialValue:
+                            _tableFields.any((field) => field.name == _table)
+                            ? _table
+                            : null,
+                        decoration: const InputDecoration(
+                          labelText: 'Permitted child table',
+                        ),
+                        items: _tableFields
+                            .map(
+                              (field) => DropdownMenuItem(
+                                value: field.name,
+                                child: Text(field.label),
+                              ),
+                            )
+                            .toList(growable: false),
+                        onChanged: (value) => setState(() {
+                          _table = value;
+                          final selected = _tableFields.where(
+                            (field) => field.name == value,
+                          );
+                          _tableColumns = selected.length == 1
+                              ? _readableChildFields(
+                                  selected.single,
+                                ).map((field) => field.name).toSet()
+                              : <String>{};
+                        }),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Add table',
+                      onPressed: _table == null ? null : _appendTable,
+                      icon: const Icon(Icons.add),
+                    ),
+                  ],
+                ),
+              if (_table != null)
+                Wrap(
+                  spacing: 8,
+                  children: _tableFields
+                      .where((field) => field.name == _table)
+                      .expand(_readableChildFields)
+                      .map(
+                        (field) => FilterChip(
+                          label: Text(field.label),
+                          selected: _tableColumns.contains(field.name),
+                          onSelected: (selected) => setState(() {
+                            if (selected &&
+                                _tableColumns.length <
+                                    PrintFormatDefinition.maxColumnsPerTable) {
+                              _tableColumns.add(field.name);
+                            } else if (!selected) {
+                              _tableColumns.remove(field.name);
+                            }
+                          }),
+                        ),
+                      )
+                      .toList(growable: false),
+                ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: _blocks.length >= PrintFormatDefinition.maxBlocks
+                      ? null
+                      : () => _append({'type': 'page_break'}),
+                  icon: const Icon(Icons.insert_page_break_outlined),
+                  label: const Text('Add page break'),
+                ),
+              ),
+              for (var index = 0; index < _blocks.length; index++)
+                ListTile(
+                  dense: true,
+                  title: Text(_blockLabel(_blocks[index])),
+                  leading: IconButton(
+                    tooltip: 'Move up',
+                    onPressed: index == 0
+                        ? null
+                        : () => setState(() {
+                            final block = _blocks.removeAt(index);
+                            _blocks.insert(index - 1, block);
+                          }),
+                    icon: const Icon(Icons.arrow_upward),
+                  ),
+                  trailing: IconButton(
+                    tooltip: 'Remove block',
+                    onPressed: () => setState(() => _blocks.removeAt(index)),
+                    icon: const Icon(Icons.remove_circle_outline),
+                  ),
+                ),
+              OutlinedButton.icon(
+                onPressed: _blocks.isEmpty ? null : () => _showPreview(),
+                icon: const Icon(Icons.preview_outlined),
+                label: const Text('Preview authorized data'),
+              ),
+              if (_previewError != null)
+                Text(
+                  'Preview unavailable: $_previewError',
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              if (_contextCurrent && _preview != null) _buildPreview(_preview!),
+            ],
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => _save(),
-            child: const Text('Save layout'),
-          ),
-        ],
-      );
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(onPressed: () => _save(), child: const Text('Save layout')),
+    ],
+  );
 
   String _blockLabel(Map<String, dynamic> block) {
     final type = block['type'];
@@ -622,8 +689,11 @@ class _Stage090PrintLayoutEditorDialogState
       final columns = block['columns'];
       if (tables.length != 1 ||
           columns is! List ||
-          columns.any((column) =>
-              !_readableChildFields(tables.single).any((field) => field.name == column))) {
+          columns.any(
+            (column) => !_readableChildFields(
+              tables.single,
+            ).any((field) => field.name == column),
+          )) {
         return 'Unavailable block (permission changed)';
       }
       return 'Table: $name (${columns.join(', ')})';
@@ -633,30 +703,35 @@ class _Stage090PrintLayoutEditorDialogState
   }
 
   Widget _buildPreview(PrintLayoutPreview preview) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('${preview.pageSize.toUpperCase()} · ${preview.orientation}'),
-              if (preview.header != null) Text(preview.header!),
-              for (final element in preview.elements)
-                switch (element) {
-                  PrintPreviewText(:final value) => Text(value),
-                  PrintPreviewTable(:final columns, :final rows) =>
-                    DataTable(
-                      columns: columns.map((name) => DataColumn(label: Text(name))).toList(),
-                      rows: rows
-                          .map((row) => DataRow(
-                                cells: row.map((value) => DataCell(Text(value))).toList(),
-                              ))
-                          .toList(),
-                    ),
-                  PrintPreviewPageBreak() => const Divider(),
-                },
-              if (preview.footer != null) Text(preview.footer!),
-            ],
-          ),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('${preview.pageSize.toUpperCase()} · ${preview.orientation}'),
+          if (preview.header != null) Text(preview.header!),
+          for (final element in preview.elements)
+            switch (element) {
+              PrintPreviewText(:final value) => Text(value),
+              PrintPreviewTable(:final columns, :final rows) => DataTable(
+                columns: columns
+                    .map((name) => DataColumn(label: Text(name)))
+                    .toList(),
+                rows: rows
+                    .map(
+                      (row) => DataRow(
+                        cells: row
+                            .map((value) => DataCell(Text(value)))
+                            .toList(),
+                      ),
+                    )
+                    .toList(),
+              ),
+              PrintPreviewPageBreak() => const Divider(),
+            },
+          if (preview.footer != null) Text(preview.footer!),
+        ],
+      ),
+    ),
+  );
 }

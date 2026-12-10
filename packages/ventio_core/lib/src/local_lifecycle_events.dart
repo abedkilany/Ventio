@@ -66,8 +66,7 @@ class LocalLifecycleEventCatalogEntry {
   final LocalLifecycleEventKind kind;
 
   /// Every catalogued local event may be observed at both declared phases.
-  List<LocalLifecycleEventPhase> get phases =>
-      LocalLifecycleEventPhase.values;
+  List<LocalLifecycleEventPhase> get phases => LocalLifecycleEventPhase.values;
 
   bool supports(LocalLifecycleEventPhase phase) => phases.contains(phase);
 }
@@ -226,7 +225,8 @@ class LocalLifecycleEventEnvelope {
     if (!_localEventOpaqueId.hasMatch(logicalEventId) ||
         !_localEventOpaqueId.hasMatch(correlationId) ||
         !_localEventOpaqueId.hasMatch(actorUserId) ||
-        kind == null || !isLocalLifecycleEventCatalogued(kind)) {
+        kind == null ||
+        !isLocalLifecycleEventCatalogued(kind)) {
       _invalidEvent('A lifecycle event envelope is invalid.');
     }
     return LocalLifecycleEventEnvelope(
@@ -289,11 +289,15 @@ class LocalLifecycleEventDeliveryKey {
 /// Trigger ancestry used to fail closed on recursion and cycles.
 class LocalLifecycleEventChain {
   factory LocalLifecycleEventChain(Iterable<String> triggerIds) {
-    final boundedIds = triggerIds.take(maxLocalLifecycleEventChainDepth + 1).toList();
+    final boundedIds = triggerIds
+        .take(maxLocalLifecycleEventChainDepth + 1)
+        .toList();
     if (boundedIds.length > maxLocalLifecycleEventChainDepth ||
         boundedIds.toSet().length != boundedIds.length ||
         boundedIds.any((id) => !_localEventIdentifier.hasMatch(id))) {
-      _invalidEventChain('A lifecycle trigger chain is cyclic or over its bound.');
+      _invalidEventChain(
+        'A lifecycle trigger chain is cyclic or over its bound.',
+      );
     }
     return LocalLifecycleEventChain._(boundedIds);
   }

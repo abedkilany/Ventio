@@ -12,7 +12,6 @@ import '../../applications/local_application_navigation_catalog.dart';
 import '../../database/app_database.dart';
 import '../../diagnostics/local_diagnostics.dart';
 import '../../records/local_record_models.dart';
-import '../../records/local_business_rule_models.dart';
 import '../attachments/local_record_attachment_service.dart';
 import '../backup/local_workspace_backup_service.dart';
 import '../backup/local_workspace_restore_service.dart';
@@ -120,9 +119,8 @@ class LocalApplicationService {
     required int maxDeliveries,
   }) => _observe(
     LocalDiagnosticOperation.recordWrite,
-    () => _repository.recoverPendingLifecycleEvents(
-      maxDeliveries: maxDeliveries,
-    ),
+    () =>
+        _repository.recoverPendingLifecycleEvents(maxDeliveries: maxDeliveries),
   );
 
   Future<void> createExtension({
@@ -810,10 +808,7 @@ class LocalApplicationService {
     required RecordScope scope,
   }) => _observe(
     LocalDiagnosticOperation.applicationWrite,
-    () => _repository.activateLocalDataMapping(
-      mapping: mapping,
-      scope: scope,
-    ),
+    () => _repository.activateLocalDataMapping(mapping: mapping, scope: scope),
   );
 
   /// Removes the active mapping for one module, DocType, and local scope.

@@ -174,6 +174,7 @@ Future<Map<String, Object>> _measure(
     if (fields == null) return null;
     return fields.toList()..sort();
   }
+
   for (var index = 0; index < samples; index++) {
     final watch = Stopwatch()..start();
     final value = await action();
@@ -196,13 +197,12 @@ Future<Map<String, Object>> _measure(
         : value is LocalGlobalSearchResponse
         ? value.results
               .map(
-                (result) =>
-                    {
-                      'moduleId': result.moduleId,
-                      'docTypeName': result.docTypeName,
-                      'recordId': result.recordId,
-                      'recordLabel': result.recordLabel,
-                    },
+                (result) => {
+                  'moduleId': result.moduleId,
+                  'docTypeName': result.docTypeName,
+                  'recordId': result.recordId,
+                  'recordLabel': result.recordLabel,
+                },
               )
               .toList()
         : const <String>[];
@@ -213,7 +213,10 @@ Future<Map<String, Object>> _measure(
         ? value.map((record) => record.recordId).toList()
         : value is LocalGlobalSearchResponse
         ? value.results
-              .map((result) => '${result.moduleId}::${result.docTypeName}::${result.recordId}')
+              .map(
+                (result) =>
+                    '${result.moduleId}::${result.docTypeName}::${result.recordId}',
+              )
               .toList()
         : const <String>[];
     final identityDigest = sha256
@@ -230,14 +233,24 @@ Future<Map<String, Object>> _measure(
       outputStable = false;
     }
   }
-  expect(outputStable, isTrue, reason: 'Fixed synthetic query output changed between samples.');
-  expect(identityStable, isTrue, reason: 'Fixed synthetic result identities changed between samples.');
+  expect(
+    outputStable,
+    isTrue,
+    reason: 'Fixed synthetic query output changed between samples.',
+  );
+  expect(
+    identityStable,
+    isTrue,
+    reason: 'Fixed synthetic result identities changed between samples.',
+  );
   elapsed.sort();
   final p = _percentiles(elapsed, [50, 90, 95]);
   final mean = elapsed.reduce((left, right) => left + right) / elapsed.length;
-  final variance = elapsed
-      .map((sample) => (sample - mean) * (sample - mean))
-      .reduce((left, right) => left + right) / elapsed.length;
+  final variance =
+      elapsed
+          .map((sample) => (sample - mean) * (sample - mean))
+          .reduce((left, right) => left + right) /
+      elapsed.length;
   return {
     'first_call_us': cold.elapsedMicroseconds,
     'warmup_count': warmups,
@@ -260,12 +273,16 @@ Directory _findRepositoryRoot() {
   var current = Directory.current;
   while (true) {
     if (File('${current.path}${Platform.pathSeparator}.git').existsSync() ||
-        Directory('${current.path}${Platform.pathSeparator}.git').existsSync()) {
+        Directory(
+          '${current.path}${Platform.pathSeparator}.git',
+        ).existsSync()) {
       return current;
     }
     final parent = current.parent;
     if (parent.path == current.path) {
-      throw StateError('Could not locate the repository root for S101 evidence.');
+      throw StateError(
+        'Could not locate the repository root for S101 evidence.',
+      );
     }
     current = parent;
   }
@@ -280,7 +297,8 @@ void main() {
       throw StateError('S101_CACHE_MODE must be off or on, got $cacheMode.');
     }
     final directory = await Directory.systemTemp.createTemp('ventio_s101_a_');
-    final databasePath = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
+    final databasePath =
+        '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
     final observedCacheStats = <Map<String, int>>[];
     var throwNextCacheObserver = false;
     final store = await LocalExtensionStore.open(
@@ -328,14 +346,16 @@ void main() {
             await store.createRecord(
               moduleId: moduleId,
               docTypeName: type,
-              recordId: '${moduleId.split('_').last}-$type-${row.toString().padLeft(4, '0')}',
+              recordId:
+                  '${moduleId.split('_').last}-$type-${row.toString().padLeft(4, '0')}',
               scope: _scope,
               values: {
                 'title': row % 2 == 0
                     ? 'Needle inventory ${row.toString().padLeft(4, '0')}'
                     : 'Inventory item ${row.toString().padLeft(4, '0')}',
                 'status': row % 2 == 0 ? 'active' : 'archived',
-                'description': 'Synthetic row ${row % 8} with stable bounded text.',
+                'description':
+                    'Synthetic row ${row % 8} with stable bounded text.',
                 'secret': 'private synthetic row ${row % 8}',
                 'lines': [
                   {'item': 'line item ${row % 5}', 'quantity': row + 1},
@@ -399,12 +419,7 @@ void main() {
             effect: 'ALLOW',
             predicate: {'op': 'true'},
           );
-          for (final field in [
-            'title',
-            'status',
-            'lines',
-            'lines.item',
-          ]) {
+          for (final field in ['title', 'status', 'lines', 'lines.item']) {
             await fieldPermissions.setPolicy(
               roleId: role.roleId,
               moduleId: moduleId,
@@ -441,25 +456,29 @@ void main() {
           offset: 4,
           limit: 8,
         ),
-        'queryRecords_search_only': () => apps.queryRecords(
-          moduleId: firstModule,
-          docTypeName: 'ItemA',
-          scope: _scope,
-          search: 'needle',
-          offset: 4,
-          limit: 8,
-        ).then((result) => result.records.toList(growable: false)),
-        'queryRecords_search_filter_sort_page': () => apps.queryRecords(
-          moduleId: firstModule,
-          docTypeName: 'ItemA',
-          scope: _scope,
-          search: 'needle',
-          filterField: 'status',
-          filterContains: 'active',
-          sortTerms: const [LocalRecordSortTerm(fieldName: 'title')],
-          offset: 4,
-          limit: 8,
-        ).then((result) => result.records.toList(growable: false)),
+        'queryRecords_search_only': () => apps
+            .queryRecords(
+              moduleId: firstModule,
+              docTypeName: 'ItemA',
+              scope: _scope,
+              search: 'needle',
+              offset: 4,
+              limit: 8,
+            )
+            .then((result) => result.records.toList(growable: false)),
+        'queryRecords_search_filter_sort_page': () => apps
+            .queryRecords(
+              moduleId: firstModule,
+              docTypeName: 'ItemA',
+              scope: _scope,
+              search: 'needle',
+              filterField: 'status',
+              filterContains: 'active',
+              sortTerms: const [LocalRecordSortTerm(fieldName: 'title')],
+              offset: 4,
+              limit: 8,
+            )
+            .then((result) => result.records.toList(growable: false)),
       };
       final search = LocalGlobalSearchService(
         store: store,
@@ -489,7 +508,8 @@ void main() {
           expect(
             (roleResults[entry.key]! as Map)['result_count_last_sample'],
             6,
-            reason: '$roleName ${entry.key}: expected 6 results after 10 matches with offset 4',
+            reason:
+                '$roleName ${entry.key}: expected 6 results after 10 matches with offset 4',
           );
         }
         roleResults['globalSearch_6_pages'] = await _measure(
@@ -498,9 +518,11 @@ void main() {
           samples: _sampleCount,
         );
         expect(
-          (roleResults['globalSearch_6_pages']! as Map)['result_count_last_sample'],
+          (roleResults['globalSearch_6_pages']!
+              as Map)['result_count_last_sample'],
           50,
-          reason: 'Six synthetic pages should exercise global result truncation.',
+          reason:
+              'Six synthetic pages should exercise global result truncation.',
         );
         if (roleName == 'reader') {
           // Freeze counters before the following live-policy probes, so the
@@ -597,14 +619,13 @@ void main() {
                 username: 's101-reader',
                 password: _readerPassword,
               );
-              final recovered = await LocalApplicationService(
-                recoveryStore,
-              ).queryRecords(
-                moduleId: firstModule,
-                docTypeName: 'ItemA',
-                scope: _scope,
-                limit: 1,
-              );
+              final recovered = await LocalApplicationService(recoveryStore)
+                  .queryRecords(
+                    moduleId: firstModule,
+                    docTypeName: 'ItemA',
+                    scope: _scope,
+                    limit: 1,
+                  );
               expect(recovered.records, hasLength(1));
               expect(recoveryObserved, isTrue);
             } finally {
@@ -621,7 +642,8 @@ void main() {
         expect(
           (ownerResults[key]! as Map)['result_identity_fingerprint_sha256'],
           (readerResults[key]! as Map)['result_identity_fingerprint_sha256'],
-          reason: 'Owner and read-only role results must match for the shared fixture.',
+          reason:
+              'Owner and read-only role results must match for the shared fixture.',
         );
       }
       final output = {
@@ -630,15 +652,21 @@ void main() {
         'cache_counters': measuredCacheCounters!,
         'prior_baseline_sha': '259c6d17c95e01a74ff1e9ff011628edd5c4f0c5',
         'compile_repair_commit': 'cc9f2fa79e8b2b73ed5cd62c11b8a97537e9738e',
-        'measurement_commit': Platform.environment['S101_A_SOURCE_SHA'] ?? 'not supplied',
-        'measurement_tree': Platform.environment['S101_A_SOURCE_TREE'] ?? 'not supplied',
-        'local_checkout_commit': Platform.environment['S101_A_CHECKOUT_SHA'] ?? 'not supplied',
-        'local_checkout_tree': Platform.environment['S101_A_CHECKOUT_TREE'] ?? 'not supplied',
-        'local_checkout_dirty': Platform.environment['S101_A_WORKTREE_DIRTY'] == 'true',
+        'measurement_commit':
+            Platform.environment['S101_A_SOURCE_SHA'] ?? 'not supplied',
+        'measurement_tree':
+            Platform.environment['S101_A_SOURCE_TREE'] ?? 'not supplied',
+        'local_checkout_commit':
+            Platform.environment['S101_A_CHECKOUT_SHA'] ?? 'not supplied',
+        'local_checkout_tree':
+            Platform.environment['S101_A_CHECKOUT_TREE'] ?? 'not supplied',
+        'local_checkout_dirty':
+            Platform.environment['S101_A_WORKTREE_DIRTY'] == 'true',
         'platform': Platform.operatingSystem,
         'os_version': Platform.operatingSystemVersion,
         'dart_version': Platform.version,
-        'flutter_version': Platform.environment['S101_A_FLUTTER_VERSION'] ?? 'not supplied',
+        'flutter_version':
+            Platform.environment['S101_A_FLUTTER_VERSION'] ?? 'not supplied',
         'processor_count': Platform.numberOfProcessors,
         'dataset': {
           'installed_packages': _packageCount,
@@ -652,7 +680,8 @@ void main() {
         },
         'repetitions': {'warmup': _warmupCount, 'measured': _sampleCount},
         'results': perRole,
-        'command': Platform.environment['S101_A_COMMAND'] ??
+        'command':
+            Platform.environment['S101_A_COMMAND'] ??
             'flutter test --no-pub --reporter expanded --timeout 10m test/records/s101_query_global_search_benchmark_test.dart',
         'limitations': [
           'End-to-end elapsed time only; no internal phase hooks were added.',
@@ -670,16 +699,21 @@ void main() {
         '${Platform.pathSeparator}cache-$cacheMode',
       );
       await evidenceDirectory.create(recursive: true);
-      final resultsDirectory = '${evidenceDirectory.path}${Platform.pathSeparator}results.json';
-      final rawDirectory = '${evidenceDirectory.path}${Platform.pathSeparator}per-call-times.json';
+      final resultsDirectory =
+          '${evidenceDirectory.path}${Platform.pathSeparator}results.json';
+      final rawDirectory =
+          '${evidenceDirectory.path}${Platform.pathSeparator}per-call-times.json';
       final summary = Map<String, Object>.from(output)
         ..['results'] = {
           for (final roleEntry in perRole.entries)
             roleEntry.key: {
-              for (final measurement in (roleEntry.value as Map<String, Object>).entries)
+              for (final measurement
+                  in (roleEntry.value as Map<String, Object>).entries)
                 measurement.key: {
-                  for (final metric in (measurement.value as Map<String, Object>).entries)
-                    if (metric.key != 'warm_elapsed_us') metric.key: metric.value,
+                  for (final metric
+                      in (measurement.value as Map<String, Object>).entries)
+                    if (metric.key != 'warm_elapsed_us')
+                      metric.key: metric.value,
                 },
             },
         };
@@ -690,22 +724,34 @@ void main() {
         'samples': {
           for (final roleEntry in perRole.entries)
             roleEntry.key: {
-              for (final measurement in (roleEntry.value as Map<String, Object>).entries)
+              for (final measurement
+                  in (roleEntry.value as Map<String, Object>).entries)
                 measurement.key: {
                   'warm_elapsed_us':
-                      (measurement.value as Map<String, Object>)['warm_elapsed_us'],
+                      (measurement.value
+                          as Map<String, Object>)['warm_elapsed_us'],
                   'result_fingerprint_sha256':
-                      (measurement.value as Map<String, Object>)['result_fingerprint_sha256'],
+                      (measurement.value
+                          as Map<String, Object>)['result_fingerprint_sha256'],
                   'result_identity_fingerprint_sha256':
-                      (measurement.value as Map<String, Object>)['result_identity_fingerprint_sha256'],
+                      (measurement.value
+                          as Map<
+                            String,
+                            Object
+                          >)['result_identity_fingerprint_sha256'],
                   'result_count_last_sample':
-                      (measurement.value as Map<String, Object>)['result_count_last_sample'],
+                      (measurement.value
+                          as Map<String, Object>)['result_count_last_sample'],
                 },
             },
         },
       };
-      await File(resultsDirectory).writeAsString('${const JsonEncoder.withIndent('  ').convert(summary)}\n');
-      await File(rawDirectory).writeAsString('${const JsonEncoder.withIndent('  ').convert(raw)}\n');
+      await File(resultsDirectory).writeAsString(
+        '${const JsonEncoder.withIndent('  ').convert(summary)}\n',
+      );
+      await File(
+        rawDirectory,
+      ).writeAsString('${const JsonEncoder.withIndent('  ').convert(raw)}\n');
       stdout.writeln('S101_A_RESULT_JSON:${jsonEncode(summary)}');
     } finally {
       permissionOwner?.signOutLocalOwner();

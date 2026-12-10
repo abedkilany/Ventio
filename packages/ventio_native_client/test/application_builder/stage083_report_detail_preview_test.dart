@@ -53,7 +53,8 @@ Map<String, dynamic> _docType() => {
       'precision': 2,
       'required': true,
       'label': 'Unit price',
-      'labelKey': 'extension.com_example_s083_report_preview.invoice.unit_price',
+      'labelKey':
+          'extension.com_example_s083_report_preview.invoice.unit_price',
     },
     {
       'name': 'total',
@@ -93,7 +94,8 @@ Map<String, dynamic> _summaryReport() => {
   'id': 'invoice_summary',
   'docType': 'Invoice',
   'label': 'Invoice summary',
-  'labelKey': 'extension.com_example_s083_report_preview.report.invoice_summary',
+  'labelKey':
+      'extension.com_example_s083_report_preview.report.invoice_summary',
   'filters': <String>[],
   'groupBy': 'customer',
   'sortBy': 'customer',
@@ -103,29 +105,34 @@ Map<String, dynamic> _summaryReport() => {
       'id': 'invoice_count',
       'operation': 'count',
       'label': 'Invoice count',
-      'labelKey': 'extension.com_example_s083_report_preview.report.invoice_count',
+      'labelKey':
+          'extension.com_example_s083_report_preview.report.invoice_count',
     },
     {
       'id': 'unit_price_sum',
       'operation': 'sum',
       'field': 'unitPrice',
       'label': 'Unit price sum',
-      'labelKey': 'extension.com_example_s083_report_preview.report.unit_price_sum',
+      'labelKey':
+          'extension.com_example_s083_report_preview.report.unit_price_sum',
     },
   ],
 };
 
 class _ReportPreviewService extends LocalApplicationService {
   _ReportPreviewService(
-    LocalExtensionStore store, {
+    super.store, {
     required this.readableFields,
     required this.resultFor,
     this.readableFieldSnapshots,
-  }) : super(store);
+  });
 
   final Set<String> readableFields;
   final List<Set<String>>? readableFieldSnapshots;
-  final LocalSampleReportResult Function(String reportId, Map<String, Object?> filters)
+  final LocalSampleReportResult Function(
+    String reportId,
+    Map<String, Object?> filters,
+  )
   resultFor;
   int readableFieldCalls = 0;
   Map<String, Object?>? lastFilters;
@@ -142,13 +149,11 @@ class _ReportPreviewService extends LocalApplicationService {
     final snapshots = readableFieldSnapshots;
     if (snapshots == null || snapshots.isEmpty) return readableFields;
     final snapshotIndex = readableFieldCalls - 1;
-    return snapshots[
-      snapshotIndex < 0
-          ? 0
-          : snapshotIndex >= snapshots.length
-          ? snapshots.length - 1
-          : snapshotIndex
-    ];
+    return snapshots[snapshotIndex < 0
+        ? 0
+        : snapshotIndex >= snapshots.length
+        ? snapshots.length - 1
+        : snapshotIndex];
   }
 
   @override
@@ -188,8 +193,12 @@ class _Fixture {
   final String packageVersion;
 }
 
-Future<_Fixture> _openFixture({required List<Map<String, dynamic>> reports}) async {
-  final directory = await Directory.systemTemp.createTemp('s083_report_preview_');
+Future<_Fixture> _openFixture({
+  required List<Map<String, dynamic>> reports,
+}) async {
+  final directory = await Directory.systemTemp.createTemp(
+    's083_report_preview_',
+  );
   final store = await LocalExtensionStore.open(
     factory: databaseFactoryFfiNoIsolate,
     path: '${directory.path}${Platform.pathSeparator}workspace.sqlite3',
@@ -222,8 +231,7 @@ Future<_Fixture> _openFixture({required List<Map<String, dynamic>> reports}) asy
 Future<_Fixture> _openFixtureForTest(
   WidgetTester tester, {
   required List<Map<String, dynamic>> reports,
-}) async =>
-    (await tester.runAsync(() => _openFixture(reports: reports)))!;
+}) async => (await tester.runAsync(() => _openFixture(reports: reports)))!;
 
 Future<void> _closeFixture(_Fixture fixture) async {
   fixture.store.signOutLocalOwner();
@@ -367,53 +375,50 @@ void main() {
     },
   );
 
-  testWidgets(
-    'S083-PAGE02 renders projected summary groups',
-    (tester) async {
-      final fixture = await _openFixtureForTest(
-        tester,
-        reports: [_summaryReport()],
-      );
-      addTearDown(() => tester.runAsync(() => _closeFixture(fixture)));
-      final service = _ReportPreviewService(
-        fixture.store,
-        readableFields: const {'customer', 'unitPrice'},
-        resultFor: (reportId, _) => LocalSampleReportResult(
-          moduleId: _moduleId,
-          packageVersion: fixture.packageVersion,
-          reportId: reportId,
-          rowCount: 1,
-          groups: [
-            LocalSampleReportGroup(
-              key: 'Acme',
-              aggregates: {
-                'invoice_count': 1,
-                'unit_price_sum': AggregateDecimal(BigInt.from(1234), 2),
-              },
-            ),
-          ],
-        ),
-      );
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ExtensionDetailsPage(
-            store: fixture.store,
-            applicationService: service,
-            moduleId: _moduleId,
-            scope: _scope,
+  testWidgets('S083-PAGE02 renders projected summary groups', (tester) async {
+    final fixture = await _openFixtureForTest(
+      tester,
+      reports: [_summaryReport()],
+    );
+    addTearDown(() => tester.runAsync(() => _closeFixture(fixture)));
+    final service = _ReportPreviewService(
+      fixture.store,
+      readableFields: const {'customer', 'unitPrice'},
+      resultFor: (reportId, _) => LocalSampleReportResult(
+        moduleId: _moduleId,
+        packageVersion: fixture.packageVersion,
+        reportId: reportId,
+        rowCount: 1,
+        groups: [
+          LocalSampleReportGroup(
+            key: 'Acme',
+            aggregates: {
+              'invoice_count': 1,
+              'unit_price_sum': AggregateDecimal(BigInt.from(1234), 2),
+            },
           ),
+        ],
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ExtensionDetailsPage(
+          store: fixture.store,
+          applicationService: service,
+          moduleId: _moduleId,
+          scope: _scope,
         ),
-      );
-      await _waitFor(tester, find.byTooltip('Run local report'));
-      await tester.tap(find.byTooltip('Run local report'));
-      await tester.pumpAndSettle();
+      ),
+    );
+    await _waitFor(tester, find.byTooltip('Run local report'));
+    await tester.tap(find.byTooltip('Run local report'));
+    await tester.pumpAndSettle();
 
-      expect(service.lastFilters, isEmpty);
-      expect(find.text('Group: Acme'), findsOneWidget);
-      expect(find.text('invoice_count: 1'), findsOneWidget);
-      expect(find.text('unit_price_sum: 12.34'), findsOneWidget);
-    },
-  );
+    expect(service.lastFilters, isEmpty);
+    expect(find.text('Group: Acme'), findsOneWidget);
+    expect(find.text('invoice_count: 1'), findsOneWidget);
+    expect(find.text('unit_price_sum: 12.34'), findsOneWidget);
+  });
 
   testWidgets(
     'S083-PAGE03 rejects a result whose declared detail field is hidden',
@@ -481,8 +486,10 @@ void main() {
       expect(find.text('amount: 42'), findsNothing);
       expect(find.text('total: USD 12.34'), findsNothing);
       expect(find.text('customer: Acme'), findsNothing);
-      expect(find.text('The local report is unavailable under the current policy.'),
-          findsOneWidget);
+      expect(
+        find.text('The local report is unavailable under the current policy.'),
+        findsOneWidget,
+      );
     },
   );
 
@@ -543,100 +550,98 @@ void main() {
     },
   );
 
-  testWidgets(
-    'S083-PAGE05 rejects malformed aggregate decimal scale safely',
-    (tester) async {
-      final fixture = await _openFixtureForTest(
-        tester,
-        reports: [_summaryReport()],
-      );
-      addTearDown(() => tester.runAsync(() => _closeFixture(fixture)));
-      final service = _ReportPreviewService(
-        fixture.store,
-        readableFields: const {'customer', 'unitPrice'},
-        resultFor: (reportId, _) => LocalSampleReportResult(
-          moduleId: _moduleId,
-          packageVersion: fixture.packageVersion,
-          reportId: reportId,
-          rowCount: 1,
-          groups: [
-            LocalSampleReportGroup(
-              key: 'Acme',
-              aggregates: {
-                'invoice_count': 1,
-                'unit_price_sum': AggregateDecimal(BigInt.from(1), 10),
-              },
-            ),
-          ],
-        ),
-      );
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ExtensionDetailsPage(
-            store: fixture.store,
-            applicationService: service,
-            moduleId: _moduleId,
-            scope: _scope,
+  testWidgets('S083-PAGE05 rejects malformed aggregate decimal scale safely', (
+    tester,
+  ) async {
+    final fixture = await _openFixtureForTest(
+      tester,
+      reports: [_summaryReport()],
+    );
+    addTearDown(() => tester.runAsync(() => _closeFixture(fixture)));
+    final service = _ReportPreviewService(
+      fixture.store,
+      readableFields: const {'customer', 'unitPrice'},
+      resultFor: (reportId, _) => LocalSampleReportResult(
+        moduleId: _moduleId,
+        packageVersion: fixture.packageVersion,
+        reportId: reportId,
+        rowCount: 1,
+        groups: [
+          LocalSampleReportGroup(
+            key: 'Acme',
+            aggregates: {
+              'invoice_count': 1,
+              'unit_price_sum': AggregateDecimal(BigInt.from(1), 10),
+            },
           ),
-        ),
-      );
-      await _waitFor(tester, find.byTooltip('Run local report'));
-      await tester.tap(find.byTooltip('Run local report'));
-      await tester.pumpAndSettle();
-
-      expect(
-        find.text('The local report is unavailable under the current policy.'),
-        findsOneWidget,
-      );
-      expect(find.text('unit_price_sum: 0.0000000001'), findsNothing);
-    },
-  );
-
-  testWidgets(
-    'S083-PAGE06 rejects a detail row missing a declared field',
-    (tester) async {
-      final fixture = await _openFixtureForTest(
-        tester,
-        reports: [_detailReport()],
-      );
-      addTearDown(() => tester.runAsync(() => _closeFixture(fixture)));
-      final service = _ReportPreviewService(
-        fixture.store,
-        readableFields: const {
-          'customer',
-          'amount',
-          'unitPrice',
-          'total',
-          'active',
-        },
-        resultFor: (reportId, filters) => LocalSampleReportResult(
+        ],
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ExtensionDetailsPage(
+          store: fixture.store,
+          applicationService: service,
           moduleId: _moduleId,
-          packageVersion: fixture.packageVersion,
-          reportId: reportId,
-          rowCount: 1,
-          appliedFilters: filters,
-          rows: [
-            LocalSampleReportRow(
-              recordId: 'invoice-missing-total',
-              values: const {
-                'customer': 'Acme',
-                'amount': 42,
-                'unitPrice': 12.34,
-              },
-            ),
-          ],
+          scope: _scope,
         ),
-      );
+      ),
+    );
+    await _waitFor(tester, find.byTooltip('Run local report'));
+    await tester.tap(find.byTooltip('Run local report'));
+    await tester.pumpAndSettle();
 
-      await _openDetailReportAndSubmitFilters(tester, fixture, service);
+    expect(
+      find.text('The local report is unavailable under the current policy.'),
+      findsOneWidget,
+    );
+    expect(find.text('unit_price_sum: 0.0000000001'), findsNothing);
+  });
 
-      expect(find.text('customer: Acme'), findsNothing);
-      expect(
-        find.text('The local report is unavailable under the current policy.'),
-        findsOneWidget,
-      );
-    },
-  );
+  testWidgets('S083-PAGE06 rejects a detail row missing a declared field', (
+    tester,
+  ) async {
+    final fixture = await _openFixtureForTest(
+      tester,
+      reports: [_detailReport()],
+    );
+    addTearDown(() => tester.runAsync(() => _closeFixture(fixture)));
+    final service = _ReportPreviewService(
+      fixture.store,
+      readableFields: const {
+        'customer',
+        'amount',
+        'unitPrice',
+        'total',
+        'active',
+      },
+      resultFor: (reportId, filters) => LocalSampleReportResult(
+        moduleId: _moduleId,
+        packageVersion: fixture.packageVersion,
+        reportId: reportId,
+        rowCount: 1,
+        appliedFilters: filters,
+        rows: [
+          LocalSampleReportRow(
+            recordId: 'invoice-missing-total',
+            values: const {
+              'customer': 'Acme',
+              'amount': 42,
+              'unitPrice': 12.34,
+            },
+          ),
+        ],
+      ),
+    );
+
+    await _openDetailReportAndSubmitFilters(tester, fixture, service);
+
+    expect(find.text('customer: Acme'), findsNothing);
+    expect(
+      find.text('The local report is unavailable under the current policy.'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets(
     'S083-PAGE07 rejects applied filters that differ from submitted values',

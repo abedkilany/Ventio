@@ -79,12 +79,7 @@ class ConditionActionGraphEvaluator {
       visited.add(currentNodeId);
       switch (node) {
         case ConditionActionBranchNode(:final condition):
-          final value = _evaluateExpression(
-            condition,
-            snapshots,
-            budget,
-            1,
-          );
+          final value = _evaluateExpression(condition, snapshots, budget, 1);
           if (value != null && value is! bool) {
             _invalidEvaluation('A branch condition is not boolean or null.');
           }
@@ -165,7 +160,9 @@ class ConditionActionGraphEvaluator {
         if (resource == null ||
             resource.moduleId != reference.moduleId ||
             resource.docTypeName != reference.docTypeName) {
-          _invalidEvaluation('A condition field is outside its resource catalog.');
+          _invalidEvaluation(
+            'A condition field is outside its resource catalog.',
+          );
         }
         final field = resource.field(reference.fieldName);
         final values = snapshots[reference.recordAlias];
@@ -187,18 +184,24 @@ class ConditionActionGraphEvaluator {
         switch (operator) {
           case BusinessRuleOperator.and:
             if (values.any((value) => value is! bool)) {
-              _invalidEvaluation('A logical condition contains null or non-boolean data.');
+              _invalidEvaluation(
+                'A logical condition contains null or non-boolean data.',
+              );
             }
             return values.every((value) => value == true);
           case BusinessRuleOperator.or:
             if (values.any((value) => value is! bool)) {
-              _invalidEvaluation('A logical condition contains null or non-boolean data.');
+              _invalidEvaluation(
+                'A logical condition contains null or non-boolean data.',
+              );
             }
             return values.any((value) => value == true);
           case BusinessRuleOperator.not:
             final value = values.single;
             if (value is! bool) {
-              _invalidEvaluation('A logical condition contains null or non-boolean data.');
+              _invalidEvaluation(
+                'A logical condition contains null or non-boolean data.',
+              );
             }
             return !value;
           case BusinessRuleOperator.isNull:
@@ -300,8 +303,8 @@ void _validateRuntimeValue(
       value is int && value.abs() <= 1000000000000,
     BusinessRuleValueType.decimal =>
       value is num && value.isFinite && value.abs() <= 1000000000000,
-    BusinessRuleValueType.text || BusinessRuleValueType.longText =>
-      value is String && value.length <= 4096,
+    BusinessRuleValueType.text ||
+    BusinessRuleValueType.longText => value is String && value.length <= 4096,
     BusinessRuleValueType.date => value is String && _validDate(value),
     BusinessRuleValueType.datetime =>
       value is String && value.length <= 40 && DateTime.tryParse(value) != null,
@@ -309,14 +312,17 @@ void _validateRuntimeValue(
       value is String && value.length <= 128 && enumValues.contains(value),
     BusinessRuleValueType.reference => value is String && value.length <= 128,
   };
-  if (!valid) _invalidEvaluation('A snapshot value does not match its field type.');
+  if (!valid)
+    _invalidEvaluation('A snapshot value does not match its field type.');
 }
 
 bool _validDate(String value) {
   if (!_evaluationDate.hasMatch(value)) return false;
   final parts = value.split('-').map(int.parse).toList(growable: false);
   final date = DateTime.utc(parts[0], parts[1], parts[2]);
-  return date.year == parts[0] && date.month == parts[1] && date.day == parts[2];
+  return date.year == parts[0] &&
+      date.month == parts[1] &&
+      date.day == parts[2];
 }
 
 bool _equal(Object? left, Object? right, BusinessRuleValueType type) {
@@ -339,9 +345,9 @@ int _compare(Object? left, Object? right, BusinessRuleValueType type) {
     BusinessRuleValueType.integer => (left as int).compareTo(right as int),
     BusinessRuleValueType.decimal => (left as num).compareTo(right as num),
     BusinessRuleValueType.date => (left as String).compareTo(right as String),
-    BusinessRuleValueType.datetime => DateTime.parse(left as String)
-        .toUtc()
-        .compareTo(DateTime.parse(right as String).toUtc()),
+    BusinessRuleValueType.datetime => DateTime.parse(
+      left as String,
+    ).toUtc().compareTo(DateTime.parse(right as String).toUtc()),
     _ => throw const ContractError(
       'INVALID_CONDITION_ACTION_EVALUATION',
       'The ordered comparison type is unsupported.',
@@ -349,7 +355,5 @@ int _compare(Object? left, Object? right, BusinessRuleValueType type) {
   };
 }
 
-Never _invalidEvaluation(String message) => throw ContractError(
-  'INVALID_CONDITION_ACTION_EVALUATION',
-  message,
-);
+Never _invalidEvaluation(String message) =>
+    throw ContractError('INVALID_CONDITION_ACTION_EVALUATION', message);

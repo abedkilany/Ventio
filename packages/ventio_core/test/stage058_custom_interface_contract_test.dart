@@ -68,17 +68,20 @@ Map<String, dynamic> _bundle({Map<String, dynamic>? layout}) {
       'Amount';
   if (layout != null) {
     ui['pageLayout'] = w2Copy(layout);
-    ui['actions'] = {'version': 1, 'items': [_action]};
-    (bundle['englishCatalog'] as Map<String, dynamic>)[
-      _action['labelKey']!
-    ] = 'Open assets';
+    ui['actions'] = {
+      'version': 1,
+      'items': [_action],
+    };
+    (bundle['englishCatalog'] as Map<String, dynamic>)[_action['labelKey']!] =
+        'Open assets';
   }
   return bundle;
 }
 
 Map<String, dynamic> _pageLayout(Map<String, dynamic> bundle) =>
-    ((bundle['docTypes'] as List).single as Map<String, dynamic>)['ui']
-        ['pageLayout'] as Map<String, dynamic>;
+    ((bundle['docTypes'] as List).single
+            as Map<String, dynamic>)['ui']['pageLayout']
+        as Map<String, dynamic>;
 
 List<Map<String, dynamic>> _children(Map<String, dynamic> bundle) =>
     (((_pageLayout(bundle)['root'] as Map)['children'] as List)
@@ -91,9 +94,7 @@ void main() {
       final first = ExtensionBundle.fromJson(_bundle(layout: _layout()));
       final second = ExtensionBundle.fromJson(first.toJson());
       expect(
-        canonicalJson(
-          (second.docTypeJson.single['ui'] as Map)['pageLayout'],
-        ),
+        canonicalJson((second.docTypeJson.single['ui'] as Map)['pageLayout']),
         canonicalJson(_layout()),
       );
       final layout = second.docTypes.single.pageLayout!;
@@ -105,14 +106,20 @@ void main() {
       ]);
       expect(layout.root.children[1].metricAggregation, 'sum');
       expect(layout.root.children[1].metricField, 'amount');
-      expect(layout.root.children.first.children.last.columns, ['name', 'amount']);
+      expect(layout.root.children.first.children.last.columns, [
+        'name',
+        'amount',
+      ]);
     },
   );
 
   test('S058-CONTRACT02 rejects unknown and executable components', () {
     final unknown = _bundle(layout: _layout());
     _children(unknown).add({'id': 'unsupported', 'type': 'plugin'});
-    expect(() => ExtensionBundle.fromJson(unknown), throwsA(isA<ContractError>()));
+    expect(
+      () => ExtensionBundle.fromJson(unknown),
+      throwsA(isA<ContractError>()),
+    );
 
     final executable = _bundle(layout: _layout());
     _children(executable).add({
@@ -129,8 +136,9 @@ void main() {
 
   test('S058-CONTRACT03 rejects malformed table and metric bindings', () {
     final duplicateColumns = _bundle(layout: _layout());
-    final table = (((_children(duplicateColumns)[0]['children'] as List)[1])
-        as Map<String, dynamic>);
+    final table =
+        (((_children(duplicateColumns)[0]['children'] as List)[1])
+            as Map<String, dynamic>);
     table['columns'] = ['name', 'name'];
     expect(
       () => ExtensionBundle.fromJson(duplicateColumns),
@@ -160,7 +168,8 @@ void main() {
 
     final extraBinding = _bundle(layout: _layout());
     (((_children(extraBinding)[0]['children'] as List)[1])
-        as Map<String, dynamic>)['binding']['sql'] = 'select *';
+            as Map<String, dynamic>)['binding']['sql'] =
+        'select *';
     expect(
       () => ExtensionBundle.fromJson(extraBinding),
       throwsA(isA<ContractError>()),
@@ -176,8 +185,9 @@ void main() {
     );
 
     final tooManyColumns = _bundle(layout: _layout());
-    final table = (((_children(tooManyColumns)[0]['children'] as List)[1])
-        as Map<String, dynamic>);
+    final table =
+        (((_children(tooManyColumns)[0]['children'] as List)[1])
+            as Map<String, dynamic>);
     table['columns'] = [for (var index = 0; index < 17; index++) 'field$index'];
     expect(
       () => ExtensionBundle.fromJson(tooManyColumns),

@@ -303,9 +303,11 @@ void main() {
 
       // A newly-created member page must not briefly display an owner snapshot
       // supplied as its route input while its current-session read is pending.
-      await tester.runAsync(() => tester.pumpWidget(
-        details(ownerRecord, pageKey: const ValueKey('fresh-member-details')),
-      ));
+      await tester.runAsync(
+        () => tester.pumpWidget(
+          details(ownerRecord, pageKey: const ValueKey('fresh-member-details')),
+        ),
+      );
       expect(find.text(_sensitiveValue), findsNothing);
       expect(find.byType(SelectableText), findsNothing);
       await waitForProjection(

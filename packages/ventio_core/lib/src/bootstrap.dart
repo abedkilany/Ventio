@@ -19,7 +19,11 @@ class MaintenancePrototype {
   final EnglishCatalog english;
 
   const MaintenancePrototype(
-      this.modules, this.docTypes, this.host, this.english);
+    this.modules,
+    this.docTypes,
+    this.host,
+    this.english,
+  );
 }
 
 MaintenancePrototype bootstrapMaintenancePrototype(String specRoot) {
@@ -27,20 +31,28 @@ MaintenancePrototype bootstrapMaintenancePrototype(String specRoot) {
   final docTypes = DocTypeRegistry();
   final english = EnglishCatalog();
   english.registerCatalog(loadJsonFile('$specRoot/localization/en.core.json'));
-  english
-      .registerCatalog(loadJsonFile('$specRoot/localization/en.runtime.json'));
-  modules.registerTrustedCapability(Capability.fromJson(
-      loadJsonFile('$specRoot/examples/maintenance_capability.json')));
+  english.registerCatalog(
+    loadJsonFile('$specRoot/localization/en.runtime.json'),
+  );
+  modules.registerTrustedCapability(
+    Capability.fromJson(
+      loadJsonFile('$specRoot/examples/maintenance_capability.json'),
+    ),
+  );
   DeclarativeModuleInstaller(
-          modules: modules, docTypes: docTypes, english: english)
-      .install(
+    modules: modules,
+    docTypes: docTypes,
+    english: english,
+  ).install(
     manifestJson: loadJsonFile('$specRoot/examples/maintenance_manifest.json'),
     docTypeJsons: [loadJsonFile('$specRoot/examples/maintenance_doctype.json')],
-    englishCatalog:
-        loadJsonFile('$specRoot/examples/localization/en.maintenance.json'),
+    englishCatalog: loadJsonFile(
+      '$specRoot/examples/localization/en.maintenance.json',
+    ),
   );
   final host = InMemoryHost(modules: modules, docTypes: docTypes);
-  host.registerTrustedCreateBinding(const TrustedCommandBinding(
-      'maintenance.create', 1, 'MaintenanceRequest'));
+  host.registerTrustedCreateBinding(
+    const TrustedCommandBinding('maintenance.create', 1, 'MaintenanceRequest'),
+  );
   return MaintenancePrototype(modules, docTypes, host, english);
 }

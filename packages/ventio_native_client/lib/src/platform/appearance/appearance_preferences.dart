@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'appearance_tokens.dart';
@@ -33,9 +32,8 @@ class AppearancePreferences {
     _ => 1,
   };
 
-  VisualDensity get visualDensity => density == 'compact'
-      ? VisualDensity.compact
-      : VisualDensity.standard;
+  VisualDensity get visualDensity =>
+      density == 'compact' ? VisualDensity.compact : VisualDensity.standard;
 
   factory AppearancePreferences.fromSettings(Map<String, Object?> values) {
     String supported(String key, Set<String> options, String fallback) {
@@ -109,7 +107,8 @@ class AppearancePreferences {
       other.componentStyle == componentStyle;
 
   @override
-  int get hashCode => Object.hash(accent, typographyScale, density, componentStyle);
+  int get hashCode =>
+      Object.hash(accent, typographyScale, density, componentStyle);
 }
 
 /// Root-level live appearance state. Persistence is owned by
@@ -132,15 +131,15 @@ class VentioAppearanceController extends ChangeNotifier {
   }
 }
 
-class VentioAppearanceScope extends InheritedNotifier<VentioAppearanceController> {
+class VentioAppearanceScope
+    extends InheritedNotifier<VentioAppearanceController> {
   const VentioAppearanceScope({
     required VentioAppearanceController controller,
     required super.child,
     super.key,
   }) : super(notifier: controller);
 
-  static VentioAppearanceController? maybeOf(BuildContext context) =>
-      context
-          .dependOnInheritedWidgetOfExactType<VentioAppearanceScope>()
-          ?.notifier;
+  static VentioAppearanceController? maybeOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<VentioAppearanceScope>()
+      ?.notifier;
 }

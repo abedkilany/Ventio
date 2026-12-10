@@ -2,7 +2,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/events/local_lifecycle_before_commit_handler.dart';
@@ -47,7 +46,9 @@ AutomaticActionDefinition _definition() => AutomaticActionDefinition.fromJson({
 ConditionActionGraph _graph() => ConditionActionGraph.fromJson({
   'version': 1,
   'entry': 'end',
-  'nodes': [{'id': 'end', 'kind': 'end'}],
+  'nodes': [
+    {'id': 'end', 'kind': 'end'},
+  ],
 });
 
 class _FakeAutomations implements LocalLifecycleBeforeCommitAutomationPort {
@@ -69,7 +70,8 @@ class _FakeAutomations implements LocalLifecycleBeforeCommitAutomationPort {
   }) async => triggerId == automation.definition.triggerId ? automation : null;
 }
 
-class _FakeAuthorization implements LocalLifecycleBeforeCommitAuthorizationPort {
+class _FakeAuthorization
+    implements LocalLifecycleBeforeCommitAuthorizationPort {
   @override
   Future<LocalLifecycleAuthorizedExecution> reauthorizeBeforeCommitWithin(
     Transaction transaction,
@@ -132,8 +134,12 @@ void main() {
         await transactions.close();
         await directory.delete(recursive: true);
       });
-      await database.execute('CREATE TABLE source_mutation(id TEXT PRIMARY KEY)');
-      await database.execute('CREATE TABLE handler_effect(id TEXT PRIMARY KEY)');
+      await database.execute(
+        'CREATE TABLE source_mutation(id TEXT PRIMARY KEY)',
+      );
+      await database.execute(
+        'CREATE TABLE handler_effect(id TEXT PRIMARY KEY)',
+      );
       final definition = _definition();
       final automation = LocalLifecycleActiveAutomation(
         definition: definition,

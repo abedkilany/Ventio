@@ -22,7 +22,8 @@ class AccountPassword {
   static Future<String> hash(String password) async {
     if (!validPassword(password)) {
       throw ArgumentError(
-          'Use a password of at least 15 characters (1024 bytes maximum).');
+        'Use a password of at least 15 characters (1024 bytes maximum).',
+      );
     }
     final random = Random.secure();
     final salt = List.generate(32, (_) => random.nextInt(256));
@@ -45,9 +46,11 @@ class AccountPassword {
   }
 
   static Future<List<int>> _derive(String password, List<int> salt) async =>
-      (await Pbkdf2(macAlgorithm: Hmac.sha256(), iterations: 600000, bits: 256)
-              .deriveKey(
-                  secretKey: SecretKey(utf8.encode(password)), nonce: salt))
+      (await Pbkdf2(
+            macAlgorithm: Hmac.sha256(),
+            iterations: 600000,
+            bits: 256,
+          ).deriveKey(secretKey: SecretKey(utf8.encode(password)), nonce: salt))
           .extractBytes();
 
   static String _encode(List<int> value) =>

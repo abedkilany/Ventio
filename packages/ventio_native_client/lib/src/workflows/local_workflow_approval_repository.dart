@@ -9,10 +9,9 @@ import 'local_workflow_repository.dart';
 /// configured separation-of-duties policy are resolved from trusted sources.
 final class LocalWorkflowApprovalRepository {
   LocalWorkflowApprovalRepository({
-    required Database database,
-    required LocalWorkflowAccessPort access,
-  }) : _database = database,
-       _access = access;
+    required this._database,
+    required this._access,
+  });
 
   final Database _database;
   final LocalWorkflowAccessPort _access;
@@ -58,7 +57,10 @@ final class LocalWorkflowApprovalRepository {
         request.status != WorkflowApprovalStatus.pending ||
         request.revision != 1 ||
         !occurredAtUtc.isUtc) {
-      throw const ContractError('WORKFLOW_APPROVAL_DENIED', 'Only the current requester can submit an approval.');
+      throw const ContractError(
+        'WORKFLOW_APPROVAL_DENIED',
+        'Only the current requester can submit an approval.',
+      );
     }
     await _database.transaction((txn) async {
       await _access.requireCurrentUser(txn, actorUserId);
@@ -70,7 +72,10 @@ final class LocalWorkflowApprovalRepository {
         limit: 1,
       );
       if (instance.isEmpty) {
-        throw const ContractError('WORKFLOW_INSTANCE_MISSING', 'Approval target does not exist at the pinned version.');
+        throw const ContractError(
+          'WORKFLOW_INSTANCE_MISSING',
+          'Approval target does not exist at the pinned version.',
+        );
       }
       final instanceRow = instance.single;
       await _access.requireRecordPermission(
@@ -98,16 +103,26 @@ final class LocalWorkflowApprovalRepository {
         limit: 1,
       );
       if (definitions.isEmpty) {
-        throw const ContractError('WORKFLOW_VERSION_MISSING', 'Pinned workflow definition is missing.');
+        throw const ContractError(
+          'WORKFLOW_VERSION_MISSING',
+          'Pinned workflow definition is missing.',
+        );
       }
-      final rawDefinition = jsonDecode(definitions.single['definition_json']! as String);
-      final definition = WorkflowDefinition.fromJson(rawDefinition as Map<String, dynamic>);
+      final rawDefinition = jsonDecode(
+        definitions.single['definition_json']! as String,
+      );
+      final definition = WorkflowDefinition.fromJson(
+        rawDefinition as Map<String, dynamic>,
+      );
       final transition = definition.transition(request.transitionId);
       if (transition == null ||
           instanceRow['state_id'] != transition.fromStateId ||
           (request.assignedRoleId != null &&
               !transition.requiredRoleIds.contains(request.assignedRoleId))) {
-        throw const ContractError('INVALID_WORKFLOW_APPROVAL', 'Approval assignment is outside the requested transition.');
+        throw const ContractError(
+          'INVALID_WORKFLOW_APPROVAL',
+          'Approval assignment is outside the requested transition.',
+        );
       }
       await txn.insert('local_workflow_approvals', {
         'request_id': request.requestId,
@@ -164,7 +179,10 @@ final class LocalWorkflowApprovalRepository {
       await _access.requireCurrentUser(txn, actorUserId);
       await _access.requirePermission(txn, 'platform.records.update');
       if (!decidedAtUtc.isUtc || eventId.trim().isEmpty) {
-        throw const ContractError('INVALID_WORKFLOW_APPROVAL', 'Approval decision timestamp or event identity is invalid.');
+        throw const ContractError(
+          'INVALID_WORKFLOW_APPROVAL',
+          'Approval decision timestamp or event identity is invalid.',
+        );
       }
       final rows = await txn.query(
         'local_workflow_approvals',
@@ -173,7 +191,10 @@ final class LocalWorkflowApprovalRepository {
         limit: 1,
       );
       if (rows.isEmpty) {
-        throw const ContractError('WORKFLOW_APPROVAL_MISSING', 'Approval request was not found.');
+        throw const ContractError(
+          'WORKFLOW_APPROVAL_MISSING',
+          'Approval request was not found.',
+        );
       }
       final request = _decodeRequest(rows.single['request_json']);
       final target = await _requireTargetPermission(
@@ -189,16 +210,26 @@ final class LocalWorkflowApprovalRepository {
         limit: 1,
       );
       if (definitions.isEmpty) {
-        throw const ContractError('WORKFLOW_VERSION_MISSING', 'Pinned workflow definition is missing.');
+        throw const ContractError(
+          'WORKFLOW_VERSION_MISSING',
+          'Pinned workflow definition is missing.',
+        );
       }
-      final rawDefinition = jsonDecode(definitions.single['definition_json']! as String);
-      final definition = WorkflowDefinition.fromJson(rawDefinition as Map<String, dynamic>);
+      final rawDefinition = jsonDecode(
+        definitions.single['definition_json']! as String,
+      );
+      final definition = WorkflowDefinition.fromJson(
+        rawDefinition as Map<String, dynamic>,
+      );
       final transition = definition.transition(request.transitionId);
       if (transition == null ||
           target['state_id'] != transition.fromStateId ||
           (request.assignedRoleId != null &&
               !transition.requiredRoleIds.contains(request.assignedRoleId))) {
-        throw const ContractError('INVALID_WORKFLOW_APPROVAL', 'Approval no longer matches the active transition.');
+        throw const ContractError(
+          'INVALID_WORKFLOW_APPROVAL',
+          'Approval no longer matches the active transition.',
+        );
       }
       final pinnedTransition = await _resolvePinnedTransition(
         txn,
@@ -240,10 +271,17 @@ final class LocalWorkflowApprovalRepository {
           'updated_at_utc': decidedAtUtc.toIso8601String(),
         },
         where: 'request_id = ? AND revision = ? AND status = ?',
-        whereArgs: [requestId, expectedRevision, WorkflowApprovalStatus.pending.name],
+        whereArgs: [
+          requestId,
+          expectedRevision,
+          WorkflowApprovalStatus.pending.name,
+        ],
       );
       if (changed != 1) {
-        throw const ContractError('STALE_WORKFLOW_APPROVAL', 'Approval was decided concurrently.');
+        throw const ContractError(
+          'STALE_WORKFLOW_APPROVAL',
+          'Approval was decided concurrently.',
+        );
       }
       await txn.insert('local_workflow_approval_events', {
         'event_id': eventId,
@@ -268,7 +306,10 @@ final class LocalWorkflowApprovalRepository {
       await _access.requireCurrentUser(txn, actorUserId);
       await _access.requirePermission(txn, 'platform.records.update');
       if (!occurredAtUtc.isUtc || eventId.trim().isEmpty) {
-        throw const ContractError('INVALID_WORKFLOW_APPROVAL', 'Approval cancellation timestamp or event identity is invalid.');
+        throw const ContractError(
+          'INVALID_WORKFLOW_APPROVAL',
+          'Approval cancellation timestamp or event identity is invalid.',
+        );
       }
       final rows = await txn.query(
         'local_workflow_approvals',
@@ -277,12 +318,20 @@ final class LocalWorkflowApprovalRepository {
         limit: 1,
       );
       if (rows.isEmpty) {
-        throw const ContractError('WORKFLOW_APPROVAL_MISSING', 'Approval request was not found.');
+        throw const ContractError(
+          'WORKFLOW_APPROVAL_MISSING',
+          'Approval request was not found.',
+        );
       }
       final raw = jsonDecode(rows.single['request_json']! as String);
-      final request = WorkflowApprovalRequest.fromJson(raw as Map<String, dynamic>);
+      final request = WorkflowApprovalRequest.fromJson(
+        raw as Map<String, dynamic>,
+      );
       await _requireTargetPermission(txn, request, 'platform.records.update');
-      final cancelled = request.cancel(actorUserId: actorUserId, expectedRevision: expectedRevision);
+      final cancelled = request.cancel(
+        actorUserId: actorUserId,
+        expectedRevision: expectedRevision,
+      );
       final changed = await txn.update(
         'local_workflow_approvals',
         {
@@ -292,10 +341,17 @@ final class LocalWorkflowApprovalRepository {
           'updated_at_utc': occurredAtUtc.toIso8601String(),
         },
         where: 'request_id = ? AND revision = ? AND status = ?',
-        whereArgs: [requestId, expectedRevision, WorkflowApprovalStatus.pending.name],
+        whereArgs: [
+          requestId,
+          expectedRevision,
+          WorkflowApprovalStatus.pending.name,
+        ],
       );
       if (changed != 1) {
-        throw const ContractError('STALE_WORKFLOW_APPROVAL', 'Approval was changed concurrently.');
+        throw const ContractError(
+          'STALE_WORKFLOW_APPROVAL',
+          'Approval was changed concurrently.',
+        );
       }
       await txn.insert('local_workflow_approval_events', {
         'event_id': eventId,
@@ -323,7 +379,10 @@ final class LocalWorkflowApprovalRepository {
       limit: 1,
     );
     if (approvals.isEmpty) {
-      throw const ContractError('WORKFLOW_APPROVAL_MISSING', 'Approval request was not found.');
+      throw const ContractError(
+        'WORKFLOW_APPROVAL_MISSING',
+        'Approval request was not found.',
+      );
     }
     final request = _decodeRequest(approvals.single['request_json']);
     await _requireTargetPermission(txn, request, 'platform.records.read');
@@ -352,7 +411,10 @@ final class LocalWorkflowApprovalRepository {
       limit: 1,
     );
     if (instances.isEmpty) {
-      throw const ContractError('WORKFLOW_INSTANCE_MISSING', 'Approval target does not exist at the pinned version.');
+      throw const ContractError(
+        'WORKFLOW_INSTANCE_MISSING',
+        'Approval target does not exist at the pinned version.',
+      );
     }
     final row = instances.single;
     await _access.requireRecordPermission(

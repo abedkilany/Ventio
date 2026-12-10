@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/extension_details_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 
@@ -105,8 +104,11 @@ Future<void> _revealPendingAction(WidgetTester tester) async {
   final pending = find.byKey(const ValueKey('s075-process-pending'));
   if (pending.evaluate().isEmpty) {
     await tester.scrollUntilVisible(
-      pending, 240,
-      scrollable: find.descendant(of: list, matching: find.byType(Scrollable)).first,
+      pending,
+      240,
+      scrollable: find
+          .descendant(of: list, matching: find.byType(Scrollable))
+          .first,
       maxScrolls: 40,
     );
   }
@@ -134,9 +136,14 @@ void main() {
       );
       await _revealPendingAction(tester);
 
-      await tester.runAsync(() => tester.tap(find.byKey(const ValueKey('s075-process-pending'))));
+      await tester.runAsync(
+        () => tester.tap(find.byKey(const ValueKey('s075-process-pending'))),
+      );
       await tester.pump();
-      await _waitFor(tester, find.text('No pending automations were available.'));
+      await _waitFor(
+        tester,
+        find.text('No pending automations were available.'),
+      );
 
       expect(find.textContaining('completed ·'), findsNothing);
       expect(find.textContaining('failed'), findsNothing);
@@ -160,7 +167,9 @@ void main() {
       await _revealPendingAction(tester);
       fixture.store.signOutLocalOwner();
 
-      await tester.runAsync(() => tester.tap(find.byKey(const ValueKey('s075-process-pending'))));
+      await tester.runAsync(
+        () => tester.tap(find.byKey(const ValueKey('s075-process-pending'))),
+      );
       await tester.pump();
       await _waitFor(
         tester,

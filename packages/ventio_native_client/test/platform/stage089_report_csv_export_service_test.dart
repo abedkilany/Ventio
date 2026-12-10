@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ventio_core/ventio_core.dart';
@@ -11,22 +10,46 @@ import 'package:ventio_native_client/src/platform/applications/stage089_report_c
 void main() {
   test('S089-LEAD01 calculated output IDs are not physical source fields', () {
     const report = ReportDefinition(
-      id: 'revenue', docType: 'Invoice',
-      label: 'Revenue', labelKey: 'extension.sales.revenue',
-      filterFields: ['region'], descending: false,
+      id: 'revenue',
+      docType: 'Invoice',
+      label: 'Revenue',
+      labelKey: 'extension.sales.revenue',
+      filterFields: ['region'],
+      descending: false,
       aggregates: [
-        ReportAggregateDefinition(id: 'total', operation: 'sum',
-          field: 'amount', label: 'Total', labelKey: 'extension.sales.total'),
-        ReportAggregateDefinition(id: 'count', operation: 'count',
-          label: 'Count', labelKey: 'extension.sales.count'),
+        ReportAggregateDefinition(
+          id: 'total',
+          operation: 'sum',
+          field: 'amount',
+          label: 'Total',
+          labelKey: 'extension.sales.total',
+        ),
+        ReportAggregateDefinition(
+          id: 'count',
+          operation: 'count',
+          label: 'Count',
+          labelKey: 'extension.sales.count',
+        ),
       ],
       calculatedColumns: [
-        ReportCalculatedColumnDefinition(id: 'mean', label: 'Mean',
-          labelKey: 'extension.sales.mean', operation: 'divide',
-          left: 'total', right: 'count', resultScale: 9),
-        ReportCalculatedColumnDefinition(id: 'twice_mean', label: 'Twice mean',
-          labelKey: 'extension.sales.twice_mean', operation: 'add',
-          left: 'mean', right: 'mean', resultScale: 9),
+        ReportCalculatedColumnDefinition(
+          id: 'mean',
+          label: 'Mean',
+          labelKey: 'extension.sales.mean',
+          operation: 'divide',
+          left: 'total',
+          right: 'count',
+          resultScale: 9,
+        ),
+        ReportCalculatedColumnDefinition(
+          id: 'twice_mean',
+          label: 'Twice mean',
+          labelKey: 'extension.sales.twice_mean',
+          operation: 'add',
+          left: 'mean',
+          right: 'mean',
+          resultScale: 9,
+        ),
       ],
     );
     expect(requiredReportCsvSourceFields(report), {'region', 'amount'});
@@ -69,10 +92,7 @@ void main() {
         ),
       );
 
-      expect(
-        output,
-        '"Invoice","Total"\r\n"INV-1","12.5"\r\n"INV-2","9"\r\n',
-      );
+      expect(output, '"Invoice","Total"\r\n"INV-1","12.5"\r\n"INV-2","9"\r\n');
     });
 
     test('S089-CSV-GROUPS preserves report group and aggregate order', () {
@@ -131,10 +151,7 @@ void main() {
             aggregateId: 'records',
             label: 'Records',
           ),
-          LocalReportCsvColumn.aggregate(
-            aggregateId: 'total',
-            label: 'Total',
-          ),
+          LocalReportCsvColumn.aggregate(aggregateId: 'total', label: 'Total'),
         ],
       );
 
@@ -144,33 +161,36 @@ void main() {
       );
     });
 
-    test('S089-CSV-QUOTING preserves Unicode, quotes, commas, and line breaks', () {
-      final result = _result(
-        rowCount: 1,
-        groups: const [
-          LocalSampleReportGroup(
-            key: 'Zoë, "North"\nWing',
-            aggregates: {'count': 1},
-          ),
-        ],
-      );
-
-      final output = _decodeCsvWithBom(
-        serializer.serialize(
-          result,
-          columns: const [
-            LocalReportCsvColumn.groupKey(label: '区域'),
-            LocalReportCsvColumn.aggregate(
-              aggregateId: 'count',
-              label: 'Count',
+    test(
+      'S089-CSV-QUOTING preserves Unicode, quotes, commas, and line breaks',
+      () {
+        final result = _result(
+          rowCount: 1,
+          groups: const [
+            LocalSampleReportGroup(
+              key: 'Zoë, "North"\nWing',
+              aggregates: {'count': 1},
             ),
           ],
-        ),
-      );
+        );
 
-      expect(output, contains('"区域","Count"\r\n'));
-      expect(output, contains('"Zoë, ""North""\nWing","1"\r\n'));
-    });
+        final output = _decodeCsvWithBom(
+          serializer.serialize(
+            result,
+            columns: const [
+              LocalReportCsvColumn.groupKey(label: '区域'),
+              LocalReportCsvColumn.aggregate(
+                aggregateId: 'count',
+                label: 'Count',
+              ),
+            ],
+          ),
+        );
+
+        expect(output, contains('"区域","Count"\r\n'));
+        expect(output, contains('"Zoë, ""North""\nWing","1"\r\n'));
+      },
+    );
 
     test('S089-CSV-FORMULA neutralizes formula-like text cells and labels', () {
       final result = _result(
@@ -180,10 +200,7 @@ void main() {
             key: '  \t=HYPERLINK("https://bad")',
             aggregates: {'count': 1},
           ),
-          LocalSampleReportGroup(
-            key: '+SUM(1,2)',
-            aggregates: {'count': 1},
-          ),
+          LocalSampleReportGroup(key: '+SUM(1,2)', aggregates: {'count': 1}),
         ],
       );
 
@@ -232,10 +249,7 @@ void main() {
           aggregates: const {'count': 1},
         ),
       );
-      final result = _result(
-        rowCount: groups.length,
-        groups: groups,
-      );
+      final result = _result(rowCount: groups.length, groups: groups);
 
       expect(
         () => serializer.serialize(
@@ -362,7 +376,9 @@ void main() {
         groups: const [
           LocalSampleReportGroup(
             key: null,
-            aggregates: {'count': [1, 2]},
+            aggregates: {
+              'count': [1, 2],
+            },
           ),
         ],
       );
@@ -413,103 +429,121 @@ void main() {
       expect(loadCalls, 0);
     });
 
-    test('S089-WORKFLOW-DESTINATION preserves an existing file before loading', () async {
-      final directory = await Directory.systemTemp.createTemp('s089-existing-');
-      addTearDown(() => directory.delete(recursive: true));
-      final destination = File('${directory.path}/report.csv');
-      const original = 'keep this existing report';
-      await destination.writeAsString(original);
-      var loadCalls = 0;
+    test(
+      'S089-WORKFLOW-DESTINATION preserves an existing file before loading',
+      () async {
+        final directory = await Directory.systemTemp.createTemp(
+          's089-existing-',
+        );
+        addTearDown(() => directory.delete(recursive: true));
+        final destination = File('${directory.path}/report.csv');
+        const original = 'keep this existing report';
+        await destination.writeAsString(original);
+        var loadCalls = 0;
 
-      await expectLater(
-        const LocalReportCsvExportWorkflow().export(
+        await expectLater(
+          const LocalReportCsvExportWorkflow().export(
+            initialContext: context,
+            readCurrentContext: readContext,
+            pickDestination: () async => destination,
+            loadAuthorizedResult: () async {
+              loadCalls++;
+              return _result(
+                rowCount: 1,
+                groups: const [
+                  LocalSampleReportGroup(
+                    key: 'North',
+                    aggregates: {'count': 1},
+                  ),
+                ],
+              );
+            },
+            columns: columns,
+          ),
+          throwsA(
+            isA<LocalReportCsvExportFailure>()
+                .having(
+                  (failure) => failure.stage,
+                  'stage',
+                  LocalReportCsvExportFailureStage.destination,
+                )
+                .having(
+                  (failure) => failure.cause,
+                  'cause',
+                  isA<LocalReportCsvDestinationAlreadyExists>(),
+                ),
+          ),
+        );
+
+        expect(loadCalls, 0);
+        expect(await destination.readAsString(), original);
+        expect(directory.listSync().whereType<File>(), hasLength(1));
+      },
+    );
+
+    test(
+      'S089-WORKFLOW-ATOMIC writes then publishes only the finished file',
+      () async {
+        final directory = await Directory.systemTemp.createTemp(
+          's089-publish-',
+        );
+        addTearDown(() => directory.delete(recursive: true));
+        final destination = File('${directory.path}/report.csv');
+        var loadCalls = 0;
+        final order = <String>[];
+        final report = _result(
+          rowCount: 1,
+          groups: const [
+            LocalSampleReportGroup(key: 'North', aggregates: {'count': 7}),
+          ],
+        );
+        final expectedBytes = const LocalReportCsvExportService().serialize(
+          report,
+          columns: columns,
+        );
+        final workflow = LocalReportCsvExportWorkflow(
+          publisher: (source, target) async {
+            order.add('publish-complete-temp');
+            expect(await source.readAsBytes(), expectedBytes);
+            expect(await target.exists(), isFalse);
+            await source.rename(target.path);
+          },
+        );
+
+        final outcome = await workflow.export(
           initialContext: context,
           readCurrentContext: readContext,
-          pickDestination: () async => destination,
+          pickDestination: () async {
+            order.add('destination');
+            return destination;
+          },
           loadAuthorizedResult: () async {
             loadCalls++;
-            return _result(
-              rowCount: 1,
-              groups: const [
-                LocalSampleReportGroup(key: 'North', aggregates: {'count': 1}),
-              ],
-            );
+            order.add('authorized-result');
+            return report;
           },
           columns: columns,
-        ),
-        throwsA(
-          isA<LocalReportCsvExportFailure>()
-              .having((failure) => failure.stage, 'stage', LocalReportCsvExportFailureStage.destination)
-              .having((failure) => failure.cause, 'cause', isA<LocalReportCsvDestinationAlreadyExists>()),
-        ),
-      );
+        );
 
-      expect(loadCalls, 0);
-      expect(await destination.readAsString(), original);
-      expect(directory.listSync().whereType<File>(), hasLength(1));
-    });
-
-    test('S089-WORKFLOW-ATOMIC writes then publishes only the finished file', () async {
-      final directory = await Directory.systemTemp.createTemp('s089-publish-');
-      addTearDown(() => directory.delete(recursive: true));
-      final destination = File('${directory.path}/report.csv');
-      var loadCalls = 0;
-      final order = <String>[];
-      final report = _result(
-        rowCount: 1,
-        groups: const [
-          LocalSampleReportGroup(key: 'North', aggregates: {'count': 7}),
-        ],
-      );
-      final expectedBytes = const LocalReportCsvExportService().serialize(
-        report,
-        columns: columns,
-      );
-      final workflow = LocalReportCsvExportWorkflow(
-        publisher: (source, target) async {
-          order.add('publish-complete-temp');
-          expect(await source.readAsBytes(), expectedBytes);
-          expect(await target.exists(), isFalse);
-          await source.rename(target.path);
-        },
-      );
-
-      final outcome = await workflow.export(
-        initialContext: context,
-        readCurrentContext: readContext,
-        pickDestination: () async {
-          order.add('destination');
-          return destination;
-        },
-        loadAuthorizedResult: () async {
-          loadCalls++;
-          order.add('authorized-result');
-          return report;
-        },
-        columns: columns,
-      );
-
-      expect(outcome.status, LocalReportCsvExportStatus.succeeded);
-      expect(outcome.isSuccess, isTrue);
-      expect(outcome.file?.path, destination.absolute.path);
-      expect(outcome.exportedRows, 1);
-      expect(loadCalls, 1);
-      expect(order, [
-        'destination',
-        'authorized-result',
-        'publish-complete-temp',
-      ]);
-      expect(
-        await destination.readAsBytes(),
-        expectedBytes,
-      );
-      final files = directory.listSync().whereType<File>().toList();
-      expect(files, hasLength(1));
-      expect(
-        await FileSystemEntity.identical(files.single.path, destination.path),
-        isTrue,
-      );
-    });
+        expect(outcome.status, LocalReportCsvExportStatus.succeeded);
+        expect(outcome.isSuccess, isTrue);
+        expect(outcome.file?.path, destination.absolute.path);
+        expect(outcome.exportedRows, 1);
+        expect(loadCalls, 1);
+        expect(order, [
+          'destination',
+          'authorized-result',
+          'publish-complete-temp',
+        ]);
+        expect(await destination.readAsBytes(), expectedBytes);
+        final files = directory.listSync().whereType<File>().toList();
+        expect(files, hasLength(1));
+        expect(
+          await FileSystemEntity.identical(files.single.path, destination.path),
+          isTrue,
+        );
+      },
+    );
 
     test('S089-WORKFLOW-DETAIL reports exported detail row count', () async {
       final directory = await Directory.systemTemp.createTemp('s089-detail-');
@@ -526,134 +560,173 @@ void main() {
         ],
       );
 
-      final outcome = await LocalReportCsvExportWorkflow(
-        publisher: (source, target) async => source.rename(target.path),
-      ).export(
-        initialContext: _testExportContext(
-          moduleId: 'sales',
-          reportId: 'invoice_details',
-        ),
-        readCurrentContext: () async => _testExportContext(
-          moduleId: 'sales',
-          reportId: 'invoice_details',
-        ),
-        pickDestination: () async => destination,
-        loadAuthorizedResult: () async => result,
-        columns: const [
-          LocalReportCsvColumn.detailField(
-            fieldName: 'number',
-            label: 'Invoice',
-          ),
-        ],
-      );
+      final outcome =
+          await LocalReportCsvExportWorkflow(
+            publisher: (source, target) async => source.rename(target.path),
+          ).export(
+            initialContext: _testExportContext(
+              moduleId: 'sales',
+              reportId: 'invoice_details',
+            ),
+            readCurrentContext: () async => _testExportContext(
+              moduleId: 'sales',
+              reportId: 'invoice_details',
+            ),
+            pickDestination: () async => destination,
+            loadAuthorizedResult: () async => result,
+            columns: const [
+              LocalReportCsvColumn.detailField(
+                fieldName: 'number',
+                label: 'Invoice',
+              ),
+            ],
+          );
 
       expect(outcome.isSuccess, isTrue);
       expect(outcome.exportedRows, 2);
     });
 
-    test('S089-CONTEXT rejects a session replacement during destination selection', () async {
-      final directory = await Directory.systemTemp.createTemp('s089-session-');
-      addTearDown(() => directory.delete(recursive: true));
-      final destination = File('${directory.path}/report.csv');
-      var current = context;
-      var loadCalls = 0;
+    test(
+      'S089-CONTEXT rejects a session replacement during destination selection',
+      () async {
+        final directory = await Directory.systemTemp.createTemp(
+          's089-session-',
+        );
+        addTearDown(() => directory.delete(recursive: true));
+        final destination = File('${directory.path}/report.csv');
+        var current = context;
+        var loadCalls = 0;
 
-      await expectLater(
-        const LocalReportCsvExportWorkflow().export(
-          initialContext: context,
-          readCurrentContext: () async => current,
-          pickDestination: () async {
-            current = _testExportContext(sessionIdentity: 'session-b');
-            return destination;
+        await expectLater(
+          const LocalReportCsvExportWorkflow().export(
+            initialContext: context,
+            readCurrentContext: () async => current,
+            pickDestination: () async {
+              current = _testExportContext(sessionIdentity: 'session-b');
+              return destination;
+            },
+            loadAuthorizedResult: () async {
+              loadCalls++;
+              return _result(
+                rowCount: 1,
+                groups: const [
+                  LocalSampleReportGroup(
+                    key: 'North',
+                    aggregates: {'count': 1},
+                  ),
+                ],
+              );
+            },
+            columns: columns,
+          ),
+          throwsA(
+            isA<LocalReportCsvExportFailure>()
+                .having(
+                  (failure) => failure.stage,
+                  'stage',
+                  LocalReportCsvExportFailureStage.context,
+                )
+                .having(
+                  (failure) => failure.cause,
+                  'cause',
+                  isA<LocalReportCsvExportContextChanged>(),
+                ),
+          ),
+        );
+
+        expect(loadCalls, 0);
+        expect(directory.listSync(), isEmpty);
+      },
+    );
+
+    test(
+      'S089-CONTEXT removes the temporary report after a scope change before publish',
+      () async {
+        final directory = await Directory.systemTemp.createTemp('s089-scope-');
+        addTearDown(() => directory.delete(recursive: true));
+        final destination = File('${directory.path}/report.csv');
+        var current = context;
+        final workflow = LocalReportCsvExportWorkflow(
+          tempWriter: (temporaryFile, bytes) async {
+            await temporaryFile.writeFrom(bytes);
+            current = _testExportContext(scopeIdentity: 'other-scope');
           },
-          loadAuthorizedResult: () async {
-            loadCalls++;
-            return _result(
+        );
+
+        await expectLater(
+          workflow.export(
+            initialContext: context,
+            readCurrentContext: () async => current,
+            pickDestination: () async => destination,
+            loadAuthorizedResult: () async => _result(
               rowCount: 1,
               groups: const [
                 LocalSampleReportGroup(key: 'North', aggregates: {'count': 1}),
               ],
-            );
-          },
-          columns: columns,
-        ),
-        throwsA(
-          isA<LocalReportCsvExportFailure>()
-              .having((failure) => failure.stage, 'stage', LocalReportCsvExportFailureStage.context)
-              .having((failure) => failure.cause, 'cause', isA<LocalReportCsvExportContextChanged>()),
-        ),
-      );
-
-      expect(loadCalls, 0);
-      expect(directory.listSync(), isEmpty);
-    });
-
-    test('S089-CONTEXT removes the temporary report after a scope change before publish', () async {
-      final directory = await Directory.systemTemp.createTemp('s089-scope-');
-      addTearDown(() => directory.delete(recursive: true));
-      final destination = File('${directory.path}/report.csv');
-      var current = context;
-      final workflow = LocalReportCsvExportWorkflow(
-        tempWriter: (temporaryFile, bytes) async {
-          await temporaryFile.writeFrom(bytes);
-          current = _testExportContext(scopeIdentity: 'other-scope');
-        },
-      );
-
-      await expectLater(
-        workflow.export(
-          initialContext: context,
-          readCurrentContext: () async => current,
-          pickDestination: () async => destination,
-          loadAuthorizedResult: () async => _result(
-            rowCount: 1,
-            groups: const [
-              LocalSampleReportGroup(key: 'North', aggregates: {'count': 1}),
-            ],
+            ),
+            columns: columns,
           ),
-          columns: columns,
-        ),
-        throwsA(
-          isA<LocalReportCsvExportFailure>()
-              .having((failure) => failure.stage, 'stage', LocalReportCsvExportFailureStage.context)
-              .having((failure) => failure.cause, 'cause', isA<LocalReportCsvExportContextChanged>()),
-        ),
-      );
-
-      expect(await destination.exists(), isFalse);
-      expect(directory.listSync(), isEmpty);
-    });
-
-    test('S089-CONTEXT rejects a result from another package or report', () async {
-      final directory = await Directory.systemTemp.createTemp('s089-result-');
-      addTearDown(() => directory.delete(recursive: true));
-      final destination = File('${directory.path}/report.csv');
-
-      await expectLater(
-        const LocalReportCsvExportWorkflow().export(
-          initialContext: context,
-          readCurrentContext: readContext,
-          pickDestination: () async => destination,
-          loadAuthorizedResult: () async => LocalSampleReportResult(
-            moduleId: 'example',
-            packageVersion: '2.0.0',
-            reportId: 'summary',
-            rowCount: 1,
-            groups: [
-              LocalSampleReportGroup(key: 'North', aggregates: {'count': 1}),
-            ],
+          throwsA(
+            isA<LocalReportCsvExportFailure>()
+                .having(
+                  (failure) => failure.stage,
+                  'stage',
+                  LocalReportCsvExportFailureStage.context,
+                )
+                .having(
+                  (failure) => failure.cause,
+                  'cause',
+                  isA<LocalReportCsvExportContextChanged>(),
+                ),
           ),
-          columns: columns,
-        ),
-        throwsA(
-          isA<LocalReportCsvExportFailure>()
-              .having((failure) => failure.stage, 'stage', LocalReportCsvExportFailureStage.context)
-              .having((failure) => failure.cause, 'cause', isA<LocalReportCsvExportContextChanged>()),
-        ),
-      );
+        );
 
-      expect(directory.listSync(), isEmpty);
-    });
+        expect(await destination.exists(), isFalse);
+        expect(directory.listSync(), isEmpty);
+      },
+    );
+
+    test(
+      'S089-CONTEXT rejects a result from another package or report',
+      () async {
+        final directory = await Directory.systemTemp.createTemp('s089-result-');
+        addTearDown(() => directory.delete(recursive: true));
+        final destination = File('${directory.path}/report.csv');
+
+        await expectLater(
+          const LocalReportCsvExportWorkflow().export(
+            initialContext: context,
+            readCurrentContext: readContext,
+            pickDestination: () async => destination,
+            loadAuthorizedResult: () async => LocalSampleReportResult(
+              moduleId: 'example',
+              packageVersion: '2.0.0',
+              reportId: 'summary',
+              rowCount: 1,
+              groups: [
+                LocalSampleReportGroup(key: 'North', aggregates: {'count': 1}),
+              ],
+            ),
+            columns: columns,
+          ),
+          throwsA(
+            isA<LocalReportCsvExportFailure>()
+                .having(
+                  (failure) => failure.stage,
+                  'stage',
+                  LocalReportCsvExportFailureStage.context,
+                )
+                .having(
+                  (failure) => failure.cause,
+                  'cause',
+                  isA<LocalReportCsvExportContextChanged>(),
+                ),
+          ),
+        );
+
+        expect(directory.listSync(), isEmpty);
+      },
+    );
 
     test('S089-CONTEXT rejects metadata or resolved-filter changes', () async {
       final directory = await Directory.systemTemp.createTemp('s089-metadata-');
@@ -686,8 +759,16 @@ void main() {
         ),
         throwsA(
           isA<LocalReportCsvExportFailure>()
-              .having((failure) => failure.stage, 'stage', LocalReportCsvExportFailureStage.context)
-              .having((failure) => failure.cause, 'cause', isA<LocalReportCsvExportContextChanged>()),
+              .having(
+                (failure) => failure.stage,
+                'stage',
+                LocalReportCsvExportFailureStage.context,
+              )
+              .having(
+                (failure) => failure.cause,
+                'cause',
+                isA<LocalReportCsvExportContextChanged>(),
+              ),
         ),
       );
 
@@ -695,110 +776,137 @@ void main() {
       expect(directory.listSync(), isEmpty);
     });
 
-    test('S089-CONTEXT checks field authorization again after report reload', () async {
-      final directory = await Directory.systemTemp.createTemp('s089-revoke-');
-      addTearDown(() => directory.delete(recursive: true));
-      final destination = File('${directory.path}/report.csv');
-      var authorizationCurrent = true;
+    test(
+      'S089-CONTEXT checks field authorization again after report reload',
+      () async {
+        final directory = await Directory.systemTemp.createTemp('s089-revoke-');
+        addTearDown(() => directory.delete(recursive: true));
+        final destination = File('${directory.path}/report.csv');
+        var authorizationCurrent = true;
 
-      await expectLater(
-        const LocalReportCsvExportWorkflow().export(
-          initialContext: context,
-          readCurrentContext: () async {
-            if (!authorizationCurrent) {
-              throw StateError('required field permission was revoked');
-            }
-            return context;
+        await expectLater(
+          const LocalReportCsvExportWorkflow().export(
+            initialContext: context,
+            readCurrentContext: () async {
+              if (!authorizationCurrent) {
+                throw StateError('required field permission was revoked');
+              }
+              return context;
+            },
+            pickDestination: () async => destination,
+            loadAuthorizedResult: () async {
+              authorizationCurrent = false;
+              return _result(
+                rowCount: 1,
+                groups: const [
+                  LocalSampleReportGroup(
+                    key: 'North',
+                    aggregates: {'count': 1},
+                  ),
+                ],
+              );
+            },
+            columns: columns,
+          ),
+          throwsA(
+            isA<LocalReportCsvExportFailure>().having(
+              (failure) => failure.stage,
+              'stage',
+              LocalReportCsvExportFailureStage.context,
+            ),
+          ),
+        );
+
+        expect(destination.existsSync(), isFalse);
+        expect(directory.listSync(), isEmpty);
+      },
+    );
+
+    test(
+      'S089-WORKFLOW-SERIALIZE failure leaves no destination or partial file',
+      () async {
+        final directory = await Directory.systemTemp.createTemp(
+          's089-serialize-',
+        );
+        addTearDown(() => directory.delete(recursive: true));
+        final destination = File('${directory.path}/invalid.csv');
+
+        await expectLater(
+          const LocalReportCsvExportWorkflow().export(
+            initialContext: context,
+            readCurrentContext: readContext,
+            pickDestination: () async => destination,
+            loadAuthorizedResult: () async => _result(
+              rowCount: 1,
+              groups: const [
+                LocalSampleReportGroup(
+                  key: 'North',
+                  aggregates: {
+                    'count': [1],
+                  },
+                ),
+              ],
+            ),
+            columns: columns,
+          ),
+          throwsA(
+            isA<LocalReportCsvExportFailure>()
+                .having(
+                  (failure) => failure.stage,
+                  'stage',
+                  LocalReportCsvExportFailureStage.serialize,
+                )
+                .having(
+                  (failure) => failure.cause,
+                  'cause',
+                  isA<LocalReportCsvSerializationException>(),
+                ),
+          ),
+        );
+
+        expect(directory.listSync(), isEmpty);
+      },
+    );
+
+    test(
+      'S089-WORKFLOW-WRITE failure removes the partial temporary file',
+      () async {
+        final directory = await Directory.systemTemp.createTemp('s089-write-');
+        addTearDown(() => directory.delete(recursive: true));
+        final destination = File('${directory.path}/write-failed.csv');
+        final workflow = LocalReportCsvExportWorkflow(
+          tempWriter: (temporaryFile, bytes) async {
+            await temporaryFile.writeFrom(bytes.take(5).toList());
+            throw const FileSystemException('Synthetic write failure.');
           },
-          pickDestination: () async => destination,
-          loadAuthorizedResult: () async {
-            authorizationCurrent = false;
-            return _result(
+        );
+
+        await expectLater(
+          workflow.export(
+            initialContext: context,
+            readCurrentContext: readContext,
+            pickDestination: () async => destination,
+            loadAuthorizedResult: () async => _result(
               rowCount: 1,
               groups: const [
                 LocalSampleReportGroup(key: 'North', aggregates: {'count': 1}),
               ],
-            );
-          },
-          columns: columns,
-        ),
-        throwsA(
-          isA<LocalReportCsvExportFailure>().having(
-            (failure) => failure.stage,
-            'stage',
-            LocalReportCsvExportFailureStage.context,
+            ),
+            columns: columns,
           ),
-        ),
-      );
-
-      expect(destination.existsSync(), isFalse);
-      expect(directory.listSync(), isEmpty);
-    });
-
-    test('S089-WORKFLOW-SERIALIZE failure leaves no destination or partial file', () async {
-      final directory = await Directory.systemTemp.createTemp('s089-serialize-');
-      addTearDown(() => directory.delete(recursive: true));
-      final destination = File('${directory.path}/invalid.csv');
-
-      await expectLater(
-        const LocalReportCsvExportWorkflow().export(
-          initialContext: context,
-          readCurrentContext: readContext,
-          pickDestination: () async => destination,
-          loadAuthorizedResult: () async => _result(
-            rowCount: 1,
-            groups: const [
-              LocalSampleReportGroup(key: 'North', aggregates: {'count': [1]}),
-            ],
+          throwsA(
+            isA<LocalReportCsvExportFailure>().having(
+              (failure) => failure.stage,
+              'stage',
+              LocalReportCsvExportFailureStage.publish,
+            ),
           ),
-          columns: columns,
-        ),
-        throwsA(
-          isA<LocalReportCsvExportFailure>()
-              .having((failure) => failure.stage, 'stage', LocalReportCsvExportFailureStage.serialize)
-              .having((failure) => failure.cause, 'cause', isA<LocalReportCsvSerializationException>()),
-        ),
-      );
+        );
 
-      expect(directory.listSync(), isEmpty);
-    });
-
-    test('S089-WORKFLOW-WRITE failure removes the partial temporary file', () async {
-      final directory = await Directory.systemTemp.createTemp('s089-write-');
-      addTearDown(() => directory.delete(recursive: true));
-      final destination = File('${directory.path}/write-failed.csv');
-      final workflow = LocalReportCsvExportWorkflow(
-        tempWriter: (temporaryFile, bytes) async {
-          await temporaryFile.writeFrom(bytes.take(5).toList());
-          throw const FileSystemException('Synthetic write failure.');
-        },
-      );
-
-      await expectLater(
-        workflow.export(
-          initialContext: context,
-          readCurrentContext: readContext,
-          pickDestination: () async => destination,
-          loadAuthorizedResult: () async => _result(
-            rowCount: 1,
-            groups: const [
-              LocalSampleReportGroup(key: 'North', aggregates: {'count': 1}),
-            ],
-          ),
-          columns: columns,
-        ),
-        throwsA(
-          isA<LocalReportCsvExportFailure>().having(
-            (failure) => failure.stage,
-            'stage',
-            LocalReportCsvExportFailureStage.publish,
-          ),
-        ),
-      );
-
-      expect(await destination.exists(), isFalse);
-      expect(directory.listSync(), isEmpty);
-    });
+        expect(await destination.exists(), isFalse);
+        expect(directory.listSync(), isEmpty);
+      },
+    );
   });
 
   group('S089 POSIX no-replace publication', () {
@@ -814,7 +922,9 @@ void main() {
       'S089-POSIX-PUBLISH creates the complete destination atomically',
       () async {
         if (Platform.isWindows) return;
-        final directory = await Directory.systemTemp.createTemp('s089-posix-ok-');
+        final directory = await Directory.systemTemp.createTemp(
+          's089-posix-ok-',
+        );
         addTearDown(() => directory.delete(recursive: true));
         final destination = File('${directory.path}/report.csv');
         final report = _result(
@@ -824,15 +934,16 @@ void main() {
           ],
         );
 
-        final outcome = await LocalReportCsvExportWorkflow(
-          publisher: publisher.publish,
-        ).export(
-          initialContext: context,
-          readCurrentContext: readContext,
-          pickDestination: () async => destination,
-          loadAuthorizedResult: () async => report,
-          columns: columns,
-        );
+        final outcome =
+            await LocalReportCsvExportWorkflow(
+              publisher: publisher.publish,
+            ).export(
+              initialContext: context,
+              readCurrentContext: readContext,
+              pickDestination: () async => destination,
+              loadAuthorizedResult: () async => report,
+              columns: columns,
+            );
 
         expect(outcome.isSuccess, isTrue);
         expect(
@@ -851,7 +962,9 @@ void main() {
       'S089-POSIX-PUBLISH preserves a destination created during publication and cleans temp',
       () async {
         if (Platform.isWindows) return;
-        final directory = await Directory.systemTemp.createTemp('s089-posix-race-');
+        final directory = await Directory.systemTemp.createTemp(
+          's089-posix-race-',
+        );
         addTearDown(() => directory.delete(recursive: true));
         final destination = File('${directory.path}/report.csv');
         const original = 'a different file created in the publish window';
@@ -874,7 +987,10 @@ void main() {
               return _result(
                 rowCount: 1,
                 groups: const [
-                  LocalSampleReportGroup(key: 'North', aggregates: {'count': 3}),
+                  LocalSampleReportGroup(
+                    key: 'North',
+                    aggregates: {'count': 3},
+                  ),
                 ],
               );
             },
@@ -882,8 +998,16 @@ void main() {
           ),
           throwsA(
             isA<LocalReportCsvExportFailure>()
-                .having((failure) => failure.stage, 'stage', LocalReportCsvExportFailureStage.publish)
-                .having((failure) => failure.cause, 'cause', isA<LocalReportCsvDestinationAlreadyExists>()),
+                .having(
+                  (failure) => failure.stage,
+                  'stage',
+                  LocalReportCsvExportFailureStage.publish,
+                )
+                .having(
+                  (failure) => failure.cause,
+                  'cause',
+                  isA<LocalReportCsvDestinationAlreadyExists>(),
+                ),
           ),
         );
 
@@ -906,94 +1030,123 @@ void main() {
           .setMockMethodCallHandler(channel, null);
     });
 
-    test('S089-WINDOWS-PUBLISH hands source and destination to native code', () async {
-      final directory = await Directory.systemTemp.createTemp('s089-native-ok-');
-      addTearDown(() => directory.delete(recursive: true));
-      final destination = File('${directory.path}/report.csv');
-      MethodCall? observedCall;
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(channel, (call) async {
-            observedCall = call;
-            final arguments = Map<Object?, Object?>.from(call.arguments as Map);
-            await File(arguments['sourcePath']! as String).rename(
-              arguments['destinationPath']! as String,
+    test(
+      'S089-WINDOWS-PUBLISH hands source and destination to native code',
+      () async {
+        final directory = await Directory.systemTemp.createTemp(
+          's089-native-ok-',
+        );
+        addTearDown(() => directory.delete(recursive: true));
+        final destination = File('${directory.path}/report.csv');
+        MethodCall? observedCall;
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(channel, (call) async {
+              observedCall = call;
+              final arguments = Map<Object?, Object?>.from(
+                call.arguments as Map,
+              );
+              await File(
+                arguments['sourcePath']! as String,
+              ).rename(arguments['destinationPath']! as String);
+              return true;
+            });
+        final report = _result(
+          rowCount: 1,
+          groups: const [
+            LocalSampleReportGroup(key: 'North', aggregates: {'count': 3}),
+          ],
+        );
+
+        final outcome =
+            await LocalReportCsvExportWorkflow(
+              publisher: publisher.publish,
+            ).export(
+              initialContext: context,
+              readCurrentContext: readContext,
+              pickDestination: () async => destination,
+              loadAuthorizedResult: () async => report,
+              columns: const [
+                LocalReportCsvColumn.groupKey(label: 'Region'),
+                LocalReportCsvColumn.aggregate(
+                  aggregateId: 'count',
+                  label: 'Count',
+                ),
+              ],
             );
-            return true;
-          });
-      final report = _result(
-        rowCount: 1,
-        groups: const [
-          LocalSampleReportGroup(key: 'North', aggregates: {'count': 3}),
-        ],
-      );
 
-      final outcome = await LocalReportCsvExportWorkflow(
-        publisher: publisher.publish,
-      ).export(
-        initialContext: context,
-        readCurrentContext: readContext,
-        pickDestination: () async => destination,
-        loadAuthorizedResult: () async => report,
-        columns: const [
-          LocalReportCsvColumn.groupKey(label: 'Region'),
-          LocalReportCsvColumn.aggregate(aggregateId: 'count', label: 'Count'),
-        ],
-      );
-
-      final arguments = Map<Object?, Object?>.from(observedCall!.arguments as Map);
-      expect(observedCall!.method, 'moveFileNoReplace');
-      expect(arguments['sourcePath'], isA<String>());
-      expect(arguments['sourcePath'], endsWith('.partial'));
-      expect(arguments['destinationPath'], destination.absolute.path);
-      expect(outcome.isSuccess, isTrue);
-      expect(await destination.readAsBytes(),
-          const LocalReportCsvExportService().serialize(report, columns: const [
-        LocalReportCsvColumn.groupKey(label: 'Region'),
-        LocalReportCsvColumn.aggregate(aggregateId: 'count', label: 'Count'),
-      ]));
-      expect(directory.listSync().whereType<File>(), hasLength(1));
-    });
-
-    test('S089-WINDOWS-PUBLISH maps native failure and cleans the source temp', () async {
-      final directory = await Directory.systemTemp.createTemp('s089-native-fail-');
-      addTearDown(() => directory.delete(recursive: true));
-      final destination = File('${directory.path}/report.csv');
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(channel, (call) async {
-            throw PlatformException(
-              code: 'destination_exists',
-              message: 'Export destination already exists.',
-            );
-          });
-
-      await expectLater(
-        LocalReportCsvExportWorkflow(publisher: publisher.publish).export(
-          initialContext: context,
-          readCurrentContext: readContext,
-          pickDestination: () async => destination,
-          loadAuthorizedResult: () async => _result(
-            rowCount: 1,
-            groups: const [
-              LocalSampleReportGroup(key: 'North', aggregates: {'count': 3}),
+        final arguments = Map<Object?, Object?>.from(
+          observedCall!.arguments as Map,
+        );
+        expect(observedCall!.method, 'moveFileNoReplace');
+        expect(arguments['sourcePath'], isA<String>());
+        expect(arguments['sourcePath'], endsWith('.partial'));
+        expect(arguments['destinationPath'], destination.absolute.path);
+        expect(outcome.isSuccess, isTrue);
+        expect(
+          await destination.readAsBytes(),
+          const LocalReportCsvExportService().serialize(
+            report,
+            columns: const [
+              LocalReportCsvColumn.groupKey(label: 'Region'),
+              LocalReportCsvColumn.aggregate(
+                aggregateId: 'count',
+                label: 'Count',
+              ),
             ],
           ),
-          columns: const [
-            LocalReportCsvColumn.groupKey(label: 'Region'),
-            LocalReportCsvColumn.aggregate(aggregateId: 'count', label: 'Count'),
-          ],
-        ),
-        throwsA(
-          isA<LocalReportCsvExportFailure>().having(
-            (failure) => failure.cause,
-            'cause',
-            isA<LocalReportCsvDestinationAlreadyExists>(),
-          ),
-        ),
-      );
+        );
+        expect(directory.listSync().whereType<File>(), hasLength(1));
+      },
+    );
 
-      expect(await destination.exists(), isFalse);
-      expect(directory.listSync(), isEmpty);
-    });
+    test(
+      'S089-WINDOWS-PUBLISH maps native failure and cleans the source temp',
+      () async {
+        final directory = await Directory.systemTemp.createTemp(
+          's089-native-fail-',
+        );
+        addTearDown(() => directory.delete(recursive: true));
+        final destination = File('${directory.path}/report.csv');
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(channel, (call) async {
+              throw PlatformException(
+                code: 'destination_exists',
+                message: 'Export destination already exists.',
+              );
+            });
+
+        await expectLater(
+          LocalReportCsvExportWorkflow(publisher: publisher.publish).export(
+            initialContext: context,
+            readCurrentContext: readContext,
+            pickDestination: () async => destination,
+            loadAuthorizedResult: () async => _result(
+              rowCount: 1,
+              groups: const [
+                LocalSampleReportGroup(key: 'North', aggregates: {'count': 3}),
+              ],
+            ),
+            columns: const [
+              LocalReportCsvColumn.groupKey(label: 'Region'),
+              LocalReportCsvColumn.aggregate(
+                aggregateId: 'count',
+                label: 'Count',
+              ),
+            ],
+          ),
+          throwsA(
+            isA<LocalReportCsvExportFailure>().having(
+              (failure) => failure.cause,
+              'cause',
+              isA<LocalReportCsvDestinationAlreadyExists>(),
+            ),
+          ),
+        );
+
+        expect(await destination.exists(), isFalse);
+        expect(directory.listSync(), isEmpty);
+      },
+    );
   });
 }
 
@@ -1010,16 +1163,15 @@ LocalReportCsvExportContext _testExportContext({
   String reportId = 'summary',
   String? reportMetadataIdentity,
   Map<String, Object?> resolvedFilters = const {},
-}) =>
-    LocalReportCsvExportContext(
-      sessionIdentity: sessionIdentity,
-      moduleId: moduleId,
-      scopeIdentity: scopeIdentity,
-      packageVersion: packageVersion,
-      reportId: reportId,
-      reportMetadataIdentity: reportMetadataIdentity ?? 'metadata-$reportId',
-      resolvedFilters: resolvedFilters,
-    );
+}) => LocalReportCsvExportContext(
+  sessionIdentity: sessionIdentity,
+  moduleId: moduleId,
+  scopeIdentity: scopeIdentity,
+  packageVersion: packageVersion,
+  reportId: reportId,
+  reportMetadataIdentity: reportMetadataIdentity ?? 'metadata-$reportId',
+  resolvedFilters: resolvedFilters,
+);
 
 LocalSampleReportResult _result({
   required int rowCount,

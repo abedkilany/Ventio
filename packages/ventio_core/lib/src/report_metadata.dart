@@ -70,12 +70,12 @@ class ReportAggregateDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'operation': operation,
-        if (field != null) 'field': field,
-        'label': label,
-        'labelKey': labelKey,
-      };
+    'id': id,
+    'operation': operation,
+    if (field != null) 'field': field,
+    'label': label,
+    'labelKey': labelKey,
+  };
 }
 
 /// A portable visualization binding owned by one installed summary report.
@@ -148,7 +148,10 @@ class ReportChartDefinition {
         maximumPoints is! int ||
         maximumPoints < 1 ||
         maximumPoints > ReportChartDefinition.maximumPointCount) {
-      throw const ContractError('INVALID_REPORT', 'Invalid report chart metadata.');
+      throw const ContractError(
+        'INVALID_REPORT',
+        'Invalid report chart metadata.',
+      );
     }
     return ReportChartDefinition(
       id: id,
@@ -163,16 +166,16 @@ class ReportChartDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-        'schemaVersion': schemaVersion,
-        'id': id,
-        'aggregateId': aggregateId,
-        'type': type,
-        'title': title,
-        'titleKey': titleKey,
-        if (xAxisLabel != null) 'xAxisLabel': xAxisLabel,
-        if (yAxisLabel != null) 'yAxisLabel': yAxisLabel,
-        'maximumPoints': maximumPoints,
-      };
+    'schemaVersion': schemaVersion,
+    'id': id,
+    'aggregateId': aggregateId,
+    'type': type,
+    'title': title,
+    'titleKey': titleKey,
+    if (xAxisLabel != null) 'xAxisLabel': xAxisLabel,
+    if (yAxisLabel != null) 'yAxisLabel': yAxisLabel,
+    'maximumPoints': maximumPoints,
+  };
 }
 
 /// A typed caller-supplied value bound to one declared report filter.
@@ -309,10 +312,7 @@ class ReportCalculatedColumnDefinition {
     );
   }
 
-  num _evaluate(
-    Map<String, Object?> declaredOutputs,
-    Map<String, int> scales,
-  ) {
+  num _evaluate(Map<String, Object?> declaredOutputs, Map<String, int> scales) {
     if (!declaredOutputs.containsKey(left) ||
         !declaredOutputs.containsKey(right) ||
         !scales.containsKey(left) ||
@@ -422,7 +422,8 @@ class ReportRelationshipJoinDefinition {
         (toField != aggregateRecordIdJoinKey &&
             !fieldPattern.hasMatch(toField)) ||
         endpointModules.any(
-          (module) => module != ownerModuleId &&
+          (module) =>
+              module != ownerModuleId &&
               !dependencyVersions.containsKey(module),
         )) {
       throw const ContractError(
@@ -475,16 +476,16 @@ ExactRational _reportRational(Object value, int scale) {
     if (value.scale < 0 || value.scale > 9 || value.scale != scale) {
       throw const FormatException('Aggregate decimal scale is invalid.');
     }
-    return ExactRational.fromInteger(value.coefficient).divide(
-      ExactRational.fromInteger(BigInt.from(10).pow(value.scale)),
-    );
+    return ExactRational.fromInteger(
+      value.coefficient,
+    ).divide(ExactRational.fromInteger(BigInt.from(10).pow(value.scale)));
   }
   if (value is String) {
     final parsed = ExactRational.fromLiteral(value);
     final scaled = parsed.quantize(scale, halfAwayFromZero: false);
-    return ExactRational.fromInteger(scaled).divide(
-      ExactRational.fromInteger(BigInt.from(10).pow(scale)),
-    );
+    return ExactRational.fromInteger(
+      scaled,
+    ).divide(ExactRational.fromInteger(BigInt.from(10).pow(scale)));
   }
   if (value is num) return ExactRational.fromScaledJson(value, scale);
   throw const FormatException('Report output is not a supported number.');
@@ -597,8 +598,7 @@ class ReportDefinition {
         !labelKey.startsWith(_reportNamespace(moduleId))) {
       throw const ContractError('INVALID_REPORT', 'Invalid report metadata.');
     }
-    if (reportType is! String ||
-        !{'detail', 'summary'}.contains(reportType)) {
+    if (reportType is! String || !{'detail', 'summary'}.contains(reportType)) {
       throw const ContractError('INVALID_REPORT', 'Invalid report type.');
     }
     if (schemaVersion == legacySchemaVersion &&
@@ -620,9 +620,7 @@ class ReportDefinition {
         'S086 chart metadata requires report schema version 3.',
       );
     }
-    final matchingDocTypes = docTypes.where(
-      (type) => type.name == docTypeName,
-    );
+    final matchingDocTypes = docTypes.where((type) => type.name == docTypeName);
     if (matchingDocTypes.length != 1) {
       throw const ContractError(
         'INVALID_REPORT',
@@ -634,8 +632,9 @@ class ReportDefinition {
     final filters = json['filters'] ?? const <Object>[];
     if (filters is! List ||
         filters.length > maxFilters ||
-        filters
-            .any((field) => field is! String || !fields.containsKey(field)) ||
+        filters.any(
+          (field) => field is! String || !fields.containsKey(field),
+        ) ||
         filters.toSet().length != filters.length) {
       throw const ContractError(
         'INVALID_REPORT',
@@ -689,7 +688,9 @@ class ReportDefinition {
     if (rawAggregates.length > maxAggregates ||
         (reportType == 'summary' && rawAggregates.isEmpty) ||
         (reportType == 'detail' &&
-            (detailFields.isEmpty || rawAggregates.isNotEmpty || groupBy != null)) ||
+            (detailFields.isEmpty ||
+                rawAggregates.isNotEmpty ||
+                groupBy != null)) ||
         (reportType == 'summary' && detailFields.isNotEmpty)) {
       throw const ContractError(
         'INVALID_REPORT',
@@ -730,9 +731,13 @@ class ReportDefinition {
         supportedDimensionFields: {
           for (final field in fields.values)
             if (const {
-                  'text', 'integer', 'decimal', 'boolean', 'date', 'datetime',
-                }
-                    .contains(field.type) &&
+                  'text',
+                  'integer',
+                  'decimal',
+                  'boolean',
+                  'date',
+                  'datetime',
+                }.contains(field.type) &&
                 field.readPermission == null)
               field.name,
         },
@@ -763,7 +768,10 @@ class ReportDefinition {
     }
     final rawParameters = json['parameters'] ?? const <Object>[];
     if (rawParameters is! List || rawParameters.length > maxParameters) {
-      throw const ContractError('INVALID_REPORT', 'Too many report parameters.');
+      throw const ContractError(
+        'INVALID_REPORT',
+        'Too many report parameters.',
+      );
     }
     final parameters = rawParameters
         .map(
@@ -790,7 +798,10 @@ class ReportDefinition {
         rawRelationshipFields.length > maxFilters ||
         rawRelationshipFields.any((value) => value is! String) ||
         rawRelationshipFields.toSet().length != rawRelationshipFields.length) {
-      throw const ContractError('INVALID_REPORT', 'Invalid report relationships.');
+      throw const ContractError(
+        'INVALID_REPORT',
+        'Invalid report relationships.',
+      );
     }
     final relationshipFields = rawRelationshipFields.cast<String>();
     for (final fieldName in relationshipFields) {
@@ -810,11 +821,12 @@ class ReportDefinition {
     final rawRelationshipJoins = json['relationshipJoins'] ?? const <Object>[];
     if (rawRelationshipJoins is! List ||
         rawRelationshipJoins.length > maxAggregateJoinDepth) {
-      throw const ContractError('INVALID_REPORT', 'Invalid report join bindings.');
+      throw const ContractError(
+        'INVALID_REPORT',
+        'Invalid report join bindings.',
+      );
     }
-    final resolvedDependencyVersions = <String, String>{
-      ...dependencyVersions,
-    };
+    final resolvedDependencyVersions = <String, String>{...dependencyVersions};
     final relationshipJoins = rawRelationshipJoins
         .map(
           (value) => ReportRelationshipJoinDefinition.fromJson(
@@ -844,9 +856,7 @@ class ReportDefinition {
         relationshipFields.isEmpty != rawRelationshipJoinPath.isEmpty ||
         relationshipFields.length > rawRelationshipJoinPath.length ||
         relationshipJoins.length != rawRelationshipJoinPath.length ||
-        relationshipJoins
-            .map((join) => join.id)
-            .join('\u0000') !=
+        relationshipJoins.map((join) => join.id).join('\u0000') !=
             rawRelationshipJoinPath.join('\u0000')) {
       throw const ContractError(
         'INVALID_REPORT',
@@ -887,7 +897,11 @@ class ReportDefinition {
         }
       }
       final boundSourceFields = relationshipJoins
-          .where((join) => join.fromModuleId == moduleId && join.fromDocType == docTypeName)
+          .where(
+            (join) =>
+                join.fromModuleId == moduleId &&
+                join.fromDocType == docTypeName,
+          )
           .map((join) => join.fromField)
           .toSet();
       if (boundSourceFields.length != relationshipFields.length ||
@@ -921,13 +935,13 @@ class ReportDefinition {
           numericOperandScales[aggregate.id] = 0;
         } else if (aggregate.operation == 'sum') {
           final field = fields[aggregate.field!]!;
-          numericOperandScales[aggregate.id] =
-              field.type == 'integer' ? 0 : field.precision!;
+          numericOperandScales[aggregate.id] = field.type == 'integer'
+              ? 0
+              : field.precision!;
         }
       }
     }
-    final rawCalculatedColumns =
-        json['calculatedColumns'] ?? const <Object>[];
+    final rawCalculatedColumns = json['calculatedColumns'] ?? const <Object>[];
     if (rawCalculatedColumns is! List ||
         rawCalculatedColumns.length > maxCalculatedColumns) {
       throw const ContractError(
@@ -961,7 +975,8 @@ class ReportDefinition {
         : const <Object>[];
     if (rawCharts is! List ||
         rawCharts.length > ReportChartDefinition.maximumChartsPerReport ||
-        (rawCharts.isNotEmpty && (reportType != 'summary' || groupBy == null))) {
+        (rawCharts.isNotEmpty &&
+            (reportType != 'summary' || groupBy == null))) {
       throw const ContractError(
         'INVALID_REPORT',
         'Charts require a grouped summary report and are bounded to eight.',
@@ -972,15 +987,20 @@ class ReportDefinition {
       for (final column in calculatedColumns) column.id,
     };
     final chartDefinitions = rawCharts
-        .map((raw) => ReportChartDefinition.fromJson(
-              requireMap(raw, 'charts[]'),
-              aggregateIds: chartValueIds,
-              labelNamespace: _reportNamespace(moduleId),
-            ))
+        .map(
+          (raw) => ReportChartDefinition.fromJson(
+            requireMap(raw, 'charts[]'),
+            aggregateIds: chartValueIds,
+            labelNamespace: _reportNamespace(moduleId),
+          ),
+        )
         .toList(growable: false);
     if (chartDefinitions.map((chart) => chart.id).toSet().length !=
         chartDefinitions.length) {
-      throw const ContractError('INVALID_REPORT', 'Report chart IDs must be unique.');
+      throw const ContractError(
+        'INVALID_REPORT',
+        'Report chart IDs must be unique.',
+      );
     }
     return ReportDefinition(
       id: id,
@@ -1044,7 +1064,9 @@ class ReportDefinition {
       return Map.unmodifiable(resolved);
     }
 
-    final parametersById = {for (final parameter in parameters) parameter.id: parameter};
+    final parametersById = {
+      for (final parameter in parameters) parameter.id: parameter,
+    };
     if (suppliedValues.length > maxParameters ||
         suppliedValues.keys.any((id) => !parametersById.containsKey(id))) {
       throw const ContractError(
@@ -1116,7 +1138,10 @@ class ReportDefinition {
     required String sourceTable,
   }) {
     if (!_reportIdentifier.hasMatch(sourceTable)) {
-      throw const ContractError('INVALID_REPORT', 'Invalid report source table.');
+      throw const ContractError(
+        'INVALID_REPORT',
+        'Invalid report source table.',
+      );
     }
     final values = resolveParameterFilters(
       suppliedValues: suppliedValues,
@@ -1282,7 +1307,8 @@ class ReportDefinition {
       );
     }
     final sourceTable = tablesByModuleAndDocType['$moduleId/$docType'];
-    if (sourceTable == null || schema.table(sourceTable) == null ||
+    if (sourceTable == null ||
+        schema.table(sourceTable) == null ||
         relationshipJoins.length != relationshipJoinPath.length ||
         plan.sourceTable != sourceTable ||
         plan.joinPath.length != relationshipJoinPath.length ||
@@ -1297,12 +1323,10 @@ class ReportDefinition {
     for (var index = 0; index < relationshipJoins.length; index++) {
       final binding = relationshipJoins[index];
       final joinId = relationshipJoinPath[index];
-      final fromTable = tablesByModuleAndDocType[
-        '${binding.fromModuleId}/${binding.fromDocType}'
-      ];
-      final toTable = tablesByModuleAndDocType[
-        '${binding.toModuleId}/${binding.toDocType}'
-      ];
+      final fromTable =
+          tablesByModuleAndDocType['${binding.fromModuleId}/${binding.fromDocType}'];
+      final toTable =
+          tablesByModuleAndDocType['${binding.toModuleId}/${binding.toDocType}'];
       final join = schema.join(joinId);
       if (binding.id != joinId ||
           fromTable == null ||
@@ -1323,10 +1347,7 @@ class ReportDefinition {
           'A report join ID does not match its declared target and schema fields.',
         );
       }
-      for (final endpointModule in {
-        binding.fromModuleId,
-        binding.toModuleId,
-      }) {
+      for (final endpointModule in {binding.fromModuleId, binding.toModuleId}) {
         if (endpointModule == moduleId) continue;
         final requiredVersion = dependencyVersions[endpointModule];
         final installedVersion = installedDependencyVersions[endpointModule];
@@ -1353,7 +1374,9 @@ class ReportDefinition {
     required Set<String> readableFields,
   }) {
     _requireSourceDocType(sourceDocType);
-    final fields = {for (final field in sourceDocType.fields) field.name: field};
+    final fields = {
+      for (final field in sourceDocType.fields) field.name: field,
+    };
     final outputScales = <String, int>{};
     final declaredBaseOutputs = <String>{};
     if (reportType == 'detail') {
@@ -1428,8 +1451,9 @@ class ReportDefinition {
               'A calculated aggregate output no longer matches its source field.',
             );
           }
-          outputScales[aggregate.id] =
-              field.type == 'integer' ? 0 : field.precision!;
+          outputScales[aggregate.id] = field.type == 'integer'
+              ? 0
+              : field.precision!;
         }
       }
     }
@@ -1457,36 +1481,35 @@ class ReportDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'docType': docType,
-        'schemaVersion': schemaVersion,
-        'label': label,
-        'labelKey': labelKey,
-        'filters': filterFields,
-        if (groupBy != null) 'groupBy': groupBy,
-        if (sortBy != null) 'sortBy': sortBy,
-        'descending': descending,
-        if (reportType != 'summary') 'reportType': reportType,
-        if (detailFields.isNotEmpty) 'detailFields': detailFields,
-        'aggregates':
-            aggregates.map((aggregate) => aggregate.toJson()).toList(),
-        if (parameters.isNotEmpty)
-          'parameters': parameters.map((parameter) => parameter.toJson()).toList(),
-        if (calculatedColumns.isNotEmpty)
-          'calculatedColumns': calculatedColumns
-              .map((column) => column.toJson())
-              .toList(),
-        if (relationshipFields.isNotEmpty)
-          'relationshipFields': relationshipFields,
-        if (relationshipJoinPath.isNotEmpty)
-          'relationshipJoinPath': relationshipJoinPath,
-        if (relationshipJoins.isNotEmpty)
-          'relationshipJoins':
-              relationshipJoins.map((join) => join.toJson()).toList(),
-        if (charts.isNotEmpty)
-          'charts': charts.map((chart) => chart.toJson()).toList(),
-        if (analytics != null) 'analytics': analytics!.toJson(),
-      };
+    'id': id,
+    'docType': docType,
+    'schemaVersion': schemaVersion,
+    'label': label,
+    'labelKey': labelKey,
+    'filters': filterFields,
+    if (groupBy != null) 'groupBy': groupBy,
+    if (sortBy != null) 'sortBy': sortBy,
+    'descending': descending,
+    if (reportType != 'summary') 'reportType': reportType,
+    if (detailFields.isNotEmpty) 'detailFields': detailFields,
+    'aggregates': aggregates.map((aggregate) => aggregate.toJson()).toList(),
+    if (parameters.isNotEmpty)
+      'parameters': parameters.map((parameter) => parameter.toJson()).toList(),
+    if (calculatedColumns.isNotEmpty)
+      'calculatedColumns': calculatedColumns
+          .map((column) => column.toJson())
+          .toList(),
+    if (relationshipFields.isNotEmpty) 'relationshipFields': relationshipFields,
+    if (relationshipJoinPath.isNotEmpty)
+      'relationshipJoinPath': relationshipJoinPath,
+    if (relationshipJoins.isNotEmpty)
+      'relationshipJoins': relationshipJoins
+          .map((join) => join.toJson())
+          .toList(),
+    if (charts.isNotEmpty)
+      'charts': charts.map((chart) => chart.toJson()).toList(),
+    if (analytics != null) 'analytics': analytics!.toJson(),
+  };
 }
 
 Object? _canonicalReportFilterValue(FieldDefinition? field, Object? value) {
@@ -1499,7 +1522,10 @@ Object? _canonicalReportFilterValue(FieldDefinition? field, Object? value) {
   }
   final parsed = DateTime.tryParse(value);
   if (parsed == null) {
-    throw const ContractError('INVALID_REPORT', 'A datetime filter is invalid.');
+    throw const ContractError(
+      'INVALID_REPORT',
+      'A datetime filter is invalid.',
+    );
   }
   return parsed.toUtc().toIso8601String();
 }

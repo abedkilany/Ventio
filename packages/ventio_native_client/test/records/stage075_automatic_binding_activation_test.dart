@@ -2,7 +2,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
@@ -64,7 +63,9 @@ ConditionActionGraph _graph() => ConditionActionGraph.fromJson({
           'docType': 'Asset',
           'field': 'amount',
         },
-        'value': {'literal': {'type': 'integer', 'value': 9}},
+        'value': {
+          'literal': {'type': 'integer', 'value': 9},
+        },
         'permission': 'extension.com_example_s075_activation.asset.update',
       },
       'next': 'done',
@@ -92,21 +93,22 @@ AutomaticActionDefinition _binding({
   'retry': {'maxAttempts': 3, 'initialDelaySeconds': 1, 'maxDelaySeconds': 4},
 });
 
-AutomaticActionDefinition _malformedBinding(String graphId) => AutomaticActionDefinition(
-  id: 'invalid id',
-  version: 0,
-  triggerId: 'bad trigger',
-  graph: AutomaticActionGraphIdentity(id: graphId, version: 1),
-  eventKind: LocalLifecycleEventKind.recordUpdated,
-  phase: LocalLifecycleEventPhase.afterCommit,
-  executionIdentity: AutomaticActionExecutionIdentity.eventActor,
-  enabled: true,
-  retryPolicy: const AutomaticActionRetryPolicy(
-    maxAttempts: 3,
-    initialDelaySeconds: 1,
-    maxDelaySeconds: 4,
-  ),
-);
+AutomaticActionDefinition _malformedBinding(String graphId) =>
+    AutomaticActionDefinition(
+      id: 'invalid id',
+      version: 0,
+      triggerId: 'bad trigger',
+      graph: AutomaticActionGraphIdentity(id: graphId, version: 1),
+      eventKind: LocalLifecycleEventKind.recordUpdated,
+      phase: LocalLifecycleEventPhase.afterCommit,
+      executionIdentity: AutomaticActionExecutionIdentity.eventActor,
+      enabled: true,
+      retryPolicy: const AutomaticActionRetryPolicy(
+        maxAttempts: 3,
+        initialDelaySeconds: 1,
+        maxDelaySeconds: 4,
+      ),
+    );
 
 LocalConditionActionActivationRequest _activation(
   String graphId, {
@@ -168,10 +170,7 @@ class _ActivationRows {
   final List<Map<String, Object?>> bindings;
 }
 
-Future<_ActivationRows> _readActivationRows(
-  String path,
-  String graphId,
-) async {
+Future<_ActivationRows> _readActivationRows(String path, String graphId) async {
   final database = await databaseFactoryFfiNoIsolate.openDatabase(
     path,
     options: OpenDatabaseOptions(version: 28, singleInstance: false),
@@ -246,18 +245,12 @@ void main() {
       try {
         final service = LocalApplicationService(fixture.store);
         final requests = <(String, List<AutomaticActionDefinition>)>[
-          (
-            's075_mismatch',
-            [_binding(graphId: 'different_graph')],
-          ),
+          ('s075_mismatch', [_binding(graphId: 'different_graph')]),
           (
             's075_version_mismatch',
             [_binding(graphId: 's075_version_mismatch', graphVersion: 2)],
           ),
-          (
-            's075_malformed',
-            [_malformedBinding('s075_malformed')],
-          ),
+          ('s075_malformed', [_malformedBinding('s075_malformed')]),
           (
             's075_duplicate',
             [
@@ -300,16 +293,17 @@ void main() {
       final fixture = await _openFixture();
       try {
         await expectLater(
-          LocalApplicationService(fixture.store)
-              .activateLocalConditionActionGraph(
-                request: _activation(
-                  's075_disabled',
-                  automaticActions: [
-                    _binding(enabled: false, graphId: 's075_disabled'),
-                  ],
-                  scope: _scope,
-                ),
-              ),
+          LocalApplicationService(
+            fixture.store,
+          ).activateLocalConditionActionGraph(
+            request: _activation(
+              's075_disabled',
+              automaticActions: [
+                _binding(enabled: false, graphId: 's075_disabled'),
+              ],
+              scope: _scope,
+            ),
+          ),
           throwsA(isA<ContractError>()),
         );
         await _expectNoActivation(fixture, 's075_disabled');
@@ -351,7 +345,6 @@ void main() {
           throwsA(isA<ContractError>()),
         );
         await _expectNoActivation(fixture, 's075_invalid_scope');
-
       } finally {
         await _closeFixture(fixture);
       }

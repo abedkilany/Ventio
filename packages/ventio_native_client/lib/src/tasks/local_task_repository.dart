@@ -1,5 +1,4 @@
 import 'package:sqflite_common/sqlite_api.dart';
-import 'package:ventio_core/ventio_core.dart';
 
 import '../identity/local_identity_repository.dart';
 import '../local_data/local_store_contracts.dart';
@@ -223,22 +222,14 @@ class LocalTaskRepository {
   Future<List<LocalTask>> listAssignedTasks({
     LocalTaskStatus? status,
     int limit = 100,
-  }) => _listTasks(
-    assigneeUserId: true,
-    status: status,
-    limit: limit,
-  );
+  }) => _listTasks(assigneeUserId: true, status: status, limit: limit);
 
   /// Returns tasks created by the current local user, including tasks assigned
   /// to another active account, subject to the same target reauthorization.
   Future<List<LocalTask>> listOwnedTasks({
     LocalTaskStatus? status,
     int limit = 100,
-  }) => _listTasks(
-    assigneeUserId: false,
-    status: status,
-    limit: limit,
-  );
+  }) => _listTasks(assigneeUserId: false, status: status, limit: limit);
 
   Future<List<LocalTask>> _listTasks({
     required bool assigneeUserId,
@@ -260,7 +251,8 @@ class LocalTaskRepository {
           : 'owner_user_id';
       final rows = await transaction.query(
         localTasksTableName,
-        where: 'workspace_id = ? AND $principalColumn = ?${status == null ? '' : ' AND status = ?'}',
+        where:
+            'workspace_id = ? AND $principalColumn = ?${status == null ? '' : ' AND status = ?'}',
         whereArgs: [
           actor.workspaceId,
           actor.userId,
@@ -634,8 +626,7 @@ class LocalTaskRepository {
         unavailable = true;
       }
     }
-    if (!unavailable &&
-        row['target_kind'] != _targetKind(decodedTarget!)) {
+    if (!unavailable && row['target_kind'] != _targetKind(decodedTarget!)) {
       decodedTarget = null;
       unavailable = true;
     }
@@ -675,18 +666,20 @@ class LocalTaskRepository {
       );
 }
 
-LocalTaskHistoryAction _historyActionFromStorage(Object? value) => switch (value) {
-  'CREATED' => LocalTaskHistoryAction.created,
-  'ASSIGNED' => LocalTaskHistoryAction.assigned,
-  'REASSIGNED' => LocalTaskHistoryAction.reassigned,
-  'COMPLETED' => LocalTaskHistoryAction.completed,
-  'CANCELLED' => LocalTaskHistoryAction.cancelled,
-  _ => throw const FormatException('A stored task history action is invalid.'),
-};
+LocalTaskHistoryAction _historyActionFromStorage(Object? value) =>
+    switch (value) {
+      'CREATED' => LocalTaskHistoryAction.created,
+      'ASSIGNED' => LocalTaskHistoryAction.assigned,
+      'REASSIGNED' => LocalTaskHistoryAction.reassigned,
+      'COMPLETED' => LocalTaskHistoryAction.completed,
+      'CANCELLED' => LocalTaskHistoryAction.cancelled,
+      _ => throw const FormatException(
+        'A stored task history action is invalid.',
+      ),
+    };
 
-DateTime? _parseUtc(Object? value) => value == null
-    ? null
-    : DateTime.parse(value as String).toUtc();
+DateTime? _parseUtc(Object? value) =>
+    value == null ? null : DateTime.parse(value as String).toUtc();
 
 String _targetKind(LocalTaskTarget target) => switch (target) {
   LocalTaskRecordTarget() => 'RECORD',

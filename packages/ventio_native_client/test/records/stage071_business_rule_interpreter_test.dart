@@ -25,32 +25,33 @@ BusinessRuleExpression _call(
   List<BusinessRuleExpression> arguments,
 ) => BusinessRuleCallExpression(operator, arguments);
 
-BusinessRuleResourceDefinition _assetResource({String alias = 'asset'}) =>
-    BusinessRuleResourceDefinition(
-      recordAlias: alias,
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      fields: [
-        BusinessRuleFieldDefinition(
-          name: 'name', type: 'text', writable: true,
-        ),
-        BusinessRuleFieldDefinition(
-          name: 'amount', type: 'integer', writable: true,
-        ),
-        BusinessRuleFieldDefinition(
-          name: 'active', type: 'boolean', writable: false,
-        ),
-        BusinessRuleFieldDefinition(
-          name: 'maybe', type: 'text', writable: true,
-        ),
-        BusinessRuleFieldDefinition(
-          name: 'occurredAt', type: 'datetime', writable: false,
-        ),
-        BusinessRuleFieldDefinition(
-          name: 'dueDate', type: 'date', writable: false,
-        ),
-      ],
-    );
+BusinessRuleResourceDefinition _assetResource({
+  String alias = 'asset',
+}) => BusinessRuleResourceDefinition(
+  recordAlias: alias,
+  moduleId: _moduleId,
+  docTypeName: 'Asset',
+  fields: [
+    BusinessRuleFieldDefinition(name: 'name', type: 'text', writable: true),
+    BusinessRuleFieldDefinition(
+      name: 'amount',
+      type: 'integer',
+      writable: true,
+    ),
+    BusinessRuleFieldDefinition(
+      name: 'active',
+      type: 'boolean',
+      writable: false,
+    ),
+    BusinessRuleFieldDefinition(name: 'maybe', type: 'text', writable: true),
+    BusinessRuleFieldDefinition(
+      name: 'occurredAt',
+      type: 'datetime',
+      writable: false,
+    ),
+    BusinessRuleFieldDefinition(name: 'dueDate', type: 'date', writable: false),
+  ],
+);
 
 BusinessRuleOperation _passAssertion() => BusinessRuleAssertOperation(
   _literal(BusinessRuleValueType.boolean, true),
@@ -61,7 +62,10 @@ TypedBusinessRuleOperation _passTypedAssertion() =>
     const TypedBusinessRuleAssert(
       TypedBusinessRuleExpression(
         valueType: BusinessRuleValueType.boolean,
-        node: BusinessRuleLiteralExpression(BusinessRuleValueType.boolean, true),
+        node: BusinessRuleLiteralExpression(
+          BusinessRuleValueType.boolean,
+          true,
+        ),
         literal: true,
       ),
       'assertion_passed',
@@ -78,7 +82,9 @@ ValidatedBusinessRulePlan _plan(
     condition: condition,
     operations: operations ?? [_passAssertion()],
   );
-  return BusinessRuleValidator(resources ?? [_assetResource()]).validate(definition);
+  return BusinessRuleValidator(
+    resources ?? [_assetResource()],
+  ).validate(definition);
 }
 
 const _snapshot = <String, Map<String, dynamic>>{
@@ -150,76 +156,82 @@ void main() {
     expect(result.patchesByAlias, isEmpty);
   });
 
-  test('S071-NATIVE-EVAL03 ordered assertions and setField compose deterministically', () {
-    final plan = _plan(
-      _literal(BusinessRuleValueType.boolean, true),
-      operations: [
-        BusinessRuleAssertOperation(
-          _call(BusinessRuleOperator.equal, [
-            _fieldExpr('amount'),
-            _literal(BusinessRuleValueType.integer, 4),
-          ]),
-          'original_amount_required',
-        ),
-        BusinessRuleSetFieldOperation(
-          target: _field('amount'),
-          value: _literal(BusinessRuleValueType.integer, 6),
-          permission: 'extension.com_example_s071_rules.asset.update',
-        ),
-        BusinessRuleAssertOperation(
-          _call(BusinessRuleOperator.equal, [
-            _fieldExpr('name'),
-            _literal(BusinessRuleValueType.text, 'Ventio equipment'),
-          ]),
-          'original_name_required',
-        ),
-        BusinessRuleSetFieldOperation(
-          target: _field('amount'),
-          value: _literal(BusinessRuleValueType.integer, 7),
-          permission: 'extension.com_example_s071_rules.asset.update',
-        ),
-        BusinessRuleSetFieldOperation(
-          target: _field('name'),
-          value: _literal(BusinessRuleValueType.text, 'Updated'),
-          permission: 'extension.com_example_s071_rules.asset.update',
-        ),
-      ],
-    );
+  test(
+    'S071-NATIVE-EVAL03 ordered assertions and setField compose deterministically',
+    () {
+      final plan = _plan(
+        _literal(BusinessRuleValueType.boolean, true),
+        operations: [
+          BusinessRuleAssertOperation(
+            _call(BusinessRuleOperator.equal, [
+              _fieldExpr('amount'),
+              _literal(BusinessRuleValueType.integer, 4),
+            ]),
+            'original_amount_required',
+          ),
+          BusinessRuleSetFieldOperation(
+            target: _field('amount'),
+            value: _literal(BusinessRuleValueType.integer, 6),
+            permission: 'extension.com_example_s071_rules.asset.update',
+          ),
+          BusinessRuleAssertOperation(
+            _call(BusinessRuleOperator.equal, [
+              _fieldExpr('name'),
+              _literal(BusinessRuleValueType.text, 'Ventio equipment'),
+            ]),
+            'original_name_required',
+          ),
+          BusinessRuleSetFieldOperation(
+            target: _field('amount'),
+            value: _literal(BusinessRuleValueType.integer, 7),
+            permission: 'extension.com_example_s071_rules.asset.update',
+          ),
+          BusinessRuleSetFieldOperation(
+            target: _field('name'),
+            value: _literal(BusinessRuleValueType.text, 'Updated'),
+            permission: 'extension.com_example_s071_rules.asset.update',
+          ),
+        ],
+      );
 
-    final result = _interpreter.evaluate(plan, _snapshot);
-    expect(result.conditionMatched, isTrue);
-    expect(result.patchesByAlias, {
-      'asset': {'amount': 7, 'name': 'Updated'},
-    });
-  });
+      final result = _interpreter.evaluate(plan, _snapshot);
+      expect(result.conditionMatched, isTrue);
+      expect(result.patchesByAlias, {
+        'asset': {'amount': 7, 'name': 'Updated'},
+      });
+    },
+  );
 
-  test('S071-NATIVE-EVAL04 failed assertion exposes code and no patch result', () {
-    final plan = _plan(
-      _literal(BusinessRuleValueType.boolean, true),
-      operations: [
-        BusinessRuleSetFieldOperation(
-          target: _field('amount'),
-          value: _literal(BusinessRuleValueType.integer, 77),
-          permission: 'extension.com_example_s071_rules.asset.update',
-        ),
-        BusinessRuleAssertOperation(
-          _literal(BusinessRuleValueType.boolean, false),
-          'amount_must_remain_unchanged',
-        ),
-      ],
-    );
+  test(
+    'S071-NATIVE-EVAL04 failed assertion exposes code and no patch result',
+    () {
+      final plan = _plan(
+        _literal(BusinessRuleValueType.boolean, true),
+        operations: [
+          BusinessRuleSetFieldOperation(
+            target: _field('amount'),
+            value: _literal(BusinessRuleValueType.integer, 77),
+            permission: 'extension.com_example_s071_rules.asset.update',
+          ),
+          BusinessRuleAssertOperation(
+            _literal(BusinessRuleValueType.boolean, false),
+            'amount_must_remain_unchanged',
+          ),
+        ],
+      );
 
-    expect(
-      () => _interpreter.evaluate(plan, _snapshot),
-      throwsA(
-        isA<LocalBusinessRuleEvaluationException>().having(
-          (error) => error.code,
-          'code',
-          'amount_must_remain_unchanged',
+      expect(
+        () => _interpreter.evaluate(plan, _snapshot),
+        throwsA(
+          isA<LocalBusinessRuleEvaluationException>().having(
+            (error) => error.code,
+            'code',
+            'amount_must_remain_unchanged',
+          ),
         ),
-      ),
-    );
-  });
+      );
+    },
+  );
 
   test('S071-NATIVE-EVAL05 isNull and nullable equality are deterministic', () {
     final snapshots = <String, Map<String, dynamic>>{
@@ -249,24 +261,24 @@ void main() {
     );
 
     expect(
-      () => _interpreter.evaluate(plan, const {'asset': {'name': 'missing amount'}}),
+      () => _interpreter.evaluate(plan, const {
+        'asset': {'name': 'missing amount'},
+      }),
       throwsA(isA<LocalBusinessRuleEvaluationException>()),
     );
     expect(
-      () => _interpreter.evaluate(
-        plan,
-        const {'asset': {'amount': 'four'}},
-      ),
+      () => _interpreter.evaluate(plan, const {
+        'asset': {'amount': 'four'},
+      }),
       throwsA(isA<LocalBusinessRuleEvaluationException>()),
     );
     final datePlan = _plan(
       _call(BusinessRuleOperator.isNull, [_fieldExpr('dueDate')]),
     );
     expect(
-      () => _interpreter.evaluate(
-        datePlan,
-        const {'asset': {'dueDate': '2026-02-30'}},
-      ),
+      () => _interpreter.evaluate(datePlan, const {
+        'asset': {'dueDate': '2026-02-30'},
+      }),
       throwsA(isA<LocalBusinessRuleEvaluationException>()),
     );
   });
@@ -275,10 +287,7 @@ void main() {
     final plan = _plan(
       _call(BusinessRuleOperator.equal, [
         _fieldExpr('occurredAt'),
-        _literal(
-          BusinessRuleValueType.datetime,
-          '2026-06-01T17:00:00Z',
-        ),
+        _literal(BusinessRuleValueType.datetime, '2026-06-01T17:00:00Z'),
       ]),
     );
 
@@ -305,7 +314,10 @@ void main() {
           permission: 'extension.com_example_s071_rules.asset.update',
         ),
       ],
-      resources: [_assetResource(), _assetResource(alias: 'secondary')],
+      resources: [
+        _assetResource(),
+        _assetResource(alias: 'secondary'),
+      ],
     );
 
     final snapshots = <String, Map<String, dynamic>>{
@@ -324,80 +336,91 @@ void main() {
     );
   });
 
-  test('S071-NATIVE-EVAL09 expression and operation budgets reject forged plans', () {
-    var expression = const TypedBusinessRuleExpression(
-      valueType: BusinessRuleValueType.boolean,
-      node: BusinessRuleLiteralExpression(BusinessRuleValueType.boolean, true),
-      literal: true,
-    );
-    for (var depth = 0; depth < maxBusinessRuleExpressionDepth; depth++) {
-      expression = TypedBusinessRuleExpression(
+  test(
+    'S071-NATIVE-EVAL09 expression and operation budgets reject forged plans',
+    () {
+      var expression = const TypedBusinessRuleExpression(
         valueType: BusinessRuleValueType.boolean,
-        node: BusinessRuleCallExpression(
-          BusinessRuleOperator.not,
-          [expression.node],
+        node: BusinessRuleLiteralExpression(
+          BusinessRuleValueType.boolean,
+          true,
         ),
-        operator: BusinessRuleOperator.not,
-        arguments: [expression],
-      );
-    }
-    final deepPlan = ValidatedBusinessRulePlan(
-      ruleId: 's071_rule',
-      ruleVersion: 1,
-      condition: expression,
-      operations: [_passTypedAssertion()],
-    );
-    expect(
-      () => _interpreter.evaluate(deepPlan, _snapshot),
-      throwsA(isA<LocalBusinessRuleEvaluationException>()),
-    );
-
-    final tooManyOperations = ValidatedBusinessRulePlan(
-      ruleId: 's071_rule',
-      ruleVersion: 1,
-      condition: const TypedBusinessRuleExpression(
-        valueType: BusinessRuleValueType.boolean,
-        node: BusinessRuleLiteralExpression(BusinessRuleValueType.boolean, true),
         literal: true,
-      ),
-      operations: List.generate(33, (_) => _passTypedAssertion()),
-    );
-    expect(
-      () => _interpreter.evaluate(tooManyOperations, _snapshot),
-      throwsA(isA<LocalBusinessRuleEvaluationException>()),
-    );
-
-    TypedBusinessRuleExpression booleanTree(int remainingDepth) {
-      if (remainingDepth == 0) {
-        return const TypedBusinessRuleExpression(
+      );
+      for (var depth = 0; depth < maxBusinessRuleExpressionDepth; depth++) {
+        expression = TypedBusinessRuleExpression(
           valueType: BusinessRuleValueType.boolean,
-          node: BusinessRuleLiteralExpression(BusinessRuleValueType.boolean, true),
-          literal: true,
+          node: BusinessRuleCallExpression(BusinessRuleOperator.not, [
+            expression.node,
+          ]),
+          operator: BusinessRuleOperator.not,
+          arguments: [expression],
         );
       }
-      final left = booleanTree(remainingDepth - 1);
-      final right = booleanTree(remainingDepth - 1);
-      final node = BusinessRuleCallExpression(
-        BusinessRuleOperator.and,
-        [left.node, right.node],
+      final deepPlan = ValidatedBusinessRulePlan(
+        ruleId: 's071_rule',
+        ruleVersion: 1,
+        condition: expression,
+        operations: [_passTypedAssertion()],
       );
-      return TypedBusinessRuleExpression(
-        valueType: BusinessRuleValueType.boolean,
-        node: node,
-        operator: BusinessRuleOperator.and,
-        arguments: [left, right],
+      expect(
+        () => _interpreter.evaluate(deepPlan, _snapshot),
+        throwsA(isA<LocalBusinessRuleEvaluationException>()),
       );
-    }
 
-    final nodeOverflow = ValidatedBusinessRulePlan(
-      ruleId: 's071_rule',
-      ruleVersion: 1,
-      condition: booleanTree(8),
-      operations: [_passTypedAssertion()],
-    );
-    expect(
-      () => _interpreter.evaluate(nodeOverflow, _snapshot),
-      throwsA(isA<LocalBusinessRuleEvaluationException>()),
-    );
-  });
+      final tooManyOperations = ValidatedBusinessRulePlan(
+        ruleId: 's071_rule',
+        ruleVersion: 1,
+        condition: const TypedBusinessRuleExpression(
+          valueType: BusinessRuleValueType.boolean,
+          node: BusinessRuleLiteralExpression(
+            BusinessRuleValueType.boolean,
+            true,
+          ),
+          literal: true,
+        ),
+        operations: List.generate(33, (_) => _passTypedAssertion()),
+      );
+      expect(
+        () => _interpreter.evaluate(tooManyOperations, _snapshot),
+        throwsA(isA<LocalBusinessRuleEvaluationException>()),
+      );
+
+      TypedBusinessRuleExpression booleanTree(int remainingDepth) {
+        if (remainingDepth == 0) {
+          return const TypedBusinessRuleExpression(
+            valueType: BusinessRuleValueType.boolean,
+            node: BusinessRuleLiteralExpression(
+              BusinessRuleValueType.boolean,
+              true,
+            ),
+            literal: true,
+          );
+        }
+        final left = booleanTree(remainingDepth - 1);
+        final right = booleanTree(remainingDepth - 1);
+        final node = BusinessRuleCallExpression(BusinessRuleOperator.and, [
+          left.node,
+          right.node,
+        ]);
+        return TypedBusinessRuleExpression(
+          valueType: BusinessRuleValueType.boolean,
+          node: node,
+          operator: BusinessRuleOperator.and,
+          arguments: [left, right],
+        );
+      }
+
+      final nodeOverflow = ValidatedBusinessRulePlan(
+        ruleId: 's071_rule',
+        ruleVersion: 1,
+        condition: booleanTree(8),
+        operations: [_passTypedAssertion()],
+      );
+      expect(
+        () => _interpreter.evaluate(nodeOverflow, _snapshot),
+        throwsA(isA<LocalBusinessRuleEvaluationException>()),
+      );
+    },
+  );
 }

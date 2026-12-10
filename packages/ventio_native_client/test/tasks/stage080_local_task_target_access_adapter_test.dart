@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
@@ -110,7 +109,8 @@ void main() {
       'ventio_stage080_target_access_adapter_',
     );
     addTearDown(() => temporary.delete(recursive: true));
-    final databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    final databasePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     final setupStore = await LocalExtensionStore.open(
       factory: databaseFactoryFfi,
       path: databasePath,
@@ -427,53 +427,61 @@ void main() {
     expect(identity.authenticatedLocalSession!.userId, isNot(memberId));
   });
 
-  test('policy check observes changes through the supplied transaction', () async {
-    await signInMember();
-    await database.transaction((transaction) async {
-      await transaction.update(
-        localRecordsTableName,
-        {'data_json': jsonEncode({'amount': 200})},
-        where: 'record_id = ?',
-        whereArgs: [_recordId],
+  test(
+    'policy check observes changes through the supplied transaction',
+    () async {
+      await signInMember();
+      await database.transaction((transaction) async {
+        await transaction.update(
+          localRecordsTableName,
+          {
+            'data_json': jsonEncode({'amount': 200}),
+          },
+          where: 'record_id = ?',
+          whereArgs: [_recordId],
+        );
+
+        expect(
+          await adapter.mayReadTargetWithin(
+            transaction,
+            userId: memberId,
+            target: target(),
+          ),
+          isFalse,
+        );
+      });
+    },
+  );
+
+  test(
+    'workflow targets require a live pinned workflow and readable record',
+    () async {
+      final workflowTarget = LocalTaskWorkflowTarget(
+        WorkflowInstanceReference(
+          instanceId: '00000000-0000-4000-8000-000000000001',
+          workflowId: 'invoice-approval',
+          workflowVersion: 1,
+          stateId: 'manager_review',
+          revision: 2,
+          moduleId: _moduleId,
+          docTypeName: _docTypeName,
+          recordId: _recordId,
+          organizationId: _scope.organizationId,
+          companyId: _scope.companyId,
+          branchId: _scope.branchId,
+        ),
       );
 
       expect(
         await adapter.mayReadTargetWithin(
-          transaction,
-          userId: memberId,
-          target: target(),
+          database,
+          userId: identity.authenticatedLocalSession!.userId,
+          target: workflowTarget,
         ),
-        isFalse,
+        isTrue,
       );
-    });
-  });
-
-  test('workflow targets require a live pinned workflow and readable record', () async {
-    final workflowTarget = LocalTaskWorkflowTarget(
-      WorkflowInstanceReference(
-        instanceId: '00000000-0000-4000-8000-000000000001',
-        workflowId: 'invoice-approval',
-        workflowVersion: 1,
-        stateId: 'manager_review',
-        revision: 2,
-        moduleId: _moduleId,
-        docTypeName: _docTypeName,
-        recordId: _recordId,
-        organizationId: _scope.organizationId,
-        companyId: _scope.companyId,
-        branchId: _scope.branchId,
-      ),
-    );
-
-    expect(
-      await adapter.mayReadTargetWithin(
-        database,
-        userId: identity.authenticatedLocalSession!.userId,
-        target: workflowTarget,
-      ),
-      isTrue,
-    );
-  });
+    },
+  );
 }
 
 class _SessionSwitchingSchema extends LocalSchemaRepository {

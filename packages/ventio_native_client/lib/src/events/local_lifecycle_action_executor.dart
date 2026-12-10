@@ -152,9 +152,9 @@ class LocalLifecycleActionExecutor
       );
     }
     if (validated.keyFor(
-          event: request.event,
-          phase: LocalLifecycleEventPhase.beforeCommit,
-        ) !=
+              event: request.event,
+              phase: LocalLifecycleEventPhase.beforeCommit,
+            ) !=
             idempotencyKey ||
         definition.phase != LocalLifecycleEventPhase.beforeCommit ||
         definition.triggerId != idempotencyKey.triggerId ||
@@ -179,14 +179,15 @@ class LocalLifecycleActionExecutor
         retryable: false,
       );
     }
-    await (beforeCommitRunner as LocalLifecycleBeforeCommitConditionActionRunnerPort)
+    await (beforeCommitRunner
+            as LocalLifecycleBeforeCommitConditionActionRunnerPort)
         .executeLocalLifecycleBeforeCommitConditionActionWithin(
-      transaction,
-      request,
-      automation: automation,
-      authorization: authorization,
-      idempotencyKey: idempotencyKey,
-    );
+          transaction,
+          request,
+          automation: automation,
+          authorization: authorization,
+          idempotencyKey: idempotencyKey,
+        );
   }
 }
 

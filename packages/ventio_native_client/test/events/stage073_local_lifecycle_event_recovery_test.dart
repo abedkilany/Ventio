@@ -76,7 +76,10 @@ void main() {
       expect(result.dispatchCalls, 3);
       expect(result.outcomes, hasLength(3));
       expect(result.deadLetteredCount, 3);
-      expect(result.stopReason, LocalLifecycleRecoveryStopReason.maxDeliveriesReached);
+      expect(
+        result.stopReason,
+        LocalLifecycleRecoveryStopReason.maxDeliveriesReached,
+      );
     },
   );
 

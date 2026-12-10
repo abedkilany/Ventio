@@ -184,22 +184,31 @@ void main() {
         );
         await localStore!.saveDocType(_docType());
         final package = await localStore!.exportLocalPackage(_moduleId);
-        final manifest = Map<String, dynamic>.from(package!['manifest'] as Map)
+        final manifest = Map<String, dynamic>.from(package['manifest'] as Map)
           ..['entryPoints'] = const ['HomePage'];
         await localStore!.remove(_moduleId);
-        await localStore!.installLocalPackage(_seal({...package, 'manifest': manifest}));
+        await localStore!.installLocalPackage(
+          _seal({...package, 'manifest': manifest}),
+        );
         await localStore!.activate(_moduleId);
         final targets = await LocalApplicationNavigationCatalog(
           localStore!,
         ).loadEntries();
-        expect(targets.map((target) => target.routeId), ['$_moduleId::HomePage']);
-        final role = await localStore!.createLocalRole(name: 'S059 workspace reader');
+        expect(targets.map((target) => target.routeId), [
+          '$_moduleId::HomePage',
+        ]);
+        final role = await localStore!.createLocalRole(
+          name: 'S059 workspace reader',
+        );
         final member = await localStore!.createLocalUser(
           username: _member,
           displayName: 'Workspace member',
           password: _memberPassword,
         );
-        await localStore!.assignLocalRole(userId: member.userId, roleId: role.roleId);
+        await localStore!.assignLocalRole(
+          userId: member.userId,
+          roleId: role.roleId,
+        );
         for (final permission in const [
           'platform.extensions.read',
           'platform.records.read',
@@ -326,10 +335,12 @@ void main() {
         );
         await store!.saveDocType(_docType());
         final package = await store!.exportLocalPackage(_moduleId);
-        final manifest = Map<String, dynamic>.from(package!['manifest'] as Map)
+        final manifest = Map<String, dynamic>.from(package['manifest'] as Map)
           ..['entryPoints'] = const ['HomePage'];
         await store!.remove(_moduleId);
-        await store!.installLocalPackage(_seal({...package, 'manifest': manifest}));
+        await store!.installLocalPackage(
+          _seal({...package, 'manifest': manifest}),
+        );
         await store!.activate(_moduleId);
         applications = LocalApplicationService(store!);
         for (final (recordId, title) in const [
@@ -372,135 +383,148 @@ void main() {
     },
   );
 
-  test('S059-WORKSPACE03 rejects forbidden routes and hides a missing app', () async {
-    final directory = await Directory.systemTemp.createTemp('s059-route-');
-    final extensionStore = await LocalExtensionStore.open(
-      factory: databaseFactoryFfiNoIsolate,
-      path: '${directory.path}/extensions.sqlite3',
-    );
-    final setup = await extensionStore.createLocalWorkspace(
-      workspaceName: 'S059 route workspace',
-      ownerDisplayName: 'Route owner',
-      username: _owner,
-      password: _ownerPassword,
-    );
-    final workspaceStore = await WorkspaceStore.openLocal(
-      factory: databaseFactoryFfiNoIsolate,
-      path: '${directory.path}/workspace.sqlite3',
-      workspaceId: setup.workspaceId,
-      userId: setup.userId,
-    );
-    try {
-      await extensionStore.createExtension(
-        moduleId: _moduleId,
-        displayName: 'Workspace app',
-        description: 'Synthetic S059 app entry point.',
+  test(
+    'S059-WORKSPACE03 rejects forbidden routes and hides a missing app',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('s059-route-');
+      final extensionStore = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: '${directory.path}/extensions.sqlite3',
       );
-      await extensionStore.saveDocType(_docType());
-      final package = await extensionStore.exportLocalPackage(_moduleId);
-      final manifest = Map<String, dynamic>.from(package!['manifest'] as Map)
-        ..['entryPoints'] = const ['HomePage'];
-      await extensionStore.remove(_moduleId);
-      await extensionStore.installLocalPackage(_seal({...package, 'manifest': manifest}));
-      await extensionStore.activate(_moduleId);
-      final catalog = LocalApplicationNavigationCatalog(extensionStore);
-      final targets = await catalog.loadEntries();
-      final service = LocalWorkspacePreferencesService(
-        localStore: extensionStore,
-        workspaceStore: workspaceStore,
-      );
-      await expectLater(
-        service.save(
-          preferences: LocalWorkspacePreferences(
-            title: 'Bad route',
-            shortcutRouteIds: ['com.example.hidden::SecretPage'],
-            savedViews: [],
-            dashboardRouteIds: [],
-          ),
-          targets: targets,
-        ),
-        throwsA(isA<ExtensionStoreException>()),
-      );
-      await service.save(
-        preferences: LocalWorkspacePreferences(
-          title: 'Saved route',
-          shortcutRouteIds: [targets.single.routeId],
-          savedViews: const [],
-          dashboardRouteIds: [targets.single.routeId],
-        ),
-        targets: targets,
-      );
-      await extensionStore.disable(_moduleId);
-      final refreshedTargets = await catalog.loadEntries();
-      expect(refreshedTargets, isEmpty);
-      final refreshed = await service.read(targets: refreshedTargets);
-      expect(refreshed.shortcutRouteIds, isEmpty);
-      expect(refreshed.dashboardRouteIds, isEmpty);
-      await expectLater(
-        service.authorizeRoute(targets.single.routeId),
-        throwsA(isA<ExtensionStoreException>()),
-      );
-    } finally {
-      await workspaceStore.close();
-      await extensionStore.close();
-      await directory.delete(recursive: true);
-    }
-  });
-
-  test('S059-WORKSPACE04 denies a role without current records permission', () async {
-    final directory = await Directory.systemTemp.createTemp('s059-deny-');
-    final extensionStore = await LocalExtensionStore.open(
-      factory: databaseFactoryFfiNoIsolate,
-      path: '${directory.path}/extensions.sqlite3',
-    );
-    try {
-      await extensionStore.createLocalWorkspace(
-        workspaceName: 'S059 denied workspace',
-        ownerDisplayName: 'Denied owner',
+      final setup = await extensionStore.createLocalWorkspace(
+        workspaceName: 'S059 route workspace',
+        ownerDisplayName: 'Route owner',
         username: _owner,
         password: _ownerPassword,
       );
-      final member = await extensionStore.createLocalUser(
-        username: _member,
-        displayName: 'Denied member',
-        password: _memberPassword,
-      );
-      final role = await extensionStore.createLocalRole(name: 'No page access');
-      await extensionStore.assignLocalRole(userId: member.userId, roleId: role.roleId);
-      await extensionStore.setLocalRolePermission(
-        roleId: role.roleId,
-        permission: 'platform.extensions.read',
-        effect: LocalPermissionEffect.allow,
-      );
-      extensionStore.signOutLocalOwner();
-      await extensionStore.internalAuthenticateLocalUser(
-        username: _member,
-        password: _memberPassword,
-      );
-      final session = extensionStore.authenticatedLocalSession!;
       final workspaceStore = await WorkspaceStore.openLocal(
         factory: databaseFactoryFfiNoIsolate,
         path: '${directory.path}/workspace.sqlite3',
-        workspaceId: session.workspaceId,
-        userId: session.userId,
+        workspaceId: setup.workspaceId,
+        userId: setup.userId,
       );
       try {
+        await extensionStore.createExtension(
+          moduleId: _moduleId,
+          displayName: 'Workspace app',
+          description: 'Synthetic S059 app entry point.',
+        );
+        await extensionStore.saveDocType(_docType());
+        final package = await extensionStore.exportLocalPackage(_moduleId);
+        final manifest = Map<String, dynamic>.from(package['manifest'] as Map)
+          ..['entryPoints'] = const ['HomePage'];
+        await extensionStore.remove(_moduleId);
+        await extensionStore.installLocalPackage(
+          _seal({...package, 'manifest': manifest}),
+        );
+        await extensionStore.activate(_moduleId);
+        final catalog = LocalApplicationNavigationCatalog(extensionStore);
+        final targets = await catalog.loadEntries();
         final service = LocalWorkspacePreferencesService(
           localStore: extensionStore,
           workspaceStore: workspaceStore,
         );
         await expectLater(
-          service.read(targets: const []),
+          service.save(
+            preferences: LocalWorkspacePreferences(
+              title: 'Bad route',
+              shortcutRouteIds: ['com.example.hidden::SecretPage'],
+              savedViews: [],
+              dashboardRouteIds: [],
+            ),
+            targets: targets,
+          ),
+          throwsA(isA<ExtensionStoreException>()),
+        );
+        await service.save(
+          preferences: LocalWorkspacePreferences(
+            title: 'Saved route',
+            shortcutRouteIds: [targets.single.routeId],
+            savedViews: const [],
+            dashboardRouteIds: [targets.single.routeId],
+          ),
+          targets: targets,
+        );
+        await extensionStore.disable(_moduleId);
+        final refreshedTargets = await catalog.loadEntries();
+        expect(refreshedTargets, isEmpty);
+        final refreshed = await service.read(targets: refreshedTargets);
+        expect(refreshed.shortcutRouteIds, isEmpty);
+        expect(refreshed.dashboardRouteIds, isEmpty);
+        await expectLater(
+          service.authorizeRoute(targets.single.routeId),
           throwsA(isA<ExtensionStoreException>()),
         );
       } finally {
         await workspaceStore.close();
+        await extensionStore.close();
+        await directory.delete(recursive: true);
       }
-    } finally {
-      await extensionStore.close();
-      await directory.delete(recursive: true);
-    }
-  });
+    },
+  );
+
+  test(
+    'S059-WORKSPACE04 denies a role without current records permission',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('s059-deny-');
+      final extensionStore = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: '${directory.path}/extensions.sqlite3',
+      );
+      try {
+        await extensionStore.createLocalWorkspace(
+          workspaceName: 'S059 denied workspace',
+          ownerDisplayName: 'Denied owner',
+          username: _owner,
+          password: _ownerPassword,
+        );
+        final member = await extensionStore.createLocalUser(
+          username: _member,
+          displayName: 'Denied member',
+          password: _memberPassword,
+        );
+        final role = await extensionStore.createLocalRole(
+          name: 'No page access',
+        );
+        await extensionStore.assignLocalRole(
+          userId: member.userId,
+          roleId: role.roleId,
+        );
+        await extensionStore.setLocalRolePermission(
+          roleId: role.roleId,
+          permission: 'platform.extensions.read',
+          effect: LocalPermissionEffect.allow,
+        );
+        extensionStore.signOutLocalOwner();
+        await extensionStore.internalAuthenticateLocalUser(
+          username: _member,
+          password: _memberPassword,
+        );
+        final session = extensionStore.authenticatedLocalSession!;
+        final workspaceStore = await WorkspaceStore.openLocal(
+          factory: databaseFactoryFfiNoIsolate,
+          path: '${directory.path}/workspace.sqlite3',
+          workspaceId: session.workspaceId,
+          userId: session.userId,
+        );
+        try {
+          final service = LocalWorkspacePreferencesService(
+            localStore: extensionStore,
+            workspaceStore: workspaceStore,
+          );
+          await expectLater(
+            service.read(targets: const []),
+            throwsA(isA<ExtensionStoreException>()),
+          );
+        } finally {
+          await workspaceStore.close();
+        }
+      } finally {
+        await extensionStore.close();
+        await directory.delete(recursive: true);
+      }
+    },
+  );
 
   testWidgets('S059-DASHBOARD01 keeps analytics cards deferred to Stage 088', (
     tester,
@@ -520,6 +544,9 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Analytics cards are planned for Stage 088.'), findsOneWidget);
+    expect(
+      find.text('Analytics cards are planned for Stage 088.'),
+      findsOneWidget,
+    );
   });
 }

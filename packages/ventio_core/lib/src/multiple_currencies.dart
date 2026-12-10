@@ -32,7 +32,9 @@ class CurrencyDefinition {
   }) {
     _validateCurrencyCode(code);
     if (decimalScale < 0 || decimalScale > maxCurrencyScale) {
-      _invalidCurrency('Currency decimal scale is outside the supported range.');
+      _invalidCurrency(
+        'Currency decimal scale is outside the supported range.',
+      );
     }
     return CurrencyDefinition._(code, decimalScale);
   }
@@ -44,7 +46,10 @@ class CurrencyDefinition {
 
   factory CurrencyDefinition.fromJson(Object? value) {
     final json = requireMap(value, 'currency');
-    if (json.keys.toSet().difference(const {'code', 'decimalScale'}).isNotEmpty ||
+    if (json.keys.toSet().difference(const {
+          'code',
+          'decimalScale',
+        }).isNotEmpty ||
         json.length != 2 ||
         json['code'] is! String ||
         json['decimalScale'] is! int) {
@@ -56,10 +61,7 @@ class CurrencyDefinition {
     );
   }
 
-  Map<String, Object> toJson() => {
-        'code': code,
-        'decimalScale': decimalScale,
-      };
+  Map<String, Object> toJson() => {'code': code, 'decimalScale': decimalScale};
 }
 
 /// Immutable currency settings indexed by their configured currency code.
@@ -81,8 +83,12 @@ class CurrencyCatalog {
   List<CurrencyDefinition> get currencies =>
       List.unmodifiable(_currencies.values);
 
-  CurrencyDefinition require(String code) => _currencies[code] ??
-      (throw ContractError('UNKNOWN_CURRENCY', 'Currency $code is not configured.'));
+  CurrencyDefinition require(String code) =>
+      _currencies[code] ??
+      (throw ContractError(
+        'UNKNOWN_CURRENCY',
+        'Currency $code is not configured.',
+      ));
 
   /// Returns a new configuration with [currency]. Existing codes and scales
   /// are immutable so registering a code cannot reinterpret posted amounts.
@@ -141,21 +147,25 @@ class MoneyAmount {
   final BigInt minorUnits;
 
   Map<String, Object> toJson() => {
-        'currencyCode': currencyCode,
-        'decimalScale': decimalScale,
-        'minorUnits': minorUnits.toString(),
-      };
+    'currencyCode': currencyCode,
+    'decimalScale': decimalScale,
+    'minorUnits': minorUnits.toString(),
+  };
 
   factory MoneyAmount.fromJson(Object? value) {
     final json = requireMap(value, 'money');
-    if (json.keys.toSet().difference(
-          const {'currencyCode', 'decimalScale', 'minorUnits'},
-        ).isNotEmpty ||
+    if (json.keys.toSet().difference(const {
+          'currencyCode',
+          'decimalScale',
+          'minorUnits',
+        }).isNotEmpty ||
         json.length != 3 ||
         json['currencyCode'] is! String ||
         json['decimalScale'] is! int ||
         json['minorUnits'] is! String ||
-        !RegExp(r'^-?(0|[1-9][0-9]*)$').hasMatch(json['minorUnits'] as String)) {
+        !RegExp(
+          r'^-?(0|[1-9][0-9]*)$',
+        ).hasMatch(json['minorUnits'] as String)) {
       _invalidCurrency('Money amount has an invalid shape.');
     }
     return MoneyAmount(
@@ -168,12 +178,7 @@ class MoneyAmount {
 
 /// The explicit rounding policy used when a conversion needs a target minor
 /// unit. No conversion path selects or changes this policy implicitly.
-enum CurrencyRoundingMode {
-  halfAwayFromZero,
-  towardZero,
-  floor,
-  ceiling,
-}
+enum CurrencyRoundingMode { halfAwayFromZero, towardZero, floor, ceiling }
 
 /// A quote in units of [quoteCurrency] for one unit of [baseCurrency].
 /// Rates are positive exact decimal coefficients with a declared scale.
@@ -230,7 +235,9 @@ class CurrencyRateRecord {
 
   CurrencyRateSnapshot snapshot({required DateTime capturedAt}) {
     if (!capturedAt.isUtc || capturedAt.isBefore(effectiveAt)) {
-      _invalidCurrency('Rate snapshot capture time precedes its effective time.');
+      _invalidCurrency(
+        'Rate snapshot capture time precedes its effective time.',
+      );
     }
     return CurrencyRateSnapshot._(
       rateId: id,
@@ -245,20 +252,25 @@ class CurrencyRateRecord {
   }
 
   Map<String, Object> toJson() => {
-        'id': id,
-        'baseCurrency': baseCurrency,
-        'quoteCurrency': quoteCurrency,
-        'rateCoefficient': rateCoefficient.toString(),
-        'rateScale': rateScale,
-        'effectiveAt': effectiveAt.toIso8601String(),
-        'source': source,
-      };
+    'id': id,
+    'baseCurrency': baseCurrency,
+    'quoteCurrency': quoteCurrency,
+    'rateCoefficient': rateCoefficient.toString(),
+    'rateScale': rateScale,
+    'effectiveAt': effectiveAt.toIso8601String(),
+    'source': source,
+  };
 
   factory CurrencyRateRecord.fromJson(Object? value) {
     final json = requireMap(value, 'rateRecord');
     const keys = {
-      'id', 'baseCurrency', 'quoteCurrency', 'rateCoefficient',
-      'rateScale', 'effectiveAt', 'source',
+      'id',
+      'baseCurrency',
+      'quoteCurrency',
+      'rateCoefficient',
+      'rateScale',
+      'effectiveAt',
+      'source',
     };
     if (json.keys.toSet().difference(keys).isNotEmpty ||
         json.length != keys.length ||
@@ -288,13 +300,19 @@ class CurrencyRateRecord {
 /// and rejects absent or ambiguous records instead of fetching a rate.
 class CurrencyRateBook {
   CurrencyRateBook(Iterable<CurrencyRateRecord> records)
-      : records = List.unmodifiable(records) {
+    : records = List.unmodifiable(records) {
     final ids = <String>{};
     final effectiveKeys = <(String, String, DateTime)>{};
     for (final rate in this.records) {
       if (!ids.add(rate.id) ||
-          !effectiveKeys.add((rate.baseCurrency, rate.quoteCurrency, rate.effectiveAt))) {
-        _invalidCurrency('Rate IDs and currency/effective-time pairs must be unique.');
+          !effectiveKeys.add((
+            rate.baseCurrency,
+            rate.quoteCurrency,
+            rate.effectiveAt,
+          ))) {
+        _invalidCurrency(
+          'Rate IDs and currency/effective-time pairs must be unique.',
+        );
       }
     }
   }
@@ -309,16 +327,23 @@ class CurrencyRateBook {
   }) {
     _validateCurrencyCode(baseCurrency);
     _validateCurrencyCode(quoteCurrency);
-    if (!effectiveAt.isUtc || !capturedAt.isUtc || capturedAt.isBefore(effectiveAt)) {
+    if (!effectiveAt.isUtc ||
+        !capturedAt.isUtc ||
+        capturedAt.isBefore(effectiveAt)) {
       _invalidCurrency('Rate resolution timestamps must be valid UTC times.');
     }
-    final eligible = records.where(
-      (record) =>
-          record.baseCurrency == baseCurrency &&
-          record.quoteCurrency == quoteCurrency &&
-          !record.effectiveAt.isAfter(effectiveAt),
-    ).toList()
-      ..sort((left, right) => right.effectiveAt.compareTo(left.effectiveAt));
+    final eligible =
+        records
+            .where(
+              (record) =>
+                  record.baseCurrency == baseCurrency &&
+                  record.quoteCurrency == quoteCurrency &&
+                  !record.effectiveAt.isAfter(effectiveAt),
+            )
+            .toList()
+          ..sort(
+            (left, right) => right.effectiveAt.compareTo(left.effectiveAt),
+          );
     if (eligible.isEmpty) {
       throw const ContractError(
         'CURRENCY_RATE_MISSING',
@@ -353,21 +378,27 @@ class CurrencyRateSnapshot {
   final DateTime capturedAt;
 
   Map<String, Object> toJson() => {
-        'rateId': rateId,
-        'baseCurrency': baseCurrency,
-        'quoteCurrency': quoteCurrency,
-        'rateCoefficient': rateCoefficient.toString(),
-        'rateScale': rateScale,
-        'effectiveAt': effectiveAt.toIso8601String(),
-        'source': source,
-        'capturedAt': capturedAt.toIso8601String(),
-      };
+    'rateId': rateId,
+    'baseCurrency': baseCurrency,
+    'quoteCurrency': quoteCurrency,
+    'rateCoefficient': rateCoefficient.toString(),
+    'rateScale': rateScale,
+    'effectiveAt': effectiveAt.toIso8601String(),
+    'source': source,
+    'capturedAt': capturedAt.toIso8601String(),
+  };
 
   factory CurrencyRateSnapshot.fromJson(Object? value) {
     final json = requireMap(value, 'rateSnapshot');
     const keys = {
-      'rateId', 'baseCurrency', 'quoteCurrency', 'rateCoefficient',
-      'rateScale', 'effectiveAt', 'source', 'capturedAt',
+      'rateId',
+      'baseCurrency',
+      'quoteCurrency',
+      'rateCoefficient',
+      'rateScale',
+      'effectiveAt',
+      'source',
+      'capturedAt',
     };
     if (json.keys.toSet().difference(keys).isNotEmpty ||
         json.length != keys.length ||
@@ -434,9 +465,12 @@ class CurrencyConversionResult {
         amount.decimalScale > maxCurrencyScale) {
       _invalidCurrency('Rate currencies do not match the conversion amounts.');
     }
-    final numerator = amount.minorUnits * rate.rateCoefficient *
+    final numerator =
+        amount.minorUnits *
+        rate.rateCoefficient *
         BigInt.from(10).pow(targetCurrency.decimalScale);
-    final denominator = BigInt.from(10).pow(amount.decimalScale) *
+    final denominator =
+        BigInt.from(10).pow(amount.decimalScale) *
         BigInt.from(10).pow(rate.rateScale);
     final minorUnits = _roundRational(numerator, denominator, roundingMode);
     return CurrencyConversionResult(
@@ -452,11 +486,11 @@ class CurrencyConversionResult {
   }
 
   Map<String, Object> toJson() => {
-        'source': source.toJson(),
-        'converted': converted.toJson(),
-        'rateSnapshot': rateSnapshot.toJson(),
-        'roundingMode': roundingMode.name,
-      };
+    'source': source.toJson(),
+    'converted': converted.toJson(),
+    'rateSnapshot': rateSnapshot.toJson(),
+    'roundingMode': roundingMode.name,
+  };
 
   factory CurrencyConversionResult.fromJson(Object? value) {
     final json = requireMap(value, 'currencyConversion');
@@ -520,7 +554,9 @@ class CurrencyRevaluationAudit {
     if (replacementRate.baseCurrency != previous.source.currencyCode ||
         replacementRate.quoteCurrency != previous.converted.currencyCode ||
         replacementRate.capturedAt.isAfter(revaluedAt)) {
-      _invalidCurrency('Replacement rate does not match the transaction or audit time.');
+      _invalidCurrency(
+        'Replacement rate does not match the transaction or audit time.',
+      );
     }
     if (_sameRate(replacementRate, previous.rateSnapshot)) {
       _invalidCurrency('Revaluation must use a changed rate snapshot.');
@@ -564,20 +600,25 @@ class CurrencyRevaluationAudit {
   final CurrencyConversionResult replacement;
 
   Map<String, Object> toJson() => {
-        'id': id,
-        'transactionId': transactionId,
-        'actorId': actorId,
-        'revaluedAt': revaluedAt.toIso8601String(),
-        'reason': reason,
-        'previous': previous.toJson(),
-        'replacement': replacement.toJson(),
-      };
+    'id': id,
+    'transactionId': transactionId,
+    'actorId': actorId,
+    'revaluedAt': revaluedAt.toIso8601String(),
+    'reason': reason,
+    'previous': previous.toJson(),
+    'replacement': replacement.toJson(),
+  };
 
   factory CurrencyRevaluationAudit.fromJson(Object? value) {
     final json = requireMap(value, 'revaluation');
     const keys = {
-      'id', 'transactionId', 'actorId', 'revaluedAt', 'reason',
-      'previous', 'replacement',
+      'id',
+      'transactionId',
+      'actorId',
+      'revaluedAt',
+      'reason',
+      'previous',
+      'replacement',
     };
     if (json.keys.toSet().difference(keys).isNotEmpty ||
         json.length != keys.length ||
@@ -607,7 +648,9 @@ class CurrencyRevaluationAudit {
         previous.converted.decimalScale != replacement.converted.decimalScale ||
         replacement.rateSnapshot.capturedAt.isAfter(revaluedAt) ||
         _sameRate(previous.rateSnapshot, replacement.rateSnapshot)) {
-      _invalidCurrency('Revaluation audit does not describe a changed rate for the same transaction.');
+      _invalidCurrency(
+        'Revaluation audit does not describe a changed rate for the same transaction.',
+      );
     }
     return CurrencyRevaluationAudit._(
       id: json['id'] as String,

@@ -22,7 +22,10 @@ const _newAssetId = '11111111-1111-4111-8111-111111111111';
 const _existingAssetId = '22222222-2222-4222-8222-222222222222';
 const _referenceTargetId = '33333333-3333-4333-8333-333333333333';
 
-Map<String, dynamic> _docType({bool uniqueName = false, bool reference = false}) => {
+Map<String, dynamic> _docType({
+  bool uniqueName = false,
+  bool reference = false,
+}) => {
   'name': 'Asset',
   'moduleId': _moduleId,
   'schemaVersion': 1,
@@ -84,7 +87,10 @@ void main() {
 
   setUpAll(sqfliteFfiInit);
 
-  Future<void> openStore({bool uniqueName = false, bool reference = false}) async {
+  Future<void> openStore({
+    bool uniqueName = false,
+    bool reference = false,
+  }) async {
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfi,
       path: '${directory.path}${Platform.pathSeparator}workspace.sqlite3',
@@ -121,172 +127,196 @@ void main() {
     await directory.delete(recursive: true);
   });
 
-  test('S068-NATIVE-01 local import atomically creates and updates exact IDs', () async {
-    await openStore();
-    await store.createRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      scope: _scope,
-      recordId: _existingAssetId,
-      values: const {'name': 'Before', 'amount': 1},
-    );
-    final preview = await LocalCsvImportService.preview(
-      store: store,
-      moduleId: _moduleId,
-      definition: DocTypeDefinition.fromJson(_docType()),
-      scope: _scope,
-      sourceBytes: utf8.encode('id,Name,Amount\n$_newAssetId,New,2\n$_existingAssetId,After,3'),
-      delimiter: CsvImportDelimiter.comma,
-      recordIdHeader: 'id',
-      mapping: const {'Name': 'name', 'Amount': 'amount'},
-      matchMode: CsvImportMatchMode.createOrUpdateByRecordId,
-      writableFields: const {'name', 'amount'},
-    );
-    expect(preview.canApply, isTrue);
-    expect(preview.rows.map((row) => row.operation), [
-      CsvImportOperation.create,
-      CsvImportOperation.update,
-    ]);
-    expect(preview.rows.last.expectedRevision, 1);
+  test(
+    'S068-NATIVE-01 local import atomically creates and updates exact IDs',
+    () async {
+      await openStore();
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        recordId: _existingAssetId,
+        values: const {'name': 'Before', 'amount': 1},
+      );
+      final preview = await LocalCsvImportService.preview(
+        store: store,
+        moduleId: _moduleId,
+        definition: DocTypeDefinition.fromJson(_docType()),
+        scope: _scope,
+        sourceBytes: utf8.encode(
+          'id,Name,Amount\n$_newAssetId,New,2\n$_existingAssetId,After,3',
+        ),
+        delimiter: CsvImportDelimiter.comma,
+        recordIdHeader: 'id',
+        mapping: const {'Name': 'name', 'Amount': 'amount'},
+        matchMode: CsvImportMatchMode.createOrUpdateByRecordId,
+        writableFields: const {'name', 'amount'},
+      );
+      expect(preview.canApply, isTrue);
+      expect(preview.rows.map((row) => row.operation), [
+        CsvImportOperation.create,
+        CsvImportOperation.update,
+      ]);
+      expect(preview.rows.last.expectedRevision, 1);
 
-    final report = await store.applyLocalCsvImport(
-      preview: preview,
-      scope: _scope,
-    );
-    expect(report.committed, isTrue);
-    expect(report.attempted, 2);
-    expect(report.succeeded, 2);
-    expect(report.failed, 0);
-    final created = await store.getRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: _newAssetId,
-      scope: _scope,
-    );
-    final updated = await store.getRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: _existingAssetId,
-      scope: _scope,
-    );
-    expect(created?.values, {'name': 'New', 'amount': 2});
-    expect(updated?.revision, 2);
-    expect(updated?.values, {'name': 'After', 'amount': 3});
-    final createdHistory = await LocalRecordRevisionHistoryService(
-      store,
-    ).readHistory(moduleId: _moduleId, docTypeName: 'Asset', recordId: _newAssetId);
-    final updatedHistory = await LocalRecordRevisionHistoryService(
-      store,
-    ).readHistory(moduleId: _moduleId, docTypeName: 'Asset', recordId: _existingAssetId);
-    expect(createdHistory.map((entry) => entry.reason), ['record.create']);
-    expect(updatedHistory.map((entry) => entry.reason), [
-      'record.update',
-      'record.create',
-    ]);
-    final auditEvents = await LocalAuditTrailService(store).readRecent(
-      limit: 100,
-    );
-    expect(
-      auditEvents.where((event) => event.targetId == _newAssetId).map((event) => event.action),
-      ['record.create'],
-    );
-    expect(
-      auditEvents.where((event) => event.targetId == _existingAssetId).map((event) => event.action),
-      ['record.update', 'record.create'],
-    );
-  });
-
-  test('S068-NATIVE-02 a changed revision invalidates preview before writes', () async {
-    await openStore();
-    final original = await store.createRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      scope: _scope,
-      recordId: _existingAssetId,
-      values: const {'name': 'Before'},
-    );
-    final preview = await LocalCsvImportService.preview(
-      store: store,
-      moduleId: _moduleId,
-      definition: DocTypeDefinition.fromJson(_docType()),
-      scope: _scope,
-      sourceBytes: utf8.encode('id,Name\n$_newAssetId,New\n$_existingAssetId,After'),
-      delimiter: CsvImportDelimiter.comma,
-      recordIdHeader: 'id',
-      mapping: const {'Name': 'name'},
-      matchMode: CsvImportMatchMode.createOrUpdateByRecordId,
-      writableFields: const {'name'},
-    );
-    await store.updateRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: original.recordId,
-      scope: _scope,
-      expectedRevision: 1,
-      values: const {'name': 'Concurrent edit'},
-    );
-
-    final report = await store.applyLocalCsvImport(
-      preview: preview,
-      scope: _scope,
-    );
-    expect(report.committed, isFalse);
-    expect(report.succeeded, 0);
-    expect(report.failed, 2);
-    expect(report.rows.map((row) => row.errorCode), everyElement('PREVIEW_STALE'));
-    expect(
-      await store.getRecord(
+      final report = await store.applyLocalCsvImport(
+        preview: preview,
+        scope: _scope,
+      );
+      expect(report.committed, isTrue);
+      expect(report.attempted, 2);
+      expect(report.succeeded, 2);
+      expect(report.failed, 0);
+      final created = await store.getRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
         recordId: _newAssetId,
         scope: _scope,
-      ),
-      isNull,
-    );
-  });
-
-  test('S068-NATIVE-03 a later unique conflict rolls back all imported rows', () async {
-    await openStore(uniqueName: true);
-    final preview = await LocalCsvImportService.preview(
-      store: store,
-      moduleId: _moduleId,
-      definition: DocTypeDefinition.fromJson(_docType(uniqueName: true)),
-      scope: _scope,
-      sourceBytes: utf8.encode('id,Name\nfirst,Same\nsecond,Same'),
-      delimiter: CsvImportDelimiter.comma,
-      recordIdHeader: 'id',
-      mapping: const {'Name': 'name'},
-      matchMode: CsvImportMatchMode.createOnly,
-      writableFields: const {'name'},
-    );
-    expect(preview.canApply, isTrue);
-    final report = await store.applyLocalCsvImport(
-      preview: preview,
-      scope: _scope,
-    );
-    expect(report.committed, isFalse);
-    expect(report.attempted, 2);
-    expect(report.succeeded, 0);
-    expect(report.failed, 2);
-    expect(report.rows.map((row) => row.status), ['ROLLED_BACK', 'FAILED']);
-    expect(
-      await store.getRecord(
+      );
+      final updated = await store.getRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
-        recordId: 'first',
+        recordId: _existingAssetId,
         scope: _scope,
-      ),
-      isNull,
-    );
-  });
+      );
+      expect(created?.values, {'name': 'New', 'amount': 2});
+      expect(updated?.revision, 2);
+      expect(updated?.values, {'name': 'After', 'amount': 3});
+      final createdHistory = await LocalRecordRevisionHistoryService(store)
+          .readHistory(
+            moduleId: _moduleId,
+            docTypeName: 'Asset',
+            recordId: _newAssetId,
+          );
+      final updatedHistory = await LocalRecordRevisionHistoryService(store)
+          .readHistory(
+            moduleId: _moduleId,
+            docTypeName: 'Asset',
+            recordId: _existingAssetId,
+          );
+      expect(createdHistory.map((entry) => entry.reason), ['record.create']);
+      expect(updatedHistory.map((entry) => entry.reason), [
+        'record.update',
+        'record.create',
+      ]);
+      final auditEvents = await LocalAuditTrailService(
+        store,
+      ).readRecent(limit: 100);
+      expect(
+        auditEvents
+            .where((event) => event.targetId == _newAssetId)
+            .map((event) => event.action),
+        ['record.create'],
+      );
+      expect(
+        auditEvents
+            .where((event) => event.targetId == _existingAssetId)
+            .map((event) => event.action),
+        ['record.update', 'record.create'],
+      );
+    },
+  );
+
+  test(
+    'S068-NATIVE-02 a changed revision invalidates preview before writes',
+    () async {
+      await openStore();
+      final original = await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        recordId: _existingAssetId,
+        values: const {'name': 'Before'},
+      );
+      final preview = await LocalCsvImportService.preview(
+        store: store,
+        moduleId: _moduleId,
+        definition: DocTypeDefinition.fromJson(_docType()),
+        scope: _scope,
+        sourceBytes: utf8.encode(
+          'id,Name\n$_newAssetId,New\n$_existingAssetId,After',
+        ),
+        delimiter: CsvImportDelimiter.comma,
+        recordIdHeader: 'id',
+        mapping: const {'Name': 'name'},
+        matchMode: CsvImportMatchMode.createOrUpdateByRecordId,
+        writableFields: const {'name'},
+      );
+      await store.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: original.recordId,
+        scope: _scope,
+        expectedRevision: 1,
+        values: const {'name': 'Concurrent edit'},
+      );
+
+      final report = await store.applyLocalCsvImport(
+        preview: preview,
+        scope: _scope,
+      );
+      expect(report.committed, isFalse);
+      expect(report.succeeded, 0);
+      expect(report.failed, 2);
+      expect(
+        report.rows.map((row) => row.errorCode),
+        everyElement('PREVIEW_STALE'),
+      );
+      expect(
+        await store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: _newAssetId,
+          scope: _scope,
+        ),
+        isNull,
+      );
+    },
+  );
+
+  test(
+    'S068-NATIVE-03 a later unique conflict rolls back all imported rows',
+    () async {
+      await openStore(uniqueName: true);
+      final preview = await LocalCsvImportService.preview(
+        store: store,
+        moduleId: _moduleId,
+        definition: DocTypeDefinition.fromJson(_docType(uniqueName: true)),
+        scope: _scope,
+        sourceBytes: utf8.encode('id,Name\nfirst,Same\nsecond,Same'),
+        delimiter: CsvImportDelimiter.comma,
+        recordIdHeader: 'id',
+        mapping: const {'Name': 'name'},
+        matchMode: CsvImportMatchMode.createOnly,
+        writableFields: const {'name'},
+      );
+      expect(preview.canApply, isTrue);
+      final report = await store.applyLocalCsvImport(
+        preview: preview,
+        scope: _scope,
+      );
+      expect(report.committed, isFalse);
+      expect(report.attempted, 2);
+      expect(report.succeeded, 0);
+      expect(report.failed, 2);
+      expect(report.rows.map((row) => row.status), ['ROLLED_BACK', 'FAILED']);
+      expect(
+        await store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'first',
+          scope: _scope,
+        ),
+        isNull,
+      );
+    },
+  );
 
   test(
     'S068-NATIVE-04 reference errors roll back and a corrected import can retry',
     () async {
       await openStore(reference: true);
-      final definition = DocTypeDefinition.fromJson(
-        _docType(reference: true),
-      );
+      final definition = DocTypeDefinition.fromJson(_docType(reference: true));
       const source = 'id,Name,Parent\n$_newAssetId,Imported,missing-parent';
 
       final invalidPreview = await LocalCsvImportService.preview(

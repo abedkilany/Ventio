@@ -31,7 +31,9 @@ class Stage081NotificationTarget {
       branchId,
     ]) {
       if (value.trim().isEmpty || value.length > 256) {
-        throw ArgumentError('A complete local notification target is required.');
+        throw ArgumentError(
+          'A complete local notification target is required.',
+        );
       }
     }
   }

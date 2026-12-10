@@ -6,39 +6,43 @@ import 'package:ventio_core/ventio_core.dart';
 /// Evaluates an inline condition or pinned S072 condition graph against the
 /// current record snapshot. Implementations must fail closed when a declared
 /// graph is missing or cannot be authorized.
-typedef WorkflowConditionEvaluator = Future<bool> Function(
-  DatabaseExecutor transaction,
-  WorkflowInstanceReference instance,
-  WorkflowTransitionDefinition transition,
-);
+typedef WorkflowConditionEvaluator =
+    Future<bool> Function(
+      DatabaseExecutor transaction,
+      WorkflowInstanceReference instance,
+      WorkflowTransitionDefinition transition,
+    );
 
 /// Evaluates the exact S072 condition graph pinned by the transition. The
 /// implementation must use this executor and fail closed on missing/stale
 /// graph, permission, schema or identity checks.
-typedef WorkflowConditionGraphEvaluator = Future<bool> Function(
-  DatabaseExecutor transaction,
-  WorkflowInstanceReference instance,
-  WorkflowTransitionDefinition transition,
-);
+typedef WorkflowConditionGraphEvaluator =
+    Future<bool> Function(
+      DatabaseExecutor transaction,
+      WorkflowInstanceReference instance,
+      WorkflowTransitionDefinition transition,
+    );
 
 /// Validates a pinned S072 condition-only profile before publication. The
 /// implementation must use the caller transaction and fail closed for a
 /// missing, stale, malformed, or action-bearing graph.
-typedef WorkflowConditionGraphProfileValidator = Future<void> Function(
-  DatabaseExecutor transaction,
-  String graphId,
-  int graphVersion,
-);
+typedef WorkflowConditionGraphProfileValidator =
+    Future<void> Function(
+      DatabaseExecutor transaction,
+      String graphId,
+      int graphVersion,
+    );
 
 /// Runs explicitly configured effects inside the transition transaction.
 /// Throwing aborts the state update and its durable lifecycle event.
-typedef WorkflowTransitionAction = Future<void> Function(
-  DatabaseExecutor transaction,
-  WorkflowInstanceReference before,
-  WorkflowInstanceReference after,
-  WorkflowTransitionDefinition transition,
-  String eventId,
-);
+typedef WorkflowTransitionAction =
+    Future<void> Function(
+      DatabaseExecutor transaction,
+      WorkflowInstanceReference before,
+      WorkflowInstanceReference after,
+      WorkflowTransitionDefinition transition,
+      String eventId,
+    );
 
 /// Bridges the repository to the authenticated workspace session and live
 /// record policy. The adapter must reject a caller ID that is not the current
@@ -148,19 +152,13 @@ Future<void> createWorkflowTables(DatabaseExecutor database) async {
 /// pinned to the exact published version they started on.
 final class LocalWorkflowRepository {
   LocalWorkflowRepository({
-    required Database database,
-    required LocalWorkflowAccessPort access,
-    required WorkflowConditionEvaluator evaluateCondition,
-    required WorkflowConditionGraphEvaluator evaluateConditionGraph,
-    required WorkflowTransitionAction runAction,
-    required WorkflowConditionGraphProfileValidator
-    validateConditionGraphProfile,
-  }) : _database = database,
-       _access = access,
-       _evaluateCondition = evaluateCondition,
-       _evaluateConditionGraph = evaluateConditionGraph,
-       _runAction = runAction,
-       _validateConditionGraphProfile = validateConditionGraphProfile;
+    required this._database,
+    required this._access,
+    required this._evaluateCondition,
+    required this._evaluateConditionGraph,
+    required this._runAction,
+    required this._validateConditionGraphProfile,
+  });
 
   final Database _database;
   final LocalWorkflowAccessPort _access;
@@ -289,7 +287,9 @@ final class LocalWorkflowRepository {
         );
       }
       final json = jsonDecode(rows.single['definition_json']! as String);
-      final definition = WorkflowDefinition.fromJson(json as Map<String, dynamic>);
+      final definition = WorkflowDefinition.fromJson(
+        json as Map<String, dynamic>,
+      );
       final reference = WorkflowInstanceReference(
         instanceId: instanceId,
         workflowId: workflowId,
@@ -360,7 +360,9 @@ final class LocalWorkflowRepository {
     required String eventId,
     required DateTime occurredAtUtc,
   }) async {
-    if (actorUserId.trim().isEmpty || eventId.trim().isEmpty || !occurredAtUtc.isUtc) {
+    if (actorUserId.trim().isEmpty ||
+        eventId.trim().isEmpty ||
+        !occurredAtUtc.isUtc) {
       throw const ContractError(
         'INVALID_WORKFLOW_ACTOR',
         'A current local actor, event identity and UTC timestamp are required.',
@@ -375,7 +377,10 @@ final class LocalWorkflowRepository {
       limit: 1,
     );
     if (rows.isEmpty) {
-      throw const ContractError('WORKFLOW_INSTANCE_MISSING', 'Workflow instance was not found.');
+      throw const ContractError(
+        'WORKFLOW_INSTANCE_MISSING',
+        'Workflow instance was not found.',
+      );
     }
     final before = _referenceFromRow(rows.single);
     await _access.requireRecordPermission(
@@ -384,7 +389,10 @@ final class LocalWorkflowRepository {
       'platform.records.update',
     );
     if (before.revision != expectedRevision) {
-      throw const ContractError('STALE_WORKFLOW_INSTANCE', 'Workflow instance has changed.');
+      throw const ContractError(
+        'STALE_WORKFLOW_INSTANCE',
+        'Workflow instance has changed.',
+      );
     }
     final definitionRows = await transaction.query(
       'local_workflow_definitions',
@@ -394,29 +402,46 @@ final class LocalWorkflowRepository {
       limit: 1,
     );
     if (definitionRows.isEmpty) {
-      throw const ContractError('WORKFLOW_VERSION_MISSING', 'Pinned workflow definition is missing.');
+      throw const ContractError(
+        'WORKFLOW_VERSION_MISSING',
+        'Pinned workflow definition is missing.',
+      );
     }
     final raw = jsonDecode(definitionRows.single['definition_json']! as String);
     final definition = WorkflowDefinition.fromJson(raw as Map<String, dynamic>);
     final edge = definition.transition(transitionId);
     if (edge == null || edge.fromStateId != before.stateId) {
-      throw const ContractError('INVALID_WORKFLOW_TRANSITION', 'Transition does not leave the current state.');
+      throw const ContractError(
+        'INVALID_WORKFLOW_TRANSITION',
+        'Transition does not leave the current state.',
+      );
     }
     final roles = await _access.currentRoleIds(transaction, actorUserId);
     if (!edge.requiredRoleIds.any(roles.contains)) {
-      throw const ContractError('WORKFLOW_TRANSITION_DENIED', 'Current user lacks a transition role.');
+      throw const ContractError(
+        'WORKFLOW_TRANSITION_DENIED',
+        'Current user lacks a transition role.',
+      );
     }
     if (edge.condition != null &&
         !await _evaluateCondition(transaction, before, edge)) {
-      throw const ContractError('WORKFLOW_CONDITION_FAILED', 'Workflow condition is not satisfied.');
+      throw const ContractError(
+        'WORKFLOW_CONDITION_FAILED',
+        'Workflow condition is not satisfied.',
+      );
     }
-    if ((edge.conditionGraphId != null ||
-            edge.conditionGraphVersion != null) &&
+    if ((edge.conditionGraphId != null || edge.conditionGraphVersion != null) &&
         !await _evaluateConditionGraph(transaction, before, edge)) {
-      throw const ContractError('WORKFLOW_CONDITION_FAILED', 'Workflow condition is not satisfied.');
+      throw const ContractError(
+        'WORKFLOW_CONDITION_FAILED',
+        'Workflow condition is not satisfied.',
+      );
     }
     if (before.revision >= 2147483647) {
-      throw const ContractError('WORKFLOW_REVISION_EXHAUSTED', 'Workflow revision limit was reached.');
+      throw const ContractError(
+        'WORKFLOW_REVISION_EXHAUSTED',
+        'Workflow revision limit was reached.',
+      );
     }
     final after = WorkflowInstanceReference(
       instanceId: before.instanceId,
@@ -443,7 +468,10 @@ final class LocalWorkflowRepository {
       whereArgs: [instanceId, expectedRevision],
     );
     if (updated != 1) {
-      throw const ContractError('STALE_WORKFLOW_INSTANCE', 'Workflow instance changed concurrently.');
+      throw const ContractError(
+        'STALE_WORKFLOW_INSTANCE',
+        'Workflow instance changed concurrently.',
+      );
     }
     await transaction.insert('local_workflow_events', {
       'event_id': eventId,
@@ -473,10 +501,17 @@ final class LocalWorkflowRepository {
       limit: 1,
     );
     if (rows.isEmpty) {
-      throw const ContractError('WORKFLOW_INSTANCE_MISSING', 'Workflow instance was not found.');
+      throw const ContractError(
+        'WORKFLOW_INSTANCE_MISSING',
+        'Workflow instance was not found.',
+      );
     }
     final instance = _referenceFromRow(rows.single);
-    await _access.requireRecordPermission(txn, instance, 'platform.records.read');
+    await _access.requireRecordPermission(
+      txn,
+      instance,
+      'platform.records.read',
+    );
     return txn.query(
       'local_workflow_events',
       where: 'instance_id = ?',

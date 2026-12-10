@@ -172,10 +172,7 @@ Future<void> _pumpUntilFound(WidgetTester tester, Finder finder) async {
   expect(finder, findsOneWidget);
 }
 
-Future<void> _pumpGantt(
-  WidgetTester tester,
-  LocalExtensionStore store,
-) async {
+Future<void> _pumpGantt(WidgetTester tester, LocalExtensionStore store) async {
   await tester.pumpWidget(
     MaterialApp(
       home: DynamicRecordGanttPage(
@@ -200,9 +197,11 @@ void main() {
       expect((date!.year, date.month, date.day), (2026, 3, 8));
       expect(
         (localInstant!.year, localInstant.month, localInstant.day),
-        (DateTime.parse(instant).toLocal().year,
+        (
+          DateTime.parse(instant).toLocal().year,
           DateTime.parse(instant).toLocal().month,
-          DateTime.parse(instant).toLocal().day),
+          DateTime.parse(instant).toLocal().day,
+        ),
       );
       expect(calendarCivilDate('2026-02-30', 'date'), isNull);
     });
@@ -238,105 +237,130 @@ void main() {
         isTrue,
       );
       expect(
-        ganttTaskBarAllowed(
-          validDateRange: false,
-          dependencyCycle: false,
-        ),
+        ganttTaskBarAllowed(validDateRange: false, dependencyCycle: false),
         isFalse,
       );
     });
 
-    test('dependency cycle detection includes only visible authorized tasks', () {
-      expect(
-        ganttCycleRecordIds(
-          visibleRecordIds: {'a', 'b', 'c'},
-          dependencies: {'a': 'b', 'b': 'c', 'c': 'a'},
-        ),
-        {'a', 'b', 'c'},
-      );
-      expect(
-        ganttCycleRecordIds(
-          visibleRecordIds: {'a', 'b'},
-          dependencies: {'a': 'hidden', 'b': 'a'},
-        ),
-        isEmpty,
-      );
-      expect(
-        ganttTaskBarAllowed(
-          validDateRange: true,
-          dependencyCycle: true,
-        ),
-        isFalse,
-      );
-    });
+    test(
+      'dependency cycle detection includes only visible authorized tasks',
+      () {
+        expect(
+          ganttCycleRecordIds(
+            visibleRecordIds: {'a', 'b', 'c'},
+            dependencies: {'a': 'b', 'b': 'c', 'c': 'a'},
+          ),
+          {'a', 'b', 'c'},
+        );
+        expect(
+          ganttCycleRecordIds(
+            visibleRecordIds: {'a', 'b'},
+            dependencies: {'a': 'hidden', 'b': 'a'},
+          ),
+          isEmpty,
+        );
+        expect(
+          ganttTaskBarAllowed(validDateRange: true, dependencyCycle: true),
+          isFalse,
+        );
+      },
+    );
 
-    test('progress is limited to finite percentages from zero through one hundred', () {
-      expect(ganttProgressFraction(0), 0);
-      expect(ganttProgressFraction(45), 0.45);
-      expect(ganttProgressFraction(100), 1);
-      expect(ganttProgressFraction(-1), isNull);
-      expect(ganttProgressFraction(101), isNull);
-      expect(ganttProgressFraction(double.infinity), isNull);
-      expect(ganttProgressFraction('50'), isNull);
-    });
+    test(
+      'progress is limited to finite percentages from zero through one hundred',
+      () {
+        expect(ganttProgressFraction(0), 0);
+        expect(ganttProgressFraction(45), 0.45);
+        expect(ganttProgressFraction(100), 1);
+        expect(ganttProgressFraction(-1), isNull);
+        expect(ganttProgressFraction(101), isNull);
+        expect(ganttProgressFraction(double.infinity), isNull);
+        expect(ganttProgressFraction('50'), isNull);
+      },
+    );
 
-    test('bounded rendering reports only authorized records beyond its page', () {
-      expect(
-        ganttHasOverflow(
-          firstPageCount: ganttRecordLimit,
-          overflowProbeHasRecord: true,
-        ),
-        isTrue,
-      );
-      expect(
-        ganttHasOverflow(
-          firstPageCount: ganttRecordLimit,
-          overflowProbeHasRecord: false,
-        ),
-        isFalse,
-      );
-      expect(
-        ganttHasOverflow(
-          firstPageCount: ganttRecordLimit - 1,
-          overflowProbeHasRecord: true,
-        ),
-        isFalse,
-      );
-      expect(ganttOverflowNotice, contains('Additional tasks are not shown'));
-    });
+    test(
+      'bounded rendering reports only authorized records beyond its page',
+      () {
+        expect(
+          ganttHasOverflow(
+            firstPageCount: ganttRecordLimit,
+            overflowProbeHasRecord: true,
+          ),
+          isTrue,
+        );
+        expect(
+          ganttHasOverflow(
+            firstPageCount: ganttRecordLimit,
+            overflowProbeHasRecord: false,
+          ),
+          isFalse,
+        );
+        expect(
+          ganttHasOverflow(
+            firstPageCount: ganttRecordLimit - 1,
+            overflowProbeHasRecord: true,
+          ),
+          isFalse,
+        );
+        expect(ganttOverflowNotice, contains('Additional tasks are not shown'));
+      },
+    );
 
-    testWidgets('timeline fixtures render overlapping authorized task bars and dependencies', (tester) async {
-      final fixture =
-          (await tester.runAsync(() => _openFixture(seedTasks: true)))!;
-      addTearDown(() => _closeFixture(tester, fixture));
+    testWidgets(
+      'timeline fixtures render overlapping authorized task bars and dependencies',
+      (tester) async {
+        final fixture = (await tester.runAsync(
+          () => _openFixture(seedTasks: true),
+        ))!;
+        addTearDown(() => _closeFixture(tester, fixture));
 
-      await _pumpGantt(tester, fixture.store);
-      await _pumpUntilFound(tester, find.byKey(const Key('s065-gantt-task-list')));
+        await _pumpGantt(tester, fixture.store);
+        await _pumpUntilFound(
+          tester,
+          find.byKey(const Key('s065-gantt-task-list')),
+        );
 
-      expect(find.text('Prepare release'), findsOneWidget);
-      expect(find.text('Review release'), findsOneWidget);
-      expect(find.text('Depends on Prepare release'), findsOneWidget);
-      expect(find.byKey(const ValueKey('s065-gantt-bar-task-a')), findsOneWidget);
-      expect(find.byKey(const ValueKey('s065-gantt-bar-task-b')), findsOneWidget);
-    });
+        expect(find.text('Prepare release'), findsOneWidget);
+        expect(find.text('Review release'), findsOneWidget);
+        expect(find.text('Depends on Prepare release'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('s065-gantt-bar-task-a')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('s065-gantt-bar-task-b')),
+          findsOneWidget,
+        );
+      },
+    );
 
-    testWidgets('role denial hides task names and dependency details', (tester) async {
-      final fixture =
-          (await tester.runAsync(() => _openFixture(seedTasks: true)))!;
+    testWidgets('role denial hides task names and dependency details', (
+      tester,
+    ) async {
+      final fixture = (await tester.runAsync(
+        () => _openFixture(seedTasks: true),
+      ))!;
       addTearDown(() => _closeFixture(tester, fixture));
       fixture.store.signOutLocalOwner();
 
       await _pumpGantt(tester, fixture.store);
-      await _pumpUntilFound(tester, find.text('Task timelines are unavailable for the current session.'));
+      await _pumpUntilFound(
+        tester,
+        find.text('Task timelines are unavailable for the current session.'),
+      );
 
       expect(find.text('Prepare release'), findsNothing);
       expect(find.text('Review release'), findsNothing);
       expect(find.text('Depends on Prepare release'), findsNothing);
     });
 
-    testWidgets('layout remains bounded at narrow and wide window sizes', (tester) async {
-      final fixture =
-          (await tester.runAsync(() => _openFixture(seedTasks: true)))!;
+    testWidgets('layout remains bounded at narrow and wide window sizes', (
+      tester,
+    ) async {
+      final fixture = (await tester.runAsync(
+        () => _openFixture(seedTasks: true),
+      ))!;
       addTearDown(() => _closeFixture(tester, fixture));
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -345,18 +369,27 @@ void main() {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
         await _pumpGantt(tester, fixture.store);
-        await _pumpUntilFound(tester, find.byKey(const Key('s065-gantt-task-list')));
-        expect(find.byKey(const ValueKey('s065-gantt-bar-task-a')), findsOneWidget);
+        await _pumpUntilFound(
+          tester,
+          find.byKey(const Key('s065-gantt-task-list')),
+        );
+        expect(
+          find.byKey(const ValueKey('s065-gantt-bar-task-a')),
+          findsOneWidget,
+        );
       }
     });
 
-    testWidgets('authorized edit persists through the validated record form', (tester) async {
+    testWidgets('authorized edit persists through the validated record form', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1280, 1000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      final fixture =
-          (await tester.runAsync(() => _openFixture(seedTasks: true)))!;
+      final fixture = (await tester.runAsync(
+        () => _openFixture(seedTasks: true),
+      ))!;
       addTearDown(() => _closeFixture(tester, fixture));
 
       await _pumpGantt(tester, fixture.store);
@@ -365,11 +398,17 @@ void main() {
       await tester.tap(edit);
       await _pumpUntilFound(tester, find.byType(DynamicRecordFormPage));
       await _pumpUntilFound(tester, find.byType(TextFormField));
-      await tester.enterText(find.byType(TextFormField).first, 'Release prepared');
+      await tester.enterText(
+        find.byType(TextFormField).first,
+        'Release prepared',
+      );
       await tester.runAsync(() => tester.tap(find.text('Save changes')));
-      for (var attempt = 0;
-          attempt < 80 && find.byType(DynamicRecordFormPage).evaluate().isNotEmpty;
-          attempt++) {
+      for (
+        var attempt = 0;
+        attempt < 80 &&
+            find.byType(DynamicRecordFormPage).evaluate().isNotEmpty;
+        attempt++
+      ) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 25)),
         );

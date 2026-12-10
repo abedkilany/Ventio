@@ -123,14 +123,11 @@ abstract interface class LocalDataMappingLiveBindingRevisionPort {
 /// thrown failure out of its transaction so earlier mapping updates roll back.
 class LocalDataMappingLiveSourceRefresh {
   LocalDataMappingLiveSourceRefresh({
-    required LocalDataMappingExecutor executor,
-    required LocalDataMappingLiveSourceResolverPort resolver,
-    required LocalDataMappingSourceChangeAuthorizationPort authorization,
-    required LocalDataMappingLiveBindingRevisionPort bindingRevision,
-  }) : _executor = executor,
-       _resolver = resolver,
-       _authorization = authorization,
-       _bindingRevision = bindingRevision;
+    required this._executor,
+    required this._resolver,
+    required this._authorization,
+    required this._bindingRevision,
+  });
 
   final LocalDataMappingExecutor _executor;
   final LocalDataMappingLiveSourceResolverPort _resolver;
