@@ -26,6 +26,7 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-012 | Application details / activation | UX / primary action discoverability | Open |
 | BETA-013 | Local application activation | UX / success feedback and next action | Open |
 | BETA-014 | Applications list / status badges | UX / human-readable status labels | Open |
+| BETA-015 | Desktop sidebar navigation | UX / accidental hover activation | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -160,6 +161,15 @@ This register collects observations during actual use. Record feedback before ma
 - **Related:** BETA-001, BETA-013.
 - **Status:** Open — owner-confirmed UX observation; no implementation authorized.
 
+## BETA-015 — Prevent accidental sidebar opening at the screen edge
+
+- **Observed:** 2026-12-11, Windows Beta 0.1.27, Applications screen.
+- **Owner feedback:** Moving the mouse to the left edge of the screen automatically opens the navigation sidebar abruptly in front of the user, even when the user did not intend to open it.
+- **Impact:** Unwanted navigation overlay obscures the working area and interrupts ordinary mouse movement.
+- **Suggested direction (pending owner review):** Default to deliberate opening via the menu button, preserve explicit pin/unpin controls, and avoid automatic edge-triggered opening. If hover-to-open is retained, make it an optional preference rather than the default and prevent accidental activation. Use a restrained transition.
+- **Acceptance:** Moving the pointer to or along the left edge does not unexpectedly open the sidebar in the default desktop configuration. Users can still open, close and pin navigation deliberately using accessible controls.
+- **Status:** Open — owner-confirmed UX observation; no implementation authorized.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -173,3 +183,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded BETA-012, activation action buried at the bottom of the application details page.
 - 2026-12-11: Recorded BETA-013, unclear activation success feedback and missing obvious next action.
 - 2026-12-11: Recorded BETA-014, raw ACTIVE_LOCAL status label in Applications.
+- 2026-12-11: Recorded BETA-015, accidental sidebar opening on left-edge mouse contact.
