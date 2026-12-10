@@ -30,6 +30,7 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-016 | Generated records grid | UX / desktop grid presentation | Open |
 | BETA-017 | Records grid / inline editing | UX / functional investigation | Open |
 | BETA-018 | Records grid / bulk editing | UX / action discoverability and preview | Open |
+| BETA-019 | Records grid / search, filters, sort and grouping | UX / control clarity and removal | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -204,6 +205,15 @@ This register collects observations during actual use. Record feedback before ma
 - **Related:** BETA-001, BETA-002, BETA-014, BETA-016, BETA-017.
 - **Status:** Open — owner-confirmed UX feedback; no implementation authorized.
 
+## BETA-019 — Make search, filter, sort and grouping controls explicit and removable
+
+- **Observed:** 2026-12-11, Windows Beta 0.1.27, Product grid. Owner entered pepsi into Filter contains with no Filter field selected; the Nestle record remained visible. Owner could not understand the None selectors or remove extra selectors added using +.
+- **Source evidence:** In dynamic_record_grid_page.dart at accepted revision 722c85951ccb6b518b5e23d7c0561b810b252000, the search and filter inputs are distinct; sort selectors and grouping use None as their null value. _addSortField appends a null sort slot (maximum three), and _setSortField removes an existing slot when passed null. There is no dedicated removal control in the displayed sort toolbar. Actual general-search behavior remains to be verified separately.
+- **Required direction:** Distinguish global record search from field-specific filtering. Require or clearly prompt for the target field before entering a field filter. Label sorting and grouping explicitly, show readable field labels, provide an obvious remove control per added sort criterion, and provide clear/reset controls. Use a compact desktop toolbar and expandable controls instead of unexplained None selectors. Do not change query or authorization semantics without verification.
+- **Acceptance:** A nontechnical user can search across supported fields, apply and clear a field filter, add and remove sort criteria and reset grouping without guessing. An incomplete filter is visibly inactive or prompts for completion; it must not silently appear to be active.
+- **Related:** BETA-016.
+- **Status:** Open — owner-confirmed usability feedback; general search failure not established; no implementation authorized.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -220,3 +230,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded BETA-015, accidental sidebar opening on left-edge mouse contact.
 - 2026-12-11: Recorded BETA-016 on generated grid presentation and first successful product record.
 - 2026-12-11: Recorded BETA-017 and BETA-018 on direct cell editing and bulk editing usability; owner observed quantity change from 120 to 119.
+- 2026-12-11: Recorded BETA-019 on confusing search/filter controls and removal of sort criteria.
