@@ -4469,7 +4469,18 @@ class LocalRecordRepository
           ));
         }
         final result = LocalConditionActionRunReport(
-          receiptId: _identityIds.newLocalIdentityId(),
+          // Receipt identity follows the authenticated idempotency namespace.
+          // It stays opaque while preventing two users who choose the same
+          // execution ID from receiving an indistinguishable receipt ID.
+          receiptId: 'ca_${_sha256Canonical({
+            'workspaceId': session.workspaceId,
+            'userId': session.userId,
+            'moduleId': request.moduleId,
+            'docTypeName': request.docTypeName,
+            'graphId': request.graphId,
+            'graphVersion': request.graphVersion,
+            'executionId': request.executionId,
+          })}',
           attempted: attempted,
           succeeded: completed.where((row) => row.status == 'SUCCEEDED').length,
           skipped: completed.where((row) => row.status == 'NO_ACTIONS').length,

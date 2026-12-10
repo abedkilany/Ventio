@@ -2,6 +2,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/condition_action_graph_editor_page.dart';
@@ -465,7 +466,7 @@ void main() {
         safeDirectory,
         renameFile: (source, destination) async {
           if (shouldFailInstallRename &&
-              source.path.endsWith('/report.partial')) {
+              p.basename(source.path) == 'report.partial') {
             installRenameFailed = true;
             expect(await source.length(), greaterThan(0));
             throw FileSystemException(

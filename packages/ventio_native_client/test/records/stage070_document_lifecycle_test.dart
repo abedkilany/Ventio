@@ -710,6 +710,11 @@ void main() {
         );
         await fixture.store.setLocalRolePermission(
           roleId: memberRole.roleId,
+          permission: 'platform.extensions.read',
+          effect: LocalPermissionEffect.allow,
+        );
+        await fixture.store.setLocalRolePermission(
+          roleId: memberRole.roleId,
           permission: 'platform.records.read',
           effect: LocalPermissionEffect.allow,
         );

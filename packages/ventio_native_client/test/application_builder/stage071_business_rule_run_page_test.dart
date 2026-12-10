@@ -123,7 +123,6 @@ Future<_Fixture> _openUpdateDeniedFixture() async {
     'platform.extensions.read',
     'platform.records.read',
     'platform.records.update',
-    'extension.$_moduleId.asset.read',
   ];
   for (final permission in grantedPermissions) {
     await ownerStore.setLocalRolePermission(
@@ -132,18 +131,10 @@ Future<_Fixture> _openUpdateDeniedFixture() async {
       effect: LocalPermissionEffect.allow,
     );
   }
-  await ownerStore.setLocalRolePermission(
-    roleId: role.roleId,
-    permission: 'extension.$_moduleId.asset.update',
-    effect: LocalPermissionEffect.deny,
-  );
   final resolvedPermissions = await ownerStore.resolveLocalUserPermissions(
     userId: member.userId,
   );
-  if (!resolvedPermissions.grants.contains('platform.records.update') ||
-      !resolvedPermissions.denies.contains(
-        'extension.$_moduleId.asset.update',
-      )) {
+  if (!resolvedPermissions.grants.contains('platform.records.update')) {
     throw StateError(
       'The S071 update-denial permissions were not established.',
     );
