@@ -22,6 +22,7 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-008 | DocType designer — draft field ID rename | Functional bug / save blocker | Open |
 | BETA-009 | Saved DocType editing | UX / misleading action label | Open |
 | BETA-010 | Application and record previews | UX / technical clutter | Open |
+| BETA-011 | First application creation and preview | UX / workflow friction and progress clarity | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -117,6 +118,16 @@ This register collects observations during actual use. Record feedback before ma
 - **Related:** BETA-001, BETA-007.
 - **Status:** Open — owner-confirmed UX feedback; no implementation authorized.
 
+## BETA-011 — Shorten the first application creation journey and make progress clear
+
+- **Observed:** 2026-12-11, first hands-on Product Management application creation, ending at New Product / Preview form.
+- **Owner feedback:** Reaching a simple generated input form required an excessive number of interactions; even upon reaching it, the owner was unsure whether the intended application was ready or whether further steps were required. The reference to 100 buttons expresses perceived friction, not a measured click count.
+- **Current UI:** Creation involves an application draft, DocType definition, individual field editing, lengthy configuration, saving, and multiple preview screens. The final form explicitly says that preview values cannot be saved.
+- **Required direction:** Streamline the basic no-code journey, minimize unnecessary navigation and repeated choices, provide sensible defaults and a direct preview from the designer, and clearly distinguish draft, preview, and active/ready-to-use states. Make the next action to start using an application obvious. Keep advanced features accessible separately, and preserve validation, permissions and explicit activation safeguards.
+- **Suggested acceptance scenario:** A first-time non-technical user creates a six-field product catalog, previews its generated form and list, and can identify how to activate it and enter real records without assistance or navigating unrelated technical screens. Measure interaction count and time before and after redesign; agree targets with owner before implementation.
+- **Related:** BETA-001, BETA-006, BETA-007, BETA-010.
+- **Status:** Open — owner-confirmed UX feedback; no implementation authorized.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -126,3 +137,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded BETA-008, draft field rename leaves stale references and blocks DocType save.
 - 2026-12-11: Recorded successful BETA-008 workaround and BETA-009 misleading Edit schema label.
 - 2026-12-11: Recorded BETA-010, user-facing preview without unnecessary technical clutter.
+- 2026-12-11: Recorded BETA-011, excessive first-application workflow friction and unclear readiness.
