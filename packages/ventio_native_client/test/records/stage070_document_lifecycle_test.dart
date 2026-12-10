@@ -15,6 +15,7 @@ import 'package:ventio_native_client/src/platform/applications/local_application
 import 'package:ventio_native_client/src/platform/audit/local_audit_trail_service.dart';
 import 'package:ventio_native_client/src/platform/records/local_record_revision_history_service.dart';
 import 'package:ventio_native_client/src/records/local_csv_import_dialog.dart';
+import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
 import 'package:ventio_native_client/src/records/local_record_models.dart';
 
 const _moduleId = 'com.example.s070_lifecycle';
@@ -732,6 +733,28 @@ void main() {
             effect: 'ALLOW',
             predicate: const {'op': 'true'},
           );
+        }
+        // Seed the owner-controlled field projection needed to display the
+        // record title and lifecycle state; keep the edge permission absent.
+        final database = await databaseFactoryFfiNoIsolate.openDatabase(
+          fixture.databasePath,
+          options: OpenDatabaseOptions(singleInstance: false),
+        );
+        try {
+          for (final fieldPath in ['title', 'documentState']) {
+            await database.insert(localRecordFieldPoliciesTableName, {
+              'workspace_id':
+                  fixture.store.authenticatedLocalSession!.workspaceId,
+              'role_id': memberRole.roleId,
+              'module_id': _moduleId,
+              'doctype_name': 'Task',
+              'field_path': fieldPath,
+              'operation': 'read',
+              'effect': 'ALLOW',
+            });
+          }
+        } finally {
+          await database.close();
         }
         fixture.store.signOutLocalOwner();
         await fixture.store.internalAuthenticateLocalUser(
