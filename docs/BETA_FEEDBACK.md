@@ -24,6 +24,7 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-010 | Application and record previews | UX / technical clutter | Open |
 | BETA-011 | First application creation and preview | UX / workflow friction and progress clarity | Open |
 | BETA-012 | Application details / activation | UX / primary action discoverability | Open |
+| BETA-013 | Local application activation | UX / success feedback and next action | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -139,6 +140,15 @@ This register collects observations during actual use. Record feedback before ma
 - **Related:** BETA-006, BETA-007, BETA-010, BETA-011.
 - **Status:** Open — owner-confirmed UX feedback; no implementation authorized.
 
+## BETA-013 — Confirm activation clearly and provide the next action
+
+- **Observed:** 2026-12-11, Product Management, local Windows Beta 0.1.27.
+- **Owner feedback:** Clicking Activate on device simply changed the button to Disable on device, without a conspicuous success message or clear next step to open and use the application.
+- **Required direction:** On confirmed successful activation, clearly communicate that the application is ready to use, show its active status, and provide an immediately visible Open application action. A concise success notification or inline confirmation is preferred to an unnecessary modal or additional click. Clearly communicate any activation failure instead of displaying success prematurely.
+- **Acceptance:** After activating a local draft, a first-time user can recognize successful activation and open the application directly without searching or guessing. Preserve existing activation checks and permissions.
+- **Related:** BETA-011, BETA-012.
+- **Status:** Open — owner-confirmed UX observation; no implementation authorized.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -150,3 +160,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded BETA-010, user-facing preview without unnecessary technical clutter.
 - 2026-12-11: Recorded BETA-011, excessive first-application workflow friction and unclear readiness.
 - 2026-12-11: Recorded BETA-012, activation action buried at the bottom of the application details page.
+- 2026-12-11: Recorded BETA-013, unclear activation success feedback and missing obvious next action.
