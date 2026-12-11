@@ -305,6 +305,7 @@ Future<List<int>> buildAuthorizedReportPdf({
                       : analytics.definition.columnField)
                 : null,
             Stage094AnalyticsKind.periodComparison => null,
+            Stage094AnalyticsKind.trend => null,
           };
           final value = entry.value;
           if (dimensionField != null &&
@@ -612,9 +613,10 @@ Object? _reportPdfAggregateTotal(
 
 pw.Widget _buildAuthorizedPdfChart(
   Stage086ReportChartDefinition definition,
-  List<Stage086ChartPoint> points,
-  {required bool categoryIsReference, required String unavailableValue},
-) {
+  List<Stage086ChartPoint> points, {
+  required bool categoryIsReference,
+  required String unavailableValue,
+}) {
   final colors = <PdfColor>[
     PdfColors.blue700,
     PdfColors.teal700,
