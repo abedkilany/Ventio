@@ -475,9 +475,17 @@ Future<List<int>> buildAuthorizedReportPdf({
       _buildAuthorizedPdfChart(
         chart,
         points,
-        // The chart projection only accepts reference categories with a
-        // result-bound authorized label snapshot.
-        categoryIsReference: false,
+        // Preserve the caller's conservative redaction if no authorized
+        // result-bound label snapshot was supplied.
+        categoryIsReference:
+            (referenceLabels == null ||
+                !identical(referenceLabels.result, result)) &&
+            chartBundle!.reports.any(
+              (report) =>
+                  report.id == result.reportId &&
+                  report.groupBy != null &&
+                  referenceFieldNames.contains(report.groupBy),
+            ),
         unavailableValue: unavailableValue,
       ),
     );
