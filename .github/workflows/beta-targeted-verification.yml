@@ -1,0 +1,83 @@
+name: Beta targeted verification (14 cases)
+
+on:
+  workflow_dispatch:
+    inputs:
+      authorization:
+        description: Enter AUTHORIZE_PRODUCT_TESTS to run the 14 named cases
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beta-targeted-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3]
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Require explicit authorization on main
+        env:
+          AUTHORIZATION: ${{ inputs.authorization }}
+        run: |
+          if ($env:GITHUB_REF_NAME -cne 'main' -or $env:AUTHORIZATION -cne 'AUTHORIZE_PRODUCT_TESTS') {
+            throw 'Only explicitly authorized Beta targeted verification on main is allowed.'
+          }
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: subosito/flutter-action@v2.15.0
+        with:
+          flutter-version: '3.44.1'
+          channel: stable
+          cache: true
+      - name: Prepare evidence and confirm pinned SDK
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'beta-targeted-evidence'
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+          $flutter = (Get-Command flutter -ErrorAction Stop).Source
+          $sdk = & $flutter --version --machine
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $sdk | Set-Content (Join-Path $root 'sdk.json') -Encoding utf8
+          $versions = $sdk | ConvertFrom-Json
+          if ($versions.frameworkVersion -ne '3.44.1' -or $versions.dartSdkVersion -ne '3.12.1') {
+            throw 'Wrong pinned SDK'
+          }
+          if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) { throw 'Wrong revision' }
+          "commit=$env:GITHUB_SHA" | Set-Content (Join-Path $root 'revision.txt')
+      - name: Prepare Windows runner
+        run: ./scripts/prepare_native_client_platforms.ps1
+      - name: Resolve locked dependencies
+        working-directory: packages/ventio_native_client
+        run: |
+          flutter pub get --enforce-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run exact assigned named cases once
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'beta-targeted-evidence'
+          $flutter = (Get-Command flutter -ErrorAction Stop).Source
+          python -u tools/verification/beta_targeted_cases.py $flutter $root ${{ matrix.shard }}
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: beta-targeted-${{ github.run_id }}-${{ github.run_attempt }}-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/beta-targeted-evidence/
+          if-no-files-found: warn
+          retention-days: 90
