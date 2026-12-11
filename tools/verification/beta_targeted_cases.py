@@ -40,8 +40,13 @@ def main():
     if shard not in (0, 1, 2, 3):
         raise ValueError("Invalid shard")
     report = root / "case-results.json"
+    scope = os.environ.get("BETA_CASE_SCOPE", "all")
+    if scope not in ("all", "run3-failed"):
+        raise ValueError("Invalid Beta case scope")
+    failed = {"BETA029-PREVIEW", "BETA023-PDF"}
     rows = [dict(id=i, path=p, name=n, status="NOT_RUN", exitCode=None, seconds=None)
-            for assigned, i, p, n in CASES if assigned == shard]
+            for assigned, i, p, n in CASES
+            if assigned == shard and (scope == "all" or i in failed)]
     if not rows:
         raise ValueError("Empty shard")
     result = dict(commit=commit, run_id=os.environ["GITHUB_RUN_ID"],
