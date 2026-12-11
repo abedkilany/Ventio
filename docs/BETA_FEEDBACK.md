@@ -322,6 +322,7 @@ This register collects observations during actual use. Record feedback before ma
 
 - **Observed:** 2026-12-11, Windows Beta 0.1.27, Product DocType declarative page layout. Owner added a text component and a table configured with seven columns. The designer displays component cards with internal IDs (s056-text-1, s056-table-2). Preview renders the text and a generic rectangle labeled Table preview · Product, without actual column headings or representative rows.
 - **Impact:** The preview cannot be used to judge table column layout, data formatting, readability or realistic screen composition before saving.
+- **Follow-up evidence (metric preview):** Owner added a Sum metric for stock_quantity. Preview displays Metric preview · 123 rather than a meaningful configured metric presentation. The actual runtime expected sum is 119 based on the existing product. The preview value is not evidence of an aggregation defect; verify runtime separately. Preview should visibly distinguish sample values from live authorized data, show the configured aggregation/label and present a representative metric component.
 - **Suggested direction (assistant proposal for owner review):** Provide a visual design surface alongside component controls, using representative synthetic data or explicitly authorized read-only data, actual configured headings, realistic component sizes and consistent rendering with the runtime. Hide internal component IDs from ordinary design workflows; preserve safe preview isolation and non-mutating behavior. Retain component ordering, drag/drop, undo and cancel capabilities.
 - **Acceptance:** A preview of a configured seven-column table displays its selected human-readable headers and representative row content without saving or mutating records. The user can assess the design and return to the editor without losing the draft.
 - **Related:** BETA-006, BETA-010, BETA-016, BETA-025.
@@ -356,3 +357,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Corrected BETA-026 after owner fixed expression configuration; live calculations verified. Updated BETA-027 to reflect unconfirmed persistence versus display. Recorded BETA-028 on unexpected return to Home.
 - 2026-12-11: Extended BETA-027 with screenshot evidence of the empty unfiltered Profit Test grid after the save attempt.
 - 2026-12-11: Recorded BETA-029 on placeholder-only table preview and proposed visual layout improvements.
+- 2026-12-11: Extended BETA-029 with metric preview placeholder evidence.
