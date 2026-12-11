@@ -174,8 +174,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     if (oldWidget.store != widget.store ||
         oldWidget.moduleId != widget.moduleId ||
         !identical(oldWidget.applicationService, widget.applicationService) ||
-        canonicalJson(oldWidget.definition.toJson()) !=
-            canonicalJson(widget.definition.toJson()) ||
+        !identical(oldWidget.definition, widget.definition) ||
         oldWidget.scope != widget.scope) {
       _invalidateGridProjection();
       _pageIndex = 0;
