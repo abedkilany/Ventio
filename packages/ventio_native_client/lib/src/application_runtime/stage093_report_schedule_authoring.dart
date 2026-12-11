@@ -259,7 +259,7 @@ class _Stage093ReportScheduleAuthoringState
   Future<Stage093ReportExecutionListing> _loadExecutionStatus() async {
     final session = widget.store.authenticatedLocalSession;
     if (session == null) throw const LocalJobAuthorizationDenied();
-    final executions = await widget.store.listScheduledReportExecutions(
+    final executions = await widget.store.listScheduledReportExecutionsPage(
       limit: 100,
       moduleId: widget.moduleId,
       reportId: widget.report.id,
