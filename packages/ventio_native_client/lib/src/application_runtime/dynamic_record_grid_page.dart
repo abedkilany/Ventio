@@ -86,13 +86,16 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   bool _leaveDialogOpen = false;
   Map<String, String> _actionLabels = const {};
   Map<RuntimeReferenceKey, String> _referenceLabels = const {};
+  VoidCallback? _invalidateBulkReferencePreview;
   late final LocalAuthenticatedSessionListener _sessionListener = (_) {
     if (!mounted) return;
+    _invalidateBulkReferencePreview?.call();
     _invalidateGridProjection();
     _loadPage(reset: true);
   };
 
   void _invalidateGridProjection() {
+    _invalidateBulkReferencePreview?.call();
     _generation++;
     _records = const [];
     _columns = const [];
@@ -1059,16 +1062,178 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     final controller = TextEditingController(
       text: selected.first.values[fieldName]?.toString() ?? '',
     );
-    final patch = await showDialog<Map<String, dynamic>>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) {
-          final field = fields.firstWhere((item) => item.name == fieldName);
-          final parsed = _parseValue(field, controller.text);
-          final valid =
-              (controller.text.trim().isEmpty || parsed != null) &&
-              field.validate(parsed) == null;
-          return AlertDialog(
+    final dialogStore = widget.store;
+    final dialogSession = widget.store.authenticatedLocalSession;
+    final dialogModuleId = widget.moduleId;
+    final dialogDefinition = widget.definition;
+    final dialogScope = widget.scope;
+    final dialogGeneration = _generation;
+    StateSetter? updateDialog;
+    var dialogOpen = true;
+    var dialogInvalidated = false;
+    Route<dynamic>? dialogRoute;
+    NavigatorState? dialogNavigator;
+    var referencePreviewGeneration = 0;
+    var referencePreviewLoading = false;
+    var referencePreviewUnavailable = false;
+    String? referencePreviewFor;
+    String? referencePreviewLabel;
+
+    void clearReferencePreview() {
+      referencePreviewGeneration++;
+      referencePreviewLoading = false;
+      referencePreviewUnavailable = false;
+      referencePreviewFor = null;
+      referencePreviewLabel = null;
+    }
+
+    void invalidateReferencePreview() {
+      if (!dialogOpen || !mounted) return;
+      dialogInvalidated = true;
+      referencePreviewGeneration++;
+      final currentField = fields.firstWhere((item) => item.name == fieldName);
+      final referenceId = controller.text.trim();
+      if (currentField.type != 'reference' || referenceId.isEmpty) return;
+      referencePreviewLoading = false;
+      referencePreviewUnavailable = true;
+      referencePreviewFor = referenceId;
+      referencePreviewLabel = null;
+      final route = dialogRoute;
+      final navigator = dialogNavigator;
+      if (route != null && navigator != null && route.isActive) {
+        dialogRoute = null;
+        dialogNavigator = null;
+        navigator.removeRoute(route);
+      }
+    }
+
+    final VoidCallback invalidationCallback = invalidateReferencePreview;
+
+    bool dialogContextIsCurrent() =>
+        mounted &&
+        !dialogInvalidated &&
+        dialogGeneration == _generation &&
+        identical(widget.store, dialogStore) &&
+        identical(widget.definition, dialogDefinition) &&
+        widget.moduleId == dialogModuleId &&
+        widget.scope == dialogScope &&
+        identical(dialogSession, dialogStore.authenticatedLocalSession);
+
+    Future<void> previewReference(FieldDefinition field) async {
+      final referenceId = controller.text.trim();
+      if (field.type != 'reference' ||
+          field.referenceTo == null ||
+          referenceId.isEmpty) {
+        return;
+      }
+      final requestSession = dialogStore.authenticatedLocalSession;
+      if (requestSession == null ||
+          !identical(requestSession, dialogSession)) {
+        invalidateReferencePreview();
+        return;
+      }
+      final requestGeneration = ++referencePreviewGeneration;
+      final requestFieldName = field.name;
+      final targetModuleId = field.referenceModuleId ?? widget.moduleId;
+      final referenceKey = (
+        targetModuleId,
+        field.referenceTo!,
+        referenceId,
+      );
+      bool isCurrent() =>
+          mounted &&
+          dialogOpen &&
+          requestGeneration == referencePreviewGeneration &&
+          fieldName == requestFieldName &&
+          controller.text.trim() == referenceId &&
+          dialogContextIsCurrent() &&
+          identical(requestSession, dialogStore.authenticatedLocalSession);
+
+      referencePreviewLoading = true;
+      referencePreviewUnavailable = false;
+      referencePreviewFor = referenceId;
+      referencePreviewLabel = null;
+      updateDialog?.call(() {});
+      final labels = await loadRuntimeReferenceLabels(
+        applications: _applications,
+        moduleId: widget.moduleId,
+        scope: widget.scope,
+        fields: const [],
+        records: const [],
+        isCurrent: isCurrent,
+        additionalReferences: [referenceKey],
+      );
+      if (!isCurrent()) return;
+      referencePreviewLoading = false;
+      referencePreviewLabel = labels[referenceKey];
+      referencePreviewUnavailable = referencePreviewLabel == null;
+      updateDialog?.call(() {});
+    }
+
+    _invalidateBulkReferencePreview = invalidationCallback;
+    Map<String, dynamic>? patch;
+    try {
+      patch = await showDialog<Map<String, dynamic>>(
+        context: context,
+        useRootNavigator: false,
+        builder: (context) => StatefulBuilder(
+          builder: (context, setDialogState) {
+            updateDialog = setDialogState;
+            dialogRoute = ModalRoute.of(context);
+            dialogNavigator = Navigator.of(context);
+            final currentDialogRoute = dialogRoute;
+            final currentDialogNavigator = dialogNavigator;
+            if (!dialogContextIsCurrent()) {
+              if (currentDialogRoute != null &&
+                  currentDialogNavigator != null) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (currentDialogRoute.isActive &&
+                      currentDialogNavigator.mounted) {
+                    currentDialogNavigator.removeRoute(currentDialogRoute);
+                  }
+                });
+              }
+              return AlertDialog(
+                content: const VentioText('native.ui.report_value_unavailable'),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const VentioText('native.ui.cancel'),
+                  ),
+                ],
+              );
+            }
+            final field = fields.firstWhere((item) => item.name == fieldName);
+            final parsed = _parseValue(field, controller.text);
+            final valid =
+                (controller.text.trim().isEmpty || parsed != null) &&
+                field.validate(parsed) == null;
+            final contextIsCurrent =
+                dialogContextIsCurrent();
+            String replacementValue;
+            if (field.type == 'reference') {
+              final referenceId = parsed is String ? parsed : '';
+              final key = field.referenceTo == null || referenceId.isEmpty
+                  ? null
+                  : (
+                      field.referenceModuleId ?? widget.moduleId,
+                      field.referenceTo!,
+                      referenceId,
+                    );
+              final cachedLabel = key == null
+                  ? null
+                  : _referenceLabels[key];
+              final previewLabel = referencePreviewFor == referenceId
+                  ? referencePreviewLabel
+                  : null;
+              replacementValue = contextIsCurrent
+                  ? previewLabel ?? cachedLabel ??
+                        context.ventioText('native.ui.report_value_unavailable')
+                  : context.ventioText('native.ui.report_value_unavailable');
+            } else {
+              replacementValue = _gridDisplayValue(field, parsed);
+            }
+            return AlertDialog(
             key: const ValueKey('s067-bulk-update-preview'),
             title: selected.length == 1
                 ? const VentioText('native.ui.bulk_edit_one_record')
@@ -1100,6 +1265,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                     onChanged: (value) {
                       if (value == null) return;
                       setDialogState(() {
+                        clearReferencePreview();
                         fieldName = value;
                         controller.text =
                             selected.first.values[fieldName]?.toString() ?? '';
@@ -1125,8 +1291,41 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                               'native.ui.grid_enter_valid_value',
                             ),
                     ),
-                    onChanged: (_) => setDialogState(() {}),
+                    onChanged: (_) => setDialogState(clearReferencePreview),
                   ),
+                  if (field.type == 'reference') ...[
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: referencePreviewLoading ||
+                                controller.text.trim().isEmpty ||
+                                field.referenceTo == null ||
+                                !identical(
+                                  dialogSession,
+                                  widget.store.authenticatedLocalSession,
+                                )
+                            ? null
+                            : () => previewReference(field),
+                        icon: referencePreviewLoading
+                            ? const SizedBox.square(
+                                dimension: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.search),
+                        label: const VentioText('native.ui.preview'),
+                      ),
+                    ),
+                    if (referencePreviewFor == controller.text.trim() &&
+                        (referencePreviewLabel != null ||
+                            referencePreviewUnavailable))
+                      Text(
+                        '${context.extensionMetadataText(field.labelKey, field.label)}: '
+                        '${referencePreviewLabel ?? context.ventioText('native.ui.report_value_unavailable')}',
+                        key: const ValueKey('s067-bulk-reference-preview'),
+                      ),
+                  ],
                   const SizedBox(height: 12),
                   VentioText(
                     'native.ui.bulk_edit_preview_records',
@@ -1155,7 +1354,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                               subtitle: Text(
                                 '${context.extensionMetadataText(field.labelKey, field.label)}: '
                                 '${_gridDisplayValue(field, selected[index].values[field.name])} → '
-                                '${_gridDisplayValue(field, parsed)}',
+                                '$replacementValue',
                                 softWrap: true,
                               ),
                             ),
@@ -1180,7 +1379,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
               ),
               FilledButton(
                 key: const ValueKey('s067-bulk-update-apply'),
-                onPressed: valid
+                onPressed: valid && contextIsCurrent
                     ? () => Navigator.pop(context, {fieldName: parsed})
                     : null,
                 child: VentioText(
@@ -1189,12 +1388,22 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                 ),
               ),
             ],
-          );
-        },
-      ),
-    );
-    controller.dispose();
+            );
+          },
+        ),
+      );
+    } finally {
+      dialogOpen = false;
+      clearReferencePreview();
+      if (identical(_invalidateBulkReferencePreview, invalidationCallback)) {
+        _invalidateBulkReferencePreview = null;
+      }
+      dialogRoute = null;
+      dialogNavigator = null;
+      controller.dispose();
+    }
     if (patch == null || !mounted) return;
+    if (!dialogContextIsCurrent()) return;
     setState(() => _saving = true);
     LocalBulkRecordUpdateReport report;
     try {
@@ -1603,10 +1812,13 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
             alignment: numeric ? Alignment.centerRight : Alignment.centerLeft,
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             decoration: BoxDecoration(
-              border: Border.all(
-                color: selected
-                    ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).dividerColor,
+              border: Border(
+                right: BorderSide(color: Theme.of(context).dividerColor),
+                bottom: BorderSide(
+                  color: selected
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).dividerColor,
+                ),
               ),
             ),
             child: isEditing
@@ -1723,6 +1935,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
           value: field.name,
           child: Text(
             context.extensionMetadataText(field.labelKey, field.label),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
     ],
@@ -1844,7 +2058,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       (item) => item.placement == 'listRow',
     );
     final rowActionsWidth =
-        44.0 +
+        (canBulkEdit ? 44.0 : 0.0) +
         48.0 +
         (canEditRows ? 48.0 : 0.0) +
         (hasListRowActions ? 48.0 : 0.0);
@@ -2031,7 +2245,6 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                   runSpacing: 8,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(context.ventioText('native.ui.sort_by')),
                     for (
                       var index = 0;
                       index <
@@ -2040,27 +2253,45 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                               : _sortFieldSelections.length);
                       index++
                     ) ...[
-                      DropdownButton<String?>(
-                        key: ValueKey('s053-sort-field:$index'),
-                        value: index < _sortFieldSelections.length
-                            ? _sortFieldSelections[index]
-                            : null,
-                        hint: Text(context.ventioText('native.ui.sort_by')),
-                        items: [
-                          for (final field in _readableScalarFields)
-                            if (!_sortFieldSelections.asMap().entries.any(
-                              (entry) =>
-                                  entry.key != index &&
-                                  entry.value == field.name,
-                            ))
-                              DropdownMenuItem<String?>(
-                                value: field.name,
-                                child: Text(
-                                  _queryFieldLabel(context, field),
-                                ),
-                              ),
-                        ],
-                        onChanged: (value) => _setSortField(index, value),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 260),
+                        child: InputDecorator(
+                          decoration: InputDecoration(
+                            isDense: true,
+                            labelText: context.ventioText('native.ui.sort_by'),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 4,
+                            ),
+                          ),
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<String?>(
+                              key: ValueKey('s053-sort-field:$index'),
+                              isExpanded: true,
+                              value: index < _sortFieldSelections.length
+                                  ? _sortFieldSelections[index]
+                                  : null,
+                              items: [
+                                for (final field in _readableScalarFields)
+                                  if (!_sortFieldSelections.asMap().entries.any(
+                                    (entry) =>
+                                        entry.key != index &&
+                                        entry.value == field.name,
+                                  ))
+                                    DropdownMenuItem<String?>(
+                                      value: field.name,
+                                      child: Text(
+                                        _queryFieldLabel(context, field),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                              ],
+                              onChanged: (value) =>
+                                  _setSortField(index, value),
+                            ),
+                          ),
+                        ),
                       ),
                       if (index < _sortFieldSelections.length &&
                           _sortFieldSelections[index] != null)
@@ -2093,32 +2324,48 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                         onPressed: _addSortField,
                         icon: const Icon(Icons.add),
                       ),
-                    Text(context.ventioText('native.ui.group_by_field')),
-                    DropdownButton<String?>(
-                      key: const ValueKey('s053-group-field'),
-                      value: _groupBy,
-                      hint: Text(
-                        context.ventioText('native.ui.group_by_field'),
-                      ),
-                      items: [
-                        for (final field in _readableScalarFields)
-                          DropdownMenuItem<String?>(
-                            value: field.name,
-                            child: Text(
-                              context.extensionMetadataText(
-                                field.labelKey,
-                                field.label,
-                              ),
-                            ),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 260),
+                      child: InputDecorator(
+                        decoration: InputDecoration(
+                          isDense: true,
+                          labelText: context.ventioText(
+                            'native.ui.group_by_field',
                           ),
-                      ],
-                      onChanged: (value) {
-                        setState(() {
-                          _groupBy = value;
-                          _pageIndex = 0;
-                        });
-                        _loadPage(reset: true);
-                      },
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 4,
+                          ),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String?>(
+                            key: const ValueKey('s053-group-field'),
+                            isExpanded: true,
+                            value: _groupBy,
+                            items: [
+                              for (final field in _readableScalarFields)
+                                DropdownMenuItem<String?>(
+                                  value: field.name,
+                                  child: Text(
+                                    context.extensionMetadataText(
+                                      field.labelKey,
+                                      field.label,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                            ],
+                            onChanged: (value) {
+                              setState(() {
+                                _groupBy = value;
+                                _pageIndex = 0;
+                              });
+                              _loadPage(reset: true);
+                            },
+                          ),
+                        ),
+                      ),
                     ),
                     if (_groupBy != null)
                       IconButton(
@@ -2207,11 +2454,41 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                 children: [
                                   Row(
                                     children: [
-                                      SizedBox(width: rowActionsWidth),
+                                      Container(
+                                        width: rowActionsWidth,
+                                        height: 48,
+                                        decoration: BoxDecoration(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .surfaceContainerHighest,
+                                          border: Border(
+                                            bottom: BorderSide(
+                                              color: Theme.of(context)
+                                                  .dividerColor,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
                                       for (final column in columns)
-                                        SizedBox(
+                                        Container(
                                           width: column.widthLogicalPixels
                                               .toDouble(),
+                                          height: 48,
+                                          decoration: BoxDecoration(
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .surfaceContainerHighest,
+                                            border: Border(
+                                              right: BorderSide(
+                                                color: Theme.of(context)
+                                                    .dividerColor,
+                                              ),
+                                              bottom: BorderSide(
+                                                color: Theme.of(context)
+                                                    .dividerColor,
+                                              ),
+                                            ),
+                                          ),
                                           child: Row(
                                             children: [
                                               Expanded(
@@ -2287,28 +2564,27 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                           width: rowActionsWidth,
                                           child: Row(
                                             children: [
-                                              SizedBox(
-                                                width: 44,
-                                                child: Checkbox(
-                                                  key: ValueKey(
-                                                    's067-bulk-select:${record.recordId}',
+                                              if (canBulkEdit)
+                                                SizedBox(
+                                                  width: 44,
+                                                  child: Checkbox(
+                                                    key: ValueKey(
+                                                      's067-bulk-select:${record.recordId}',
+                                                    ),
+                                                    value: _bulkSelectedRevisions
+                                                        .containsKey(
+                                                          record.recordId,
+                                                        ),
+                                                    onChanged:
+                                                        record.documentStatus == 0
+                                                        ? (value) =>
+                                                              _toggleBulkRow(
+                                                                record,
+                                                                value ?? false,
+                                                              )
+                                                        : null,
                                                   ),
-                                                  value: _bulkSelectedRevisions
-                                                      .containsKey(
-                                                        record.recordId,
-                                                      ),
-                                                  onChanged:
-                                                      canBulkEdit &&
-                                                          record.documentStatus ==
-                                                              0
-                                                      ? (value) =>
-                                                            _toggleBulkRow(
-                                                              record,
-                                                              value ?? false,
-                                                            )
-                                                      : null,
                                                 ),
-                                              ),
                                               IconButton(
                                                 key: ValueKey<String>(
                                                   's050-grid-open-record:${record.recordId}',

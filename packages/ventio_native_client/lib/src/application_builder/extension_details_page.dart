@@ -19,6 +19,7 @@ import '../platform/applications/stage092_report_pdf_export.dart';
 import '../application_runtime/print_format_renderer.dart'
     show LocalReportPdfAggregateTotal;
 import '../platform/localization/app_localization.dart';
+import '../platform/navigation/unified_workspace_shell.dart';
 import 'builder_reports_and_widgets.dart'
     show
         BuilderDocTypeCard,
@@ -30,7 +31,8 @@ import 'builder_reports_and_widgets.dart'
         BuilderReportResultProjection,
         BuilderStateCard,
         BuilderStatusPill,
-        builderDependencyVersionRange;
+        builderDependencyVersionRange,
+        suggestApplicationModuleId;
 import 'builder_support.dart';
 import 'condition_action_graph_editor_page.dart';
 import 'data_mapping_editor_page.dart';
@@ -493,12 +495,27 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
   bool _reportDialogOpen = false;
   bool _initialDocTypeOpened = false;
   String? _error;
+  Route<dynamic>? _leaveGuardRoute;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (identical(route, _leaveGuardRoute)) return;
+    if (_leaveGuardRoute != null) {
+      WorkspaceRouteLeaveGuard.unregister(_leaveGuardRoute!);
+    }
+    _leaveGuardRoute = route;
+    if (route != null) {
+      WorkspaceRouteLeaveGuard.register(route, () async => !_busy);
+    }
   }
 
   @override
@@ -654,6 +671,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
 
   @override
   void dispose() {
+    if (_leaveGuardRoute != null) {
+      WorkspaceRouteLeaveGuard.unregister(_leaveGuardRoute!);
+    }
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -1104,26 +1124,49 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
           'workflow_${boundedModuleSlug.isEmpty ? 'extension' : boundedModuleSlug}',
     );
     final versionController = TextEditingController(text: '1');
+    final identityFormKey = GlobalKey<FormState>();
     try {
       await widget.store.requireLocalPermission('platform.extensions.manage');
       if (!mounted) return;
       final identity = await showDialog<(String, int)>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Create workflow version'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: idController,
-                decoration: const InputDecoration(labelText: 'Workflow ID'),
-              ),
-              TextField(
-                controller: versionController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Version'),
-              ),
-            ],
+          title: const VentioText('native.ui.create_workflow_version'),
+          content: Form(
+            key: identityFormKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: idController,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText('native.ui.workflow_id'),
+                  ),
+                  validator: (value) => RegExp(
+                    r'^[a-z][a-z0-9_-]{0,63}$',
+                  ).hasMatch(value?.trim() ?? '')
+                      ? null
+                      : context.ventioText('native.ui.invalid_workflow_id'),
+                ),
+                TextFormField(
+                  controller: versionController,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText('native.ui.workflow_version'),
+                  ),
+                  validator: (value) {
+                    final version = int.tryParse(value?.trim() ?? '');
+                    return version != null &&
+                            version > 0 &&
+                            version <= 2147483647
+                        ? null
+                        : context.ventioText(
+                            'native.ui.enter_valid_workflow_version',
+                          );
+                  },
+                ),
+              ],
+            ),
           ),
           actions: [
             TextButton(
@@ -1132,12 +1175,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
             ),
             FilledButton(
               onPressed: () {
+                if (!identityFormKey.currentState!.validate()) return;
                 final id = idController.text.trim();
                 final version = int.tryParse(versionController.text.trim());
-                if (!RegExp(r'^[a-z][a-z0-9_]{0,63}$').hasMatch(id) ||
-                    version == null ||
-                    version < 1 ||
-                    version > 2147483647) {
+                if (version == null || version > 2147483647) {
                   return;
                 }
                 Navigator.pop(context, (id, version));
@@ -3083,10 +3124,25 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
   }
 
   Future<void> _cloneApplication() async {
-    final targetId = TextEditingController(text: 'com.example.app_copy');
+    late final List<LocalExtension> availableExtensions;
+    try {
+      availableExtensions = await _applications.listExtensions();
+    } on Object catch (error) {
+      if (mounted) _message('Application list could not be loaded: $error');
+      return;
+    }
+    if (!mounted) return;
     final displayName = TextEditingController(
       text: '${_extension?.displayName ?? 'Application'} copy',
     );
+    final targetId = TextEditingController(
+      text: suggestApplicationModuleId(
+        displayName.text,
+        usedIds: availableExtensions.map((extension) => extension.moduleId),
+      ),
+    );
+    final formKey = GlobalKey<FormState>();
+    var moduleIdCustomized = false;
     try {
       final values = await showDialog<Map<String, String>>(
         context: context,
@@ -3096,24 +3152,69 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
           ),
           content: SizedBox(
             width: 560,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: displayName,
-                  decoration: InputDecoration(
-                    labelText: context.ventioText('native.ui.local_new_name'),
-                  ),
-                ),
-                TextField(
-                  controller: targetId,
-                  decoration: InputDecoration(
-                    labelText: context.ventioText(
-                      'native.ui.local_new_application_id',
+            child: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextFormField(
+                    controller: displayName,
+                    onChanged: (value) {
+                      if (!moduleIdCustomized) {
+                        targetId.text = suggestApplicationModuleId(
+                          value,
+                          usedIds: availableExtensions.map(
+                            (extension) => extension.moduleId,
+                          ),
+                        );
+                      }
+                    },
+                    decoration: InputDecoration(
+                      labelText: context.ventioText('native.ui.local_new_name'),
                     ),
+                    validator: (value) {
+                      final name = value?.trim() ?? '';
+                      if (name.isEmpty) {
+                        return context.ventioText(
+                          'native.ui.application_name_required',
+                        );
+                      }
+                      return name.length <= 120
+                          ? null
+                          : context.ventioText(
+                              'native.ui.application_name_limit',
+                            );
+                    },
                   ),
-                ),
-              ],
+                  TextFormField(
+                    controller: targetId,
+                    onChanged: (_) => moduleIdCustomized = true,
+                    decoration: InputDecoration(
+                      labelText: context.ventioText(
+                        'native.ui.local_new_application_id',
+                      ),
+                      helperText: context.ventioText(
+                        'native.ui.local_must_be_unique_and',
+                      ),
+                    ),
+                    validator: (value) {
+                      final id = value?.trim() ?? '';
+                      if (!isValidModuleId(id) || isReservedModuleId(id)) {
+                        return context.ventioText(
+                          'native.ui.enter_valid_application_id',
+                        );
+                      }
+                      return availableExtensions.any(
+                            (extension) =>
+                                extension.moduleId.toLowerCase() ==
+                                id.toLowerCase(),
+                          )
+                          ? context.ventioText('native.ui.module_id_in_use')
+                          : null;
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
           actions: [
@@ -3122,10 +3223,13 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
               child: const VentioText('native.ui.cancel'),
             ),
             FilledButton(
-              onPressed: () => Navigator.pop(context, {
-                'displayName': displayName.text.trim(),
-                'moduleId': targetId.text.trim(),
-              }),
+              onPressed: () {
+                if (!formKey.currentState!.validate()) return;
+                Navigator.pop(context, {
+                  'displayName': displayName.text.trim(),
+                  'moduleId': targetId.text.trim(),
+                });
+              },
               child: const VentioText('native.ui.local_review_clone'),
             ),
           ],

@@ -51,6 +51,76 @@ class _DynamicRecordConflictPageState extends State<DynamicRecordConflictPage> {
     for (final field in widget.definition.fields) field.name: 'local',
   };
   bool _saving = false;
+  Map<RuntimeReferenceKey, String> _referenceLabels = const {};
+  int _referenceLabelGeneration = 0;
+  late final LocalAuthenticatedSessionListener _sessionListener = (_) {
+    if (!mounted) return;
+    setState(() => _referenceLabels = const {});
+    _loadReferenceLabels();
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
+    _loadReferenceLabels();
+  }
+
+  @override
+  void didUpdateWidget(covariant DynamicRecordConflictPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.store != widget.store) {
+      oldWidget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
+      widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
+    }
+    if (oldWidget.store != widget.store ||
+        oldWidget.moduleId != widget.moduleId ||
+        oldWidget.scope != widget.scope ||
+        oldWidget.record != widget.record ||
+        oldWidget.readableFields != widget.readableFields) {
+      _loadReferenceLabels();
+    }
+  }
+
+  @override
+  void dispose() {
+    _referenceLabelGeneration++;
+    widget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
+    super.dispose();
+  }
+
+  Future<void> _loadReferenceLabels() async {
+    final generation = ++_referenceLabelGeneration;
+    _referenceLabels = const {};
+    final visibleReferenceFields = widget.definition.fields.where(
+      (field) =>
+          field.type == 'reference' &&
+          (widget.readableFields?.contains(field.name) ??
+              field.readPermission == null),
+    );
+    final hostValues = widget.record.conflictValues;
+    final additionalReferences = <RuntimeReferenceKey>[
+      for (final field in visibleReferenceFields)
+        if (hostValues?[field.name] case final String recordId)
+          if (field.referenceTo case final String targetDocType)
+            (
+              field.referenceModuleId ?? widget.moduleId,
+              targetDocType,
+              recordId,
+            ),
+    ];
+    final labels = await loadRuntimeReferenceLabels(
+      applications: LocalApplicationService(widget.store),
+      moduleId: widget.moduleId,
+      scope: widget.scope,
+      fields: visibleReferenceFields,
+      records: [widget.record],
+      isCurrent: () => mounted && generation == _referenceLabelGeneration,
+      additionalReferences: additionalReferences,
+    );
+    if (!mounted || generation != _referenceLabelGeneration) return;
+    setState(() => _referenceLabels = labels);
+  }
 
   Future<void> _useHostVersion() async {
     final discard = await showDialog<bool>(
@@ -190,10 +260,12 @@ class _DynamicRecordConflictPageState extends State<DynamicRecordConflictPage> {
                           context.ventioText(
                             'native.ui.local_value',
                             params: {
-                              'value': runtimeDisplayValue(
+                              'value': runtimeReferenceDisplayValue(
                                 context,
                                 field,
                                 widget.record.values[field.name],
+                                moduleId: widget.moduleId,
+                                labels: _referenceLabels,
                               ),
                             },
                           ),
@@ -202,10 +274,12 @@ class _DynamicRecordConflictPageState extends State<DynamicRecordConflictPage> {
                           context.ventioText(
                             'native.ui.host_value',
                             params: {
-                              'value': runtimeDisplayValue(
+                              'value': runtimeReferenceDisplayValue(
                                 context,
                                 field,
                                 hostValues[field.name],
+                                moduleId: widget.moduleId,
+                                labels: _referenceLabels,
                               ),
                             },
                           ),

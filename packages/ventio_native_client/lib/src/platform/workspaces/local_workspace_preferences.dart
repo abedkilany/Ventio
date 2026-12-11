@@ -7,6 +7,7 @@ import '../../application_manager/local_extension_store.dart';
 import '../../applications/local_application_navigation_catalog.dart';
 import '../../database/workspace_store.dart';
 import '../applications/local_application_service.dart';
+import '../navigation/unified_workspace_shell.dart';
 
 const localWorkspacePreferencesId = 'personal-workspace';
 const localWorkspaceShortcutLimit = 32;
@@ -274,11 +275,99 @@ class _LocalWorkspaceBuilderPageState extends State<LocalWorkspaceBuilderPage> {
   );
   bool _saving = false;
   String? _error;
+  Route<dynamic>? _leaveRoute;
+  bool _leaveDialogOpen = false;
+  late String _savedDraftFingerprint;
 
   @override
-  void dispose() {
-    _title.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    _savedDraftFingerprint = _draftFingerprint;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (identical(route, _leaveRoute)) return;
+    if (_leaveRoute != null) {
+      WorkspaceRouteLeaveGuard.unregister(_leaveRoute!);
+      WorkspaceSectionLeaveGuard.unregister(_leaveRoute!);
+    }
+    _leaveRoute = route;
+    if (route != null) {
+      WorkspaceRouteLeaveGuard.register(route, _requestLeave);
+      WorkspaceSectionLeaveGuard.register(route, _requestLeave);
+    }
+  }
+
+  LocalWorkspacePreferences get _draftSnapshot => LocalWorkspacePreferences(
+    title: _title.text,
+    shortcutRouteIds: _shortcuts,
+    savedViews: _views,
+    dashboardRouteIds: _dashboard,
+  );
+
+  String _fingerprint(LocalWorkspacePreferences snapshot) =>
+      canonicalJson(snapshot.toJson());
+
+  String get _draftFingerprint => _fingerprint(_draftSnapshot);
+
+  bool get _hasDraftChanges => _draftFingerprint != _savedDraftFingerprint;
+
+  Future<bool> _requestLeave() async {
+    if (_saving || _leaveDialogOpen) return false;
+    if (!_hasDraftChanges) return true;
+    final route = ModalRoute.of(context);
+    _leaveDialogOpen = true;
+    String? choice;
+    try {
+      choice = await showDialog<String>(
+        context: context,
+        useRootNavigator: false,
+        builder: (dialogContext) => AlertDialog(
+          title: const VentioText('native.ui.grid_leave_dirty_title'),
+          content: const VentioText(
+            'native.ui.workspace_preferences_unsaved_body',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, 'stay'),
+              child: const VentioText('native.ui.navigation_stay'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, 'discard'),
+              child: const VentioText('native.ui.discard_changes'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, 'save'),
+              child: const VentioText('native.ui.save_changes'),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      _leaveDialogOpen = false;
+    }
+    if (!mounted || route?.isCurrent != true) return false;
+    if (choice == 'discard') return true;
+    if (choice == 'save') {
+      await _save();
+      return mounted && !_hasDraftChanges;
+    }
+    return false;
+  }
+
+  Future<void> _handleSystemBack() async {
+    if (!mounted) return;
+    final navigator = Navigator.of(context);
+    if (!await _requestLeave() || !mounted) return;
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    if (navigator.canPop()) {
+      navigator.pop();
+    } else {
+      await Navigator.of(context, rootNavigator: true).maybePop();
+    }
   }
 
   LocalApplicationNavigationTarget? _target(String routeId) {
@@ -289,19 +378,15 @@ class _LocalWorkspaceBuilderPageState extends State<LocalWorkspaceBuilderPage> {
   }
 
   Future<void> _save() async {
+    final submitted = _draftSnapshot;
+    final submittedFingerprint = _fingerprint(submitted);
     setState(() {
       _saving = true;
       _error = null;
     });
     try {
-      await widget.onSave(
-        LocalWorkspacePreferences(
-          title: _title.text,
-          shortcutRouteIds: _shortcuts,
-          savedViews: _views,
-          dashboardRouteIds: _dashboard,
-        ),
-      );
+      await widget.onSave(submitted);
+      _savedDraftFingerprint = submittedFingerprint;
     } on Object {
       if (mounted) {
         setState(() => _error = 'Workspace settings could not be saved.');
@@ -312,7 +397,12 @@ class _LocalWorkspaceBuilderPageState extends State<LocalWorkspaceBuilderPage> {
   }
 
   @override
-  Widget build(BuildContext context) => ListView(
+  Widget build(BuildContext context) => PopScope<Object?>(
+    canPop: false,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) unawaited(_handleSystemBack());
+    },
+    child: ListView(
     padding: const EdgeInsets.all(24),
     children: [
       Text(
@@ -445,7 +535,18 @@ class _LocalWorkspaceBuilderPageState extends State<LocalWorkspaceBuilderPage> {
         label: Text(_saving ? 'Saving' : 'Save workspace'),
       ),
     ],
+    ),
   );
+
+  @override
+  void dispose() {
+    if (_leaveRoute != null) {
+      WorkspaceRouteLeaveGuard.unregister(_leaveRoute!);
+      WorkspaceSectionLeaveGuard.unregister(_leaveRoute!);
+    }
+    _title.dispose();
+    super.dispose();
+  }
 
   Future<void> _addSavedView() async {
     final view = await showDialog<LocalWorkspaceSavedView>(

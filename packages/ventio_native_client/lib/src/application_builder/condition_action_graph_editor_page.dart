@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,8 @@ import 'package:ventio_core/ventio_core.dart';
 import '../database/app_database.dart' show ventioApplicationSupportDirectory;
 import '../platform/applications/local_application_service.dart';
 import '../platform/localization/app_localization.dart';
+import '../platform/navigation/unified_workspace_shell.dart'
+    show WorkspaceRouteLeaveGuard;
 import '../records/local_business_rule_models.dart';
 import '../records/local_condition_action_models.dart';
 import '../records/local_record_models.dart';
@@ -89,6 +92,7 @@ class ConditionActionEditorResource {
 
 class _ConditionActionGraphEditorPageState
     extends State<ConditionActionGraphEditorPage> {
+  final _formKey = GlobalKey<FormState>();
   late List<Map<String, dynamic>> _nodes;
   final Map<String, _ConditionGroupDraft> _conditions = {};
   final Map<String, String> _actionValueText = {};
@@ -112,6 +116,9 @@ class _ConditionActionGraphEditorPageState
   String? _executionStatus;
   String? _executionErrorCode;
   LocalConditionActionRunReport? _runReport;
+  Route<dynamic>? _leaveGuardRoute;
+  String? _initialDraftFingerprint;
+  bool _leaveDialogOpen = false;
 
   List<ConditionActionFieldChoice> get _fields => [
     for (final resource in widget.resources)
@@ -247,6 +254,7 @@ class _ConditionActionGraphEditorPageState
 
   Future<void> _activateGraph() async {
     if (_activating || _saving) return;
+    if (!_formKey.currentState!.validate()) return;
     setState(() => _activating = true);
     try {
       if (!_hasDraft) {
@@ -293,9 +301,14 @@ class _ConditionActionGraphEditorPageState
     } on Object catch (error) {
       if (!mounted) return;
       final code = error is ContractError ? ' ${error.code}' : '';
+      final message = error is StateError &&
+              error.toString().contains(
+                'The graph version must increase on reactivation.',
+              )
+          ? context.ventioText('native.ui.s072_graph_version_conflict')
+          : '${context.ventioText('native.ui.s072_activation_failure')}$code';
       setState(
-        () => _executionStatus =
-            '${context.ventioText('native.ui.s072_activation_failure')}$code',
+        () => _executionStatus = message,
       );
     } finally {
       if (mounted) setState(() => _activating = false);
@@ -363,6 +376,7 @@ class _ConditionActionGraphEditorPageState
 
   Future<void> _runGraph() async {
     if (_running || _activating) return;
+    if (!_formKey.currentState!.validate()) return;
     setState(() => _running = true);
     try {
       final graphId = _graphIdController.text.trim();
@@ -436,6 +450,9 @@ class _ConditionActionGraphEditorPageState
 
   @override
   void dispose() {
+    if (_leaveGuardRoute != null) {
+      WorkspaceRouteLeaveGuard.unregister(_leaveGuardRoute!);
+    }
     _graphIdController.dispose();
     _graphVersionController.dispose();
     super.dispose();
@@ -486,8 +503,106 @@ class _ConditionActionGraphEditorPageState
     } on Object catch (error) {
       _loadError = error.toString();
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        _initialDraftFingerprint = _draftFingerprint();
+        setState(() => _loading = false);
+      }
     }
+  }
+
+  String _draftFingerprint() => jsonEncode({
+    'graphId': _graphIdController.text,
+    'graphVersion': _graphVersionController.text,
+    'nodes': _nodes,
+    'conditions': {
+      for (final entry in _conditions.entries)
+        entry.key: {
+          'operator': entry.value.operator,
+          'clauses': entry.value.clauses.map(_clauseFingerprint).toList(),
+        },
+    },
+    'actionValues': _actionValueText,
+    'recordIds': _recordIdText,
+    'eventBindings': {
+      for (final entry in _eventBindings.entries)
+        entry.key.wireName: entry.value,
+    },
+  });
+
+  Map<String, Object?> _clauseFingerprint(_ConditionClauseDraft clause) => {
+    'id': clause.id,
+    'field': clause.fieldKey,
+    'operator': clause.operator,
+    'value': clause.value,
+    'negated': clause.negated,
+    'groupOperator': clause.groupOperator,
+    'original': clause.originalExpression?.toJson(),
+    'children': clause.children.map(_clauseFingerprint).toList(),
+  };
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (identical(route, _leaveGuardRoute)) return;
+    if (_leaveGuardRoute != null) {
+      WorkspaceRouteLeaveGuard.unregister(_leaveGuardRoute!);
+    }
+    _leaveGuardRoute = route;
+    if (route != null) WorkspaceRouteLeaveGuard.register(route, _requestLeave);
+  }
+
+  Future<bool> _requestLeave() async {
+    if (!mounted || _saving || _activating || _running || _leaveDialogOpen) {
+      return false;
+    }
+    final route = ModalRoute.of(context);
+    if (route?.isCurrent != true) return false;
+    if (_draftFingerprint() == _initialDraftFingerprint) {
+      Navigator.of(context).pop(false);
+      return true;
+    }
+    _leaveDialogOpen = true;
+    String? choice;
+    try {
+      choice = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const VentioText('native.ui.navigation_leave_page_title'),
+          content: const VentioText('native.ui.navigation_leave_page_warning'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, 'stay'),
+              child: const VentioText('native.ui.navigation_stay'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, 'discard'),
+              child: const VentioText('native.ui.discard_changes'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, 'save'),
+              child: const VentioText('native.ui.save_changes'),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      _leaveDialogOpen = false;
+    }
+    if (!mounted || route?.isCurrent != true) return false;
+    if (choice == 'discard') {
+      Navigator.of(context).pop(false);
+      return true;
+    }
+    if (choice == 'save') {
+      await _saveDraft();
+      if (!mounted || route?.isCurrent != true) return false;
+      if (_draftFingerprint() == _initialDraftFingerprint) {
+        Navigator.of(context).pop(false);
+        return true;
+      }
+    }
+    return false;
   }
 
   void _loadActionValues(String id, ConditionActionDefinition action) {
@@ -703,9 +818,11 @@ class _ConditionActionGraphEditorPageState
 
   Future<void> _saveDraft() async {
     if (_saving) return;
+    if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
     try {
       final graph = _buildGraph();
+      final submittedFingerprint = _draftFingerprint();
       ConditionActionGraphValidator(
         widget.resources.map((resource) => resource.definition),
       ).validate(graph);
@@ -715,7 +832,10 @@ class _ConditionActionGraphEditorPageState
         graph: graph,
       );
       if (!mounted) return;
-      setState(() => _hasDraft = true);
+      setState(() {
+        _hasDraft = true;
+        _initialDraftFingerprint = submittedFingerprint;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(context.ventioText('native.ui.s072_draft_saved')),
@@ -743,6 +863,7 @@ class _ConditionActionGraphEditorPageState
       _actionValueText.clear();
       _recordIdText.clear();
       _hasDraft = false;
+      _initialDraftFingerprint = _draftFingerprint();
     });
   }
 
@@ -840,7 +961,12 @@ class _ConditionActionGraphEditorPageState
   ];
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => PopScope<Object?>(
+    canPop: false,
+    onPopInvokedWithResult: (didPop, result) {
+      if (!didPop) unawaited(_requestLeave());
+    },
+    child: Scaffold(
     appBar: AppBar(
       title: Text(context.ventioText('native.ui.s072_condition_action_graph')),
       actions: [
@@ -866,6 +992,7 @@ class _ConditionActionGraphEditorPageState
     body: _loading
         ? const Center(child: CircularProgressIndicator())
         : Form(
+            key: _formKey,
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
@@ -954,6 +1081,13 @@ class _ConditionActionGraphEditorPageState
                                 'native.ui.s072_graph_id',
                               ),
                             ),
+                            validator: (value) => RegExp(
+                              r'^[a-z][a-z0-9_-]{0,63}$',
+                            ).hasMatch(value?.trim() ?? '')
+                                ? null
+                                : context.ventioText(
+                                    'native.ui.invalid_graph_id',
+                                  ),
                           ),
                           TextFormField(
                             key: const ValueKey('s072-graph-version'),
@@ -1138,7 +1272,7 @@ class _ConditionActionGraphEditorPageState
               ],
             ),
           ),
-  );
+  ));
 
   Widget _nodeCard(int index, Map<String, dynamic> node) {
     final kind = node['kind'] as String;

@@ -4,9 +4,12 @@ import 'package:ventio_core/ventio_core.dart';
 import '../application_manager/local_extension_store.dart';
 import '../records/local_record_condition.dart';
 import '../platform/applications/local_application_service.dart';
+import '../platform/localization/app_localization.dart';
+import 'runtime_presentation_support.dart';
 
 const _treePageSize = 50;
 const _treeMaximumDepth = 32;
+const _treeMaximumReferenceLabels = 200;
 
 /// Permission-filtered tree view for DocTypes with a declared hierarchy.
 /// Each expanded node queries only its direct children, with a bounded page.
@@ -47,32 +50,61 @@ class _DynamicRecordTreePageState extends State<DynamicRecordTreePage> {
 
   final Map<String?, _TreeBranch> _branches = {};
   Set<String> _readableFields = const {};
+  Map<RuntimeReferenceKey, String> _referenceLabels = const {};
   bool _loading = true;
   bool _saving = false;
   String? _selectedId;
   String? _error;
   int _generation = 0;
+  bool _parentPickerOpen = false;
+  Route<dynamic>? _parentPickerRoute;
+  NavigatorState? _parentPickerNavigator;
+  late final LocalAuthenticatedSessionListener _sessionListener = (_) {
+    if (!mounted) return;
+    _generation++;
+    final route = _parentPickerRoute;
+    final navigator = _parentPickerNavigator;
+    if (_parentPickerOpen && route != null && navigator != null) {
+      _parentPickerOpen = false;
+      _parentPickerRoute = null;
+      _parentPickerNavigator = null;
+      if (route.isActive) navigator.removeRoute(route);
+    }
+    _loadRoots();
+  };
 
   String get _parentField => widget.definition.hierarchy!.parentField;
 
   @override
   void initState() {
     super.initState();
+    widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
     _loadRoots();
   }
 
   @override
   void didUpdateWidget(covariant DynamicRecordTreePage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.store != widget.store) {
+      oldWidget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
+      widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
+    }
     if (oldWidget.store != widget.store ||
         oldWidget.applicationService != widget.applicationService ||
         oldWidget.moduleId != widget.moduleId ||
-        oldWidget.definition.name != widget.definition.name ||
+        !identical(oldWidget.definition, widget.definition) ||
         oldWidget.scope != widget.scope) {
       _branches.clear();
       _selectedId = null;
       _loadRoots();
     }
+  }
+
+  @override
+  void dispose() {
+    _generation++;
+    widget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
+    super.dispose();
   }
 
   LocalRecordCondition _condition(String? parentId) =>
@@ -103,6 +135,7 @@ class _DynamicRecordTreePageState extends State<DynamicRecordTreePage> {
       _loading = true;
       _error = null;
       _branches.clear();
+      _referenceLabels = const {};
     });
     try {
       final readable = await _applications.listReadableLocalFields(
@@ -114,8 +147,11 @@ class _DynamicRecordTreePageState extends State<DynamicRecordTreePage> {
         throw const _TreeUnavailable();
       }
       _readableFields = readable;
-      _branches[null] = await _queryBranch(null);
+      final roots = await _queryBranch(null);
+      final referenceLabels = await _loadReferenceLabels(roots.records, generation);
       if (!mounted || generation != _generation) return;
+      _branches[null] = roots;
+      _referenceLabels = referenceLabels;
       setState(() => _loading = false);
     } on Object {
       if (!mounted || generation != _generation) return;
@@ -142,12 +178,15 @@ class _DynamicRecordTreePageState extends State<DynamicRecordTreePage> {
     try {
       final branch = await _queryBranch(id);
       if (!mounted || generation != _generation) return;
+      final labels = await _loadReferenceLabels(branch.records, generation);
+      if (!mounted || generation != _generation) return;
       setState(() {
+        _referenceLabels = _mergeReferenceLabels(labels);
         branch.expanded = true;
         _branches[id] = branch;
       });
     } on Object {
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() => _branches.remove(id));
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('This branch is not available.')),
@@ -157,6 +196,7 @@ class _DynamicRecordTreePageState extends State<DynamicRecordTreePage> {
 
   Future<void> _loadMore(String? parentId, _TreeBranch branch) async {
     if (branch.loading || !branch.hasMore) return;
+    final generation = _generation;
     setState(() => branch.loading = true);
     try {
       final result = await _applications.queryRecords(
@@ -168,15 +208,19 @@ class _DynamicRecordTreePageState extends State<DynamicRecordTreePage> {
         condition: _condition(parentId),
         readableFields: _readableFields,
       );
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
+      final addedRecords = result.records.take(_treePageSize).toList();
+      final labels = await _loadReferenceLabels(addedRecords, generation);
+      if (!mounted || generation != _generation) return;
       setState(() {
-        branch.records.addAll(result.records.take(_treePageSize));
+        _referenceLabels = _mergeReferenceLabels(labels);
+        branch.records.addAll(addedRecords);
         branch.offset += _treePageSize;
         branch.hasMore = result.records.length > _treePageSize;
         branch.loading = false;
       });
     } on Object {
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() => branch.loading = false);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('More records are not available.')),
@@ -184,19 +228,68 @@ class _DynamicRecordTreePageState extends State<DynamicRecordTreePage> {
     }
   }
 
-  String _label(LocalExtensionRecord record) {
+  Future<Map<RuntimeReferenceKey, String>> _loadReferenceLabels(
+    Iterable<LocalExtensionRecord> records,
+    int generation,
+  ) => loadRuntimeReferenceLabels(
+    applications: _applications,
+    moduleId: widget.moduleId,
+    scope: widget.scope,
+    fields: widget.definition.fields.where(
+      (field) => _readableFields.contains(field.name),
+    ),
+    records: records,
+    isCurrent: () => mounted && generation == _generation,
+  );
+
+  Map<RuntimeReferenceKey, String> _mergeReferenceLabels(
+    Map<RuntimeReferenceKey, String> latest,
+  ) {
+    final bounded = <RuntimeReferenceKey, String>{};
+    for (final entry in latest.entries) {
+      if (bounded.length >= _treeMaximumReferenceLabels) break;
+      bounded[entry.key] = entry.value;
+    }
+    for (final entry in _referenceLabels.entries) {
+      if (bounded.length >= _treeMaximumReferenceLabels) break;
+      bounded.putIfAbsent(entry.key, () => entry.value);
+    }
+    return Map.unmodifiable(bounded);
+  }
+
+  String _label(
+    BuildContext context,
+    LocalExtensionRecord record, {
+    bool resolveReferences = true,
+  }) {
     for (final name in widget.definition.listColumns) {
       if (_readableFields.contains(name)) {
+        final field = widget.definition.fields
+            .where((candidate) => candidate.name == name)
+            .firstOrNull;
+        if (field == null) continue;
         final value = record.values[name];
+        if (field.type == 'reference') {
+          if (resolveReferences && value is String && field.referenceTo != null) {
+            final label = _referenceLabels[(
+              field.referenceModuleId ?? widget.moduleId,
+              field.referenceTo!,
+              value,
+            )];
+            if (label != null) return label;
+          }
+          continue;
+        }
         if (value != null && value.toString().trim().isNotEmpty) {
           return value.toString();
         }
       }
     }
-    return record.recordId;
+    return context.ventioText('native.ui.report_value_unavailable');
   }
 
   Future<void> _moveSelected() async {
+    final generation = _generation;
     final recordId = _selectedId;
     if (recordId == null || _saving) return;
     final record = await _applications.getRecord(
@@ -205,7 +298,7 @@ class _DynamicRecordTreePageState extends State<DynamicRecordTreePage> {
       recordId: recordId,
       scope: widget.scope,
     );
-    if (!mounted || record == null) return;
+    if (!mounted || generation != _generation || record == null) return;
     try {
       final candidates = await _applications.listHierarchyParentCandidates(
         moduleId: widget.moduleId,
@@ -213,27 +306,52 @@ class _DynamicRecordTreePageState extends State<DynamicRecordTreePage> {
         scope: widget.scope,
         currentRecordId: recordId,
       );
-      if (!mounted) return;
-      final parentId = await showDialog<String?>(
-        context: context,
-        builder: (context) => SimpleDialog(
-          title: const Text('Move record'),
-          children: [
-            SimpleDialogOption(
-              key: const ValueKey('tree-move-to-root'),
-              onPressed: () => Navigator.pop(context, ''),
-              child: const Text('Move to top level'),
-            ),
-            for (final candidate in candidates)
-              SimpleDialogOption(
-                key: ValueKey('tree-move-parent-${candidate.recordId}'),
-                onPressed: () => Navigator.pop(context, candidate.recordId),
-                child: Text(_label(candidate)),
-              ),
-          ],
-        ),
-      );
-      if (!mounted || parentId == null) return;
+      if (!mounted || generation != _generation) return;
+      _parentPickerOpen = true;
+      String? parentId;
+      try {
+        parentId = await showDialog<String?>(
+          context: context,
+          useRootNavigator: false,
+          builder: (dialogContext) {
+            final route = ModalRoute.of(dialogContext);
+            final navigator = Navigator.of(dialogContext);
+            _parentPickerRoute = route;
+            _parentPickerNavigator = navigator;
+            if (generation != _generation && route != null) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (route.isActive && navigator.mounted) {
+                  navigator.removeRoute(route);
+                }
+              });
+            }
+            return SimpleDialog(
+              title: const Text('Move record'),
+              children: [
+                SimpleDialogOption(
+                  key: const ValueKey('tree-move-to-root'),
+                  onPressed: () => Navigator.pop(dialogContext, ''),
+                  child: const Text('Move to top level'),
+                ),
+                for (final candidate in candidates)
+                  SimpleDialogOption(
+                    key: ValueKey('tree-move-parent-${candidate.recordId}'),
+                    onPressed: () =>
+                        Navigator.pop(dialogContext, candidate.recordId),
+                    child: Text(
+                      _label(dialogContext, candidate, resolveReferences: false),
+                    ),
+                  ),
+              ],
+            );
+          },
+        );
+      } finally {
+        _parentPickerOpen = false;
+        _parentPickerRoute = null;
+        _parentPickerNavigator = null;
+      }
+      if (!mounted || generation != _generation || parentId == null) return;
       setState(() => _saving = true);
       await _applications.updateRecord(
         moduleId: widget.moduleId,
@@ -280,7 +398,7 @@ class _DynamicRecordTreePageState extends State<DynamicRecordTreePage> {
                   ? null
                   : () => _toggle(record),
             ),
-            title: Text(_label(record)),
+            title: Text(_label(context, record)),
             selected: _selectedId == record.recordId,
             onTap: () => setState(() => _selectedId = record.recordId),
           ),

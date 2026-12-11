@@ -76,6 +76,23 @@ class WorkspaceRouteLeaveGuard {
   static Future<bool> Function()? forRoute(Route<dynamic> route) => _guards[route];
 }
 
+/// Section-level leave policy for a root page that is replaced in place.
+/// Unlike a route guard, it must never pop the root route.
+class WorkspaceSectionLeaveGuard {
+  static final _guards = Expando<Future<bool> Function()>();
+
+  static void register(Route<dynamic> route, Future<bool> Function() guard) {
+    _guards[route] = guard;
+  }
+
+  static void unregister(Route<dynamic> route) {
+    _guards[route] = null;
+  }
+
+  static Future<bool> Function()? forRoute(Route<dynamic> route) =>
+      _guards[route];
+}
+
 class VentioWorkspaceShell extends StatefulWidget {
   const VentioWorkspaceShell({
     required this.sections,
@@ -300,6 +317,15 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
   VentioWorkspaceSection get _current =>
       _section(_selected) ?? widget.sections.first;
 
+  Route<dynamic>? _currentRoute(NavigatorState navigator) {
+    Route<dynamic>? current;
+    navigator.popUntil((route) {
+      current = route;
+      return true;
+    });
+    return current;
+  }
+
   Future<void> _select(String id, {bool drawer = false}) async {
     if (_switching) return;
     if (drawer) _scaffoldKey.currentState?.closeDrawer();
@@ -326,51 +352,75 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
         return;
       }
       final navigator = _navigatorKey.currentState;
-      if (navigator?.canPop() == true) {
-        Route<dynamic>? top;
-        navigator!.popUntil((route) {
-          top = route;
-          return true;
-        });
-        final guard = top == null ? null : WorkspaceRouteLeaveGuard.forRoute(top!);
-        if (guard != null) {
-          final leave = await guard();
-          if (!leave || !mounted || generation != _navigationGeneration) return;
-        } else {
-        final leave = await showDialog<bool>(
-          context: context,
-          useRootNavigator: false,
-          builder: (context) => AlertDialog(
-            title: const VentioText('native.ui.navigation_leave_page_title'),
-            content: const VentioText(
-              'native.ui.navigation_leave_page_warning',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: const VentioText('native.ui.navigation_stay'),
+      Route<dynamic>? rootRouteAfterUnwind;
+      if (navigator != null) {
+        while (navigator.canPop() && mounted &&
+            generation == _navigationGeneration) {
+          final current = _currentRoute(navigator);
+          if (current == null) break;
+          final guard = WorkspaceRouteLeaveGuard.forRoute(current);
+          if (guard != null) {
+            final leave = await guard();
+            if (!leave || !mounted || generation != _navigationGeneration) {
+              return;
+            }
+            if (!identical(_currentRoute(navigator), current)) continue;
+          } else {
+            final leave = await showDialog<bool>(
+              context: context,
+              useRootNavigator: false,
+              builder: (context) => AlertDialog(
+                title: const VentioText(
+                  'native.ui.navigation_leave_page_title',
+                ),
+                content: const VentioText(
+                  'native.ui.navigation_leave_page_warning',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context, false),
+                    child: const VentioText('native.ui.navigation_stay'),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(context, true),
+                    child: const VentioText(
+                      'native.ui.navigation_leave_page',
+                    ),
+                  ),
+                ],
               ),
-              FilledButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: const VentioText('native.ui.navigation_leave_page'),
-              ),
-            ],
-          ),
-        );
-        if (leave != true || !mounted ||
-            generation != _navigationGeneration) return;
-        }
-        // Recheck the destination before discarding the remaining stack.
-        try {
-          await widget.authorizeSection(id);
-        } on Object {
-          if (mounted && generation == _navigationGeneration) {
-            await _recheckCurrentSection();
+            );
+            if (leave != true || !mounted ||
+                generation != _navigationGeneration) return;
+            if (!identical(_currentRoute(navigator), current)) continue;
           }
-          return;
+          // Recheck destination access before each route is removed.
+          try {
+            await widget.authorizeSection(id);
+          } on Object {
+            if (mounted && generation == _navigationGeneration) {
+              await _recheckCurrentSection();
+            }
+            return;
+          }
+          if (!mounted || generation != _navigationGeneration) return;
+          if (identical(_currentRoute(navigator), current) &&
+              navigator.canPop()) {
+            navigator.pop();
+          }
         }
-        if (!mounted || generation != _navigationGeneration) return;
-        navigator.popUntil((route) => route.isFirst);
+        final rootRoute = _currentRoute(navigator);
+        rootRouteAfterUnwind = rootRoute;
+        final sectionGuard = rootRoute == null
+            ? null
+            : WorkspaceSectionLeaveGuard.forRoute(rootRoute);
+        if (sectionGuard != null) {
+          final leave = await sectionGuard();
+          if (!leave || !mounted || generation != _navigationGeneration) {
+            return;
+          }
+        }
+        if (!identical(_currentRoute(navigator), rootRoute)) return;
       }
       // Resolve again after the confirmation: permissions may have changed.
       final currentRequest = _section(id);
@@ -386,7 +436,11 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
         }
         return;
       }
-      if (!mounted || generation != _navigationGeneration) return;
+      if (!mounted || generation != _navigationGeneration ||
+          (navigator != null &&
+              !identical(_currentRoute(navigator), rootRouteAfterUnwind))) {
+        return;
+      }
       _navigationGeneration++;
       setState(() {
         _selected = destination;

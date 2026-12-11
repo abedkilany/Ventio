@@ -103,6 +103,119 @@ class _BuilderLayoutSnapshot {
   final List<String> detailFields;
 }
 
+void _renameCalculationReferences(
+  Iterable<Map<String, dynamic>> fields, {
+  Map<String, String> scopeRenames = const {},
+  String? childTableFieldName,
+  Map<String, String> childRenames = const {},
+  Map<String, dynamic>? candidateField,
+}) {
+  if (scopeRenames.isEmpty && childRenames.isEmpty) return;
+
+  void renameExpression(Object? node, {required bool childScope}) {
+    if (node is Map) {
+      final operation = node['op'];
+      if (operation == 'field') {
+        final name = node['name'];
+        final renames = childScope ? childRenames : scopeRenames;
+        if (name is String && renames.containsKey(name)) {
+          node['name'] = renames[name];
+        }
+        return;
+      }
+      if (operation == 'sum') {
+        final renames = childScope ? childRenames : scopeRenames;
+        final rowsField = node['rowsField'];
+        if (rowsField is String && renames.containsKey(rowsField)) {
+          node['rowsField'] = renames[rowsField];
+        }
+        if (!childScope &&
+            childRenames.isNotEmpty &&
+            node['rowsField'] == childTableFieldName) {
+          renameExpression(node['value'], childScope: true);
+        }
+        return;
+      }
+      for (final key in const [
+        'left',
+        'right',
+        'values',
+        'condition',
+        'then',
+        'else',
+        'value',
+      ]) {
+        renameExpression(node[key], childScope: childScope);
+      }
+    } else if (node is List) {
+      for (final item in node) {
+        renameExpression(item, childScope: childScope);
+      }
+    }
+  }
+
+  for (final field in [
+    ...fields,
+    if (candidateField != null) candidateField,
+  ]) {
+    final calculation = field['calculation'];
+    if (calculation is! Map) continue;
+    for (final key in const ['leftField', 'rightField', 'rowsField']) {
+      final name = calculation[key];
+      if (name is String && scopeRenames.containsKey(name)) {
+        calculation[key] = scopeRenames[name];
+      }
+    }
+    if (calculation['type'] == 'sum' &&
+        childRenames.isNotEmpty &&
+        calculation['rowsField'] == childTableFieldName) {
+      final valueField = calculation['valueField'];
+      if (valueField is String && childRenames.containsKey(valueField)) {
+        calculation['valueField'] = childRenames[valueField];
+      }
+    }
+    renameExpression(calculation['expression'], childScope: false);
+  }
+}
+
+class _FieldEditorResult {
+  const _FieldEditorResult({
+    required this.field,
+    this.childFieldRenames = const {},
+  });
+
+  final Map<String, dynamic> field;
+  final Map<String, String> childFieldRenames;
+}
+
+class _ChildDocTypeEditorResult {
+  const _ChildDocTypeEditorResult({
+    required this.definition,
+    this.fieldRenames = const {},
+    this.removedFieldNames = const {},
+  });
+
+  final Map<String, dynamic> definition;
+  final Map<String, String> fieldRenames;
+  final Set<String> removedFieldNames;
+}
+
+Object? _copyJsonValue(Object? value) {
+  if (value is Map) {
+    return <String, dynamic>{
+      for (final entry in value.entries)
+        if (entry.key is String) entry.key as String: _copyJsonValue(entry.value),
+    };
+  }
+  if (value is List) {
+    return value.map(_copyJsonValue).toList(growable: true);
+  }
+  return value;
+}
+
+Map<String, dynamic> _copyJsonMap(Map value) =>
+    Map<String, dynamic>.from(_copyJsonValue(value)! as Map);
+
 class DocTypeBuilderPage extends StatefulWidget {
   const DocTypeBuilderPage({
     required this.store,
@@ -298,7 +411,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       );
       _fields.addAll(
         (metadata['fields'] as List).map(
-          (field) => Map<String, dynamic>.from(field as Map),
+          (field) => _copyJsonMap(field as Map),
         ),
       );
       final rawCrossFieldRules = metadata['crossFieldValidations'];
@@ -683,7 +796,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       docTypeName,
     }.toList();
     if (!mounted) return;
-    final field = await showDialog<Map<String, dynamic>>(
+    final result = await showDialog<_FieldEditorResult>(
       context: context,
       builder: (context) => _FieldEditorDialog(
         moduleId: widget.moduleId,
@@ -696,10 +809,13 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             customField ||
             (existing != null &&
                 _customFieldIds.contains(existing['name'] as String?)),
+        draftOnlyFieldRename: widget.existing == null,
         existing: existing,
       ),
     );
-    if (field == null || !mounted) return;
+    if (result == null || !mounted) return;
+    final field = result.field;
+    final childRenames = result.childFieldRenames;
     final nextName = field['name']! as String;
     if (_fields.any((item) => !identical(item, existing) &&
         (item['name'] as String).toLowerCase() == nextName.toLowerCase())) {
@@ -712,6 +828,14 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     setState(() {
       if (existing == null) {
         _fields.add(field);
+        if (widget.existing == null && childRenames.isNotEmpty) {
+          _renameCalculationReferences(
+            _fields,
+            childTableFieldName: nextName,
+            childRenames: childRenames,
+            candidateField: field,
+          );
+        }
         final name = field['name']! as String;
         if (customField) _customFieldIds.add(name);
         _formFields.add(name);
@@ -723,6 +847,14 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
           final previousName = existing['name']! as String;
           if (draftRename) {
             _renameDraftFieldReferences(previousName, nextName);
+          }
+          if (widget.existing == null && childRenames.isNotEmpty) {
+            _renameCalculationReferences(
+              _fields,
+              childTableFieldName: nextName,
+              childRenames: childRenames,
+              candidateField: field,
+            );
           }
           _fields[index] = field;
           if (_customFieldIds.remove(previousName)) {
@@ -4824,6 +4956,7 @@ class _FieldEditorDialog extends StatefulWidget {
     required this.moduleId,
     required this.docTypeName,
     required this.relationTargets,
+    required this.draftOnlyFieldRename,
     this.customField = false,
     this.availableFields = const [],
     this.childField = false,
@@ -4833,6 +4966,7 @@ class _FieldEditorDialog extends StatefulWidget {
   final String moduleId;
   final String docTypeName;
   final List<String> relationTargets;
+  final bool draftOnlyFieldRename;
   final bool customField;
   final List<Map<String, dynamic>> availableFields;
   final bool childField;
@@ -4872,6 +5006,8 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
   String _calculationRounding = 'reject';
   Map<String, dynamic>? _expression;
   String? _calculationError;
+  final Set<String> _initialChildFieldNames = {};
+  final Map<String, String> _childFieldRenames = {};
 
   @override
   void initState() {
@@ -4920,8 +5056,17 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
     _type = field?['type'] as String? ?? 'text';
     _referenceTo = field?['referenceTo'] as String?;
     _childDocType = field?['childDocType'] is Map
-        ? Map<String, dynamic>.from(field!['childDocType'] as Map)
+        ? _copyJsonMap(field!['childDocType'] as Map)
         : null;
+    final initialChildFields = _childDocType?['fields'];
+    if (initialChildFields is List) {
+      _initialChildFieldNames.addAll(
+        initialChildFields
+            .whereType<Map>()
+            .map((childField) => childField['name'])
+            .whereType<String>(),
+      );
+    }
     _required = field?['required'] as bool? ?? false;
     _readOnly = field?['readOnly'] as bool? ?? false;
     final calculation = field?['calculation'];
@@ -5077,20 +5222,57 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
           },
       };
     }
-    Navigator.pop(context, metadata);
+    Navigator.pop(
+      context,
+      _FieldEditorResult(
+        field: metadata,
+        childFieldRenames: widget.draftOnlyFieldRename
+            ? Map<String, String>.unmodifiable(_childFieldRenames)
+            : const {},
+      ),
+    );
   }
 
   Future<void> _configureChildDocType() async {
-    final child = await showDialog<Map<String, dynamic>>(
+    final result = await showDialog<_ChildDocTypeEditorResult>(
       context: context,
       builder: (context) => _ChildDocTypeEditorDialog(
         moduleId: widget.moduleId,
         parentDocTypeName: widget.docTypeName,
         relationTargets: widget.relationTargets,
+        draftOnlyFieldRename: widget.draftOnlyFieldRename,
         existing: _childDocType,
       ),
     );
-    if (child != null && mounted) setState(() => _childDocType = child);
+    if (result != null && mounted) {
+      setState(() {
+        _childDocType = result.definition;
+        if (widget.draftOnlyFieldRename) {
+          final previous = Map<String, String>.of(_childFieldRenames);
+          previous.removeWhere(
+            (_, currentName) =>
+                result.removedFieldNames.contains(currentName),
+          );
+          _childFieldRenames
+            ..clear()
+            ..addEntries(
+              previous.entries.map(
+                (entry) => MapEntry(
+                  entry.key,
+                  result.fieldRenames[entry.value] ?? entry.value,
+                ),
+              ),
+            );
+          for (final entry in result.fieldRenames.entries) {
+            if (_initialChildFieldNames.contains(entry.key) &&
+                !previous.containsKey(entry.key)) {
+              _childFieldRenames[entry.key] = entry.value;
+            }
+          }
+          _childFieldRenames.removeWhere((key, value) => key == value);
+        }
+      });
+    }
   }
 
   num? _parseBound(String value) {
@@ -6338,12 +6520,14 @@ class _ChildDocTypeEditorDialog extends StatefulWidget {
     required this.moduleId,
     required this.parentDocTypeName,
     required this.relationTargets,
+    required this.draftOnlyFieldRename,
     this.existing,
   });
 
   final String moduleId;
   final String parentDocTypeName;
   final List<String> relationTargets;
+  final bool draftOnlyFieldRename;
   final Map<String, dynamic>? existing;
 
   @override
@@ -6357,6 +6541,9 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
   late final TextEditingController _label;
   bool _nameCustomized = false;
   final List<Map<String, dynamic>> _fields = [];
+  final Set<String> _initialFieldNames = {};
+  final Map<String, String> _draftFieldRenames = {};
+  final Set<String> _removedFieldNames = {};
 
   @override
   void initState() {
@@ -6368,7 +6555,10 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
     final rawFields = existing?['fields'];
     if (rawFields is List) {
       _fields.addAll(
-        rawFields.map((field) => Map<String, dynamic>.from(field as Map)),
+        rawFields.map((field) => _copyJsonMap(field as Map)),
+      );
+      _initialFieldNames.addAll(
+        _fields.map((field) => field['name']).whereType<String>(),
       );
     }
   }
@@ -6378,6 +6568,17 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
     _name.dispose();
     _label.dispose();
     super.dispose();
+  }
+
+  void _removeField(Map<String, dynamic> field) {
+    final name = field['name']! as String;
+    setState(() {
+      _fields.remove(field);
+      _removedFieldNames.add(name);
+      _draftFieldRenames.removeWhere(
+        (_, currentName) => currentName == name,
+      );
+    });
   }
 
   Future<void> _editField([Map<String, dynamic>? existing]) async {
@@ -6396,7 +6597,7 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
       );
       return;
     }
-    final field = await showDialog<Map<String, dynamic>>(
+    final result = await showDialog<_FieldEditorResult>(
       context: context,
       builder: (context) => _FieldEditorDialog(
         moduleId: widget.moduleId,
@@ -6406,10 +6607,15 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
             .map((field) => Map<String, dynamic>.from(field))
             .toList(),
         childField: true,
+        draftOnlyFieldRename: widget.draftOnlyFieldRename,
         existing: existing,
       ),
     );
-    if (field == null || !mounted) return;
+    if (result == null || !mounted) return;
+    final field = result.field;
+    final nestedRenames = widget.draftOnlyFieldRename
+        ? result.childFieldRenames
+        : const <String, String>{};
     field
       ..remove('readPermission')
       ..remove('writePermission');
@@ -6429,12 +6635,55 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
         );
         return;
       }
+      final oldName = existing?['name'] as String?;
+      final nextName = field['name']! as String;
       setState(() {
         if (existing == null) {
           _fields.add(field);
+          if (nestedRenames.isNotEmpty) {
+            _renameCalculationReferences(
+              _fields,
+              childTableFieldName: nextName,
+              childRenames: nestedRenames,
+              candidateField: field,
+            );
+          }
         } else {
           final index = _fields.indexOf(existing);
-          if (index >= 0) _fields[index] = field;
+          if (index >= 0) {
+            if (widget.draftOnlyFieldRename &&
+                oldName != null &&
+                oldName != nextName) {
+              final rename = <String, String>{oldName: nextName};
+              _renameCalculationReferences(
+                _fields,
+                scopeRenames: rename,
+                candidateField: field,
+              );
+              final previous = Map<String, String>.of(_draftFieldRenames);
+              final originalName = previous.entries
+                      .where((entry) => entry.value == oldName)
+                      .map((entry) => entry.key)
+                      .firstOrNull ??
+                  (_initialFieldNames.contains(oldName) ? oldName : null);
+              if (originalName != null) {
+                if (originalName == nextName) {
+                  _draftFieldRenames.remove(originalName);
+                } else {
+                  _draftFieldRenames[originalName] = nextName;
+                }
+              }
+            }
+            if (nestedRenames.isNotEmpty) {
+              _renameCalculationReferences(
+                _fields,
+                childTableFieldName: nextName,
+                childRenames: nestedRenames,
+                candidateField: field,
+              );
+            }
+            _fields[index] = field;
+          }
         }
       });
     } on ContractError catch (error) {
@@ -6482,7 +6731,18 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
       );
       return;
     }
-    Navigator.pop(context, child);
+    Navigator.pop(
+      context,
+      _ChildDocTypeEditorResult(
+        definition: child,
+        fieldRenames: widget.draftOnlyFieldRename
+            ? Map<String, String>.unmodifiable(_draftFieldRenames)
+            : const {},
+        removedFieldNames: widget.draftOnlyFieldRename
+            ? Set<String>.unmodifiable(_removedFieldNames)
+            : const {},
+      ),
+    );
   }
 
   @override
@@ -6554,7 +6814,7 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
                   onSelected: (action) {
                     if (action == 'edit') _editField(field);
                     if (action == 'remove') {
-                      setState(() => _fields.remove(field));
+                      _removeField(field);
                     }
                   },
                   itemBuilder: (context) => [

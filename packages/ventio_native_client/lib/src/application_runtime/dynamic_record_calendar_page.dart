@@ -6,7 +6,9 @@ import 'package:ventio_core/ventio_core.dart';
 import '../application_manager/local_extension_store.dart';
 import '../platform/applications/local_application_service.dart';
 import '../platform/applications/local_calendar_preferences_service.dart';
+import '../platform/localization/app_localization.dart';
 import 'dynamic_record_form_page.dart';
+import 'runtime_presentation_support.dart';
 
 @visibleForTesting
 const calendarRecordPageLimit = 1000;
@@ -49,6 +51,7 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
   LocalCalendarViewMode _mode = LocalCalendarViewMode.month;
   List<LocalExtensionRecord> _records = const [];
   Set<String> _readableFields = const {};
+  Map<RuntimeReferenceKey, String> _referenceLabels = const {};
   List<FieldDefinition> _dateFields = const [];
   bool _hasOverflow = false;
   String? _startField;
@@ -56,11 +59,15 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
   bool _loading = true;
   String? _error;
   int _generation = 0;
+  late final LocalAuthenticatedSessionListener _sessionListener = (_) {
+    if (mounted) _load();
+  };
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
     _load();
   }
 
@@ -72,9 +79,14 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
   @override
   void didUpdateWidget(covariant DynamicRecordCalendarPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.store != widget.store) {
+      oldWidget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
+      widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
+    }
     if (oldWidget.store != widget.store ||
         oldWidget.moduleId != widget.moduleId ||
-        oldWidget.definition.name != widget.definition.name ||
+        !identical(oldWidget.applicationService, widget.applicationService) ||
+        !identical(oldWidget.definition, widget.definition) ||
         oldWidget.scope != widget.scope) {
       _load();
     }
@@ -83,6 +95,7 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
     super.dispose();
   }
 
@@ -93,6 +106,7 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
       _error = null;
       _records = const [];
       _readableFields = const {};
+      _referenceLabels = const {};
       _dateFields = const [];
       _hasOverflow = false;
     });
@@ -124,6 +138,16 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
         limit: calendarRecordPageLimit,
         readableFields: readable,
       );
+      final referenceLabels = await loadRuntimeReferenceLabels(
+        applications: _applications,
+        moduleId: widget.moduleId,
+        scope: widget.scope,
+        fields: widget.definition.fields.where(
+          (field) => readable.contains(field.name),
+        ),
+        records: records,
+        isCurrent: () => mounted && generation == _generation,
+      );
       final overflowProbe = records.length == calendarRecordPageLimit
           ? await _applications.listRecords(
               moduleId: widget.moduleId,
@@ -149,6 +173,7 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
       setState(() {
         _records = records;
         _readableFields = readable;
+        _referenceLabels = referenceLabels;
         _dateFields = dateFields;
         _hasOverflow = calendarHasOverflow(
           firstPageCount: records.length,
@@ -166,6 +191,7 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
         _records = const [];
         _hasOverflow = false;
         _readableFields = const {};
+        _referenceLabels = const {};
         _dateFields = const [];
         _startField = null;
         _endField = null;
@@ -330,18 +356,28 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
       '${date.year}-${_two(date.month)}-${_two(date.day)}';
   String _two(int value) => value.toString().padLeft(2, '0');
 
-  String _recordTitle(LocalExtensionRecord record) {
+  String _recordTitle(BuildContext context, LocalExtensionRecord record) {
     final readable = widget.definition.fields.where(
       (field) => _readableFields.contains(field.name),
     );
-    final titleField =
-        readable
-            .where((field) => field.type != 'date' && field.type != 'datetime')
-            .firstOrNull ??
-        readable.firstOrNull;
-    final value = titleField == null ? null : record.values[titleField.name];
-    if (value is String && value.isNotEmpty) return value;
-    return 'Event ${record.recordId}';
+    for (final field in readable.where(
+      (field) => field.type != 'date' && field.type != 'datetime',
+    )) {
+      final value = record.values[field.name];
+      if (field.type == 'reference') {
+        if (value is String && field.referenceTo != null) {
+          final label = _referenceLabels[(
+            field.referenceModuleId ?? widget.moduleId,
+            field.referenceTo!,
+            value,
+          )];
+          if (label != null) return label;
+        }
+        continue;
+      }
+      if (value is String && value.isNotEmpty) return value;
+    }
+    return context.ventioText('native.ui.report_value_unavailable');
   }
 
   Future<void> _edit(LocalExtensionRecord record) async {
@@ -556,7 +592,7 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
                   Text('${date.day}'),
                   for (final event in events.take(2))
                     Text(
-                      _recordTitle(event),
+                      _recordTitle(context, event),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -576,8 +612,8 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
     children: [
       for (final record in _eventsOn(date))
         ListTile(
-          title: Text(_recordTitle(record)),
-          subtitle: Text(_permittedDetails(record)),
+          title: Text(_recordTitle(context, record)),
+          subtitle: Text(_permittedDetails(context, record)),
           trailing: widget.definition.operations.contains('update')
               ? const Icon(Icons.edit_outlined)
               : null,
@@ -589,7 +625,7 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
     ],
   );
 
-  String _permittedDetails(LocalExtensionRecord record) {
+  String _permittedDetails(BuildContext context, LocalExtensionRecord record) {
     final values = <String>[];
     for (final field in widget.definition.fields) {
       if (!_readableFields.contains(field.name) ||
@@ -599,7 +635,15 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
       }
       final value = record.values[field.name];
       if (value != null && value.toString().isNotEmpty) {
-        values.add('${field.label}: $value');
+        values.add(
+          '${field.label}: ${runtimeReferenceDisplayValue(
+            context,
+            field,
+            value,
+            moduleId: widget.moduleId,
+            labels: _referenceLabels,
+          )}',
+        );
       }
       if (values.length == 3) break;
     }

@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:ventio_core/ventio_core.dart';
 
+import '../platform/localization/app_localization.dart';
+
 typedef AuthorizedPrintPreviewLoader = Future<Map<String, dynamic>> Function();
 typedef CurrentPrintPermittedFields = Future<Set<String>> Function();
 typedef AuthorizedPrintPreviewSnapshotLoader =
@@ -451,10 +453,10 @@ class _Stage090PrintLayoutEditorDialogState
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(
+    title: VentioText(
       widget.initialMetadata == null
-          ? 'Create print layout'
-          : 'Edit print layout',
+          ? 'native.ui.create_print_layout'
+          : 'native.ui.edit_print_layout',
     ),
     content: SizedBox(
       width: 680,
@@ -467,8 +469,11 @@ class _Stage090PrintLayoutEditorDialogState
             children: [
               TextFormField(
                 controller: _id,
+                readOnly: widget.initialMetadata != null,
                 onChanged: (_) => _idCustomized = true,
-                decoration: const InputDecoration(labelText: 'Layout ID'),
+                decoration: InputDecoration(
+                  labelText: context.ventioText('native.ui.print_layout_id'),
+                ),
                 validator: (value) {
                   final id = value?.trim() ?? '';
                   if (widget.usedIds.any(
@@ -480,7 +485,9 @@ class _Stage090PrintLayoutEditorDialogState
                   }
                   return RegExp(r'^[a-z][a-z0-9_]{0,63}$').hasMatch(id)
                       ? null
-                      : 'Use a lowercase ID of up to 64 characters.';
+                      : context.ventioText(
+                          'native.ui.invalid_print_layout_id',
+                        );
                 },
               ),
               TextFormField(
@@ -490,12 +497,18 @@ class _Stage090PrintLayoutEditorDialogState
                     _id.text = _suggestPrintLayoutId(label);
                   }
                 },
-                decoration: const InputDecoration(labelText: 'Label'),
+                decoration: InputDecoration(
+                  labelText: context.ventioText(
+                    'native.ui.print_layout_label',
+                  ),
+                ),
                 validator: (value) =>
                     value?.trim().isNotEmpty == true &&
                         value!.trim().length <= 120
                     ? null
-                    : 'Enter a label of up to 120 characters.',
+                    : context.ventioText(
+                        'native.ui.enter_print_layout_label',
+                      ),
               ),
               TextFormField(
                 controller: _header,

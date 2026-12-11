@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,8 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../database/app_database.dart' show ventioApplicationSupportDirectory;
 import '../platform/localization/app_localization.dart';
+import '../platform/navigation/unified_workspace_shell.dart'
+    show WorkspaceRouteLeaveGuard;
 import '../records/local_record_models.dart' show RecordScope;
 import 'builder_reports_and_widgets.dart' show BuilderLocalOnlyNotice;
 import 'local_data_mapping_draft_store.dart';
@@ -140,12 +143,21 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
   bool _hasDraft = false;
   Set<String> _activeMappingIds = const {};
   String? _message;
+  Route<dynamic>? _leaveGuardRoute;
+  String? _initialDraftFingerprint;
+  bool _leaveDialogOpen = false;
 
   DataMappingEditorReferenceChoice? get _selectedReference {
     final key = _selectedReferenceKey;
     if (key == null) return null;
     return _catalog?.references.where((item) => item.key == key).firstOrNull;
   }
+
+  String? _mappingIdError(BuildContext context) => RegExp(
+    r'^[a-z][a-z0-9_-]{0,63}$',
+  ).hasMatch(_mappingIdController.text.trim())
+      ? null
+      : context.ventioText('native.ui.invalid_mapping_id');
 
   @override
   void initState() {
@@ -194,8 +206,84 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
       _catalog = null;
       _message = error.toString();
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        _initialDraftFingerprint = _draftFingerprint();
+        setState(() => _loading = false);
+      }
     }
+  }
+
+  String _draftFingerprint() => jsonEncode({
+    'mappingId': _mappingIdController.text,
+    'sourceField': _sourceFieldController.text,
+    'targetField': _targetFieldController.text,
+    'reference': _selectedReferenceKey,
+    'semantics': _semantics.name,
+    'refresh': _refresh.name,
+    'rules': _rules.map((rule) => rule.toJson()).toList(),
+  });
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (identical(route, _leaveGuardRoute)) return;
+    if (_leaveGuardRoute != null) {
+      WorkspaceRouteLeaveGuard.unregister(_leaveGuardRoute!);
+    }
+    _leaveGuardRoute = route;
+    if (route != null) WorkspaceRouteLeaveGuard.register(route, _requestLeave);
+  }
+
+  Future<bool> _requestLeave() async {
+    if (!mounted || _saving || _leaveDialogOpen) return false;
+    final route = ModalRoute.of(context);
+    if (route?.isCurrent != true) return false;
+    if (_draftFingerprint() == _initialDraftFingerprint) {
+      Navigator.of(context).pop(false);
+      return true;
+    }
+    _leaveDialogOpen = true;
+    String? choice;
+    try {
+      choice = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const VentioText('native.ui.navigation_leave_page_title'),
+          content: const VentioText('native.ui.navigation_leave_page_warning'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, 'stay'),
+              child: const VentioText('native.ui.navigation_stay'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, 'discard'),
+              child: const VentioText('native.ui.discard_changes'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, 'save'),
+              child: const VentioText('native.ui.save_changes'),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      _leaveDialogOpen = false;
+    }
+    if (!mounted || route?.isCurrent != true) return false;
+    if (choice == 'discard') {
+      Navigator.of(context).pop(false);
+      return true;
+    }
+    if (choice == 'save') {
+      await _saveDraft();
+      if (!mounted || route?.isCurrent != true) return false;
+      if (_draftFingerprint() == _initialDraftFingerprint) {
+        Navigator.of(context).pop(false);
+        return true;
+      }
+    }
+    return false;
   }
 
   Future<void> _refreshCurrentCatalog() async {
@@ -338,6 +426,11 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
   }
 
   Future<void> _addRule() async {
+    final mappingIdError = _mappingIdError(context);
+    if (mappingIdError != null) {
+      setState(() => _message = mappingIdError);
+      return;
+    }
     late final DataMappingEditorCatalog catalog;
     try {
       catalog = await widget.loadCatalog();
@@ -441,10 +534,16 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
 
   Future<void> _saveDraft() async {
     if (_saving) return;
+    final mappingIdError = _mappingIdError(context);
+    if (mappingIdError != null) {
+      setState(() => _message = mappingIdError);
+      return;
+    }
     setState(() => _saving = true);
     try {
       final catalog = await widget.loadCatalog();
       final mapping = _buildDefinition();
+      final submittedFingerprint = _draftFingerprint();
       _validateCurrentMapping(catalog);
       await widget.drafts.save(
         moduleId: widget.moduleId,
@@ -456,6 +555,7 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
         _catalog = catalog;
         _hasDraft = true;
         _message = context.ventioText('native.ui.s074_mapping_draft_saved');
+        _initialDraftFingerprint = submittedFingerprint;
       });
     } on Object catch (error) {
       if (mounted) setState(() => _message = error.toString());
@@ -478,6 +578,7 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
         _rules.clear();
         _hasDraft = false;
         _message = context.ventioText('native.ui.s074_mapping_draft_deleted');
+        _initialDraftFingerprint = _draftFingerprint();
       });
     } on Object catch (error) {
       if (mounted) setState(() => _message = error.toString());
@@ -488,6 +589,11 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
 
   Future<void> _activateMapping() async {
     if (_saving || _rules.isEmpty) return;
+    final mappingIdError = _mappingIdError(context);
+    if (mappingIdError != null) {
+      setState(() => _message = mappingIdError);
+      return;
+    }
     setState(() => _saving = true);
     try {
       final catalog = await widget.loadCatalog();
@@ -530,6 +636,9 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
 
   @override
   void dispose() {
+    if (_leaveGuardRoute != null) {
+      WorkspaceRouteLeaveGuard.unregister(_leaveGuardRoute!);
+    }
     WidgetsBinding.instance.removeObserver(this);
     _mappingIdController.dispose();
     _sourceFieldController.dispose();
@@ -544,7 +653,12 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
     final sourceFields = _copyableFields(choice?.source, read: true);
     final targetFields = _copyableFields(catalog?.target, read: false);
     final canEdit = !_loading && !_saving && catalog != null && choice != null;
-    return Scaffold(
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) unawaited(_requestLeave());
+      },
+      child: Scaffold(
       appBar: AppBar(
         title: const VentioText('native.ui.s074_data_mapping_editor'),
       ),
@@ -579,6 +693,7 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
                         labelText: context.ventioText(
                           'native.ui.s074_mapping_id',
                         ),
+                        errorText: _mappingIdError(context),
                       ),
                     ),
                     DropdownButtonFormField<String>(
@@ -767,7 +882,9 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
                       children: [
                         FilledButton.icon(
                           key: const ValueKey('s074-save-mapping-draft'),
-                          onPressed: !_saving && !_loading
+                          onPressed: !_saving &&
+                                  !_loading &&
+                                  _mappingIdError(context) == null
                               ? (_rules.isEmpty || _catalog == null
                                     ? null
                                     : _saveDraft)
@@ -777,7 +894,9 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
                         ),
                         FilledButton.icon(
                           key: const ValueKey('s074-activate-mapping'),
-                          onPressed: canEdit && _rules.isNotEmpty
+                          onPressed: canEdit &&
+                                  _rules.isNotEmpty &&
+                                  _mappingIdError(context) == null
                               ? _activateMapping
                               : null,
                           icon: const Icon(Icons.play_circle_outline),
@@ -822,7 +941,7 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
                 ),
               ),
             ),
-    );
+    ));
   }
 }
 

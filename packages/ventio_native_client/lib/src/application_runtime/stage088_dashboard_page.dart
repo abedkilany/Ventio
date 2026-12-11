@@ -8,6 +8,7 @@ import 'stage088_dashboard_layout.dart';
 import 'stage086_report_chart.dart';
 import 'stage087_report_kpi.dart';
 import 'stage088_dashboard_editor.dart';
+import 'runtime_presentation_support.dart';
 
 /// Immutable async-result guard. A query result is only publishable while the
 /// actor, module, scope, portable layout and request generation all match.
@@ -444,10 +445,55 @@ class _Stage088DashboardPageState extends State<Stage088DashboardPage>
           throw const FormatException('Dashboard report context changed.');
         }
         if (card.kind == Stage088DashboardCardKind.report) {
+          final displayedReferenceFields = docTypes.single.fields.where(
+            (field) =>
+                field.type == 'reference' &&
+                readable.contains(field.name) &&
+                (report.detailFields.contains(field.name) ||
+                    report.groupBy == field.name),
+          );
+          final references = <RuntimeReferenceKey>{};
+          for (final field in displayedReferenceFields) {
+            final targetDocType = field.referenceTo;
+            if (targetDocType == null) continue;
+            for (final row in result.rows.take(20)) {
+              final value = row.values[field.name];
+              if (value is String && value.isNotEmpty) {
+                references.add((
+                  field.referenceModuleId ?? moduleId,
+                  targetDocType,
+                  value,
+                ));
+              }
+            }
+            if (report.groupBy == field.name) {
+              for (final group in result.groups.take(20)) {
+                final value = group.key;
+                if (value is String && value.isNotEmpty) {
+                  references.add((
+                    field.referenceModuleId ?? moduleId,
+                    targetDocType,
+                    value,
+                  ));
+                }
+              }
+            }
+          }
+          final referenceLabels = await loadRuntimeReferenceLabels(
+            applications: application,
+            moduleId: moduleId,
+            scope: scope,
+            fields: const [],
+            records: const [],
+            isCurrent: requestIsCurrent,
+            additionalReferences: references,
+          );
+          if (!continueRequest()) return;
           cards[card.id] = Stage088DashboardReportCard(
             resolvedPackage: bundle,
             report: report,
             result: result,
+            referenceLabels: referenceLabels,
           );
         } else if (chartDefinition != null) {
           charts[card.id] = Stage086ReportChart(

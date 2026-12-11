@@ -6,6 +6,7 @@ import '../platform/applications/local_application_service.dart';
 import 'dynamic_record_calendar_page.dart'
     show calendarCivilDate, calendarCivilDay;
 import 'dynamic_record_form_page.dart';
+import 'runtime_presentation_support.dart';
 
 @visibleForTesting
 const ganttRecordLimit = 1000;
@@ -43,6 +44,7 @@ class _DynamicRecordGanttPageState extends State<DynamicRecordGanttPage>
 
   List<LocalExtensionRecord> _records = const [];
   Set<String> _readableFields = const {};
+  Map<RuntimeReferenceKey, String> _referenceLabels = const {};
   List<FieldDefinition> _dateFields = const [];
   List<FieldDefinition> _progressFields = const [];
   List<FieldDefinition> _dependencyFields = const [];
@@ -56,11 +58,15 @@ class _DynamicRecordGanttPageState extends State<DynamicRecordGanttPage>
   bool _canUpdate = false;
   String? _error;
   int _generation = 0;
+  late final LocalAuthenticatedSessionListener _sessionListener = (_) {
+    if (mounted) _load();
+  };
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
     _load();
   }
 
@@ -72,9 +78,14 @@ class _DynamicRecordGanttPageState extends State<DynamicRecordGanttPage>
   @override
   void didUpdateWidget(covariant DynamicRecordGanttPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.store != widget.store) {
+      oldWidget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
+      widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
+    }
     if (oldWidget.store != widget.store ||
         oldWidget.moduleId != widget.moduleId ||
-        oldWidget.definition.name != widget.definition.name ||
+        !identical(oldWidget.applicationService, widget.applicationService) ||
+        !identical(oldWidget.definition, widget.definition) ||
         oldWidget.scope != widget.scope) {
       _load();
     }
@@ -83,6 +94,7 @@ class _DynamicRecordGanttPageState extends State<DynamicRecordGanttPage>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
     super.dispose();
   }
 
@@ -93,6 +105,7 @@ class _DynamicRecordGanttPageState extends State<DynamicRecordGanttPage>
       _error = null;
       _records = const [];
       _readableFields = const {};
+      _referenceLabels = const {};
       _dateFields = const [];
       _progressFields = const [];
       _dependencyFields = const [];
@@ -141,6 +154,16 @@ class _DynamicRecordGanttPageState extends State<DynamicRecordGanttPage>
         limit: ganttRecordLimit,
         readableFields: readable,
       );
+      final referenceLabels = await loadRuntimeReferenceLabels(
+        applications: _applications,
+        moduleId: widget.moduleId,
+        scope: widget.scope,
+        fields: widget.definition.fields.where(
+          (field) => readable.contains(field.name),
+        ),
+        records: records,
+        isCurrent: () => mounted && generation == _generation,
+      );
       final overflowProbe = records.length == ganttRecordLimit
           ? await _applications.listRecords(
               moduleId: widget.moduleId,
@@ -165,6 +188,7 @@ class _DynamicRecordGanttPageState extends State<DynamicRecordGanttPage>
       setState(() {
         _records = records;
         _readableFields = readable;
+        _referenceLabels = referenceLabels;
         _dateFields = dateFields;
         _progressFields = progressFields;
         _dependencyFields = dependencyFields;
@@ -194,6 +218,7 @@ class _DynamicRecordGanttPageState extends State<DynamicRecordGanttPage>
       setState(() {
         _records = const [];
         _readableFields = const {};
+        _referenceLabels = const {};
         _dateFields = const [];
         _progressFields = const [];
         _dependencyFields = const [];
@@ -310,6 +335,17 @@ class _DynamicRecordGanttPageState extends State<DynamicRecordGanttPage>
         continue;
       }
       final value = record.values[field.name];
+      if (field.type == 'reference') {
+        if (value is String && field.referenceTo != null) {
+          final label = _referenceLabels[(
+            field.referenceModuleId ?? widget.moduleId,
+            field.referenceTo!,
+            value,
+          )];
+          if (label != null) return label;
+        }
+        continue;
+      }
       if (value is String && value.trim().isNotEmpty) return value;
       if (value is num || value is bool) return value.toString();
     }

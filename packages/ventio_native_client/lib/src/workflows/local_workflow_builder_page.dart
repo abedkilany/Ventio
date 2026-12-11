@@ -1,5 +1,11 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:ventio_core/ventio_core.dart';
+
+import '../platform/localization/app_localization.dart';
+import '../platform/navigation/unified_workspace_shell.dart';
 
 /// No-code workflow graph authoring surface. Publication is delegated to the
 /// caller so the workspace can apply its current local administrator session.
@@ -52,6 +58,7 @@ final class _LocalWorkflowBuilderPageState
     extends State<LocalWorkflowBuilderPage> {
   final _stateIdController = TextEditingController();
   final _stateLabelController = TextEditingController();
+  bool _stateIdCustomized = false;
   final _transitionRoleController = TextEditingController(
     text: 'workflow_approver',
   );
@@ -74,9 +81,22 @@ final class _LocalWorkflowBuilderPageState
   String _initialStateId = 'draft';
   String? _error;
   bool _publishing = false;
+  bool _leaveConfirmed = false;
+  bool _leaveDialogOpen = false;
+  Route<dynamic>? _leaveGuardRoute;
+  late String _initialDraftFingerprint;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialDraftFingerprint = _draftFingerprint();
+  }
 
   @override
   void dispose() {
+    if (_leaveGuardRoute != null) {
+      WorkspaceRouteLeaveGuard.unregister(_leaveGuardRoute!);
+    }
     _stateIdController.dispose();
     _stateLabelController.dispose();
     _transitionRoleController.dispose();
@@ -87,19 +107,152 @@ final class _LocalWorkflowBuilderPageState
     super.dispose();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (identical(route, _leaveGuardRoute)) return;
+    if (_leaveGuardRoute != null) {
+      WorkspaceRouteLeaveGuard.unregister(_leaveGuardRoute!);
+    }
+    _leaveGuardRoute = route;
+    if (route != null) {
+      WorkspaceRouteLeaveGuard.register(route, _requestLeave);
+    }
+  }
+
+  String _draftFingerprint() => jsonEncode({
+    'initialStateId': _initialStateId,
+    'states': _states
+        .map(
+          (state) => {
+            'id': state.id,
+            'label': state.label,
+            'terminal': state.terminal,
+          },
+        )
+        .toList(growable: false),
+    'transitions': _transitions
+        .map(
+          (transition) => {
+            'id': transition.id,
+            'from': transition.from,
+            'to': transition.to,
+            'roles': transition.roles,
+            'conditionGraphId': transition.conditionGraphId,
+            'conditionGraphVersion': transition.conditionGraphVersion,
+            'actionGraphId': transition.actionGraphId,
+            'actionGraphVersion': transition.actionGraphVersion,
+          },
+        )
+        .toList(growable: false),
+    'pendingStateId': _stateIdController.text,
+    'pendingStateLabel': _stateLabelController.text,
+    'pendingTransitionRoles': _transitionRoleController.text,
+    'pendingConditionGraphId': _conditionGraphController.text,
+    'pendingConditionVersion': _conditionVersionController.text,
+    'pendingActionGraphId': _actionGraphController.text,
+    'pendingActionVersion': _actionVersionController.text,
+  });
+
+  bool get _hasUnsavedChanges =>
+      _draftFingerprint() != _initialDraftFingerprint;
+
+  Future<bool> _requestLeave() async {
+    if (!mounted || _publishing || _leaveDialogOpen) return false;
+    if (_leaveConfirmed) return true;
+    final route = ModalRoute.of(context);
+    if (route?.isCurrent != true) return false;
+    if (!_hasUnsavedChanges) {
+      setState(() => _leaveConfirmed = true);
+      return true;
+    }
+    _leaveDialogOpen = true;
+    try {
+      final leave = await showDialog<bool>(
+        context: context,
+        useRootNavigator: false,
+        builder: (context) => AlertDialog(
+          title: const VentioText('native.ui.navigation_leave_page_title'),
+          content: const VentioText('native.ui.navigation_leave_page_warning'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const VentioText('native.ui.navigation_stay'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const VentioText('native.ui.discard_changes'),
+            ),
+          ],
+        ),
+      );
+      if (leave == true && mounted) {
+        setState(() => _leaveConfirmed = true);
+        return route?.isCurrent == true;
+      }
+      return false;
+    } finally {
+      _leaveDialogOpen = false;
+    }
+  }
+
+  Future<void> _handleBlockedPop() async {
+    if (_leaveDialogOpen || _publishing || _leaveConfirmed) return;
+    if (await _requestLeave() && mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+
   void _addState() {
     final id = _stateIdController.text.trim();
     final label = _stateLabelController.text.trim();
-    if (id.isEmpty || label.isEmpty || _states.any((state) => state.id == id)) {
-      setState(() => _error = 'State IDs must be unique and include a label.');
+    if (!RegExp(r'^[a-z][a-z0-9_-]{0,63}$').hasMatch(id) ||
+        _states.any((state) => state.id == id)) {
+      setState(() {
+        _error = context.ventioText('native.ui.invalid_workflow_state_id');
+      });
+      return;
+    }
+    if (label.isEmpty) {
+      setState(
+        () => _error = context.ventioText(
+          'native.ui.workflow_state_label_required',
+        ),
+      );
       return;
     }
     setState(() {
       _states.add(_WorkflowDraftState(id, label));
       _stateIdController.clear();
       _stateLabelController.clear();
+      _stateIdCustomized = false;
       _error = null;
     });
+  }
+
+  String _suggestStateId(String label) {
+    final words = RegExp(r'[a-z0-9]+').allMatches(label.toLowerCase())
+        .map((match) => match.group(0)!)
+        .toList(growable: false);
+    var base = words.isEmpty ? 'state' : words.join('_');
+    if (!RegExp(r'^[a-z]').hasMatch(base)) base = 'state_$base';
+    if (base.length > 64) {
+      base = base.substring(0, 64).replaceFirst(RegExp(r'[_-]+$'), '');
+    }
+    var candidate = base;
+    var suffix = 2;
+    while (_states.any((state) => state.id == candidate)) {
+      final tail = '_$suffix';
+      final head = base.substring(
+        0,
+        base.length.clamp(1, 64 - tail.length).toInt(),
+      ).replaceFirst(RegExp(r'[_-]+$'), '');
+      final validHead = head.isEmpty ? 'state' : head;
+      candidate = '$validHead$tail';
+      suffix++;
+    }
+    return candidate;
   }
 
   void _addTransition() {
@@ -181,15 +334,33 @@ final class _LocalWorkflowBuilderPageState
       });
       await widget.onPublish(definition);
       if (mounted) {
+        setState(() => _initialDraftFingerprint = _draftFingerprint());
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Workflow version published.')),
+          SnackBar(
+            content: Text(
+              context.ventioText('native.ui.workflow_version_published'),
+            ),
+          ),
         );
       }
     } on ContractError catch (error) {
-      if (mounted) setState(() => _error = error.details);
+      if (mounted) {
+        setState(() {
+          _error = const {
+            'WORKFLOW_VERSION_IMMUTABLE',
+            'WORKFLOW_VERSION_STALE',
+          }.contains(error.code)
+              ? context.ventioText('native.ui.workflow_version_conflict')
+              : error.details;
+        });
+      }
     } on Object {
       if (mounted) {
-        setState(() => _error = 'The workflow version could not be published.');
+        setState(
+          () => _error = context.ventioText(
+            'native.ui.workflow_publish_failed',
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _publishing = false);
@@ -198,7 +369,12 @@ final class _LocalWorkflowBuilderPageState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return PopScope<Object?>(
+      canPop: _leaveConfirmed && !_publishing,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_handleBlockedPop());
+      },
+      child: Scaffold(
       appBar: AppBar(title: const Text('Workflow builder')),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -241,11 +417,20 @@ final class _LocalWorkflowBuilderPageState
             ),
           TextField(
             controller: _stateIdController,
-            decoration: const InputDecoration(labelText: 'New state ID'),
+            onChanged: (_) => _stateIdCustomized = true,
+            decoration: InputDecoration(
+              labelText: context.ventioText('native.ui.new_workflow_state_id'),
+            ),
           ),
           TextField(
             controller: _stateLabelController,
-            decoration: const InputDecoration(labelText: 'New state label'),
+            onChanged: (label) {
+              if (_stateIdCustomized) return;
+              _stateIdController.text = _suggestStateId(label);
+            },
+            decoration: InputDecoration(
+              labelText: context.ventioText('native.ui.new_workflow_state_name'),
+            ),
           ),
           Align(
             alignment: Alignment.centerLeft,
@@ -367,6 +552,7 @@ final class _LocalWorkflowBuilderPageState
             label: Text(_publishing ? 'Publishing…' : 'Validate and publish'),
           ),
         ],
+      ),
       ),
     );
   }

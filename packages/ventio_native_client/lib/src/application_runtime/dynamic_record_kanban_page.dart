@@ -3,6 +3,7 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/local_extension_store.dart';
 import '../platform/applications/local_application_service.dart';
+import 'runtime_presentation_support.dart';
 
 const _kanbanMaximumRecords = 1000;
 
@@ -35,6 +36,7 @@ class _DynamicRecordKanbanPageState extends State<DynamicRecordKanbanPage> {
 
   List<LocalExtensionRecord> _records = const [];
   Set<String> _readableFields = const {};
+  Map<RuntimeReferenceKey, String> _referenceLabels = const {};
   List<FieldDefinition> _statusFields = const [];
   String? _statusFieldName;
   final Map<String, String> _pendingValues = {};
@@ -43,6 +45,9 @@ class _DynamicRecordKanbanPageState extends State<DynamicRecordKanbanPage> {
   bool _canUpdate = false;
   String? _error;
   int _generation = 0;
+  late final LocalAuthenticatedSessionListener _sessionListener = (_) {
+    if (mounted) _load();
+  };
 
   FieldDefinition? get _statusField {
     for (final field in _statusFields) {
@@ -54,18 +59,30 @@ class _DynamicRecordKanbanPageState extends State<DynamicRecordKanbanPage> {
   @override
   void initState() {
     super.initState();
+    widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
     _load();
   }
 
   @override
   void didUpdateWidget(covariant DynamicRecordKanbanPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.store != widget.store) {
+      oldWidget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
+      widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
+    }
     if (oldWidget.store != widget.store ||
         oldWidget.moduleId != widget.moduleId ||
-        oldWidget.definition.name != widget.definition.name ||
+        !identical(oldWidget.applicationService, widget.applicationService) ||
+        !identical(oldWidget.definition, widget.definition) ||
         oldWidget.scope != widget.scope) {
       _load();
     }
+  }
+
+  @override
+  void dispose() {
+    widget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -75,6 +92,7 @@ class _DynamicRecordKanbanPageState extends State<DynamicRecordKanbanPage> {
       _error = null;
       _records = const [];
       _readableFields = const {};
+      _referenceLabels = const {};
       _statusFields = const [];
       _canUpdate = false;
       _pendingValues.clear();
@@ -116,6 +134,16 @@ class _DynamicRecordKanbanPageState extends State<DynamicRecordKanbanPage> {
         limit: _kanbanMaximumRecords,
         readableFields: readable,
       );
+      final referenceLabels = await loadRuntimeReferenceLabels(
+        applications: _applications,
+        moduleId: widget.moduleId,
+        scope: widget.scope,
+        fields: widget.definition.fields.where(
+          (field) => readable.contains(field.name),
+        ),
+        records: result.records,
+        isCurrent: () => mounted && generation == _generation,
+      );
       if (!mounted || generation != _generation) return;
       final selected =
           statusFields.any((field) => field.name == _statusFieldName)
@@ -124,6 +152,7 @@ class _DynamicRecordKanbanPageState extends State<DynamicRecordKanbanPage> {
       setState(() {
         _records = result.records;
         _readableFields = readable;
+        _referenceLabels = referenceLabels;
         _statusFields = statusFields;
         _statusFieldName = selected;
         _canUpdate = canUpdate;
@@ -134,6 +163,7 @@ class _DynamicRecordKanbanPageState extends State<DynamicRecordKanbanPage> {
       setState(() {
         _records = const [];
         _readableFields = const {};
+        _referenceLabels = const {};
         _statusFields = const [];
         _statusFieldName = null;
         _canUpdate = false;
@@ -312,17 +342,20 @@ class _DynamicRecordKanbanPageState extends State<DynamicRecordKanbanPage> {
           field.childDocType == null,
       orElse: () => statusField,
     );
-    final title = record.values[titleField.name];
+    final title = runtimeReferenceDisplayValue(
+      context,
+      titleField,
+      record.values[titleField.name],
+      moduleId: widget.moduleId,
+      labels: _referenceLabels,
+    );
     final card = Card(
       key: ValueKey('kanban-card-${record.recordId}'),
       child: ListTile(
         title: Text(
-          title?.toString() ?? record.recordId,
+          title,
           key: ValueKey('kanban-card-title-${record.recordId}'),
         ),
-        subtitle: title == null || title.toString().isEmpty
-            ? null
-            : Text(record.recordId),
       ),
     );
     return canMove && !_saving

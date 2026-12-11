@@ -58,7 +58,8 @@ import 'builder_reports_and_widgets.dart'
         BuilderExtensionFormDialog,
         BuilderExtensionFormValues,
         BuilderLocalOnlyNotice,
-        BuilderStateCard;
+        BuilderStateCard,
+        suggestApplicationModuleId;
 import 'extension_details_page.dart' show ExtensionDetailsPage;
 
 part 'parts/host_dialogs.part.dart';
@@ -1476,9 +1477,16 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
 
   Future<void> _createFromTemplate() async {
     final templates = LocalApplicationTemplateCatalog.templates;
-    final moduleId = TextEditingController(text: 'com.example.inventory');
-    final displayName = TextEditingController(text: 'Inventory');
-    var selectedTemplate = templates.first.templateId;
+    final displayName = TextEditingController(text: 'Product catalog');
+    final moduleId = TextEditingController(
+      text: suggestApplicationModuleId(
+        displayName.text,
+        usedIds: _extensions.map((extension) => extension.moduleId),
+      ),
+    );
+    final formKey = GlobalKey<FormState>();
+    var moduleIdCustomized = false;
+    var selectedTemplate = 'product_catalog_starter';
     try {
       final values = await showDialog<Map<String, String>>(
         context: context,
@@ -1489,50 +1497,86 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
             ),
             content: SizedBox(
               width: 560,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  DropdownButtonFormField<String>(
-                    initialValue: selectedTemplate,
-                    decoration: InputDecoration(
-                      labelText: context.ventioText('native.ui.local_template'),
+              child: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    DropdownButtonFormField<String>(
+                      initialValue: selectedTemplate,
+                      decoration: InputDecoration(
+                        labelText: context.ventioText('native.ui.local_template'),
+                      ),
+                      items: [
+                        for (final template in templates)
+                          DropdownMenuItem(
+                            value: template.templateId,
+                            child: Text(template.name),
+                          ),
+                      ],
+                      onChanged: (value) =>
+                          setDialogState(() => selectedTemplate = value!),
                     ),
-                    items: [
-                      for (final template in templates)
-                        DropdownMenuItem(
-                          value: template.templateId,
-                          child: Text(template.name),
+                    TextFormField(
+                      controller: displayName,
+                      onChanged: (value) {
+                        if (!moduleIdCustomized) {
+                          moduleId.text = suggestApplicationModuleId(
+                            value,
+                            usedIds: _extensions.map(
+                              (extension) => extension.moduleId,
+                            ),
+                          );
+                        }
+                      },
+                      decoration: InputDecoration(
+                        labelText: context.ventioText(
+                          'native.ui.local_application_name',
                         ),
-                    ],
-                    onChanged: (value) =>
-                        setDialogState(() => selectedTemplate = value!),
-                  ),
-                  TextField(
-                    controller: displayName,
-                    decoration: InputDecoration(
-                      labelText: context.ventioText(
-                        'native.ui.local_application_name',
                       ),
+                      validator: (value) =>
+                          value?.trim().isNotEmpty == true &&
+                              value!.trim().length <= 120
+                          ? null
+                          : context.ventioText(
+                              'native.ui.application_name_limit',
+                            ),
                     ),
-                  ),
-                  TextField(
-                    controller: moduleId,
-                    decoration: InputDecoration(
-                      labelText: context.ventioText(
-                        'native.ui.local_new_application_id',
+                    TextFormField(
+                      controller: moduleId,
+                      onChanged: (_) => moduleIdCustomized = true,
+                      decoration: InputDecoration(
+                        labelText: context.ventioText(
+                          'native.ui.local_new_application_id',
+                        ),
+                        helperText: context.ventioText(
+                          'native.ui.local_must_be_unique_and',
+                        ),
                       ),
-                      helperText: context.ventioText(
-                        'native.ui.local_must_be_unique_and',
-                      ),
+                      validator: (value) {
+                        final id = value?.trim() ?? '';
+                        if (!isValidModuleId(id) || isReservedModuleId(id)) {
+                          return context.ventioText(
+                            'native.ui.enter_valid_application_id',
+                          );
+                        }
+                        return _extensions.any(
+                              (extension) =>
+                                  extension.moduleId.toLowerCase() ==
+                                  id.toLowerCase(),
+                            )
+                            ? context.ventioText('native.ui.module_id_in_use')
+                            : null;
+                      },
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    LocalApplicationTemplateCatalog.byId(
-                      selectedTemplate,
-                    ).description,
-                  ),
-                ],
+                    const SizedBox(height: 12),
+                    Text(
+                      LocalApplicationTemplateCatalog.byId(
+                        selectedTemplate,
+                      ).description,
+                    ),
+                  ],
+                ),
               ),
             ),
             actions: [
@@ -1541,11 +1585,14 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
                 child: const VentioText('native.ui.cancel'),
               ),
               FilledButton(
-                onPressed: () => Navigator.pop(context, {
-                  'templateId': selectedTemplate,
-                  'moduleId': moduleId.text.trim(),
-                  'displayName': displayName.text.trim(),
-                }),
+                onPressed: () {
+                  if (!formKey.currentState!.validate()) return;
+                  Navigator.pop(context, {
+                    'templateId': selectedTemplate,
+                    'moduleId': moduleId.text.trim(),
+                    'displayName': displayName.text.trim(),
+                  });
+                },
                 child: const VentioText(
                   'native.ui.local_create_editable_draft',
                 ),
@@ -2325,10 +2372,23 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         body: context.ventioText(
           'native.ui.create_a_local_application_draft_then_preview_its_pages',
         ),
-        action: FilledButton.icon(
-          onPressed: _createExtension,
-          icon: const Icon(Icons.add),
-          label: const VentioText('native.ui.create_your_first_application'),
+        action: Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          children: [
+            FilledButton.icon(
+              onPressed: _createFromTemplate,
+              icon: const Icon(Icons.dashboard_customize_outlined),
+              label: const VentioText('native.ui.local_start_from_template'),
+            ),
+            OutlinedButton.icon(
+              onPressed: _createExtension,
+              icon: const Icon(Icons.add),
+              label: const VentioText(
+                'native.ui.create_your_first_application',
+              ),
+            ),
+          ],
         ),
       )
     else

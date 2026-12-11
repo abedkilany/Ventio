@@ -275,7 +275,36 @@ String _suggestBuilderId(
   var suffix = 2;
   while (used.any((id) => id.toLowerCase() == candidate.toLowerCase())) {
     final tail = '${separator}$suffix';
-    candidate = '${result.substring(0, (64 - tail.length).clamp(1, result.length).toInt())}$tail';
+    final head = result
+        .substring(0, (64 - tail.length).clamp(1, result.length).toInt())
+        .replaceFirst(RegExp('${RegExp.escape(separator)}+\$'), '');
+    candidate = '$head$tail';
+    suffix++;
+  }
+  return candidate;
+}
+
+String suggestApplicationModuleId(
+  String label, {
+  Iterable<String> usedIds = const [],
+}) {
+  final slug = _suggestBuilderId(
+    label,
+    separator: '.',
+    fallback: 'application',
+  );
+  const prefix = 'com.example.';
+  final base = '$prefix$slug';
+  final used = usedIds.map((id) => id.toLowerCase()).toSet();
+  var candidate = base;
+  var suffix = 2;
+  while (used.contains(candidate.toLowerCase())) {
+    final tail = '.$suffix';
+    final availableSlugLength = 128 - prefix.length - tail.length;
+    final shortenedSlug = slug
+        .substring(0, slug.length.clamp(1, availableSlugLength).toInt())
+        .replaceFirst(RegExp(r'\.+$'), '');
+    candidate = '$prefix$shortenedSlug$tail';
     suffix++;
   }
   return candidate;
@@ -1337,19 +1366,12 @@ class _ExtensionFormDialogState extends State<BuilderExtensionFormDialog> {
   );
 
   String _suggestModuleId(String label) {
-    final slug = _suggestBuilderId(
-      label,
-      separator: '.',
-      fallback: 'application',
-    );
-    final base = 'com.example.$slug';
-    var candidate = base;
-    var suffix = 2;
-    while (_moduleIdAlreadyUsed(candidate)) {
-      candidate = '$base.$suffix';
-      suffix++;
-    }
-    return candidate;
+    final usedIds = widget.availableExtensions
+        .where(
+          (extension) => extension.moduleId != widget.extension?.moduleId,
+        )
+        .map((extension) => extension.moduleId);
+    return suggestApplicationModuleId(label, usedIds: usedIds);
   }
 
   @override
@@ -1392,7 +1414,11 @@ class _ExtensionFormDialogState extends State<BuilderExtensionFormDialog> {
   Widget build(BuildContext context) {
     final editing = widget.extension != null;
     return AlertDialog(
-      title: Text(editing ? 'Edit application details' : 'Create application'),
+      title: Text(
+        context.ventioText(
+          editing ? 'native.ui.edit_extension_details' : 'native.ui.new_extension',
+        ),
+      ),
       content: SizedBox(
         width: 520,
         child: Form(
@@ -1406,7 +1432,11 @@ class _ExtensionFormDialogState extends State<BuilderExtensionFormDialog> {
                   readOnly: editing,
                   onChanged: (_) => _moduleIdCustomized = true,
                   decoration: InputDecoration(
-                    labelText: context.ventioText('native.ui.module_id'),
+                    labelText: context.ventioText(
+                      editing
+                          ? 'native.ui.module_id'
+                          : 'native.ui.local_new_application_id',
+                    ),
                     hintText: context.ventioText(
                       'native.ui.com_example_asset_register',
                     ),
@@ -1415,13 +1445,14 @@ class _ExtensionFormDialogState extends State<BuilderExtensionFormDialog> {
                     ),
                   ),
                   validator: (value) {
-                    final syntaxError = builderIdentifierError(
-                      value,
-                      RegExp(r'^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$'),
-                      'Use lowercase words separated by dots, such as com.example.assets.',
-                    );
-                    if (syntaxError != null) return syntaxError;
-                    return !editing && _moduleIdAlreadyUsed(value!.trim())
+                    if (editing) return null;
+                    final id = value?.trim() ?? '';
+                    if (!isValidModuleId(id) || isReservedModuleId(id)) {
+                      return context.ventioText(
+                        'native.ui.enter_valid_application_id',
+                      );
+                    }
+                    return _moduleIdAlreadyUsed(id)
                         ? context.ventioText('native.ui.module_id_in_use')
                         : null;
                   },

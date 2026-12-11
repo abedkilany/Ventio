@@ -5,6 +5,7 @@ import '../application_manager/local_extension_store.dart';
 import '../platform/applications/local_application_service.dart';
 import '../platform/applications/local_ui_action_dispatcher.dart';
 import '../platform/localization/app_localization.dart';
+import '../platform/navigation/unified_workspace_shell.dart';
 import 'dynamic_record_details_page.dart';
 import 'dynamic_record_form_page.dart';
 import 'dynamic_record_grid_page.dart';
@@ -59,6 +60,7 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
   LocalExtensionRecord? _selectedRecord;
   bool _loading = true;
   bool _available = true;
+  ModalRoute<dynamic>? _previewLeaveGuardRoute;
 
   PageLayoutDefinition? get _layout => widget.definition.pageLayout;
 
@@ -74,21 +76,49 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
   @override
   void didUpdateWidget(covariant PageLayoutRenderer oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.previewOnly != widget.previewOnly) {
+      _updatePreviewLeaveGuard();
+    }
     if (oldWidget.store != widget.store) {
       oldWidget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
       widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
     }
     if (oldWidget.store != widget.store ||
+        oldWidget.applicationService != widget.applicationService ||
         oldWidget.moduleId != widget.moduleId ||
         oldWidget.definition.name != widget.definition.name ||
         oldWidget.definition.pageLayout != widget.definition.pageLayout ||
-        oldWidget.scope != widget.scope) {
+        oldWidget.scope != widget.scope ||
+        oldWidget.previewOnly != widget.previewOnly) {
       _load();
     }
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updatePreviewLeaveGuard();
+  }
+
+  void _updatePreviewLeaveGuard() {
+    final route = widget.previewOnly ? ModalRoute.of(context) : null;
+    if (identical(route, _previewLeaveGuardRoute)) return;
+    if (_previewLeaveGuardRoute != null) {
+      WorkspaceRouteLeaveGuard.unregister(_previewLeaveGuardRoute!);
+    }
+    _previewLeaveGuardRoute = route;
+    if (route != null) {
+      WorkspaceRouteLeaveGuard.register(route, _allowPreviewRouteLeave);
+    }
+  }
+
+  Future<bool> _allowPreviewRouteLeave() async => mounted;
+
+  @override
   void dispose() {
+    if (_previewLeaveGuardRoute != null) {
+      WorkspaceRouteLeaveGuard.unregister(_previewLeaveGuardRoute!);
+    }
     widget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
     super.dispose();
   }
@@ -116,9 +146,53 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
         final definitions = <String, DocTypeDefinition>{
           _key(widget.moduleId, widget.definition.name): widget.definition,
         };
+        final readableFields = <String, Set<String>>{};
+        final attemptedBindings = <String>{};
+        for (final node in _nodes(layout.root)) {
+          final binding = node.binding;
+          if (binding == null) continue;
+          final bindingKey = _key(binding.moduleId, binding.docType);
+          if (bindingKey == _key(widget.moduleId, widget.definition.name) ||
+              definitions.containsKey(bindingKey) ||
+              !attemptedBindings.add(bindingKey)) {
+            continue;
+          }
+          try {
+            final extension = await widget.store.getExtension(binding.moduleId);
+            if (!isCurrent()) return;
+            if (extension == null ||
+                !extension.isInstalled ||
+                extension.state != ExtensionState.active) {
+              continue;
+            }
+            final bundle = await widget.store.readInstalledBundle(
+              binding.moduleId,
+            );
+            if (!isCurrent()) return;
+            if (bundle.moduleId != binding.moduleId) continue;
+            final definition = bundle.docTypes
+                .where((item) => item.name == binding.docType)
+                .firstOrNull;
+            if (definition == null || !definition.operations.contains('read')) {
+              continue;
+            }
+            final key = _key(binding.moduleId, binding.docType);
+            final fields = await widget.applicationService.listReadableLocalFields(
+              moduleId: binding.moduleId,
+              docTypeName: binding.docType,
+            );
+            if (!isCurrent()) return;
+            definitions[key] = definition;
+            readableFields[key] = fields;
+          } on Object {
+            // Keep the preview available while omitting unavailable bindings.
+          }
+          if (!isCurrent()) return;
+        }
         if (!isCurrent()) return;
         setState(() {
           _definitions = Map.unmodifiable(definitions);
+          _readableFields = Map.unmodifiable(readableFields);
           _loading = false;
         });
         return;
@@ -347,6 +421,11 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
                     )
                     .firstOrNull)
                 .whereType<FieldDefinition>()
+                .where(
+                  (field) =>
+                      !_readableFields.containsKey(key) ||
+                      _readableFields[key]!.contains(field.name),
+                )
                 .toList(growable: false);
       return Card(
         child: Column(
@@ -468,6 +547,11 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
               .where((field) => field.name == name && field.type != 'table')
               .firstOrNull)
           .whereType<FieldDefinition>()
+          .where(
+            (field) =>
+                !_readableFields.containsKey(key) ||
+                _readableFields[key]!.contains(field.name),
+          )
           .toList(growable: false);
       return Card(
         key: ValueKey('s058-table-preview:${node.id}'),
@@ -602,17 +686,25 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
       final field = definition?.fields
           .where((candidate) => candidate.name == node.metricField)
           .firstOrNull;
+      final fieldIsReadable = field != null &&
+          (!_readableFields.containsKey(key) ||
+              _readableFields[key]!.contains(field.name));
+      final fieldLabel = field == null || !fieldIsReadable
+          ? 'Metric'
+          : context.extensionMetadataText(field.labelKey, field.label);
       final label = aggregation == 'count'
           ? 'Records'
-          : '${field?.label ?? 'Metric'} · ${aggregation[0].toUpperCase()}${aggregation.substring(1)}';
-      final sample = switch (aggregation) {
-        'count' => '2',
-        'sum' => '30',
-        'average' => '15',
-        'minimum' => '10',
-        'maximum' => '20',
-        _ => '—',
-      };
+          : '$fieldLabel · ${aggregation[0].toUpperCase()}${aggregation.substring(1)}';
+      final sample = aggregation != 'count' && !fieldIsReadable
+          ? context.ventioText('native.ui.report_value_unavailable')
+          : switch (aggregation) {
+              'count' => '2',
+              'sum' => '30',
+              'average' => '15',
+              'minimum' => '10',
+              'maximum' => '20',
+              _ => '—',
+            };
       return Card(
         key: ValueKey('s058-metric-preview:${node.id}'),
         child: Padding(
@@ -744,6 +836,14 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
                   .where((field) => field.name == name)
                   .firstOrNull)
               .whereType<FieldDefinition>()
+              .where(
+                (field) =>
+                    !_readableFields.containsKey(
+                      _key(binding.moduleId, binding.docType),
+                    ) ||
+                    _readableFields[_key(binding.moduleId, binding.docType)]!
+                        .contains(field.name),
+              )
               .toList(growable: false) ??
           const <FieldDefinition>[];
       return Card(

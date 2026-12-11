@@ -989,6 +989,44 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.doctype_id_check_unavailable':
       'Could not verify record type IDs. Try again before saving.',
   'native.ui.module_id_in_use': 'That application ID is already in use.',
+  'native.ui.enter_valid_application_id':
+      'Use a valid application ID, such as com.example.inventory.',
+  'native.ui.application_name_limit':
+      'Enter an application name of 120 characters or fewer.',
+  'native.ui.application_name_required': 'Enter an application name.',
+  'native.ui.invalid_workflow_id':
+      'Use a lowercase workflow ID of up to 64 letters, numbers, underscores, or hyphens.',
+  'native.ui.create_workflow_version': 'Create workflow version',
+  'native.ui.workflow_id': 'Workflow ID',
+  'native.ui.workflow_version': 'Version',
+  'native.ui.enter_valid_workflow_version':
+      'Enter a whole workflow version greater than zero.',
+  'native.ui.workflow_version_conflict':
+      'That workflow version already exists or is older than the latest version. Choose a higher version.',
+  'native.ui.workflow_version_published': 'Workflow version published.',
+  'native.ui.workflow_publish_failed':
+      'The workflow version could not be published.',
+  'native.ui.invalid_workflow_state_id':
+      'Enter a unique state ID using lowercase letters, numbers, underscores, or hyphens.',
+  'native.ui.workflow_state_label_required': 'Enter a state name.',
+  'native.ui.new_workflow_state_id': 'New state ID',
+  'native.ui.new_workflow_state_name': 'New state name',
+  'native.ui.invalid_mapping_id':
+      'Use a lowercase mapping ID of up to 64 letters, numbers, underscores, or hyphens.',
+  'native.ui.invalid_graph_id':
+      'Use a lowercase graph ID of up to 64 letters, numbers, underscores, or hyphens.',
+  'native.ui.s072_graph_version_conflict':
+      'That graph version is already active. Choose a higher version to activate it again.',
+  'native.ui.invalid_print_layout_id':
+      'Use a lowercase print layout ID of up to 64 letters, numbers, or underscores.',
+  'native.ui.workspace_preferences_unsaved_body':
+      'Workspace settings have unsaved changes. Save or discard your changes before leaving.',
+  'native.ui.print_layout_id': 'Print layout ID',
+  'native.ui.print_layout_label': 'Print layout name',
+  'native.ui.create_print_layout': 'Create print layout',
+  'native.ui.edit_print_layout': 'Edit print layout',
+  'native.ui.enter_print_layout_label':
+      'Enter a print layout name of up to 120 characters.',
   'native.ui.action_id_in_use': 'That action ID is already in use.',
   'native.ui.relationship_id_in_use':
       'That relationship ID is already in use.',
@@ -1423,7 +1461,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.stable_identifier_use_letters_numbers_and_underscores':
       'Stable identifier. Start with an uppercase letter, then use letters, numbers and underscores.',
   'native.ui.stable_namespaced_id_it_cannot_be_changed_later':
-      'Stable namespaced ID; it cannot be changed later.',
+      'This application ID becomes permanent after you create the application.',
   'native.ui.start_with_an_extension': 'Start with an application',
   'native.ui.submit_candidate': 'Submit candidate',
   'native.ui.submit_extension_for_host_review':

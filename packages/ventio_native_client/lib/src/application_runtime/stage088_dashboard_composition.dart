@@ -6,7 +6,7 @@ import 'package:ventio_native_client/src/application_runtime/stage086_report_cha
 import 'package:ventio_native_client/src/application_runtime/stage087_report_kpi.dart';
 import 'package:ventio_native_client/src/application_runtime/stage088_dashboard_layout.dart';
 import 'package:ventio_native_client/src/application_runtime/runtime_presentation_support.dart'
-    show runtimeDisplayValue;
+    show RuntimeReferenceKey, runtimeReferenceDisplayValue;
 import 'package:ventio_native_client/src/platform/applications/local_sample_report_service.dart';
 
 /// The already-authorized output of one S084 report execution.
@@ -19,11 +19,13 @@ class Stage088DashboardReportCard extends StatelessWidget {
     required this.resolvedPackage,
     required this.report,
     required this.result,
+    this.referenceLabels = const {},
   });
 
   final ExtensionBundle resolvedPackage;
   final ReportDefinition report;
   final LocalSampleReportResult result;
+  final Map<RuntimeReferenceKey, String> referenceLabels;
 
   bool get _valid =>
       result.moduleId == resolvedPackage.moduleId &&
@@ -120,7 +122,11 @@ class Stage088DashboardReportCard extends StatelessWidget {
                   ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    title: Text(_display(group.key)),
+                    title: Text(
+                      sourceType.length == 1
+                          ? _groupValue(context, sourceType.single, group.key)
+                          : '—',
+                    ),
                     subtitle: Text(
                       report.aggregates
                           .map(
@@ -167,7 +173,33 @@ class Stage088DashboardReportCard extends StatelessWidget {
   ) {
     final matches = source.fields.where((field) => field.name == fieldName);
     if (matches.length != 1) return '—';
-    return runtimeDisplayValue(context, matches.single, row.values[fieldName]);
+    final field = matches.single;
+    final value = row.values[fieldName];
+    return runtimeReferenceDisplayValue(
+      context,
+      field,
+      value,
+      moduleId: resolvedPackage.moduleId,
+      labels: referenceLabels,
+    );
+  }
+
+  String _groupValue(
+    BuildContext context,
+    DocTypeDefinition source,
+    Object? value,
+  ) {
+    final groupBy = report.groupBy;
+    if (groupBy == null) return _display(value);
+    final matches = source.fields.where((field) => field.name == groupBy);
+    if (matches.length != 1) return '—';
+    return runtimeReferenceDisplayValue(
+      context,
+      matches.single,
+      value,
+      moduleId: resolvedPackage.moduleId,
+      labels: referenceLabels,
+    );
   }
 }
 
