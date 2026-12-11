@@ -34,6 +34,7 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-020 | Local workspace authentication | UX / repeated password entry | Open |
 | BETA-021 | Workspace navigation / leave-page warning | UX / dirty-state accuracy | Open |
 | BETA-022 | Record editing navigation | UX / excessive interaction cost | Open |
+| BETA-023 | Relationship fields / records grid | UX / reference display resolution | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -247,6 +248,16 @@ This register collects observations during actual use. Record feedback before ma
 - **Related:** BETA-011, BETA-016, BETA-017, BETA-018, BETA-021.
 - **Status:** Open — owner-confirmed UX feedback; no implementation authorized.
 
+## BETA-023 — Resolve relationship values to human-readable record labels
+
+- **Observed:** 2026-12-11, Windows Beta 0.1.27, Product Management / Product. The relationship picker correctly displayed Drinks, Snacks, Dairy and Chocolate. After saving the selected relationship, the grid displayed a raw UUID in category_link instead of the related category name. Existing product values, including stock quantity 119, remained visible.
+- **Owner feedback:** Displaying an internal record identifier rather than the selected category name is unacceptable for a normal business user.
+- **Required direction:** Preserve stable reference IDs in storage, but resolve authorized related records to human-readable display labels in the generated grid. Audit details, bulk-edit previews, related-record displays and other user-facing reference renderers for equivalent issues. Provide a configurable display field where appropriate, safe fallback states for missing or inaccessible references, and efficient batched or cached resolution rather than per-cell queries. Never expose unauthorized related-record data. Investigate search, filtering, grouping and export behavior for relationship fields; define explicit label-versus-ID semantics rather than silently altering stored references.
+- **Acceptance:** Selecting Drinks in the Product Category relationship and saving displays Drinks in the grid, not the UUID. Refreshing and reopening the record preserves the selected relationship. Renaming an authorized category updates its displayed label without changing the stored reference ID. Missing or inaccessible related records have clear, non-sensitive fallback states. Existing product data, reference integrity and permissions remain intact.
+- **Positive functional evidence:** The owner reached the saved grid with a populated relationship identifier after adding the relationship to an existing active application. Correct resolution of the stored identifier to Drinks and persistence after refresh still require verification.
+- **Related:** BETA-001, BETA-014, BETA-016, BETA-018, BETA-022.
+- **Status:** Open — owner-confirmed display defect; no implementation authorized.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -267,3 +278,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded BETA-020, repeated password-entry friction, and successful manual refresh, search and application restart persistence observations.
 - 2026-12-11: Recorded BETA-021 on alarming leave-page warnings during ordinary navigation.
 - 2026-12-11: Recorded BETA-022 on excessive record-edit navigation and successful relationship picker observation.
+- 2026-12-11: Recorded BETA-023, raw relationship UUID in the generated records grid.
