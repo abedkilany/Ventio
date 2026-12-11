@@ -52,6 +52,75 @@ void main() {
     await temporary.delete(recursive: true);
   });
 
+  test('BETA-020 policy persists and governs future credentials', () async {
+    await store.createLocalWorkspaceWithRecovery(
+      workspaceName: 'Beta policy workspace',
+      ownerDisplayName: 'Workspace Owner',
+      username: 'workspace-owner',
+      password: _ownerPassword,
+    );
+    final defaults = await store.readLocalPasswordPolicy();
+    expect(defaults.minimumLength, 15);
+    final relaxed = await store.updateLocalPasswordPolicy(
+      expectedRevision: defaults.revision,
+      minimumLength: 1,
+      requireUppercase: false,
+      requireLowercase: false,
+      requireNumber: false,
+      requireSpecialCharacter: false,
+    );
+    expect(relaxed.accepts('x'), isTrue);
+    await store.createLocalUser(
+      username: 'beta.member',
+      displayName: 'Beta member',
+      password: 'x',
+    );
+    final strict = await store.updateLocalPasswordPolicy(
+      expectedRevision: relaxed.revision,
+      minimumLength: 20,
+      requireUppercase: true,
+      requireLowercase: true,
+      requireNumber: true,
+      requireSpecialCharacter: true,
+    );
+    expect(strict.accepts('lowercase-only-password'), isFalse);
+    expect(strict.accepts('Valid-Password-2026!'), isTrue);
+    await expectLater(
+      store.createLocalUser(
+        username: 'beta.rejected',
+        displayName: 'Rejected member',
+        password: 'x',
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+    await expectLater(
+      store.updateLocalPasswordPolicy(
+        expectedRevision: relaxed.revision,
+        minimumLength: 1,
+        requireUppercase: false,
+        requireLowercase: false,
+        requireNumber: false,
+        requireSpecialCharacter: false,
+      ),
+      throwsA(isA<ExtensionStoreException>().having(
+        (error) => error.code, 'code', 'PASSWORD_POLICY_REVISION_CONFLICT',
+      )),
+    );
+    final reopened = await openStore();
+    expect(await reopened.authenticateLocalOwner(
+      username: 'workspace-owner',
+      password: _ownerPassword,
+    ), isNotNull);
+    final persisted = await reopened.readLocalPasswordPolicy();
+    expect(persisted.minimumLength, 20);
+    expect(persisted.revision, strict.revision);
+    expect(persisted.requireUppercase && persisted.requireLowercase &&
+        persisted.requireNumber && persisted.requireSpecialCharacter, isTrue);
+    expect((await reopened.listLocalUsers()).any(
+      (user) => user.username.toLowerCase() == 'beta.member',
+    ), isTrue);
+  });
+
   test(
     'setup stores only verifiers and returns 256-bit recovery material once',
     () async {
