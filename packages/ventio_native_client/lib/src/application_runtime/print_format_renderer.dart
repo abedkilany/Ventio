@@ -231,6 +231,7 @@ Future<List<int>> buildAuthorizedReportPdf({
   bool groupKeyIsReference = false,
   String unavailableValue = 'Unavailable',
   ExtensionBundle? chartBundle,
+  Stage086ReferenceLabels? referenceLabels,
   String? chartId,
   @Deprecated('Use chartId. Retained for scheduled payload compatibility.')
   String? barChartId,
@@ -261,7 +262,10 @@ Future<List<int>> buildAuthorizedReportPdf({
       throw const FormatException('The configured chart is unavailable.');
     }
     chartProjection = Stage086ChartProjection.project(
-      bundle: chartBundle, definition: chart, result: result,
+      bundle: chartBundle,
+      definition: chart,
+      result: result,
+      referenceLabels: referenceLabels,
     );
     if (chartProjection.status != Stage086ChartStatus.ready) {
       throw const FormatException('The authorized chart data is unavailable.');
@@ -375,7 +379,13 @@ Future<List<int>> buildAuthorizedReportPdf({
           for (final column in columns)
             _reportPdfCell(
               column.isGroupKey
-                  ? groupKeyIsReference ? unavailableValue : group.key
+                  ? groupKeyIsReference
+                      ? (referenceLabels != null &&
+                              identical(referenceLabels.result, result) &&
+                              group.key is String
+                          ? referenceLabels.labels[group.key] ?? unavailableValue
+                          : unavailableValue)
+                      : group.key
                   : group.aggregates[column.aggregateId],
             ),
         ],
@@ -465,12 +475,9 @@ Future<List<int>> buildAuthorizedReportPdf({
       _buildAuthorizedPdfChart(
         chart,
         points,
-        categoryIsReference: chartBundle!.reports.any(
-          (report) =>
-              report.id == result.reportId &&
-              report.groupBy != null &&
-              referenceFieldNames.contains(report.groupBy),
-        ),
+        // The chart projection only accepts reference categories with a
+        // result-bound authorized label snapshot.
+        categoryIsReference: false,
         unavailableValue: unavailableValue,
       ),
     );
