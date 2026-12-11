@@ -109,6 +109,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   }
 
   late LocalExtensionRecord _record;
+  Map<RuntimeReferenceKey, String> _referenceLabels = const {};
   List<PrintFormatDefinition> _printFormats = const [];
   String? _hostPrintPackageIdentity;
   String? _hostPrintSchemaIdentity;
@@ -241,6 +242,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
       _authorizationInvalidated = false;
       _recordProjectionLoading = true;
       _record = _withoutValues(_record);
+      _referenceLabels = const {};
       _historyOwnerAdmitted = false;
     });
     _refreshHistoryOwnerAdmission();
@@ -605,8 +607,18 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         }
       }
       if (!currentRequest()) return;
+      final referenceLabels = await loadRuntimeReferenceLabels(
+        applications: _applications,
+        moduleId: widget.moduleId,
+        scope: widget.scope,
+        fields: _detailFields,
+        records: [latest],
+        isCurrent: currentRequest,
+      );
+      if (!currentRequest()) return;
       setState(() {
         _record = latest;
+        _referenceLabels = referenceLabels;
         _grantCleanupOnly = false;
         _grantCleanupSessionToken = null;
         _commentMentionRecipients = commentMentionRecipients;
@@ -1031,6 +1043,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
       _authorizationInvalidated = authorizationInvalidated;
       _recordProjectionLoading = !authorizationInvalidated;
       _record = _withoutValues(source);
+      _referenceLabels = const {};
       _commentMentionRecipients = const [];
       _noteMentionRecipients = const [];
       _printFormats = const [];
@@ -2797,10 +2810,12 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                         ),
                         const SizedBox(height: 4),
                         SelectableText(
-                          runtimeDisplayValue(
+                          runtimeReferenceDisplayValue(
                             context,
                             field,
                             record.values[field.name],
+                            moduleId: widget.moduleId,
+                            labels: _referenceLabels,
                           ),
                         ),
                         const Divider(height: 24),

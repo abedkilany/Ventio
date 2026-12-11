@@ -1297,8 +1297,31 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     return values;
   }
 
+  // Local storage calculates these fields after checking the supplied input
+  // permissions. Never send computed values as user-authored writes.
+  Map<String, dynamic> _withoutDerivedWrites(Map<String, dynamic> values) {
+    final input = Map<String, dynamic>.of(values);
+    for (final field in widget.definition.fields) {
+      if (field.calculation != null) {
+        input.remove(field.name);
+      } else if (field.childDocType != null && input[field.name] is List) {
+        input[field.name] = [
+          for (final row in input[field.name] as List)
+            if (row is Map)
+              Map<String, dynamic>.from(row)
+                ..removeWhere((name, _) => field.childDocType!.fields.any(
+                  (child) => child.name == name && child.calculation != null,
+                ))
+            else
+              row,
+        ];
+      }
+    }
+    return input;
+  }
+
   Future<void> _save() async {
-    if (widget.previewOnly) return;
+    if (widget.previewOnly || _saving) return;
     final generation = _projectionGeneration;
     final operation = widget.record == null ? 'create' : 'update';
     if (!widget.definition.operations.contains(operation)) {
@@ -1351,6 +1374,9 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
         if (mounted) Navigator.pop(context, true);
         return;
       }
+      final localInput = widget.hostProfile == null && widget.store.enforceLocalIdentity
+          ? _withoutDerivedWrites(values)
+          : values;
       late final LocalExtensionRecord saved;
       if (widget.record == null) {
         final recordId = _newRecordId ?? createCommandId();
@@ -1358,7 +1384,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
           moduleId: widget.moduleId,
           docTypeName: widget.definition.name,
           scope: widget.scope,
-          values: values,
+          values: localInput,
           recordId: recordId,
           readableFields: _effectiveReadableFields,
           writableFields: _effectiveWritableFields,
@@ -1371,7 +1397,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
           recordId: widget.record!.recordId,
           scope: widget.scope,
           expectedRevision: widget.record!.revision,
-          values: values,
+          values: localInput,
           // Local UI rights must never become persisted Host policy masks.
           readableFields: _usesLocalEditProjection
               ? widget.record!.readableFields

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/local_extension_store.dart';
+import '../platform/applications/local_application_service.dart';
 import '../platform/localization/app_localization.dart';
 
 /// Shared first-party presentation for the Studio Builder and record runtime.
@@ -64,6 +65,72 @@ String runtimeEnumLabel(
       field.enumLabelKeys[value] ??
       '${field.labelKey.substring(0, field.labelKey.lastIndexOf('.label'))}.enum.$value';
   return context.extensionMetadataText(key, fallback);
+}
+
+typedef RuntimeReferenceKey = (String, String, String);
+
+/// Resolve only reference IDs present in the current authorized projection.
+/// Each target is read through the normal scope/row/field permission boundary.
+/// The result belongs to this load only; no process-wide label cache.
+Future<Map<RuntimeReferenceKey, String>> loadRuntimeReferenceLabels({
+  required LocalApplicationService applications,
+  required String moduleId,
+  required RecordScope scope,
+  required Iterable<FieldDefinition> fields,
+  required Iterable<LocalExtensionRecord> records,
+  required bool Function() isCurrent,
+}) async {
+  final references = <RuntimeReferenceKey>{};
+  for (final field in fields) {
+    if (field.type != 'reference' || field.referenceTo == null) continue;
+    for (final record in records) {
+      if (record.readableFields != null &&
+          !record.readableFields!.contains(field.name)) continue;
+      final value = record.values[field.name];
+      if (value is String && value.isNotEmpty && references.length < 200) {
+        references.add((
+          field.referenceModuleId ?? moduleId,
+          field.referenceTo!,
+          value,
+        ));
+      }
+    }
+  }
+  final labels = <RuntimeReferenceKey, String>{};
+  for (final key in references) {
+    if (!isCurrent()) return const {};
+    try {
+      final target = await applications.getRecord(
+        moduleId: key.$1,
+        docTypeName: key.$2,
+        recordId: key.$3,
+        scope: scope,
+      );
+      if (!isCurrent()) return const {};
+      if (target != null) {
+        final label = runtimeRecordTitle(target);
+        if (label != target.recordId && label.isNotEmpty) labels[key] = label;
+      }
+    } on Object {
+      // An inaccessible, missing, or invalid target has the same presentation.
+    }
+  }
+  return isCurrent() ? Map.unmodifiable(labels) : const {};
+}
+
+String runtimeReferenceDisplayValue(
+  BuildContext context,
+  FieldDefinition field,
+  Object? value, {
+  required String moduleId,
+  required Map<RuntimeReferenceKey, String> labels,
+}) {
+  if (field.type != 'reference' || value == null || value == '') {
+    return runtimeDisplayValue(context, field, value);
+  }
+  if (value is! String || field.referenceTo == null) return 'Unavailable';
+  return labels[(field.referenceModuleId ?? moduleId, field.referenceTo!, value)]
+      ?? 'Unavailable';
 }
 
 String runtimeDisplayValue(

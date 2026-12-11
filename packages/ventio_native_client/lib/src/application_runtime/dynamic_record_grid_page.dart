@@ -80,6 +80,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   String? _editError;
   TextEditingController? _editController;
   Map<String, String> _actionLabels = const {};
+  Map<RuntimeReferenceKey, String> _referenceLabels = const {};
+  late final LocalAuthenticatedSessionListener _sessionListener = (_) {
+    if (mounted) _loadPage(reset: true);
+  };
 
   List<LocalGridColumnPreference> get _visibleColumns => [
     for (final column in _columns)
@@ -120,6 +124,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   @override
   void initState() {
     super.initState();
+    widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
     _loadActionLabels();
     _loadPage(reset: true);
   }
@@ -127,6 +132,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   @override
   void didUpdateWidget(covariant DynamicRecordGridPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.store != widget.store) {
+      oldWidget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
+      widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
+    }
     if (oldWidget.store != widget.store ||
         oldWidget.moduleId != widget.moduleId ||
         oldWidget.definition.name != widget.definition.name ||
@@ -146,6 +155,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
 
   @override
   void dispose() {
+    widget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
     _searchController.dispose();
     _filterController.dispose();
     _gridVerticalController.dispose();
@@ -402,6 +412,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
 
   Future<void> _loadPage({bool reset = false}) async {
     if (!widget.definition.operations.contains('read')) {
+      _referenceLabels = const {};
       _records = const [];
       _columns = const [];
       _readableFields = const {};
@@ -419,7 +430,11 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     }
     _clearFocusNodes();
     final generation = ++_generation;
+    final session = widget.store.authenticatedLocalSession;
+    bool isCurrent() => mounted && generation == _generation &&
+        identical(session, widget.store.authenticatedLocalSession);
     setState(() {
+      _referenceLabels = const {};
       _loading = true;
       _error = null;
       _hasNextPage = false;
@@ -515,6 +530,15 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       }
       final hasMore = loaded.length > _gridPageSize;
       final visible = loaded.take(_gridPageSize).toList(growable: false);
+      final referenceLabels = await loadRuntimeReferenceLabels(
+        applications: _applications,
+        moduleId: widget.moduleId,
+        scope: widget.scope,
+        fields: widget.definition.fields.where((field) => readable.contains(field.name)),
+        records: visible,
+        isCurrent: isCurrent,
+      );
+      if (!isCurrent()) return;
       final canLookAhead =
           (_pageIndex + 1) * _gridPageSize < _gridMaximumRecords;
       setState(() {
@@ -527,6 +551,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         if (queryTermsChanged) _pageIndex = 0;
         _columns = preferences.columns;
         _records = visible;
+        _referenceLabels = referenceLabels;
         _hasNextPage = hasMore && canLookAhead;
         _limitReached = hasMore && !canLookAhead;
         _loading = false;
@@ -544,6 +569,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       if (!mounted || generation != _generation) return;
       setState(() {
         _records = const [];
+        _referenceLabels = const {};
         _columns = const [];
         _readableFields = const {};
         _writableFields = const {};
@@ -1318,7 +1344,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
 
   String _gridDisplayValue(FieldDefinition field, Object? value) {
     if (value is List || value is Map) return '—';
-    return runtimeDisplayValue(context, field, value);
+    return runtimeReferenceDisplayValue(
+      context, field, value, moduleId: widget.moduleId, labels: _referenceLabels,
+    );
   }
 
   String _displayGroupValue(BuildContext context, Object? value) {

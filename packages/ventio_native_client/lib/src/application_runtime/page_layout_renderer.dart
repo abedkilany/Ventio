@@ -45,6 +45,11 @@ class PageLayoutRenderer extends StatefulWidget {
 class _PageLayoutRendererState extends State<PageLayoutRenderer> {
   Map<String, DocTypeDefinition> _definitions = const {};
   Map<String, List<LocalExtensionRecord>> _records = const {};
+  Map<RuntimeReferenceKey, String> _referenceLabels = const {};
+  int _loadGeneration = 0;
+  late final LocalAuthenticatedSessionListener _sessionListener = (_) {
+    if (mounted) _load();
+  };
   Map<String, Set<String>> _readableFields = const {};
   Set<String> _overflowBindings = const {};
   ExtensionBundle? _ownerBundle;
@@ -59,12 +64,17 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
   @override
   void initState() {
     super.initState();
+    widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
     _load();
   }
 
   @override
   void didUpdateWidget(covariant PageLayoutRenderer oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.store != widget.store) {
+      oldWidget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
+      widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
+    }
     if (oldWidget.store != widget.store ||
         oldWidget.moduleId != widget.moduleId ||
         oldWidget.definition.name != widget.definition.name ||
@@ -74,8 +84,19 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
     }
   }
 
+  @override
+  void dispose() {
+    widget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
+    super.dispose();
+  }
+
   Future<void> _load() async {
+    final generation = ++_loadGeneration;
+    final session = widget.store.authenticatedLocalSession;
+    bool isCurrent() => mounted && generation == _loadGeneration &&
+        identical(session, widget.store.authenticatedLocalSession);
     setState(() {
+      _referenceLabels = const {};
       _loading = true;
       _available = true;
       _definitions = const {};
@@ -92,7 +113,7 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
         final definitions = <String, DocTypeDefinition>{
           _key(widget.moduleId, widget.definition.name): widget.definition,
         };
-        if (!mounted) return;
+        if (!isCurrent()) return;
         setState(() {
           _definitions = Map.unmodifiable(definitions);
           _loading = false;
@@ -174,8 +195,23 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
           }
         }
       }
-      if (!mounted) return;
+      final referenceLabels = <RuntimeReferenceKey, String>{};
+      for (final binding in bindings.values) {
+        if (!isCurrent()) return;
+        final key = _key(binding.moduleId, binding.docType);
+        final readable = readableFields[key] ?? const <String>{};
+        referenceLabels.addAll(await loadRuntimeReferenceLabels(
+          applications: widget.applicationService,
+          moduleId: binding.moduleId,
+          scope: widget.scope,
+          fields: definitions[key]!.fields.where((field) => readable.contains(field.name)),
+          records: records[key] ?? const [],
+          isCurrent: isCurrent,
+        ));
+      }
+      if (!isCurrent()) return;
       setState(() {
+        _referenceLabels = Map.unmodifiable(referenceLabels);
         _definitions = Map.unmodifiable(definitions);
         _records = Map.unmodifiable(records);
         _readableFields = Map.unmodifiable(readableFields);
@@ -184,7 +220,7 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
         _loading = false;
       });
     } on Object {
-      if (!mounted) return;
+      if (!isCurrent()) return;
       setState(() {
         _loading = false;
         _available = false;
@@ -348,8 +384,11 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
                             title: Text(
                               columns
                                   .map(
-                                    (field) =>
-                                        record.values[field]?.toString() ?? '',
+                                    (name) => _cellText(
+                                      binding.moduleId,
+                                      definition.fields.firstWhere((field) => field.name == name),
+                                      record.values[name],
+                                    ),
                                   )
                                   .where((value) => value.isNotEmpty)
                                   .join(' · '),
@@ -476,7 +515,7 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
                           setState(() => _selectedRecord = record),
                       cells: [
                         for (final field in columns)
-                          DataCell(Text(_cellText(field, record.values[field.name]))),
+                          DataCell(Text(_cellText(binding.moduleId, field, record.values[field.name]))),
                       ],
                     ),
                 ],
@@ -640,10 +679,12 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
     }
   }
 
-  String _cellText(FieldDefinition field, Object? value) {
+  String _cellText(String moduleId, FieldDefinition field, Object? value) {
     if (value == null) return '';
     if (value is List || value is Map) return 'Available';
-    final text = runtimeDisplayValue(context, field, value);
+    final text = runtimeReferenceDisplayValue(
+      context, field, value, moduleId: moduleId, labels: _referenceLabels,
+    );
     return text.length <= 200 ? text : '${text.substring(0, 200)}…';
   }
 

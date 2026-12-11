@@ -996,6 +996,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     final entryModuleId = widget.moduleId;
     final entryScopeIdentity = _reportScopeIdentity(widget.scope);
     setState(() => _busy = true);
+    var failureStage = 'definition';
     try {
       final docTypes = _docTypes
           .map((item) => DocTypeDefinition.fromJson(item))
@@ -1008,6 +1009,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       final source = docTypes.singleWhere(
         (item) => item.name == report.docType,
       );
+      failureStage = 'filter access';
       await _applications.requireReadableReportFields(
         moduleId: widget.moduleId,
         docTypeName: report.docType,
@@ -1020,6 +1022,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       )) {
         throw const LocalReportCsvExportContextChanged();
       }
+      failureStage = 'filter selection';
       final filters = await _collectDeclaredReportFilters(report, source);
       if (filters == null) return;
       if (!_reportContextIsCurrent(
@@ -1031,6 +1034,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       }
       // The filter dialog yields control to the user. Resolve current field
       // permissions again immediately before running the report.
+      failureStage = 'field access';
       final readableFields = await _applications.requireReadableReportFields(
         moduleId: widget.moduleId,
         docTypeName: report.docType,
@@ -1043,6 +1047,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       )) {
         throw const LocalReportCsvExportContextChanged();
       }
+      failureStage = 'execution';
       final result = await _applications.runLocalReport(
         moduleId: widget.moduleId,
         reportId: report.id,
@@ -1056,6 +1061,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       )) {
         throw const LocalReportCsvExportContextChanged();
       }
+      failureStage = 'result context';
       if (!_matchesSubmittedReportFilters(result.appliedFilters, filters)) {
         throw const FormatException('The report filters do not match.');
       }
@@ -1087,6 +1093,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         reportMetadataIdentity: canonicalJson(report.toJson()),
         resolvedFilters: result.appliedFilters,
       );
+      failureStage = 'result projection';
       final projection = BuilderReportResultProjection.project(
         moduleId: widget.moduleId,
         report: report,
@@ -1099,6 +1106,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       );
       _validateReportProjectionForDisplay(projection, report);
       if (!mounted) return;
+      failureStage = 'presentation';
       _reportDialogOpen = true;
       await showDialog<void>(
         context: context,
@@ -1124,11 +1132,11 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
               const SizedBox(height: 12),
               if (projection.appliedFilters.isNotEmpty)
                 for (final filter in projection.appliedFilters.entries)
-                  Text('${filter.key}: ${_formatReportValue(filter.value)}'),
+                  Text('${source.fields.singleWhere((item) => item.name == filter.key).label}: ${_formatReportValue(filter.value)}'),
               for (final row in projection.rows)
                 for (final field in report.detailFields)
                   if (row.values.containsKey(field))
-                    Text('$field: ${_formatReportValue(row.values[field])}'),
+                    Text('${source.fields.singleWhere((item) => item.name == field).label}: ${_formatReportValue(row.values[field])}'),
               for (final chartMetadata in report.charts)
                 if (Stage086ReportChartDefinition.fromInstalledMetadata(
                       bundle: installedBundle,
@@ -1150,7 +1158,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                     Text('Group: ${_formatReportValue(group.key)}'),
                   for (final aggregate in group.aggregates.entries)
                     Text(
-                      '${aggregate.key}: ${_formatReportValue(aggregate.value)}',
+                      '${report.aggregates.where((item) => item.id == aggregate.key).firstOrNull?.label ?? report.calculatedColumns.where((item) => item.id == aggregate.key).firstOrNull?.label ?? aggregate.key}: ${_formatReportValue(aggregate.value)}',
                     ),
                   const SizedBox(height: 8),
                 ],
@@ -1217,7 +1225,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         return;
       }
       if (mounted) {
-        _message('The local report is unavailable under the current policy.');
+        // Only a fixed execution-stage label is surfaced; never expose raw
+        // exception text, row identifiers, or inaccessible field names.
+        _message('The local report could not be completed. Stage: $failureStage.');
       }
     } finally {
       if (mounted) setState(() => _busy = false);
