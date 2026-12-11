@@ -66,6 +66,57 @@ Widget _app({
 );
 
 void main() {
+  testWidgets('BETA-028 transient recheck preserves nested draft', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final navigator = GlobalKey<NavigatorState>();
+    final preferences = _MemoryPreferences();
+    var transientFailure = false;
+    Widget app(String revision) => MaterialApp(
+      home: VentioWorkspaceShell(
+        navigatorKey: navigator,
+        sidebarPreferences: preferences,
+        authorizeSection: (_) async {
+          if (transientFailure) throw StateError('Synthetic catalog retry');
+        },
+        shouldResetAfterAuthorizationFailure: (_) => false,
+        authorizationRevision: 'same-authorized-session',
+        navigationRevision: revision,
+        connectionLabel: 'Local workspace',
+        connectionIcon: Icons.home_outlined,
+        onRefresh: () {},
+        sections: [
+          VentioWorkspaceSection(
+            id: 'home',
+            label: 'Home',
+            icon: Icons.home_outlined,
+            builder: (_) => const Text('Home root'),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpWidget(app('one'));
+    navigator.currentState!.push<void>(MaterialPageRoute<void>(
+      builder: (_) => const Scaffold(body: TextField()),
+    ));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'unsaved beta draft');
+    transientFailure = true;
+    await tester.pumpWidget(app('two'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('workspace-retry-authorization')), findsOneWidget);
+    expect(navigator.currentState!.canPop(), isTrue);
+    transientFailure = false;
+    await tester.tap(find.byKey(const ValueKey('workspace-retry-authorization')));
+    await tester.pumpAndSettle();
+    expect(find.text('unsaved beta draft'), findsOneWidget);
+    expect(navigator.currentState!.canPop(), isTrue);
+    expect(find.byKey(const ValueKey('workspace-retry-authorization')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('desktop auto-hide, pin, permission removal and sign out', (
     tester,
   ) async {
