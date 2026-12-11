@@ -12,7 +12,7 @@ This register collects observations during actual use. Record feedback before ma
 
 **Scope:** First installed Windows Beta 0.1.27, standalone local workspace. Owner-led manual UX and functional observation; not a new automated test cycle, not comprehensive acceptance, not commercial release approval. The installed build remains unchanged. No implementation fixes or automated test execution authorized during this evaluation.
 
-**Register totals at this checkpoint:** 37 observations; 36 open, 1 closed (BETA-026, configuration corrected by owner, not a code fix).
+**Register totals at this checkpoint:** 36 observations; all 36 open. Former BETA-026 removed at owner request because it was a configuration mistake, not a product defect. Its successful live calculation evidence remains in the manual verification matrix; the retired identifier is not reused.
 
 ### Scenario and current local data
 
@@ -43,7 +43,7 @@ This register collects observations during actual use. Record feedback before ma
 | Dynamic relationship resolution | Working in edit form | Drinks → Beverages automatically; raw UUID remains in grid/details/custom table; BETA-023 |
 | Add calculated fields to populated Product | Blocked | Schema upgrade 3 → 4 rejected required computed fields without validated setDefault; BETA-024 |
 | Create empty ProfitTest schema | Working | Separate table avoids populated-table migration blocker |
-| Live typed-expression calculations | Working after configuration correction | Inputs 0.70 / 1.00 / 119; outputs 0.30 / 83.30 / 35.70; BETA-026 closed |
+| Live typed-expression calculations | Working after configuration correction | Inputs 0.70 / 1.00 / 119; outputs 0.30 / 83.30 / 35.70; configuration corrected by owner; no defect |
 | Save calculated record | Unresolved | Owner reports save attempt; unfiltered ProfitTest empty; storage vs retrieval not established; BETA-027 |
 | Back navigation with unsaved schema edits | Failed | Silent loss of pending work reported; BETA-025 |
 | Ordinary navigation / Home stability | Failed in observed usage | Alarming leave-page warning and unexpected Home transition approximately every five minutes (owner estimate); BETA-021, BETA-028 |
@@ -59,7 +59,7 @@ This register collects observations during actual use. Record feedback before ma
 ### Priority handoff and continuation
 
 - Prioritize silent unsaved work loss (BETA-025), unexpected periodic Home navigation (BETA-028), blocked calculated-field schema additions (BETA-024), unconfirmed calculated-record persistence (BETA-027), and stale custom page data after successful save (BETA-031). Also retain the draft field rename blocker (BETA-008). This is a proposed triage sequence, not authorization to implement.
-- Preserve all 37 register entries and their evidence/acceptance criteria. Consolidate related UX changes in a later owner-reviewed plan rather than implementing piecemeal.
+- Preserve all 36 active register entries and their evidence/acceptance criteria. Consolidate related UX changes in a later owner-reviewed plan rather than implementing piecemeal.
 - Continue manual exploration with detail rows and advanced report analysis. One-time scheduled PDF execution and actual output verified; see positive verification and BETA-036/037. Further untested or incomplete areas include automation/workflows, advanced report analysis and chart modes, print formats, backup/restore, import, permissions/role behavior, deletion, application export/import and sharing, host/network/multi-device behavior, and Android. This list is not an exhaustive coverage claim.
 - Owner's assessment: the results are better than expected despite the volume of feedback; continue collecting observations. Owner explicitly distinguishes previously tested functionality from new achievements and wants real-use feedback rather than inflated completion claims.
 - Do not modify the installed application or source code during feedback collection. Keep existing local sample records intact. No passwords, workspace secrets or raw local database files are included in this checkpoint.
@@ -81,7 +81,7 @@ Owner vision: A user asks AI to build a business application in Ventio using nat
 
 This is a product concept distinct from automated QA. A future shared, validated action/orchestration layer could support both automated test scenarios and visible AI-assisted application construction, but the choice of architecture is deferred. Potential design principles for later review: translate user intent into a reviewable plan; construct tables, fields, relationships, calculations, pages, reports and other supported configuration through authorized operations; present meaningful live progress and actual evolving design state; keep edits in a protected draft until deliberate approval; support cancellation, recovery and validation; never bypass authorization, data protection or schema migration safeguards. A visible construction experience need not depend on brittle simulated mouse clicks for production authoring; external desktop automation can remain an independent verification path.
 
-No AI-builder implementation, additional testing engine, or architectural commitment is authorized at this checkpoint. Preserve the idea for later product planning. This is not an additional BETA defect and does not change the current register totals (35 entries, 34 open, 1 closed).
+No AI-builder implementation, additional testing engine, or architectural commitment is authorized at this checkpoint. Preserve the idea for later product planning. This is not an additional BETA defect.
 
 ## Register
 
@@ -112,7 +112,6 @@ No AI-builder implementation, additional testing engine, or architectural commit
 | BETA-023 | Relationship fields / records grid | UX / reference display resolution | Open |
 | BETA-024 | Calculated fields / schema upgrade | Functional blocker / migration usability | Open |
 | BETA-025 | DocType designer / back navigation | High priority / unsaved work loss | Open |
-| BETA-026 | Calculated fields / dependent expressions | Corrected configuration / live calculation verified | Closed |
 | BETA-027 | Calculated records / save on device | Functional investigation / persistence unconfirmed | Open |
 | BETA-028 | Desktop workspace navigation | High priority / unexpected return to Home | Open |
 | BETA-029 | Page layout designer / preview | UX / visual preview fidelity | Open |
@@ -367,26 +366,15 @@ No AI-builder implementation, additional testing engine, or architectural commit
 - **Related:** BETA-006, BETA-021 (inverse dirty-state failure), BETA-024.
 - **Status:** Open — owner-observed unsaved work loss; root cause not yet verified; no implementation authorized.
 
-## BETA-026 — Correct dependent calculated-field evaluation
-
-- **Observed:** 2026-12-11, Windows Beta 0.1.27, newly created ProfitTest DocType. The owner entered cost_price = 0.70, selling_price = 1.00 and stock_quantity = 119. Live results displayed unit_profit = 0.3 and stock_value = 83.3, but potential_profit = 0.0 rather than the expected 35.70.
-- **Configured expressions (per guided manual scenario):** unit_profit = selling_price - cost_price; stock_value = stock_quantity * cost_price; potential_profit = stock_quantity * unit_profit. Verify the actual saved expression metadata during reproduction.
-- **Priority:** High — incorrect calculated business values.
-- **Investigation:** Verify the saved expressions, dependency ordering, propagation of calculated values, live preview evaluator and persistence evaluator. Root cause is not yet established. Do not assume that the displayed zero is a stored result.
-- **Required direction:** Evaluate supported dependent calculations consistently, using validated dependency order and configured precision/rounding. Refresh dependent values when input or intermediate results change. Detect invalid or cyclic dependencies and report understandable errors rather than silently substituting misleading zero values.
-- **Acceptance:** For the exact inputs above, live and persisted results are 0.30, 83.30 and 35.70. Changing quantity to 120 yields 0.30, 84.00 and 36.00. Changing selling price to 1.20 with quantity 120 yields 0.50, 84.00 and 60.00. Preserve read-only enforcement and numeric validation. Check dependency chains and invalid expressions.
-- **Positive evidence:** The newly created empty DocType was saved successfully and two independent calculated values appeared immediately in the entry form. This avoids, but does not resolve, BETA-024. Decimal presentation remains covered by BETA-016.
-- **Follow-up correction:** Owner reviewed the field settings, identified and corrected their own configuration error. Subsequent screenshot shows unit_profit = 0.3, stock_value = 83.3 and potential_profit = 35.7 with the same inputs. The exact configuration mistake was not specified. All three live calculations now match expected values. The earlier incorrect value is not evidence of an engine defect. Persistence and recalculation after later input changes remain separate checks.
-- **Status:** Closed — initial defect attribution withdrawn after corrected configuration and successful live result; no code changes needed for this observation.
 
 ## BETA-027 — Investigate failure to save a record containing calculated fields
 
-- **Observed:** 2026-12-11, same ProfitTest new-record scenario as BETA-026. Owner reports that pressing Save on device did not save the record. The provided screenshot shows the populated form before/around the save attempt, not an error message or persisted record list.
+- **Observed:** 2026-12-11, ProfitTest new-record scenario with corrected live calculations. Owner reports that pressing Save on device did not save the record. The provided screenshot shows the populated form before/around the save attempt, not an error message or persisted record list.
 - **Priority:** High — record creation blocked in the observed scenario.
 - **Investigation:** Reproduce with the exact three inputs and configured expressions. Capture validation messages, actual metadata, operation result and persisted record count. Determine whether this is caused by dependent-expression evaluation, calculated/read-only/required field handling, validation, or another independent issue. No causal link has yet been established.
 - **Required direction:** Valid records with computed fields must save atomically, with computed values validated by the persistence layer rather than trusting editable client values. On failure, retain input and display a prominent, actionable explanation. Never report success without persistence or create duplicates on retry.
 - **Acceptance:** A valid ProfitTest record saves and is visible after refresh with correct computed results; invalid input is rejected with clear feedback and no partial record. Verify the existing Product record is unaffected.
-- **Related:** BETA-024, BETA-026.
+- **Related:** BETA-024; successful live calculations in the manual verification matrix.
 - **Follow-up:** After correcting the expression configuration, all three live results are correct. Owner still cannot determine whether the record was not saved or was saved but not displayed. Reclassify as persistence/display investigation, not confirmed write failure. Check the Profit Test list with cleared filters and refresh before another save attempt to avoid duplicates. Unexpected return to Home (BETA-028) may be relevant, but no causal relationship is established.
 - **Additional evidence:** After the corrected calculation attempt and return to Profit Test, the owner supplied a screenshot showing an empty records grid (No records are available), with blank search/filter inputs and no selected filter field. The attempted record is not visible through the ordinary list route. Storage failure versus retrieval/visibility failure is still unverified; investigate before attributing cause.
 - **Status:** Open — persistence unconfirmed; precise error and root cause unverified; no implementation authorized.
@@ -538,3 +526,4 @@ No AI-builder implementation, additional testing engine, or architectural commit
 - 2026-12-11: Recorded owner-directed remediation sequence and closure gate before VAUS; preserved deferred AI-assisted live application construction concept. Documentation only.
 - 2026-12-11: Recorded BETA-036 and BETA-037 and positive one-time PDF schedule execution evidence; verified intended output path against installed-build source. Actual generated file inspection pending.
 - 2026-12-11: Verified owner-supplied scheduled PDF visually and by text extraction; successful one-time schedule confirmed end to end. Existing BETA-035 applies to scheduled chart-capable export content selection too. No new defect entry.
+- 2026-12-11: At owner request, removed former BETA-026 from the register and detailed defect sections. Retained successful live calculation evidence in the verification matrix and historical audit trail. Remaining 36 entries are all open; BETA-027 remains unresolved. No renumbering or code changes.
