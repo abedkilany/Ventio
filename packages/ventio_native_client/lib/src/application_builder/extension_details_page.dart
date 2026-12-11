@@ -1482,6 +1482,19 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       )) {
         throw const LocalReportCsvExportContextChanged();
       }
+      final chartReferenceLabels = report.charts.isEmpty
+          ? null
+          : await Stage086ReferenceLabels.load(
+              applications: _applications,
+              bundle: installedBundle,
+              result: result,
+              scope: widget.scope,
+              isCurrent: () => _reportContextIsCurrent(
+                entrySession,
+                entryModuleId,
+                entryScopeIdentity,
+              ),
+            );
       failureStage = 'final report context check';
       final currentBundle = await widget.store.readInstalledBundle(
         entryModuleId,
@@ -1684,6 +1697,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                                   bundle: installedBundle,
                                   definition: chart,
                                   result: result,
+                                  referenceLabels: chartReferenceLabels,
                                 ),
                               ),
                           if (projection.analyticsResult == null &&
