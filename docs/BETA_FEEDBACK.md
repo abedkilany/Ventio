@@ -36,6 +36,7 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-022 | Record editing navigation | UX / excessive interaction cost | Open |
 | BETA-023 | Relationship fields / records grid | UX / reference display resolution | Open |
 | BETA-024 | Calculated fields / schema upgrade | Functional blocker / migration usability | Open |
+| BETA-025 | DocType designer / back navigation | High priority / unsaved work loss | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -268,6 +269,17 @@ This register collects observations during actual use. Record feedback before ma
 - **Acceptance:** Adding the three valid expressions to the populated Product table succeeds through a safe reviewed upgrade; the existing record retains quantity 119 and prices 0.70 and 1.00, with calculated results 0.30, 83.30 and 35.70 respectively. Verify dependent recalculation when a source field changes. Invalid calculations or failed backfills are blocked atomically with an understandable explanation.
 - **Status:** Open — observed schema upgrade blocker; no implementation authorized.
 
+## BETA-025 — Protect unsaved DocType changes when navigating back
+
+- **Observed:** 2026-12-11, Windows Beta 0.1.27, DocType designer. Owner added a field, saved it within the field editor, then pressed the back button without pressing Save DocType. The pending changes were discarded without a warning.
+- **Owner feedback:** Loss of design work without confirmation is a serious problem.
+- **Priority:** High — silent loss of unsaved user work. No evidence of loss of previously committed records or schema.
+- **Required direction:** Track meaningful dirty state for the entire DocType draft, including field additions, edits, removals, calculations, relationships, layout, permissions and migration settings. Saving an individual field must not clear the parent draft dirty state. Intercept navigation away from a dirty draft, including the page back button and other supported navigation paths. Provide clear Save changes, Discard changes and Stay options where supported. Failed or blocked saves must retain the draft and must not navigate away. Clear dirty state only after successful persistence or explicit discard. Avoid warnings for clean pages.
+- **Suggested direction:** Make the distinction between saving a field into a draft and saving the entire DocType clear, with a persistent save action and visible unsaved-changes indicator. Consider recoverable drafts subject to design and security review.
+- **Acceptance:** Adding or editing a field and pressing Back before saving the DocType produces a clear confirmation; Stay retains all pending work; Discard requires deliberate confirmation; Save preserves validated changes. A blocked save retains all pending edits. Clean navigation proceeds without unnecessary warnings. Previously saved schemas and records remain intact.
+- **Related:** BETA-006, BETA-021 (inverse dirty-state failure), BETA-024.
+- **Status:** Open — owner-observed unsaved work loss; root cause not yet verified; no implementation authorized.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -292,3 +304,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Extended BETA-023 with confirmed raw UUID display in the record details view; related decimal and status presentation observations noted.
 - 2026-12-11: Updated BETA-023 with successful dynamic relationship rename verification in the edit form.
 - 2026-12-11: Recorded BETA-024, calculated-field addition blocked on a populated DocType.
+- 2026-12-11: Recorded BETA-025, silent loss of unsaved DocType changes on back navigation; high priority.
