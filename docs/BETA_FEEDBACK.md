@@ -41,6 +41,7 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-027 | Calculated records / save on device | Functional investigation / persistence unconfirmed | Open |
 | BETA-028 | Desktop workspace navigation | High priority / unexpected return to Home | Open |
 | BETA-029 | Page layout designer / preview | UX / visual preview fidelity | Open |
+| BETA-030 | Custom local actions / field labels | UX / unlabeled controls | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -329,6 +330,17 @@ This register collects observations during actual use. Record feedback before ma
 - **Related:** BETA-006, BETA-010, BETA-016, BETA-025.
 - **Status:** Open — screenshot-confirmed preview limitation; proposed improvement pending owner review; no implementation authorized.
 
+## BETA-030 — Label all action configuration controls
+
+- **Observed:** 2026-12-11, Windows Beta 0.1.27, Product DocType / Custom local actions. The screenshot shows labeled Action ID and English button label inputs followed by three unlabeled selectors displaying List toolbar, createRecord and Product.
+- **Owner feedback:** Some input controls lack titles, making their purpose unclear.
+- **Source evidence:** In doctype_builder_page.dart at accepted revision 722c85951ccb6b518b5e23d7c0561b810b252000, the action placement, kind and target DocType dropdowns lack explicit InputDecoration labels; the action kind renders the internal identifier directly.
+- **Required direction:** Provide persistent, localized, accessible labels for every input and selector. Use understandable action names rather than raw identifiers, with contextual help where useful. Audit comparable configuration screens for missing labels. Preserve internal identifiers and action semantics.
+- **Suggested labels:** Placement, Action type, Target DocType; display Create record instead of createRecord. Final terminology subject to owner review and BETA-001.
+- **Acceptance:** A first-time user can identify the purpose of all three selectors regardless of selected values, and keyboard/screen-reader navigation identifies each control correctly.
+- **Related:** BETA-001, BETA-002, BETA-004, BETA-014, BETA-019.
+- **Status:** Open — owner-confirmed UX defect; no implementation authorized.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -360,3 +372,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded BETA-029 on placeholder-only table preview and proposed visual layout improvements.
 - 2026-12-11: Extended BETA-029 with metric preview placeholder evidence.
 - 2026-12-11: Extended BETA-029 with successful runtime table rendering and metric value 119; noted missing default controls in the selected layout.
+- 2026-12-11: Recorded BETA-030 on unlabeled custom action selectors and raw action identifiers.
