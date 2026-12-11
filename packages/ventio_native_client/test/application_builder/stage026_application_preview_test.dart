@@ -175,9 +175,16 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Preview Notes'), findsOneWidget);
+      expect(find.text('Ready to preview'), findsOneWidget);
+      await tester.tap(find.text('Advanced technical details'));
+      await tester.pumpAndSettle();
       expect(find.textContaining('Compatible with'), findsOneWidget);
-      expect(find.text('Note · generated list and form'), findsOneWidget);
-      await tester.tap(find.text('Note · generated list and form'));
+      await tester.tap(find.text('Advanced technical details'));
+      await tester.pumpAndSettle();
+      final notePage = find.widgetWithText(ListTile, 'Note');
+      expect(notePage, findsOneWidget);
+      expect(find.descendant(of: notePage, matching: find.text('Preview records and form')), findsOneWidget);
+      await tester.tap(notePage);
       await tester.pumpAndSettle();
 
       expect(find.text('Sample Title'), findsOneWidget);
@@ -241,7 +248,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Preview application'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Note · generated list and form'));
+      await tester.tap(find.widgetWithText(ListTile, 'Note'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Sample Title'));
       await tester.pumpAndSettle();
