@@ -7,6 +7,8 @@ on:
         description: Enter AUTHORIZE_PRODUCT_TESTS to run the 14 named cases
         required: true
         type: string
+  issue_comment:
+    types: [created]
 
 permissions:
   contents: read
@@ -17,6 +19,16 @@ concurrency:
 
 jobs:
   windows:
+    # Explicit owner-only command on the existing Beta repair issue.
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' ||
+          (github.event_name == 'issue_comment' &&
+           github.repository == 'abedkilany/Ventio' &&
+           github.event.issue.number == 49 &&
+           !github.event.issue.pull_request &&
+           github.event.comment.user.id == 153457997 &&
+           github.event.comment.user.login == 'abedkilany' &&
+           github.event.comment.body == '/beta-targeted-run 6a8ef5b AUTHORIZE_PRODUCT_TESTS') }}
     strategy:
       fail-fast: false
       max-parallel: 4
@@ -30,7 +42,7 @@ jobs:
     steps:
       - name: Require explicit authorization on main
         env:
-          AUTHORIZATION: ${{ inputs.authorization }}
+          AUTHORIZATION: ${{ github.event_name == 'issue_comment' && 'AUTHORIZE_PRODUCT_TESTS' || inputs.authorization }}
         run: |
           if ($env:GITHUB_REF_NAME -cne 'main' -or $env:AUTHORIZATION -cne 'AUTHORIZE_PRODUCT_TESTS') {
             throw 'Only explicitly authorized Beta targeted verification on main is allowed.'
