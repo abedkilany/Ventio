@@ -301,22 +301,46 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
       final navigator = _navigatorKey.currentState;
       final rootNavigator = Navigator.of(context, rootNavigator: true);
       if (!identical(rootNavigator, navigator) && rootNavigator.canPop()) {
-        final rootRoute = _currentRoute(rootNavigator);
-        if (rootRoute is PopupRoute<dynamic>) {
-          // Root dialogs are outside the workspace Navigator. Keep the OS
-          // close request cancelable until the user explicitly dismisses one.
-          return AppExitResponse.cancel;
-        }
+        // Routes above the workspace on the root Navigator have their own
+        // lifecycle. Do not close behind an unreviewed modal or editor.
+        return AppExitResponse.cancel;
       }
       while (navigator != null && mounted) {
         while (navigator.canPop() && mounted) {
           final route = _currentRoute(navigator);
-          if (route == null) break;
+          if (route == null) return AppExitResponse.cancel;
           final guard = WorkspaceRouteLeaveGuard.forRoute(route);
           if (guard == null && route is PopupRoute<dynamic>) {
             return AppExitResponse.cancel;
           }
-          final leave = guard == null ? true : await guard();
+          // An unknown page is not necessarily read-only. Match the sidebar
+          // fallback rather than silently destroying possible unsaved work.
+          final leave = guard != null
+              ? await guard()
+              : await showDialog<bool>(
+                  context: navigator.context,
+                  useRootNavigator: false,
+                  builder: (dialogContext) => AlertDialog(
+                    title: const VentioText(
+                      'native.ui.navigation_leave_page_title',
+                    ),
+                    content: const VentioText(
+                      'native.ui.navigation_leave_page_warning',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext, false),
+                        child: const VentioText('native.ui.navigation_stay'),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.pop(dialogContext, true),
+                        child: const VentioText(
+                          'native.ui.navigation_leave_page',
+                        ),
+                      ),
+                    ],
+                  ),
+                ) == true;
           if (!mounted || generation != _navigationGeneration) {
             // A security-required navigation reset must never be held open by
             // a user-facing confirmation.
