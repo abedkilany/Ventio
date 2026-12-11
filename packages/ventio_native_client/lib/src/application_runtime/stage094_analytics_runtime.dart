@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:ventio_core/ventio_core.dart';
 
+import '../platform/localization/app_localization.dart';
+
 class Stage094RatioGroup {
   const Stage094RatioGroup({required this.groupValue, required this.value});
 
@@ -287,12 +289,17 @@ List<Map<String, Object?>> _requirePeriods({
 
 /// Read-only presentation with bounded rendering for potentially wide pivots.
 class Stage094AnalyticsResultView extends StatelessWidget {
-  const Stage094AnalyticsResultView({required this.result, super.key});
+  const Stage094AnalyticsResultView({
+    required this.result,
+    this.referenceDimensionFields = const {},
+    super.key,
+  });
 
   static const int _maxRenderedRows = 100;
   static const int _maxRenderedColumns = 20;
 
   final Stage094AnalyticsResult result;
+  final Set<String> referenceDimensionFields;
 
   @override
   Widget build(BuildContext context) {
@@ -334,7 +341,9 @@ class Stage094AnalyticsResultView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final ratio in result.ratios.take(_maxRenderedRows))
-          Text('${ratio.groupValue ?? 'Total'}: ${_formatValue(ratio.value)}'),
+          Text(
+            '${_dimensionLabel(context, ratio.groupValue, result.definition.rowField)}: ${_formatValue(ratio.value)}',
+          ),
         if (result.ratios.length > _maxRenderedRows)
           const Text('Showing the first 100 ratio groups.'),
       ],
@@ -353,14 +362,30 @@ class Stage094AnalyticsResultView extends StatelessWidget {
             columns: [
               const DataColumn(label: Text('Group')),
               for (final column in columns)
-                DataColumn(label: Text(column?.toString() ?? '—')),
+                DataColumn(
+                  label: Text(
+                    _dimensionLabel(
+                      context,
+                      column,
+                      result.definition.columnField,
+                    ),
+                  ),
+                ),
               const DataColumn(label: Text('Total')),
             ],
             rows: [
               for (final row in rows)
                 DataRow(
                   cells: [
-                    DataCell(Text(row?.toString() ?? '—')),
+                    DataCell(
+                      Text(
+                        _dimensionLabel(
+                          context,
+                          row,
+                          result.definition.rowField,
+                        ),
+                      ),
+                    ),
                     for (final column in columns)
                       DataCell(
                         Text(_formatValue(pivot.cells[row]?[column] ?? 0)),
@@ -389,6 +414,15 @@ class Stage094AnalyticsResultView extends StatelessWidget {
       ),
     );
   }
+
+  String _dimensionLabel(
+    BuildContext context,
+    Object? value,
+    String? fieldName,
+  ) =>
+      fieldName != null && referenceDimensionFields.contains(fieldName)
+      ? context.ventioText('native.ui.report_value_unavailable')
+      : value?.toString() ?? '—';
 }
 
 String _formatValue(Object? value, {String? unit}) {

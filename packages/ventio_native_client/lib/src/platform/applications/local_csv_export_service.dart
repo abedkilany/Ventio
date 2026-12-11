@@ -13,6 +13,9 @@ import 'stage089_report_csv_export_service.dart'
         WindowsNoReplaceReportCsvPublisher,
         PosixNoReplaceReportCsvPublisher;
 
+typedef LocalCsvExportCellFormatter =
+    Future<Object?> Function(String fieldName, Object? value);
+
 /// Narrow, authorized read boundary used by the CSV exporter.
 abstract interface class LocalCsvExportSource {
   Future<Set<String>> listReadableFields({
@@ -122,6 +125,7 @@ class LocalCsvExportService {
     String? filterField,
     String filterContains = '',
     List<LocalRecordSortTerm> sortTerms = const [],
+    LocalCsvExportCellFormatter? formatCell,
     bool Function()? isCancelled,
   }) async {
     if (pageSize < 1 || pageSize > 1000) {
@@ -204,9 +208,21 @@ class LocalCsvExportService {
           if (count >= maximumRecords) {
             throw LocalCsvExportLimitExceeded(maximumRecords);
           }
-          final row = selectedFields
-              .map((field) => _csvCell(record.values[field]))
-              .join(',');
+          final cells = <String>[];
+          for (final field in selectedFields) {
+            if (isCancelled?.call() ?? false) {
+              throw const LocalCsvExportCancelled();
+            }
+            final value = record.values[field];
+            final formatted = formatCell == null
+                ? value
+                : await formatCell(field, value);
+            if (isCancelled?.call() ?? false) {
+              throw const LocalCsvExportCancelled();
+            }
+            cells.add(_csvCell(formatted));
+          }
+          final row = cells.join(',');
           await handle.writeString('$row\r\n', encoding: utf8);
           count++;
         }

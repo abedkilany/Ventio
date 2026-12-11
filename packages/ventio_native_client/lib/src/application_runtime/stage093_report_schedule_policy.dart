@@ -18,6 +18,8 @@ final class Stage093ReportScheduleRequest {
     required this.reportId,
     required this.reportVersion,
     required this.outputFormat,
+    this.pdfContentMode = 'data',
+    this.pdfChartId,
     required this.destinationProfileId,
     required this.scope,
     required Map<String, Object?> filters,
@@ -27,6 +29,14 @@ final class Stage093ReportScheduleRequest {
         !_identifier.hasMatch(reportId) ||
         !_version.hasMatch(reportVersion) ||
         !{'csv', 'pdf'}.contains(outputFormat) ||
+        !{'data', 'chart'}.contains(pdfContentMode) ||
+        (outputFormat == 'csv' &&
+            (pdfContentMode != 'data' || pdfChartId != null)) ||
+        (pdfContentMode == 'data' && pdfChartId != null) ||
+        (pdfContentMode == 'chart' &&
+            (outputFormat != 'pdf' ||
+                pdfChartId == null ||
+                !_chartIdentifier.hasMatch(pdfChartId))) ||
         destinationProfileId != stage093DocumentsReportsProfile ||
         filters.length > maximumFilters ||
         filters.keys.any((key) => !_identifier.hasMatch(key)) ||
@@ -45,6 +55,8 @@ final class Stage093ReportScheduleRequest {
   static const maximumFilters = 10;
   static const maximumRetentionDays = 3650;
   static final _identifier = RegExp(r'^[A-Za-z][A-Za-z0-9_.-]{0,79}$');
+  static final _chartIdentifier =
+      RegExp(r'^[A-Za-z][A-Za-z0-9_.-]{0,63}$');
   // Schedule IDs are generated UUIDs; keep metadata identifiers stricter.
   static final _scheduleUuid = RegExp(
     r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
@@ -57,6 +69,12 @@ final class Stage093ReportScheduleRequest {
   final String reportId;
   final String reportVersion;
   final String outputFormat;
+
+  /// Existing scheduled payloads omit these fields and remain data-only.
+  /// Chart mode names a configured report chart, never a caller-provided path
+  /// or query. Rendering revalidates the ID against the installed report.
+  final String pdfContentMode;
+  final String? pdfChartId;
 
   /// A trusted, user-owned destination profile key. Raw paths never enter the
   /// durable job payload; the file publisher resolves it under an approved
@@ -71,6 +89,10 @@ final class Stage093ReportScheduleRequest {
     'reportId': reportId,
     'reportVersion': reportVersion,
     'outputFormat': outputFormat,
+    if (outputFormat == 'pdf') ...{
+      'pdfContentMode': pdfContentMode,
+      if (pdfChartId != null) 'pdfChartId': pdfChartId,
+    },
     'destinationProfileId': destinationProfileId,
     'scope': {
       'organizationId': scope.organizationId,
@@ -84,7 +106,7 @@ final class Stage093ReportScheduleRequest {
   static Stage093ReportScheduleRequest fromPayload(
     Map<String, Object?> payload,
   ) {
-    const expected = {
+    const required = {
       'moduleId',
       'reportId',
       'reportVersion',
@@ -94,8 +116,15 @@ final class Stage093ReportScheduleRequest {
       'retentionDays',
       'scope',
     };
-    if (payload.length != expected.length ||
-        !payload.keys.toSet().containsAll(expected)) {
+    const optional = {'pdfContentMode', 'pdfChartId'};
+    final keys = payload.keys.toSet();
+    if (!keys.containsAll(required) ||
+        keys.length > required.length + optional.length ||
+        keys.any((key) => !required.contains(key) && !optional.contains(key)) ||
+        (keys.contains('pdfChartId') && !keys.contains('pdfContentMode')) ||
+        (payload['outputFormat'] == 'csv' &&
+            (keys.contains('pdfContentMode') ||
+                keys.contains('pdfChartId')))) {
       throw const FormatException('Invalid scheduled report payload.');
     }
     final rawFilters = payload['filters'];
@@ -124,6 +153,10 @@ final class Stage093ReportScheduleRequest {
         payload['reportVersion'] is! String ||
         payload['outputFormat'] is! String ||
         payload['destinationProfileId'] is! String ||
+        (payload.containsKey('pdfContentMode') &&
+            payload['pdfContentMode'] is! String) ||
+        (payload.containsKey('pdfChartId') &&
+            payload['pdfChartId'] is! String) ||
         retention is! int) {
       throw const FormatException('Invalid scheduled report payload.');
     }
@@ -132,6 +165,8 @@ final class Stage093ReportScheduleRequest {
       reportId: payload['reportId']! as String,
       reportVersion: payload['reportVersion']! as String,
       outputFormat: payload['outputFormat']! as String,
+      pdfContentMode: payload['pdfContentMode'] as String? ?? 'data',
+      pdfChartId: payload['pdfChartId'] as String?,
       destinationProfileId: payload['destinationProfileId']! as String,
       scope: RecordScope(
         organizationId: rawScope['organizationId']! as String,

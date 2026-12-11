@@ -16,6 +16,8 @@ import '../host/host_credentials.dart';
 import '../platform/applications/local_application_service.dart';
 import '../platform/applications/stage089_report_csv_export_service.dart';
 import '../platform/applications/stage092_report_pdf_export.dart';
+import '../application_runtime/print_format_renderer.dart'
+    show LocalReportPdfAggregateTotal;
 import '../platform/localization/app_localization.dart';
 import 'builder_reports_and_widgets.dart'
     show
@@ -90,61 +92,31 @@ class LocalApplicationPreviewPage extends StatelessWidget {
           body: 'Explore your application. Changes made here are not saved.',
           icon: Icons.visibility_outlined,
         ),
-        if (!compatible || !dependencyPreview.canActivate || migrationWarnings.isNotEmpty)
-          const ListTile(
-            leading: Icon(Icons.warning_amber_outlined),
-            title: Text('Review technical details before activation'),
-          ),
-        ExpansionTile(
-          title: const Text('Advanced · Technical details'),
-          children: [
-        SelectableText('$moduleId · $moduleVersion'),
-        ListTile(
-          leading: Icon(
-            compatible ? Icons.check_circle_outline : Icons.error_outline,
-          ),
-          title: VentioText(
-            'native.ui.local_platform_api',
-            params: {'value1': requiredApi},
-          ),
-          subtitle: Text(
-            compatible
-                ? 'Compatible with $currentPlatformApiVersion'
-                : 'Requires $requiredApi; detected $currentPlatformApiVersion',
-          ),
-        ),
-        ListTile(
-          leading: Icon(
-            dependencyPreview.canActivate ? Icons.link : Icons.link_off,
-          ),
-          title: const VentioText('native.ui.dependency_preview'),
-          subtitle: Text(
-            dependencyPreview.canActivate
-                ? dependencyPreview.activationOrder.join(' → ')
-                : dependencyPreview.issues
-                      .map((issue) => '${issue.code}: ${issue.message}')
-                      .join('\n'),
-          ),
-        ),
-        if (migrationWarnings.isEmpty)
-          const ListTile(
-            leading: Icon(Icons.check_circle_outline),
-            title: VentioText('native.ui.local_migration_preview'),
-            subtitle: VentioText(
-              'native.ui.local_no_schema_migration_warnings',
+        Card(
+          child: ListTile(
+            leading: Icon(
+              compatible && dependencyPreview.canActivate && migrationWarnings.isEmpty
+                  ? Icons.check_circle_outline
+                  : Icons.warning_amber_outlined,
             ),
-          )
-        else
-          for (final warning in migrationWarnings)
-            ListTile(
-              leading: const Icon(Icons.warning_amber_outlined),
-              title: const VentioText('native.ui.local_migration_warning'),
-              subtitle: Text(warning),
-            ),
-          ],
+            title: Text(compatible && dependencyPreview.canActivate && migrationWarnings.isEmpty
+                ? context.ventioText('native.ui.preview_ready_title')
+                : context.ventioText('native.ui.preview_review_title')),
+            subtitle: Text(context.ventioText(
+              'native.ui.preview_ready_summary',
+              params: {
+                'pageCount': '${docTypes.length}',
+                'migrationCount': '${migrationWarnings.length}',
+                'dependencyCount': '${dependencyPreview.issues.length}',
+              },
+            )),
+          ),
         ),
-        const Divider(),
-        const Text('Application pages'),
+        const SizedBox(height: 12),
+        Text(
+          context.ventioText('native.ui.application_pages'),
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
         for (final metadata in docTypes)
           Card(
             child: ListTile(
@@ -174,6 +146,54 @@ class LocalApplicationPreviewPage extends StatelessWidget {
               ),
             ),
           ),
+        ExpansionTile(
+          title: Text(context.ventioText('native.ui.preview_technical_details')),
+          children: [
+            SelectableText('$moduleId · $moduleVersion'),
+            ListTile(
+              leading: Icon(
+                compatible ? Icons.check_circle_outline : Icons.error_outline,
+              ),
+              title: VentioText(
+                'native.ui.local_platform_api',
+                params: {'value1': requiredApi},
+              ),
+              subtitle: Text(
+                compatible
+                    ? 'Compatible with $currentPlatformApiVersion'
+                    : 'Requires $requiredApi; detected $currentPlatformApiVersion',
+              ),
+            ),
+            ListTile(
+              leading: Icon(
+                dependencyPreview.canActivate ? Icons.link : Icons.link_off,
+              ),
+              title: const VentioText('native.ui.dependency_preview'),
+              subtitle: Text(
+                dependencyPreview.canActivate
+                    ? dependencyPreview.activationOrder.join(' → ')
+                    : dependencyPreview.issues
+                          .map((issue) => '${issue.code}: ${issue.message}')
+                          .join('\n'),
+              ),
+            ),
+            if (migrationWarnings.isEmpty)
+              const ListTile(
+                leading: Icon(Icons.check_circle_outline),
+                title: VentioText('native.ui.local_migration_preview'),
+                subtitle: VentioText(
+                  'native.ui.local_no_schema_migration_warnings',
+                ),
+              )
+            else
+              for (final warning in migrationWarnings)
+                ListTile(
+                  leading: const Icon(Icons.warning_amber_outlined),
+                  title: const VentioText('native.ui.local_migration_warning'),
+                  subtitle: Text(warning),
+                ),
+          ],
+        ),
       ],
     ),
   );
@@ -235,6 +255,17 @@ String _reportValueForField(
   return _formatReportValue(value);
 }
 
+String _reportFieldLabel(
+  BuildContext context,
+  DocTypeDefinition source,
+  String fieldName,
+) {
+  final fields = source.fields.where((field) => field.name == fieldName);
+  if (fields.length != 1) return '—';
+  final field = fields.single;
+  return context.extensionMetadataText(field.labelKey, field.label);
+}
+
 String _formatScaledReportDecimal(BigInt coefficient, int scale) {
   if (scale < 0 || scale > 9) {
     throw const FormatException('Report decimal scale is outside its bound.');
@@ -253,12 +284,14 @@ Widget _buildReportSummaryTable({
   required List<LocalSampleReportGroup> groups,
 }) {
   final aggregateLabels = <String, String>{
-    for (final item in report.aggregates) item.id: item.label,
-    for (final item in report.calculatedColumns) item.id: item.label,
+    for (final item in report.aggregates)
+      item.id: context.extensionMetadataText(item.labelKey, item.label),
+    for (final item in report.calculatedColumns)
+      item.id: context.extensionMetadataText(item.labelKey, item.label),
   };
   final showGroup = report.groupBy != null;
   final groupLabel = showGroup
-      ? source.fields.singleWhere((field) => field.name == report.groupBy).label
+      ? _reportFieldLabel(context, source, report.groupBy!)
       : context.ventioText('native.ui.report_summary');
   final totals = <String, Object?>{
     for (final aggregate in report.aggregates)
@@ -1042,6 +1075,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       builder: (context) => BuilderReportBuilderDialog(
         moduleId: widget.moduleId,
         docTypes: _docTypes,
+        usedIds: (_extension?.reportDefinitions ?? const [])
+            .map((report) => report['id'])
+            .whereType<String>()
+            .toSet(),
       ),
     );
     if (metadata == null) return;
@@ -1190,7 +1227,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       )) {
         throw const LocalReportCsvExportContextChanged();
       }
-      failureStage = 'execution';
+      failureStage = report.reportType == 'detail'
+          ? 'detail query execution'
+          : 'summary query execution';
       final result = await _applications.runLocalReport(
         moduleId: widget.moduleId,
         reportId: report.id,
@@ -1254,90 +1293,184 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       await showDialog<void>(
         context: context,
         useRootNavigator: false,
-        builder: (context) => AlertDialog(
-          scrollable: true,
-          title: Text(
-            context.extensionMetadataText(
-              metadata['labelKey'] as String,
-              metadata['label'] as String,
-            ),
-          ),
-          content: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('${result.rowCount} records'),
-              if (projection.analyticsResult case final analyticsResult?)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Stage094AnalyticsResultView(result: analyticsResult),
-                ),
-              const SizedBox(height: 12),
-              if (projection.appliedFilters.isNotEmpty)
-                for (final filter in projection.appliedFilters.entries)
-                  Text(
-                    '${source.fields.singleWhere((item) => item.name == filter.key).label}: ${_reportValueForField(context, source, filter.key, filter.value)}',
-                  ),
-              if (projection.rows.isNotEmpty)
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: DataTable(
-                    columns: [
-                      for (final field in report.detailFields)
-                        DataColumn(
-                          label: Text(
-                            source.fields
-                                .singleWhere((item) => item.name == field)
-                                .label,
+        builder: (context) {
+          final screen = MediaQuery.sizeOf(context);
+          final narrow = screen.width < 720;
+          final inset = narrow ? 8.0 : 24.0;
+          final availableWidth =
+              (screen.width - inset * 2).clamp(0.0, double.infinity).toDouble();
+          final availableHeight =
+              (screen.height - inset * 2).clamp(0.0, double.infinity).toDouble();
+          final dialogWidth = (screen.width * (narrow ? 0.96 : 0.86))
+              .clamp(0.0, 1200.0)
+              .clamp(0.0, availableWidth)
+              .toDouble();
+          final dialogHeight = (screen.height * (narrow ? 0.94 : 0.82))
+              .clamp(0.0, 900.0)
+              .clamp(0.0, availableHeight)
+              .toDouble();
+          return Dialog(
+            insetPadding: EdgeInsets.all(inset),
+            child: SizedBox(
+              width: dialogWidth,
+              height: dialogHeight,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(24, 16, 12, 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            context.extensionMetadataText(
+                              metadata['labelKey'] as String,
+                              metadata['label'] as String,
+                            ),
+                            style: Theme.of(context).textTheme.titleLarge,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                    ],
-                    rows: [
-                      for (final row in projection.rows)
-                        DataRow(
-                          cells: [
-                            for (final field in report.detailFields)
-                              DataCell(
-                                Text(
-                                  _reportValueForField(
-                                    context,
-                                    source,
-                                    field,
-                                    row.values[field],
-                                  ),
-                                ),
-                              ),
-                          ],
+                        IconButton(
+                          tooltip: context.ventioText('native.ui.close'),
+                          onPressed: () => Navigator.pop(context),
+                          icon: const Icon(Icons.close),
                         ),
-                    ],
-                  ),
-                ),
-              for (final chartMetadata in report.charts)
-                if (Stage086ReportChartDefinition.fromInstalledMetadata(
-                      bundle: installedBundle,
-                      reportId: report.id,
-                      chartId: chartMetadata.id,
-                    )
-                    case final chart?)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Stage086ReportChart(
-                      bundle: installedBundle,
-                      definition: chart,
-                      result: result,
+                      ],
                     ),
                   ),
-              if (projection.analyticsResult == null &&
-                  projection.groups.isNotEmpty)
-                _buildReportSummaryTable(
-                  context: context,
-                  report: report,
-                  source: source,
-                  groups: projection.groups,
-                ),
-            ],
-          ),
-          actions: [
+                  const Divider(height: 1),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            context.ventioText(
+                              'native.ui.local_record_group_count',
+                              params: {'count': result.rowCount},
+                            ),
+                          ),
+                          if (projection.analyticsResult
+                              case final analyticsResult?)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              child:
+                                  analyticsResult.definition.kind ==
+                                              Stage094AnalyticsKind.ratio &&
+                                          analyticsResult.definition.rowField ==
+                                              null
+                                      ? Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            for (final ratio
+                                                in analyticsResult.ratios)
+                                              Text(
+                                                '${context.extensionMetadataText(report.labelKey, report.label)}: ${_formatReportValue(ratio.value)}',
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .titleMedium,
+                                              ),
+                                          ],
+                                        )
+                                      : Stage094AnalyticsResultView(
+                                          result: analyticsResult,
+                                          referenceDimensionFields: {
+                                            for (final field in source.fields)
+                                              if (field.type == 'reference')
+                                                field.name,
+                                          },
+                                        ),
+                            ),
+                          const SizedBox(height: 12),
+                          if (projection.appliedFilters.isNotEmpty)
+                            Wrap(
+                              spacing: 16,
+                              runSpacing: 8,
+                              children: [
+                                for (final filter
+                                    in projection.appliedFilters.entries)
+                                  Text(
+                                    '${_reportFieldLabel(context, source, filter.key)}: ${_reportValueForField(context, source, filter.key, filter.value)}',
+                                  ),
+                              ],
+                            ),
+                          if (projection.rows.isNotEmpty)
+                            SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: DataTable(
+                                columns: [
+                                  for (final field in report.detailFields)
+                                    DataColumn(
+                                      label: Text(
+                                        _reportFieldLabel(context, source, field),
+                                      ),
+                                    ),
+                                ],
+                                rows: [
+                                  for (final row in projection.rows)
+                                    DataRow(
+                                      cells: [
+                                        for (final field in report.detailFields)
+                                          DataCell(
+                                            Text(
+                                              _reportValueForField(
+                                                context,
+                                                source,
+                                                field,
+                                                row.values[field],
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                ],
+                              ),
+                            ),
+                          for (final chartMetadata in report.charts)
+                            if (Stage086ReportChartDefinition
+                                    .fromInstalledMetadata(
+                                      bundle: installedBundle,
+                                      reportId: report.id,
+                                      chartId: chartMetadata.id,
+                                    )
+                                case final chart?)
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 12),
+                                child: Stage086ReportChart(
+                                  bundle: installedBundle,
+                                  definition: chart,
+                                  result: result,
+                                ),
+                              ),
+                          if (projection.analyticsResult == null &&
+                              projection.groups.isNotEmpty)
+                            _buildReportSummaryTable(
+                              context: context,
+                              report: report,
+                              source: source,
+                              groups: projection.groups,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      12,
+                      8,
+                      12,
+                      8,
+                    ),
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
             TextButton.icon(
               key: const ValueKey('report.export.csv'),
               onPressed: () async {
@@ -1351,7 +1484,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                 );
               },
               icon: const Icon(Icons.download_outlined),
-              label: const Text('Export CSV'),
+              label: const VentioText('native.ui.report_export_csv'),
             ),
             TextButton.icon(
               key: const ValueKey('report.export.pdf'),
@@ -1366,7 +1499,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                 );
               },
               icon: const Icon(Icons.picture_as_pdf),
-              label: const Text('Export PDF'),
+              label: const VentioText('native.ui.report_export_pdf'),
             ),
             TextButton.icon(
               key: const ValueKey('report.schedule'),
@@ -1379,14 +1512,20 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                 );
               },
               icon: const Icon(Icons.schedule),
-              label: const Text('Schedule report'),
+              label: const VentioText('native.ui.report_schedule_action'),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: const VentioText('native.ui.close'),
             ),
-          ],
-        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       );
       _reportDialogOpen = false;
     } catch (_) {
@@ -1697,10 +1836,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     required Map<String, Object?> resolvedFilters,
   }) async {
     try {
-      String? barChartId;
+      String? selectedChartId;
       ExtensionBundle? chartBundle;
-      final barCharts = report.charts.where((chart) => chart.type == 'bar').toList();
-      if (barCharts.isNotEmpty) {
+      if (report.charts.isNotEmpty) {
         chartBundle = await widget.store.readInstalledBundle(widget.moduleId);
         if (!mounted ||
             chartBundle.version != initialContext.packageVersion ||
@@ -1712,7 +1850,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
           return;
         }
         final chartOptions = [
-          for (final item in barCharts)
+          for (final item in report.charts)
             if (Stage086ReportChartDefinition.fromInstalledMetadata(
                   bundle: chartBundle,
                   reportId: report.id,
@@ -1724,27 +1862,33 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         final selection = await showDialog<String>(
           context: context,
           builder: (context) => SimpleDialog(
-            title: const Text('Choose PDF content'),
+            title: const VentioText('native.ui.report_pdf_content_choice'),
             children: [
               SimpleDialogOption(
                 onPressed: () => Navigator.pop(context, 'data'),
-                child: const Text('Data only'),
+                child: const VentioText('native.ui.report_pdf_data_only'),
               ),
               for (final chart in chartOptions)
                 SimpleDialogOption(
                   onPressed: () => Navigator.pop(context, 'chart:${chart.id}'),
-                  child: Text('Bar chart · ${chart.title}'),
+                  child: Text(
+                    '${context.ventioText(switch (chart.type) {
+                      Stage086ChartType.bar => 'native.ui.report_chart_bar',
+                      Stage086ChartType.line => 'native.ui.report_chart_line',
+                      Stage086ChartType.pie => 'native.ui.report_chart_pie',
+                    })} · ${chart.title}',
+                  ),
                 ),
               SimpleDialogOption(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'),
+                child: const VentioText('native.ui.cancel'),
               ),
             ],
           ),
         );
         if (!mounted || selection == null) return;
         if (selection.startsWith('chart:')) {
-          barChartId = selection.substring(6);
+          selectedChartId = selection.substring(6);
         }
       }
       final suggested = '${report.id}-${DateTime.now().microsecondsSinceEpoch}';
@@ -1857,6 +2001,49 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         '${outputDirectory.path}${Platform.pathSeparator}$selectedName.pdf',
       );
       }
+      final pdfAggregateTotals = <String, LocalReportPdfAggregateTotal>{};
+      if (report.reportType == 'summary' && report.groupBy != null) {
+        for (final aggregate in report.aggregates) {
+          if (aggregate.operation == 'count') {
+            pdfAggregateTotals[aggregate.id] =
+                const LocalReportPdfAggregateTotal(
+                  operation: 'count',
+                  valueType: 'integer',
+                  scale: 0,
+                );
+            continue;
+          }
+          if (aggregate.operation != 'sum' || aggregate.field == null) {
+            throw const LocalReportCsvExportContextChanged();
+          }
+          final field = source.fields.singleWhere(
+            (item) => item.name == aggregate.field,
+          );
+          final scale = switch (field.type) {
+            'integer' => 0,
+            'decimal' => field.precision,
+            _ => null,
+          };
+          if (scale == null || scale < 0 || scale > 9) {
+            throw const LocalReportCsvExportContextChanged();
+          }
+          pdfAggregateTotals[aggregate.id] = LocalReportPdfAggregateTotal(
+            operation: 'sum',
+            valueType: field.type,
+            scale: scale,
+          );
+        }
+      }
+      final filterLabels = {
+        for (final fieldName in report.filterFields)
+          fieldName: source.fields
+              .singleWhere((field) => field.name == fieldName)
+              .label,
+      };
+      final referenceFieldNames = source.fields
+          .where((field) => field.type == 'reference')
+          .map((field) => field.name)
+          .toSet();
       final outcome = await const LocalReportPdfExportWorkflow().export(
         title: report.label,
         initialContext: initialContext,
@@ -1947,8 +2134,16 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
           return result;
         },
         columns: columns,
+        aggregateTotals: pdfAggregateTotals,
+        grandTotalLabel: context.ventioText('native.ui.report_grand_total'),
+        filterLabels: filterLabels,
+        referenceFieldNames: referenceFieldNames,
+        groupKeyIsReference: report.groupBy != null &&
+            referenceFieldNames.contains(report.groupBy),
+        unavailableValue:
+            context.ventioText('native.ui.report_value_unavailable'),
         chartBundle: chartBundle,
-        barChartId: barChartId,
+        chartId: selectedChartId,
       );
       if (mounted && outcome.isSuccess) {
         _message('PDF exported to ${outcome.file!.path}');
@@ -2600,6 +2795,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       builder: (context) => Stage090PrintLayoutEditorDialog(
         moduleId: widget.moduleId,
         docType: docType,
+        usedIds: {
+          for (final format in _extension?.printFormatDefinitions ?? [])
+            if (format.id != initialMetadata?['id']) format.id,
+        },
         previewContextKey: permissionContext,
         isPreviewContextCurrent: contextCurrent,
         loadAuthorizedPreviewSnapshot: () async {
@@ -4003,9 +4202,15 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 BuilderStatusPill(label: switch (extension.state) {
-                  ExtensionState.draft => 'Draft',
-                  ExtensionState.active => 'Active',
-                  ExtensionState.disabled => 'Disabled',
+                  ExtensionState.draft => context.ventioText(
+                      'native.ui.application_status_draft',
+                    ),
+                  ExtensionState.active => context.ventioText(
+                      'native.ui.application_status_active',
+                    ),
+                  ExtensionState.disabled => context.ventioText(
+                      'native.ui.application_status_disabled',
+                    ),
                 }),
                 BuilderStatusPill(
                   label: context.ventioText('native.ui.local_only'),
@@ -4342,17 +4547,19 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              active ? 'Application is active' : 'Get your application ready',
+              context.ventioText(active
+                  ? 'native.ui.application_ready_active_title'
+                  : 'native.ui.application_ready_draft_title'),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
-            Text(active
-                ? 'Open a generated records page to start working.'
+            Text(context.ventioText(active
+                ? 'native.ui.application_ready_active_body'
                 : _docTypes.isEmpty
-                    ? 'Add your first DocType to define the records you need.'
+                    ? 'native.ui.application_ready_empty_body'
                     : ready
-                        ? 'Activate the application to use its generated pages.'
-                        : 'Resolve the dependency issues below before activation.'),
+                        ? 'native.ui.application_ready_activate_body'
+                        : 'native.ui.application_ready_dependencies_body')),
             const SizedBox(height: 12),
             if (active)
               for (final metadata in readable)
@@ -4361,20 +4568,25 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                   child: OutlinedButton.icon(
                     onPressed: _busy ? null : () => _openPreview(metadata, previewOnly: false),
                     icon: const Icon(Icons.open_in_new),
-                    label: Text('Open ${metadata['label'] ?? metadata['name']}'),
+                    label: Text(context.ventioText(
+                      'native.ui.application_open_doctype',
+                      params: {
+                        'label': '${metadata['label'] ?? metadata['name']}',
+                      },
+                    )),
                   ),
                 )
             else if (_docTypes.isEmpty)
               FilledButton.icon(
                 onPressed: _busy ? null : () => _addDocType(),
                 icon: const Icon(Icons.add),
-                label: const Text('Add first DocType'),
+                label: const VentioText('native.ui.application_add_first_doctype'),
               )
             else
               FilledButton.icon(
                 onPressed: _busy || !ready ? null : _changeState,
                 icon: const Icon(Icons.play_arrow),
-                label: const Text('Activate application'),
+                label: const VentioText('native.ui.application_activate'),
               ),
           ],
         ),
@@ -4404,9 +4616,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    active
-                        ? 'Pages are active on this device. Disabling keeps local definitions and records.'
-                        : 'Activate this local draft to use its generated forms and records on this device.',
+                    context.ventioText(active
+                        ? 'native.ui.application_lifecycle_active_body'
+                        : 'native.ui.application_lifecycle_draft_body'),
                   ),
                 ],
               ),
@@ -4425,7 +4637,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                     active ? Icons.pause_circle_outline : Icons.play_arrow,
                   ),
                   label: Text(
-                    active ? 'Disable on device' : 'Activate on device',
+                    context.ventioText(active
+                        ? 'native.ui.application_disable_on_device'
+                        : 'native.ui.application_activate_on_device'),
                   ),
                 ),
               ],

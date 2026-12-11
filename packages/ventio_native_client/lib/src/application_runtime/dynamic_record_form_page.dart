@@ -1251,10 +1251,14 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
 
   Future<void> _loadReferences() async {
     final generation = _projectionGeneration;
-    final references = <({String key, String docType})>[];
+    final references = <({String key, String moduleId, String docType})>[];
     for (final field in _formFields) {
       if (field.type == 'reference') {
-        references.add((key: field.name, docType: field.referenceTo!));
+        references.add((
+          key: field.name,
+          moduleId: field.referenceModuleId ?? widget.moduleId,
+          docType: field.referenceTo!,
+        ));
       }
       if (field.type == 'table') {
         for (final childField
@@ -1262,6 +1266,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
           if (childField.type == 'reference') {
             references.add((
               key: '${field.name}.${childField.name}',
+              moduleId: childField.referenceModuleId ?? widget.moduleId,
               docType: childField.referenceTo!,
             ));
           }
@@ -1283,7 +1288,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
           final records = await widget.referenceLoader!(reference.docType);
           if (!mounted || generation != _projectionGeneration) return;
           _references[reference.key] = records;
-        } else if (widget.definition.hierarchy?.parentField == reference.key) {
+        } else if (widget.definition.hierarchy?.parentField == reference.key &&
+            reference.moduleId == widget.moduleId) {
           final records = await _applications.listHierarchyParentCandidates(
             moduleId: widget.moduleId,
             docTypeName: widget.definition.name,
@@ -1294,13 +1300,34 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
           _references[reference.key] = records;
         } else {
           final records = await _applications.listRecords(
-            moduleId: widget.moduleId,
+            moduleId: reference.moduleId,
             docTypeName: reference.docType,
             scope: widget.scope,
             limit: 500,
           );
           if (!mounted || generation != _projectionGeneration) return;
-          _references[reference.key] = records;
+          final selectedId = _selections[reference.key];
+          if (selectedId != null &&
+              !records.any((record) => record.recordId == selectedId)) {
+            try {
+              final selectedRecord = await _applications.getRecord(
+                moduleId: reference.moduleId,
+                docTypeName: reference.docType,
+                recordId: selectedId,
+                scope: widget.scope,
+              );
+              if (!mounted || generation != _projectionGeneration) return;
+              _references[reference.key] = [
+                ...records,
+                if (selectedRecord != null) selectedRecord,
+              ];
+            } on Object {
+              if (!mounted || generation != _projectionGeneration) return;
+              _references[reference.key] = records;
+            }
+          } else {
+            _references[reference.key] = records;
+          }
         }
       }
     } catch (_) {
@@ -2082,11 +2109,6 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
               value: null,
               child: VentioText('native.ui.not_set'),
             ),
-          if (widget.referenceLoader != null &&
-              field.type == 'reference' &&
-              value is String &&
-              !options.contains(value))
-            DropdownMenuItem<String?>(value: value, child: Text(value)),
           for (final option in options)
             DropdownMenuItem<String?>(
               value: option,
@@ -2094,14 +2116,22 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
                 field.type == 'enum'
                     ? runtimeEnumLabel(context, field, option)
                     : runtimeRecordTitle(
-                        records.firstWhere(
-                          (record) => record.recordId == option,
+                          records.firstWhere(
+                            (record) => record.recordId == option,
+                          ),
+                        ) ??
+                        context.ventioText(
+                          'native.ui.report_value_unavailable',
                         ),
-                      ),
               ),
             ),
           if (value is String && !options.contains(value))
-            DropdownMenuItem<String?>(value: value, child: Text(value)),
+            DropdownMenuItem<String?>(
+              value: value,
+              child: Text(
+                context.ventioText('native.ui.report_value_unavailable'),
+              ),
+            ),
         ],
         onChanged: editable
             ? (next) => setState(
@@ -2316,10 +2346,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
               value: null,
               child: VentioText('native.ui.not_set'),
             ),
-          if ((_loadingReferences ||
-                  widget.referenceLoader != null ||
-                  widget.definition.hierarchy?.parentField == field.name) &&
-              _selections[field.name] != null &&
+          if (_selections[field.name] != null &&
               !records.any(
                 (record) => record.recordId == _selections[field.name],
               ))
@@ -2329,12 +2356,17 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
               // display its raw identifier while authorized labels load.
               child: _loadingReferences
                   ? const SizedBox.shrink()
-                  : Text(_selections[field.name]!),
+                  : Text(
+                      context.ventioText('native.ui.report_value_unavailable'),
+                    ),
             ),
           for (final record in records)
             DropdownMenuItem<String?>(
               value: record.recordId,
-              child: Text(runtimeRecordTitle(record)),
+              child: Text(
+                runtimeRecordTitle(record) ??
+                    context.ventioText('native.ui.report_value_unavailable'),
+              ),
             ),
         ],
         onChanged: !editable || _loadingReferences

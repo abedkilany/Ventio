@@ -59,3 +59,23 @@ Threats and required controls:
 Technical feasibility is not yet verified: the repository does not establish the available Windows Hello API, its ability to enforce user verification for every private-key use, TPM/non-exportability guarantees on supported devices, or behavior under enterprise policy and recovery. Do not implement enrollment or a session bypass until those platform properties and backup/revocation semantics are independently verified and the owner explicitly approves the final design.
 
 **Status:** BETA-020 remains `DEFERRED` for alternate sign-in. The scheduled idle-refresh mechanism has a source-level repair candidate, but the broader implicit-activity contract still requires targeted security verification before acceptance.
+
+## BETA-REPAIR-10-R1 follow-up — starting main 0253a989e219112d5c1b3bbaf5005fa638d4f419
+
+Static source inspection only. No tests, builds, runtime experiments, packaging, or Actions were run.
+
+### Explicit sign-in, session, and revocation boundary
+
+The existing password admission path verifies the supplied password against the active user row, enforces persisted lockout, rereads the row after expensive verifier work, compares the verifier and active state, checks the current workspace owner for owner-only sign-in, and checks the session generation before issuance. There is no password or verifier cache in the scheduler change. Password changes verify the current password, bind the write to the initiating session and current owner inside the transaction, compare the prior verifier, and invalidate sessions for the identity after commit. Recovery rotates the recovery verifier and password verifier together using a compare on the previous recovery verifier, then invalidates existing sessions. Logout and explicit Lock invalidate the in-memory token/generation. These are static observations, not concurrency verification.
+
+`authenticatedLocalSession` continues to reject invalid tokens, clock rollback, 30-minute idle expiry, and 12-hour absolute expiry. `runScheduledWorkWithoutHumanActivity` only suppresses advancement of the human-idle timestamp in its private async zone; the getter still performs expiry checks, and the normal session revocation/generation logic remains active. BuilderStudioShell now wraps both the foreground start gate and the asynchronous scheduled-dispatch operation, including the 15-second poll's in-operation session reads, in that zone. No timeout was increased or removed.
+
+The getter remains used by many service and UI paths, so this change does **not** establish a complete human-input activity model. A background read outside the scheduler zone may still refresh idle time. Proving a true human-idle policy requires classifying all service reads and introducing explicit user-input activity signals, followed by lock/expiry/revocation race coverage. Keep that as a security-design gap; do not treat the local scheduler fix as closure of the whole idle-activity concern.
+
+### Windows Hello feasibility and deferred gate
+
+The inspected code and repository documentation do not establish an available supported Windows Hello API, a per-use user-verification guarantee for every key operation, non-exportability/TPM behavior across supported devices, or enterprise-policy and recovery behavior. No enrollment API, alternate credential, auto-login, session-extension, verifier/recovery cache, encryption change, or fallback weakening is included. A Windows-specific feasibility spike and security review must establish those OS properties, challenge/replay protections, identity binding, explicit revocation, recovery, lock/sign-out behavior, and backup exclusion. The final design requires explicit owner approval before implementation. Until then the only feasible safe result is to retain password sign-in and the existing security boundary.
+
+For any future design, backup/restore must never export a private key or OS credential; a restored public enrollment record without its original device-bound key must fail closed and require password-authorized reenrollment. SQLite encryption at rest remains unproven by the source review. Do not claim Windows Hello protects workspace data at rest or use a cached password/verifier as a data key.
+
+**R1 disposition:** BETA-020 is `DEFERRED` for alternate sign-in and remains a security-design/OS-feasibility gate. The scheduler activity correction is a source candidate only; the wider human-idle contract and race behavior require later targeted verification.

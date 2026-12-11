@@ -23,6 +23,7 @@ class Stage090PrintLayoutEditorDialog extends StatefulWidget {
     required this.loadCurrentPermittedFields,
     required this.loadAuthorizedPreviewData,
     required this.previewContextKey,
+    this.usedIds = const {},
     this.loadAuthorizedPreviewSnapshot,
     this.isPreviewContextCurrent,
     this.initialMetadata,
@@ -33,6 +34,7 @@ class Stage090PrintLayoutEditorDialog extends StatefulWidget {
   final CurrentPrintPermittedFields loadCurrentPermittedFields;
   final AuthorizedPrintPreviewLoader loadAuthorizedPreviewData;
   final Object previewContextKey;
+  final Set<String> usedIds;
   final AuthorizedPrintPreviewSnapshotLoader? loadAuthorizedPreviewSnapshot;
   final bool Function()? isPreviewContextCurrent;
   final Map<String, dynamic>? initialMetadata;
@@ -64,6 +66,7 @@ class _Stage090PrintLayoutEditorDialogState
   int _permissionRefresh = 0;
   int _saveRequest = 0;
   Set<String> _displayedPermittedFields = const {};
+  bool _idCustomized = false;
   final List<Map<String, dynamic>> _blocks = [];
 
   Set<String> get _permittedFields => _displayedPermittedFields;
@@ -113,6 +116,7 @@ class _Stage090PrintLayoutEditorDialogState
     _refreshDisplayedPermissions();
     final initial = widget.initialMetadata;
     _id.text = initial?['id'] as String? ?? '';
+    _idCustomized = initial != null;
     _label.text = initial?['label'] as String? ?? '';
     _header.text = initial?['header'] as String? ?? '';
     _footer.text = initial?['footer'] as String? ?? '';
@@ -239,6 +243,32 @@ class _Stage090PrintLayoutEditorDialogState
           .map((block) => Map<String, dynamic>.from(block))
           .toList(),
     };
+  }
+
+  String _suggestPrintLayoutId(String label) {
+    final words = RegExp(r'[A-Za-z0-9]+')
+        .allMatches(label.toLowerCase())
+        .map((match) => match.group(0)!)
+        .toList(growable: false);
+    var base = words.isEmpty ? 'print_layout' : words.join('_');
+    if (!RegExp(r'^[a-z]').hasMatch(base)) base = 'print_layout_$base';
+    if (base.length > 64) {
+      base = base.substring(0, 64).replaceFirst(RegExp(r'_+$'), '');
+    }
+    var candidate = base;
+    var suffix = 2;
+    while (widget.usedIds.any(
+      (id) => id.toLowerCase() == candidate.toLowerCase(),
+    )) {
+      final tail = '_$suffix';
+      final head = base.substring(
+        0,
+        (64 - tail.length).clamp(1, base.length).toInt(),
+      );
+      candidate = '$head$tail';
+      suffix++;
+    }
+    return candidate;
   }
 
   PrintFormatDefinition _validatedDefinition(Set<String> permittedFields) {
@@ -437,16 +467,29 @@ class _Stage090PrintLayoutEditorDialogState
             children: [
               TextFormField(
                 controller: _id,
+                onChanged: (_) => _idCustomized = true,
                 decoration: const InputDecoration(labelText: 'Layout ID'),
-                validator: (value) =>
-                    RegExp(
-                      r'^[a-z][a-z0-9_]{0,63}$',
-                    ).hasMatch(value?.trim() ?? '')
-                    ? null
-                    : 'Use a lowercase ID of up to 64 characters.',
+                validator: (value) {
+                  final id = value?.trim() ?? '';
+                  if (widget.usedIds.any(
+                    (existing) => existing.toLowerCase() == id.toLowerCase(),
+                  )) {
+                    return context.ventioText(
+                      'native.ui.print_format_id_in_use',
+                    );
+                  }
+                  return RegExp(r'^[a-z][a-z0-9_]{0,63}$').hasMatch(id)
+                      ? null
+                      : 'Use a lowercase ID of up to 64 characters.';
+                },
               ),
               TextFormField(
                 controller: _label,
+                onChanged: (label) {
+                  if (!_idCustomized) {
+                    _id.text = _suggestPrintLayoutId(label);
+                  }
+                },
                 decoration: const InputDecoration(labelText: 'Label'),
                 validator: (value) =>
                     value?.trim().isNotEmpty == true &&

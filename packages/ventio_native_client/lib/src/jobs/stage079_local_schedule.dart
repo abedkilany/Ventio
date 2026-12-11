@@ -473,14 +473,36 @@ final class LocalScheduleService {
   Future<void> resume(String scheduleId) => _setState(scheduleId, 'ACTIVE');
   Future<void> cancel(String scheduleId) => _setState(scheduleId, 'CANCELLED');
 
-  /// Returns at most [limit] schedules owned by the authenticated actor.
-  /// The SQL scope is applied before LIMIT; payload and idempotency data are
-  /// deliberately excluded from the projection returned to UI callers.
-  Future<List<LocalScheduleSnapshot>> listOwned({int limit = 100}) async {
+  /// Returns one bounded page of schedules owned by the authenticated actor.
+  /// The SQL scope is applied before LIMIT/OFFSET; payload and idempotency data
+  /// are deliberately excluded from the projection returned to UI callers.
+  Future<List<LocalScheduleSnapshot>> listOwned({
+    int limit = 100,
+    int offset = 0,
+    String? afterScheduleId,
+    bool orderByScheduleId = false,
+  }) async {
     _transactions.ensureOpen();
     if (limit < 1 || limit > 1000) throw ArgumentError.value(limit, 'limit');
+    if (offset < 0 || offset > 10000) {
+      throw ArgumentError.value(offset, 'offset');
+    }
+    if (afterScheduleId != null && offset != 0) {
+      throw ArgumentError('afterScheduleId cannot be combined with offset.');
+    }
+    if (afterScheduleId != null && !orderByScheduleId) {
+      throw ArgumentError('afterScheduleId requires schedule ID ordering.');
+    }
     return _transactions.runReadTransaction((tx) async {
       final actor = await _authorization.requireScheduleManagementWithin(tx);
+      final where = afterScheduleId == null
+          ? 'workspace_id = ? AND owner_user_id = ?'
+          : 'workspace_id = ? AND owner_user_id = ? AND schedule_id > ?';
+      final whereArgs = [
+        actor.workspaceId,
+        actor.userId,
+        ?afterScheduleId,
+      ];
       final rows = await tx.query(
         localSchedulesTableName,
         columns: const [
@@ -499,11 +521,21 @@ final class LocalScheduleService {
           'state',
           'last_error_code',
         ],
-        where: 'workspace_id = ? AND owner_user_id = ?',
-        whereArgs: [actor.workspaceId, actor.userId],
-        orderBy: 'next_run_utc, schedule_id',
+        where: where,
+        whereArgs: whereArgs,
+        orderBy: orderByScheduleId
+            ? 'schedule_id'
+            : 'next_run_utc, schedule_id',
         limit: limit,
+        offset: offset,
       );
+      final currentActor = await _authorization.requireScheduleManagementWithin(
+        tx,
+      );
+      if (currentActor.workspaceId != actor.workspaceId ||
+          currentActor.userId != actor.userId) {
+        throw const LocalJobAuthorizationDenied();
+      }
       return List<LocalScheduleSnapshot>.unmodifiable(
         rows.map(LocalScheduleSnapshot.fromRow),
       );

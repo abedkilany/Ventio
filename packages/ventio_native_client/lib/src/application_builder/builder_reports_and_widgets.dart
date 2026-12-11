@@ -246,10 +246,12 @@ class BuilderReportBuilderDialog extends StatefulWidget {
     super.key,
     required this.moduleId,
     required this.docTypes,
+    this.usedIds = const {},
   });
 
   final String moduleId;
   final List<Map<String, dynamic>> docTypes;
+  final Set<String> usedIds;
 
   @override
   State<BuilderReportBuilderDialog> createState() =>
@@ -257,14 +259,26 @@ class BuilderReportBuilderDialog extends StatefulWidget {
 }
 
 // Creation-only suggestions. Manual IDs and existing identifiers remain intact.
-String _suggestBuilderId(String label, {String separator = '_'}) {
+String _suggestBuilderId(
+  String label, {
+  String separator = '_',
+  String fallback = 'item',
+  Set<String> used = const {},
+}) {
   final words = RegExp(r'[a-z0-9]+').allMatches(label.toLowerCase())
       .map((word) => word.group(0)!).toList();
-  if (words.isEmpty) return '';
-  var result = words.join(separator);
+  var result = words.isEmpty ? fallback : words.join(separator);
   if (!RegExp(r'^[a-z]').hasMatch(result)) result = 'item$separator$result';
   if (result.length > 64) result = result.substring(0, 64);
-  return result.replaceFirst(RegExp(r'[_.-]+$'), '');
+  result = result.replaceFirst(RegExp(r'[_.-]+$'), '');
+  var candidate = result;
+  var suffix = 2;
+  while (used.any((id) => id.toLowerCase() == candidate.toLowerCase())) {
+    final tail = '${separator}$suffix';
+    candidate = '${result.substring(0, (64 - tail.length).clamp(1, result.length).toInt())}$tail';
+    suffix++;
+  }
+  return candidate;
 }
 
 class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
@@ -412,7 +426,11 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
                   labelText: context.ventioText('native.ui.report_id'),
                 ),
                 validator: (value) =>
-                    RegExp(
+                    widget.usedIds.any(
+                          (id) => id.toLowerCase() == value?.trim().toLowerCase(),
+                        )
+                    ? context.ventioText('native.ui.report_id_in_use')
+                    : RegExp(
                       r'^[a-z][a-z0-9_]{0,63}$',
                     ).hasMatch(value?.trim() ?? '')
                     ? null
@@ -421,7 +439,13 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
               TextFormField(
                 controller: _label,
                 onChanged: (value) {
-                  if (!_idCustomized) _id.text = _suggestBuilderId(value);
+                  if (!_idCustomized) {
+                    _id.text = _suggestBuilderId(
+                      value,
+                      fallback: 'report',
+                      used: widget.usedIds,
+                    );
+                  }
                 },
                 decoration: InputDecoration(
                   labelText: context.ventioText('native.ui.report_label'),
@@ -947,10 +971,12 @@ class BuilderPrintFormatBuilderDialog extends StatefulWidget {
     super.key,
     required this.moduleId,
     required this.docTypes,
+    this.usedIds = const {},
   });
 
   final String moduleId;
   final List<Map<String, dynamic>> docTypes;
+  final Set<String> usedIds;
 
   @override
   State<BuilderPrintFormatBuilderDialog> createState() =>
@@ -1062,7 +1088,11 @@ class _PrintFormatBuilderDialogState
                   labelText: context.ventioText('native.ui.print_format_id'),
                 ),
                 validator: (value) =>
-                    RegExp(
+                    widget.usedIds.any(
+                          (id) => id.toLowerCase() == value?.trim().toLowerCase(),
+                        )
+                    ? context.ventioText('native.ui.print_format_id_in_use')
+                    : RegExp(
                       r'^[a-z][a-z0-9_]{0,63}$',
                     ).hasMatch(value?.trim() ?? '')
                     ? null
@@ -1073,7 +1103,13 @@ class _PrintFormatBuilderDialogState
               TextFormField(
                 controller: _label,
                 onChanged: (value) {
-                  if (!_idCustomized) _id.text = _suggestBuilderId(value);
+                  if (!_idCustomized) {
+                    _id.text = _suggestBuilderId(
+                      value,
+                      fallback: 'print_format',
+                      used: widget.usedIds,
+                    );
+                  }
                 },
                 decoration: InputDecoration(
                   labelText: context.ventioText('native.ui.print_format_label'),
@@ -1294,6 +1330,28 @@ class _ExtensionFormDialogState extends State<BuilderExtensionFormDialog> {
   late final TextEditingController _version;
   late final Map<String, String> _dependencies;
 
+  bool _moduleIdAlreadyUsed(String id) => widget.availableExtensions.any(
+    (extension) =>
+        extension.moduleId.toLowerCase() == id.toLowerCase() &&
+        extension.moduleId != widget.extension?.moduleId,
+  );
+
+  String _suggestModuleId(String label) {
+    final slug = _suggestBuilderId(
+      label,
+      separator: '.',
+      fallback: 'application',
+    );
+    final base = 'com.example.$slug';
+    var candidate = base;
+    var suffix = 2;
+    while (_moduleIdAlreadyUsed(candidate)) {
+      candidate = '$base.$suffix';
+      suffix++;
+    }
+    return candidate;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -1356,19 +1414,24 @@ class _ExtensionFormDialogState extends State<BuilderExtensionFormDialog> {
                       'native.ui.stable_namespaced_id_it_cannot_be_changed_later',
                     ),
                   ),
-                  validator: (value) => builderIdentifierError(
-                    value,
-                    RegExp(r'^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$'),
-                    'Use lowercase words separated by dots, such as com.example.assets.',
-                  ),
+                  validator: (value) {
+                    final syntaxError = builderIdentifierError(
+                      value,
+                      RegExp(r'^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$'),
+                      'Use lowercase words separated by dots, such as com.example.assets.',
+                    );
+                    if (syntaxError != null) return syntaxError;
+                    return !editing && _moduleIdAlreadyUsed(value!.trim())
+                        ? context.ventioText('native.ui.module_id_in_use')
+                        : null;
+                  },
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _name,
                   onChanged: (value) {
                     if (!editing && !_moduleIdCustomized) {
-                      final suggestion = _suggestBuilderId(value, separator: '.');
-                      _moduleId.text = suggestion.isEmpty ? '' : 'com.example.$suggestion';
+                      _moduleId.text = _suggestModuleId(value);
                     }
                   },
                   decoration: InputDecoration(
@@ -1514,9 +1577,8 @@ class BuilderExtensionCard extends StatelessWidget {
           padding: const EdgeInsets.only(top: 4),
           child: Text(
             context.ventioText(
-              'native.ui.extension_module_version',
+              'native.ui.application_version',
               params: {
-                'moduleId': extension.moduleId,
                 'version': extension.version,
               },
             ),
@@ -1528,9 +1590,15 @@ class BuilderExtensionCard extends StatelessWidget {
           children: [
             BuilderStatusPill(
               label: switch (extension.state) {
-                ExtensionState.draft => 'Draft',
-                ExtensionState.active => 'Active',
-                ExtensionState.disabled => 'Disabled',
+                ExtensionState.draft => context.ventioText(
+                    'native.ui.application_status_draft',
+                  ),
+                ExtensionState.active => context.ventioText(
+                    'native.ui.application_status_active',
+                  ),
+                ExtensionState.disabled => context.ventioText(
+                    'native.ui.application_status_disabled',
+                  ),
               },
             ),
             const Icon(Icons.chevron_right),

@@ -27,6 +27,7 @@ import 'stage097_mention_composer.dart';
 import 'stage098_record_sharing_panel.dart';
 import 'stage091_optional_template_state.dart';
 import '../platform/localization/app_localization.dart';
+import '../platform/navigation/unified_workspace_shell.dart';
 import 'dynamic_record_conflict_page.dart';
 import 'dynamic_record_form_page.dart';
 import 'dynamic_record_grid_page.dart';
@@ -135,6 +136,11 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   Object? _grantCleanupSessionToken;
   int _historyAdmissionGeneration = 0;
   bool _historyOwnerAdmitted = false;
+  Route<dynamic>? _leaveGuardRoute;
+  GlobalKey<LocalRecordCommentsPanelState> _commentsPanelKey = GlobalKey();
+  GlobalKey<Stage096InternalNotesPanelState> _internalNotesPanelKey =
+      GlobalKey();
+  bool _leaveDialogOpen = false;
   List<Stage097MentionRecipient> _commentMentionRecipients = const [];
   List<Stage097MentionRecipient> _noteMentionRecipients = const [];
   Map<String, String> _actionLabels = const {};
@@ -157,6 +163,82 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     _loadActionLabels();
     _loadRecord();
     _refreshHistoryOwnerAdmission();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (identical(route, _leaveGuardRoute)) return;
+    if (_leaveGuardRoute != null) {
+      WorkspaceRouteLeaveGuard.unregister(_leaveGuardRoute!);
+    }
+    _leaveGuardRoute = route;
+    if (route != null) {
+      WorkspaceRouteLeaveGuard.register(route, _requestLeave);
+    }
+  }
+
+  void _resetDraftPanelKeys() {
+    _commentsPanelKey = GlobalKey();
+    _internalNotesPanelKey = GlobalKey();
+  }
+
+  Future<bool> _requestLeave() async {
+    final comments = _commentsPanelKey.currentState;
+    final notes = _internalNotesPanelKey.currentState;
+    if (comments?.isSaving == true || notes?.isSaving == true ||
+        _leaveDialogOpen) {
+      return false;
+    }
+    if (comments?.hasUnsavedDraft != true && notes?.hasUnsavedDraft != true) {
+      return true;
+    }
+    final route = ModalRoute.of(context);
+    _leaveDialogOpen = true;
+    String? choice;
+    try {
+      choice = await showDialog<String>(
+        context: context,
+        useRootNavigator: false,
+        builder: (dialogContext) => AlertDialog(
+          title: const VentioText(
+            'native.ui.grid_leave_dirty_title',
+          ),
+          content: const VentioText(
+            'native.ui.grid_leave_dirty_body',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, 'stay'),
+              child: const VentioText('native.ui.navigation_stay'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, 'discard'),
+              child: const VentioText('native.ui.discard_changes'),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      _leaveDialogOpen = false;
+    }
+    if (!mounted || route?.isCurrent != true || choice != 'discard') {
+      return false;
+    }
+    comments?.discardDraft();
+    notes?.discardDraft();
+    return true;
+  }
+
+  Future<void> _handleSystemBack() async {
+    if (!mounted) return;
+    final navigator = Navigator.of(context);
+    if (!navigator.canPop()) return;
+    if (!await _requestLeave() || !mounted) return;
+    if (ModalRoute.of(context)?.isCurrent == true && navigator.canPop()) {
+      navigator.pop();
+    }
   }
 
   @override
@@ -236,6 +318,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     if (_grantCleanupOnly && identical(session, _grantCleanupSessionToken)) {
       return;
     }
+    _resetDraftPanelKeys();
     setState(() {
       _grantCleanupOnly = false;
       _grantCleanupSessionToken = null;
@@ -326,6 +409,9 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
 
   @override
   void dispose() {
+    if (_leaveGuardRoute != null) {
+      WorkspaceRouteLeaveGuard.unregister(_leaveGuardRoute!);
+    }
     _historyAdmissionGeneration++;
     WidgetsBinding.instance.removeObserver(this);
     widget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
@@ -1034,6 +1120,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     required bool authorizationInvalidated,
   }) {
     _recordLoadGeneration++;
+    _resetDraftPanelKeys();
     final attachments = _recordAttachments;
     _recordAttachments = null;
     if (attachments != null) unawaited(attachments.close());
@@ -1158,13 +1245,9 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     }
   }
 
-  String _relationshipRecordTitle(LocalExtensionRecord record) {
-    for (final key in const ['name', 'title', 'label']) {
-      final value = record.values[key];
-      if (value is String && value.trim().isNotEmpty) return value;
-    }
-    return record.recordId;
-  }
+  String _relationshipRecordTitle(LocalExtensionRecord record) =>
+      runtimeRecordTitle(record) ??
+      context.ventioText('native.ui.report_value_unavailable');
 
   Widget _relationshipCard(LocalRelationshipDefinition relationship) {
     final targets = _relationshipTargets[relationship.id] ?? const [];
@@ -1183,7 +1266,6 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(_relationshipRecordTitle(target)),
-                subtitle: Text(target.recordId),
                 trailing: IconButton(
                   tooltip: context.ventioText(
                     'native.ui.local_remove_relationship',
@@ -2545,8 +2627,16 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
             scope: widget.scope,
           );
     final conflicted = record.authorityState == 'CONFLICT';
-    return Scaffold(
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_handleSystemBack());
+      },
+      child: Scaffold(
       appBar: AppBar(
+        leading: Navigator.of(context).canPop()
+            ? BackButton(onPressed: () => unawaited(_handleSystemBack()))
+            : null,
         title: Text(
           context.ventioText(
             'native.ui.details_for_doctype',
@@ -2857,9 +2947,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                   record.documentStatus != 2 &&
                   !record.isDeleted)
                 Stage096InternalNotesPanel(
-                  key: ValueKey(
-                    'record-internal-notes-${identityHashCode(commentSession)}-${commentTarget.workspaceId}-${record.moduleId}-${record.docTypeName}-${record.recordId}-${widget.scope.organizationId}-${widget.scope.companyId}-${widget.scope.branchId}',
-                  ),
+                  key: _internalNotesPanelKey,
                   loadNotes: () => widget.store.internalNotes.listNotes(
                     target: commentTarget,
                     visibilityScopeId: 'internal',
@@ -2930,9 +3018,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                   record.documentStatus != 2 &&
                   !record.isDeleted)
                 LocalRecordCommentsPanel(
-                  key: ValueKey(
-                    'record-comments-${commentSession.userId}-${commentTarget.workspaceId}-${record.moduleId}-${record.docTypeName}-${record.recordId}-${widget.scope.organizationId}-${widget.scope.companyId}-${widget.scope.branchId}',
-                  ),
+                  key: _commentsPanelKey,
                   loadComments: () =>
                       widget.store.recordComments.listComments(commentTarget),
                   addComment: (body) async {
@@ -3013,6 +3099,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
             ],
           ),
         ),
+      ),
       ),
     );
   }

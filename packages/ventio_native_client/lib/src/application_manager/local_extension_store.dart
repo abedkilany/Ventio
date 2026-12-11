@@ -70,6 +70,7 @@ import '../jobs/local_workflow_transition_job_handler.dart';
 import '../jobs/stage079_local_schedule.dart';
 import '../application_runtime/stage093_report_schedule_policy.dart';
 import '../platform/applications/stage093_scheduled_report_opener.dart';
+import '../application_runtime/stage086_report_chart.dart';
 import '../application_runtime/print_format_renderer.dart';
 import '../platform/applications/local_sample_report_service.dart';
 import '../platform/applications/local_report_staging.dart';
@@ -865,37 +866,220 @@ class LocalExtensionStore
   /// Current-actor-only execution status for the report scheduling surface.
   /// The query exposes bounded display metadata, never the serialized report
   /// request or report contents.
-  Future<List<Stage093ReportExecutionSnapshot>> listScheduledReportExecutions({
+  Future<Stage093ReportExecutionListing> listScheduledReportExecutions({
     String? scheduleId,
+    String? moduleId,
+    String? reportId,
     int limit = 50,
   }) async {
     if (limit < 1 || limit > 100) throw ArgumentError.value(limit, 'limit');
+    if ((moduleId == null) != (reportId == null)) {
+      throw ArgumentError('moduleId and reportId must be supplied together.');
+    }
     final session = _identity.authenticatedLocalSession;
     if (session == null) throw const LocalJobAuthorizationDenied();
     return _readAuthorizedSnapshot((transaction) async {
       if (!identical(session, _identity.authenticatedLocalSession)) {
         throw const LocalJobAuthorizationDenied();
       }
-      await _identity.requireLocalPermissionWithin(
-        transaction,
-        'platform.records.read',
+      final visibleRows = <Map<String, Object?>>[];
+      const pageSize = 100;
+      const maximumSourceRows = 10000;
+      var offset = 0;
+      var truncated = false;
+      while (visibleRows.length <= limit) {
+        final remaining = maximumSourceRows - offset;
+        if (remaining <= 0) {
+          truncated = true;
+          break;
+        }
+        final pageLimit = remaining < pageSize ? remaining : pageSize;
+        if (!identical(session, _identity.authenticatedLocalSession)) {
+          throw const LocalJobAuthorizationDenied();
+        }
+        await _identity.requireLocalPermissionWithin(
+          transaction,
+          'platform.records.read',
+        );
+        final rows = await transaction.query(
+          _stage093ReportEffectsTable,
+          where: scheduleId == null
+              ? 'workspace_id = ? AND execution_user_id = ?'
+              : 'workspace_id = ? AND execution_user_id = ? AND schedule_id = ?',
+          whereArgs: [session.workspaceId, session.userId, ?scheduleId],
+          orderBy: 'created_at_utc DESC, event_id DESC',
+          limit: pageLimit,
+          offset: offset,
+        );
+        if (!identical(session, _identity.authenticatedLocalSession)) {
+          throw const LocalJobAuthorizationDenied();
+        }
+        for (final row in rows) {
+          if (moduleId != null && reportId != null) {
+            try {
+              final rawPayload = row['payload_json'];
+              if (rawPayload is! String) continue;
+              final decoded = jsonDecode(rawPayload);
+              if (decoded is! Map ||
+                  decoded.keys.any((key) => key is! String)) {
+                continue;
+              }
+              final request = Stage093ReportScheduleRequest.fromJobPayload(
+                Map<String, Object?>.from(decoded),
+              ).request;
+              if (request.moduleId != moduleId ||
+                  request.reportId != reportId) {
+                continue;
+              }
+            } on Object {
+              // Malformed payloads cannot be attributed to a report.
+              continue;
+            }
+          }
+          visibleRows.add(row);
+          if (visibleRows.length > limit) {
+            truncated = true;
+            break;
+          }
+        }
+        if (visibleRows.length > limit || rows.length < pageLimit) break;
+        offset += rows.length;
+        if (offset >= maximumSourceRows) truncated = true;
+      }
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        throw const LocalJobAuthorizationDenied();
+      }
+      final executions = visibleRows
+          .take(limit)
+          .map(Stage093ReportExecutionSnapshot.fromRow)
+          .toList(growable: false);
+      return Stage093ReportExecutionListing(
+        executions: List<Stage093ReportExecutionSnapshot>.unmodifiable(
+          executions,
+        ),
+        truncated: truncated,
       );
-      final rows = await transaction.query(
-        _stage093ReportEffectsTable,
-        where: scheduleId == null
-            ? 'workspace_id = ? AND execution_user_id = ?'
-            : 'workspace_id = ? AND execution_user_id = ? AND schedule_id = ?',
-        whereArgs: [session.workspaceId, session.userId, ?scheduleId],
-        orderBy: 'created_at_utc DESC, event_id DESC',
-        limit: limit,
+    });
+  }
+
+  /// Returns only the current actor's schedules for the selected installed
+  /// report, without exposing durable payloads or technical IDs to the UI.
+  Future<Stage093ReportScheduleListing> listScheduledReportSchedules({
+    required String moduleId,
+    required String reportId,
+    int limit = 100,
+  }) async {
+    if (limit < 1 || limit > 100) throw ArgumentError.value(limit, 'limit');
+    final session = _identity.authenticatedLocalSession;
+    if (session == null) throw const LocalJobAuthorizationDenied();
+    const pageSize = 100;
+    const maximumSourceRows = 10000;
+    var offset = 0;
+    String? afterScheduleId;
+    var truncated = false;
+    final matchingSchedules = <LocalScheduleSnapshot>[];
+    while (matchingSchedules.length <= limit) {
+      final remaining = maximumSourceRows - offset;
+      if (remaining <= 0) {
+        truncated = true;
+        break;
+      }
+      final pageLimit = remaining < pageSize ? remaining : pageSize;
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        throw const LocalJobAuthorizationDenied();
+      }
+      final schedulePage = await _requireSchedules().listOwned(
+        limit: pageLimit,
+        afterScheduleId: afterScheduleId,
+        orderByScheduleId: true,
       );
       if (!identical(session, _identity.authenticatedLocalSession)) {
         throw const LocalJobAuthorizationDenied();
       }
-      return List<Stage093ReportExecutionSnapshot>.unmodifiable(
-        rows.map(Stage093ReportExecutionSnapshot.fromRow),
-      );
-    });
+      if (schedulePage.isEmpty) break;
+      afterScheduleId = schedulePage.last.scheduleId;
+      final scheduleIds = schedulePage
+          .where(
+            (schedule) => schedule.jobType == stage093ReportScheduleJobType,
+          )
+          .map((schedule) => schedule.scheduleId)
+          .toList(growable: false);
+      if (scheduleIds.isNotEmpty) {
+        final matchingIds = await _readAuthorizedSnapshot((transaction) async {
+          if (!identical(session, _identity.authenticatedLocalSession)) {
+            throw const LocalJobAuthorizationDenied();
+          }
+          await _identity.requireLocalPermissionWithin(
+            transaction,
+            'platform.records.read',
+          );
+          final placeholders = List.filled(scheduleIds.length, '?').join(',');
+          final rows = await transaction.query(
+            localSchedulesTableName,
+            columns: const ['schedule_id', 'payload_json'],
+            where: '''workspace_id = ? AND owner_user_id = ? AND job_type = ?
+              AND schedule_id IN ($placeholders)''',
+            whereArgs: [
+              session.workspaceId,
+              session.userId,
+              stage093ReportScheduleJobType,
+              ...scheduleIds,
+            ],
+            limit: pageSize,
+          );
+          final ids = <String>{};
+          for (final row in rows) {
+            final id = row['schedule_id'];
+            final payload = row['payload_json'];
+            if (id is! String || payload is! String) continue;
+            try {
+              final decoded = jsonDecode(payload);
+              if (decoded is! Map ||
+                  decoded.keys.any((key) => key is! String)) {
+                continue;
+              }
+              final request = Stage093ReportScheduleRequest.fromPayload(
+                Map<String, Object?>.from(decoded),
+              );
+              if (request.moduleId == moduleId &&
+                  request.reportId == reportId) {
+                ids.add(id);
+              }
+            } on Object {
+              // An invalid payload cannot be associated with a report.
+            }
+          }
+          if (!identical(session, _identity.authenticatedLocalSession)) {
+            throw const LocalJobAuthorizationDenied();
+          }
+          return ids;
+        });
+        matchingSchedules.addAll(
+          schedulePage.where(
+            (schedule) => matchingIds.contains(schedule.scheduleId),
+          ),
+        );
+        if (matchingSchedules.length > limit) {
+          truncated = true;
+          break;
+        }
+      }
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        throw const LocalJobAuthorizationDenied();
+      }
+      if (schedulePage.length < pageLimit) break;
+      offset += schedulePage.length;
+      if (offset >= maximumSourceRows) truncated = true;
+    }
+    if (!identical(session, _identity.authenticatedLocalSession)) {
+      throw const LocalJobAuthorizationDenied();
+    }
+    return Stage093ReportScheduleListing(
+      schedules: List<LocalScheduleSnapshot>.unmodifiable(
+        matchingSchedules.take(limit),
+      ),
+      truncated: truncated,
+    );
   }
 
   /// Opens a completed scheduled output only after reauthorizing its execution
@@ -1715,6 +1899,24 @@ class LocalExtensionStore
       throw const LocalJobHandlerFailure('SCHEDULE_REPORT_UNAVAILABLE');
     }
     final report = reports.single;
+    final String? chartId;
+    if (request.pdfContentMode == 'chart') {
+      chartId = request.pdfChartId;
+      final chart = chartId == null
+          ? null
+          : Stage086ReportChartDefinition.fromInstalledMetadata(
+              bundle: bundle,
+              reportId: report.id,
+              chartId: chartId,
+            );
+      if (chart == null || !chart.isValid) {
+        throw const LocalJobHandlerFailure(
+          'SCHEDULE_REPORT_CHART_UNAVAILABLE',
+        );
+      }
+    } else {
+      chartId = null;
+    }
     final result = await LocalSampleReportService(this).run(
       moduleId: request.moduleId,
       reportId: request.reportId,
@@ -1734,12 +1936,48 @@ class LocalExtensionStore
     final fieldLabels = {
       for (final field in docTypes.single.fields) field.name: field.label,
     };
+    final filterLabels = {
+      for (final fieldName in report.filterFields)
+        if (fieldLabels.containsKey(fieldName))
+          fieldName: fieldLabels[fieldName]!,
+    };
+    final referenceFieldNames = docTypes.single.fields
+        .where((field) => field.type == 'reference')
+        .map((field) => field.name)
+        .toSet();
+    final aggregateTotals = <String, LocalReportPdfAggregateTotal>{};
+    if (report.reportType == 'summary' && report.groupBy != null) {
+      for (final aggregate in report.aggregates) {
+        if (aggregate.operation == 'count') {
+          aggregateTotals[aggregate.id] =
+              const LocalReportPdfAggregateTotal(
+                operation: 'count',
+                valueType: 'integer',
+                scale: 0,
+              );
+        } else if (aggregate.operation == 'sum') {
+          final sourceField = docTypes.single.fields.singleWhere(
+            (field) => field.name == aggregate.field,
+          );
+          aggregateTotals[aggregate.id] = LocalReportPdfAggregateTotal(
+            operation: 'sum',
+            valueType: sourceField.type,
+            scale: sourceField.type == 'integer' ? 0 : sourceField.precision!,
+          );
+        }
+      }
+    }
     final columns = report.reportType == 'detail'
         ? [
             for (final field in report.detailFields)
               LocalReportCsvColumn.detailField(
                 fieldName: field,
                 label: fieldLabels[field] ?? field,
+              ),
+            for (final calculated in report.calculatedColumns)
+              LocalReportCsvColumn.detailField(
+                fieldName: calculated.id,
+                label: calculated.label,
               ),
           ]
         : [
@@ -1751,6 +1989,11 @@ class LocalExtensionStore
               LocalReportCsvColumn.aggregate(
                 aggregateId: aggregate.id,
                 label: aggregate.label,
+              ),
+            for (final calculated in report.calculatedColumns)
+              LocalReportCsvColumn.aggregate(
+                aggregateId: calculated.id,
+                label: calculated.label,
               ),
           ];
     if (columns.isEmpty) {
@@ -1774,6 +2017,14 @@ class LocalExtensionStore
       context: context,
       columns: columns,
       title: report.label,
+      filterLabels: filterLabels,
+      bundle: bundle,
+      pdfContentMode: request.pdfContentMode,
+      pdfChartId: chartId,
+      referenceFieldNames: referenceFieldNames,
+      groupKeyIsReference:
+          report.groupBy != null && referenceFieldNames.contains(report.groupBy),
+      aggregateTotals: Map.unmodifiable(aggregateTotals),
     );
   }
 
@@ -1790,6 +2041,17 @@ class LocalExtensionStore
             title: snapshot.title,
             result: snapshot.result,
             columns: snapshot.columns,
+            chartBundle: snapshot.pdfContentMode == 'chart'
+                ? snapshot.bundle
+                : null,
+            chartId: snapshot.pdfContentMode == 'chart'
+                ? snapshot.pdfChartId
+                : null,
+            filterLabels: snapshot.filterLabels,
+            referenceFieldNames: snapshot.referenceFieldNames,
+            groupKeyIsReference: snapshot.groupKeyIsReference,
+            unavailableValue: 'Unavailable',
+            aggregateTotals: snapshot.aggregateTotals,
           ),
         );
 
@@ -2006,6 +2268,10 @@ class LocalExtensionStore
               'reportId': snapshot.context.reportId,
               'reportMetadataIdentity': snapshot.context.reportMetadataIdentity,
               'resolvedFiltersIdentity': snapshot.context.filtersIdentity,
+              if (snapshot.pdfContentMode == 'chart') ...{
+                'pdfContentMode': 'chart',
+                'pdfChartId': snapshot.pdfChartId,
+              },
             },
             'result': _scheduledReportContentIdentity(snapshot.result),
           }),
@@ -9268,15 +9534,49 @@ final class _Stage093ScheduledReportSnapshot {
     required this.context,
     required this.columns,
     required this.title,
+    required this.filterLabels,
+    required this.bundle,
+    required this.pdfContentMode,
+    required this.pdfChartId,
+    required this.referenceFieldNames,
+    required this.groupKeyIsReference,
+    required this.aggregateTotals,
   });
 
   final LocalSampleReportResult result;
   final LocalReportCsvExportContext context;
   final List<LocalReportCsvColumn> columns;
   final String title;
+  final Map<String, String> filterLabels;
+  final ExtensionBundle bundle;
+  final String pdfContentMode;
+  final String? pdfChartId;
+  final Set<String> referenceFieldNames;
+  final bool groupKeyIsReference;
+  final Map<String, LocalReportPdfAggregateTotal> aggregateTotals;
 }
 
 enum Stage093ReportExecutionState { pending, running, retry, completed, failed }
+
+final class Stage093ReportExecutionListing {
+  Stage093ReportExecutionListing({
+    required List<Stage093ReportExecutionSnapshot> executions,
+    required this.truncated,
+  }) : executions = List.unmodifiable(executions);
+
+  final List<Stage093ReportExecutionSnapshot> executions;
+  final bool truncated;
+}
+
+final class Stage093ReportScheduleListing {
+  Stage093ReportScheduleListing({
+    required List<LocalScheduleSnapshot> schedules,
+    required this.truncated,
+  }) : schedules = List.unmodifiable(schedules);
+
+  final List<LocalScheduleSnapshot> schedules;
+  final bool truncated;
+}
 
 final class Stage093ReportExecutionSnapshot {
   const Stage093ReportExecutionSnapshot({

@@ -47,11 +47,11 @@ class LocalRecordCommentsPanel extends StatefulWidget {
   final LocalRecordCommentMentionRecipientsLoader? loadMentionRecipientUserIds;
 
   @override
-  State<LocalRecordCommentsPanel> createState() =>
-      _LocalRecordCommentsPanelState();
+  LocalRecordCommentsPanelState createState() =>
+      LocalRecordCommentsPanelState();
 }
 
-class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel>
+class LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel>
     with WidgetsBindingObserver {
   final _body = TextEditingController();
   List<LocalRecordComment> _comments = const [];
@@ -62,6 +62,19 @@ class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel>
   int _composerGeneration = 0;
   int _reloadGeneration = 0;
   bool? _routeWasCurrent;
+
+  bool get hasUnsavedDraft =>
+      _body.text.trim().isNotEmpty || _mentionRecipientUserIds.isNotEmpty;
+
+  bool get isSaving => _saving;
+
+  void discardDraft() {
+    if (_saving) return;
+    _body.clear();
+    _mentionRecipientUserIds = const {};
+    _composerGeneration++;
+    if (mounted) setState(() {});
+  }
 
   bool _exceedsBodyByteLimit(String body) =>
       utf8.encode(body).length > LocalRecordCommentRepository.maxBodyUtf8Bytes;

@@ -10,6 +10,7 @@ import '../jobs/stage079_local_schedule.dart';
 import '../jobs/local_job_queue.dart' show LocalJobAuthorizationDenied;
 import '../platform/applications/stage089_report_csv_export_service.dart';
 import '../platform/localization/app_localization.dart';
+import 'stage086_report_chart.dart';
 import 'stage093_report_schedule_policy.dart';
 
 /// Typed authoring surface for one already-selected local report.
@@ -47,6 +48,7 @@ final class Stage093ReportExecutionStatusPanel extends StatelessWidget {
   const Stage093ReportExecutionStatusPanel({
     required this.snapshot,
     this.onOpenOutput,
+    this.historyTruncated = false,
     super.key,
   });
 
@@ -55,6 +57,7 @@ final class Stage093ReportExecutionStatusPanel extends StatelessWidget {
     Stage093ReportExecutionSnapshot execution, {
     required bool revealInFolder,
   })? onOpenOutput;
+  final bool historyTruncated;
 
   @override
   Widget build(BuildContext context) {
@@ -65,32 +68,40 @@ final class Stage093ReportExecutionStatusPanel extends StatelessWidget {
       );
     }
     if (snapshot.hasError) {
-      return const Text(
-        'Execution status is unavailable under the current sign-in or access policy.',
+      return Text(
+        context.ventioText(
+          'native.ui.report_schedule_execution_status_unavailable',
+        ),
         key: ValueKey('stage093-executions-error'),
       );
     }
     final executions =
         snapshot.data ?? const <Stage093ReportExecutionSnapshot>[];
     if (executions.isEmpty) {
-      return const Text(
-        'No report executions yet.',
-        key: ValueKey('stage093-executions-empty'),
+      return Column(
+        children: [
+          Text(
+            context.ventioText('native.ui.report_schedule_no_executions'),
+            key: ValueKey('stage093-executions-empty'),
+          ),
+          if (historyTruncated) _historyScanLimitNotice(context),
+        ],
       );
     }
     return Column(
       children: [
         for (final execution in executions)
           Card(
+            color: Theme.of(context).colorScheme.surfaceContainerLow,
             child: ListTile(
               key: ValueKey('stage093-execution-${execution.eventId}'),
               title: Text(
-                '${_executionStateLabel(execution.state)} · ${execution.outputFormat.toUpperCase()}',
+                '${_executionStateLabel(context, execution.state)} · ${execution.outputFormat.toUpperCase()}',
               ),
               subtitle: Text(
-                '${execution.state == Stage093ReportExecutionState.completed ? context.ventioText('native.ui.report_schedule_last_run', params: {'time': _localScheduleTime(context, execution.updatedAtUtc)}) : 'Updated ${_localScheduleTime(context, execution.updatedAtUtc)}'}'
-                '${execution.state == Stage093ReportExecutionState.retry && execution.nextAttemptAtUtc != null ? ' · retry at ${_localScheduleTime(context, execution.nextAttemptAtUtc!)}' : ''}'
-                '${execution.lastErrorCode == null ? '' : ' · ${_safeExecutionError(execution.lastErrorCode)}'}',
+                '${execution.state == Stage093ReportExecutionState.completed ? context.ventioText('native.ui.report_schedule_last_run', params: {'time': _localScheduleTime(context, execution.updatedAtUtc)}) : context.ventioText('native.ui.report_schedule_updated', params: {'time': _localScheduleTime(context, execution.updatedAtUtc)})}'
+                '${execution.state == Stage093ReportExecutionState.retry && execution.nextAttemptAtUtc != null ? ' · ${context.ventioText('native.ui.report_schedule_retry_at', params: {'time': _localScheduleTime(context, execution.nextAttemptAtUtc!)})}' : ''}'
+                '${execution.lastErrorCode == null ? '' : ' · ${_safeExecutionError(context)}'}',
               ),
               trailing: execution.state == Stage093ReportExecutionState.completed &&
                       onOpenOutput != null
@@ -121,10 +132,19 @@ final class Stage093ReportExecutionStatusPanel extends StatelessWidget {
                   : null,
             ),
           ),
+        if (historyTruncated)
+          _historyScanLimitNotice(context),
       ],
     );
   }
 }
+
+Widget _historyScanLimitNotice(BuildContext context) => Padding(
+  padding: const EdgeInsets.all(8),
+  child: Text(
+    context.ventioText('native.ui.report_schedule_history_scan_limit'),
+  ),
+);
 
 String _localScheduleTime(BuildContext context, DateTime utc) {
   final local = utc.toLocal();
@@ -132,14 +152,45 @@ String _localScheduleTime(BuildContext context, DateTime utc) {
   return '${locale.formatMediumDate(local)} · ${locale.formatTimeOfDay(TimeOfDay.fromDateTime(local))}';
 }
 
-String _executionStateLabel(Stage093ReportExecutionState state) =>
-    switch (state) {
-      Stage093ReportExecutionState.pending => 'Pending',
-      Stage093ReportExecutionState.running => 'Running',
-      Stage093ReportExecutionState.retry => 'Retry scheduled',
-      Stage093ReportExecutionState.completed => 'Completed',
-      Stage093ReportExecutionState.failed => 'Failed',
-    };
+String _scheduleTimeInZone(
+  BuildContext context,
+  DateTime utc,
+  String timeZoneId,
+) {
+  try {
+    final local = const IanaLocalScheduleTimeZoneRules().toLocal(
+      timeZoneId: timeZoneId,
+      utc: utc,
+    );
+    final locale = MaterialLocalizations.of(context);
+    return '${locale.formatMediumDate(local)} · '
+        '${locale.formatTimeOfDay(TimeOfDay.fromDateTime(local))}';
+  } on LocalScheduleException {
+    return context.ventioText('native.ui.report_schedule_time_zone_invalid');
+  }
+}
+
+String _scheduledWallTime(BuildContext context, DateTime local) {
+  final locale = MaterialLocalizations.of(context);
+  return '${locale.formatMediumDate(local)} · '
+      '${locale.formatTimeOfDay(TimeOfDay.fromDateTime(local))}';
+}
+
+String _executionStateLabel(
+  BuildContext context,
+  Stage093ReportExecutionState state,
+) => context.ventioText(switch (state) {
+  Stage093ReportExecutionState.pending =>
+    'native.ui.report_schedule_execution_pending',
+  Stage093ReportExecutionState.running =>
+    'native.ui.report_schedule_execution_running',
+  Stage093ReportExecutionState.retry =>
+    'native.ui.report_schedule_execution_retry',
+  Stage093ReportExecutionState.completed =>
+    'native.ui.report_schedule_execution_completed',
+  Stage093ReportExecutionState.failed =>
+    'native.ui.report_schedule_execution_failed',
+});
 
 String _scheduleStateLabel(
   BuildContext context,
@@ -151,26 +202,28 @@ String _scheduleStateLabel(
   LocalScheduleState.completed => 'native.ui.report_schedule_state_completed',
 });
 
-String _safeExecutionError(String? code) =>
-    code != null && RegExp(r'^[A-Z0-9_]{1,80}$').hasMatch(code)
-    ? code
-    : 'Execution details unavailable';
+String _safeExecutionError(BuildContext context) =>
+    context.ventioText('native.ui.report_schedule_attention');
 
 class _Stage093ReportScheduleAuthoringState
     extends State<Stage093ReportScheduleAuthoring>
     with WidgetsBindingObserver {
   final _firstOccurrence = TextEditingController();
-  final _timeZone = TextEditingController(text: 'UTC');
+  final _timeZone = TextEditingController();
   final _retentionDays = TextEditingController(text: '30');
   final _maximumOccurrences = TextEditingController(text: '30');
   String _outputFormat = 'csv';
+  String _pdfContentSelection = 'data';
   LocalReportMissedRunPolicy _missedRunPolicy = LocalReportMissedRunPolicy.skip;
   bool _daily = false;
+  bool _defaultZoneWasAmbiguous = false;
   bool _saving = false;
   String? _message;
   bool _messageIsError = false;
-  late Future<List<LocalScheduleSnapshot>> _ownedSchedules;
-  late Future<List<Stage093ReportExecutionSnapshot>> _ownedExecutions;
+  late Future<Stage093ReportScheduleListing> _ownedSchedules;
+  late Future<Stage093ReportExecutionListing> _ownedExecutions;
+  late Future<({Map<String, String> labels, Set<String> references})>
+  _filterPresentation;
   Object? _observedSession;
   int _sessionGeneration = 0;
   late final LocalAuthenticatedSessionListener _sessionListener =
@@ -179,13 +232,23 @@ class _Stage093ReportScheduleAuthoringState
   @override
   void initState() {
     super.initState();
+    _timeZone.text = _initialTimeZoneId();
     WidgetsBinding.instance.addObserver(this);
     _observedSession = widget.store.authenticatedLocalSession;
     widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
+    _filterPresentation = _loadFilterPresentation();
     if (_observedSession == null) {
-      _ownedSchedules = Future.value(const <LocalScheduleSnapshot>[]);
+      _ownedSchedules = Future.value(
+        Stage093ReportScheduleListing(
+          schedules: const [],
+          truncated: false,
+        ),
+      );
       _ownedExecutions = Future.value(
-        const <Stage093ReportExecutionSnapshot>[],
+        Stage093ReportExecutionListing(
+          executions: const [],
+          truncated: false,
+        ),
       );
     } else {
       _ownedSchedules = _loadOwnedSchedules();
@@ -193,11 +256,13 @@ class _Stage093ReportScheduleAuthoringState
     }
   }
 
-  Future<List<Stage093ReportExecutionSnapshot>> _loadExecutionStatus() async {
+  Future<Stage093ReportExecutionListing> _loadExecutionStatus() async {
     final session = widget.store.authenticatedLocalSession;
     if (session == null) throw const LocalJobAuthorizationDenied();
     final executions = await widget.store.listScheduledReportExecutions(
       limit: 100,
+      moduleId: widget.moduleId,
+      reportId: widget.report.id,
     );
     if (!identical(session, widget.store.authenticatedLocalSession)) {
       throw const LocalJobAuthorizationDenied();
@@ -205,10 +270,54 @@ class _Stage093ReportScheduleAuthoringState
     return executions;
   }
 
-  Future<List<LocalScheduleSnapshot>> _loadOwnedSchedules() async {
+  Future<({Map<String, String> labels, Set<String> references})>
+  _loadFilterPresentation() async {
     final session = widget.store.authenticatedLocalSession;
-    if (session == null) return const <LocalScheduleSnapshot>[];
-    final schedules = await widget.store.schedules.listOwned();
+    if (session == null) throw const LocalJobAuthorizationDenied();
+    final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+    if (!identical(session, widget.store.authenticatedLocalSession) ||
+        bundle.moduleId != widget.moduleId ||
+        bundle.version != widget.packageVersion) {
+      throw const LocalJobAuthorizationDenied();
+    }
+    final reports = bundle.reports.where(
+      (report) => report.id == widget.report.id,
+    );
+    final docTypes = bundle.docTypes.where(
+      (type) => type.name == widget.report.docType,
+    );
+    if (reports.length != 1 ||
+        docTypes.length != 1 ||
+        canonicalJson(reports.single.toJson()) !=
+            canonicalJson(widget.report.toJson())) {
+      throw const LocalJobAuthorizationDenied();
+    }
+    final filterFields = widget.report.filterFields.toSet();
+    return (
+      labels: {
+        for (final field in docTypes.single.fields)
+          if (filterFields.contains(field.name)) field.name: field.label,
+      },
+      references: {
+        for (final field in docTypes.single.fields)
+          if (filterFields.contains(field.name) && field.type == 'reference')
+            field.name,
+      },
+    );
+  }
+
+  Future<Stage093ReportScheduleListing> _loadOwnedSchedules() async {
+    final session = widget.store.authenticatedLocalSession;
+    if (session == null) {
+      return Stage093ReportScheduleListing(
+        schedules: const [],
+        truncated: false,
+      );
+    }
+    final schedules = await widget.store.listScheduledReportSchedules(
+      moduleId: widget.moduleId,
+      reportId: widget.report.id,
+    );
     if (!identical(session, widget.store.authenticatedLocalSession)) {
       throw const LocalJobAuthorizationDenied();
     }
@@ -230,11 +339,23 @@ class _Stage093ReportScheduleAuthoringState
         _message = null;
         _messageIsError = false;
         if (session == null) {
-          _ownedSchedules = Future.value(const <LocalScheduleSnapshot>[]);
+          _filterPresentation = Future.error(
+            const LocalJobAuthorizationDenied(),
+          );
+          _ownedSchedules = Future.value(
+            Stage093ReportScheduleListing(
+              schedules: const [],
+              truncated: false,
+            ),
+          );
           _ownedExecutions = Future.value(
-            const <Stage093ReportExecutionSnapshot>[],
+            Stage093ReportExecutionListing(
+              executions: const [],
+              truncated: false,
+            ),
           );
         } else {
+          _filterPresentation = _loadFilterPresentation();
           _ownedSchedules = _loadOwnedSchedules();
           _ownedExecutions = _loadExecutionStatus();
         }
@@ -267,6 +388,7 @@ class _Stage093ReportScheduleAuthoringState
         oldWidget.scope.companyId != widget.scope.companyId ||
         oldWidget.scope.branchId != widget.scope.branchId) {
       _observedSession = widget.store.authenticatedLocalSession;
+      _filterPresentation = _loadFilterPresentation();
       _reloadSchedules();
     }
   }
@@ -298,8 +420,9 @@ class _Stage093ReportScheduleAuthoringState
       _reloadSchedules();
       if (mounted) {
         setState(() {
-          _message =
-              'The schedule could not be changed under the current policy.';
+          _message = context.ventioText(
+            'native.ui.report_schedule_change_failed',
+          );
           _messageIsError = true;
         });
       }
@@ -388,13 +511,19 @@ class _Stage093ReportScheduleAuthoringState
           final matches = zones.where((zone) =>
               zone.toLowerCase().contains(query.toLowerCase())).toList();
           return AlertDialog(
-            title: const Text('Choose time zone'),
+            title: Text(
+              context.ventioText('native.ui.report_schedule_time_zone'),
+            ),
             content: SizedBox(
               width: 400, height: 360,
               child: Column(children: [
                 TextField(
                   autofocus: true,
-                  decoration: const InputDecoration(labelText: 'Search city or region'),
+                  decoration: InputDecoration(
+                    labelText: context.ventioText(
+                      'native.ui.report_schedule_time_zone_search',
+                    ),
+                  ),
                   onChanged: (value) => update(() => query = value),
                 ),
                 Expanded(child: ListView.builder(
@@ -406,12 +535,83 @@ class _Stage093ReportScheduleAuthoringState
                 )),
               ]),
             ),
-            actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel'))],
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(
+                  context.ventioText('native.ui.cancel'),
+                ),
+              ),
+            ],
           );
         });
       },
     );
-    if (mounted && picked != null) setState(() => _timeZone.text = picked);
+    if (mounted && picked != null) {
+      setState(() {
+        _timeZone.text = picked;
+        _defaultZoneWasAmbiguous = false;
+      });
+    }
+  }
+
+  String _initialTimeZoneId() {
+    tzdata.initializeTimeZones();
+    final now = DateTime.now().toUtc();
+    final samples = [
+      for (final day in const [0, 90, 180, 270, 365])
+        now.add(Duration(days: day)),
+    ];
+    final matches = tz.timeZoneDatabase.locations.entries
+        .where((entry) {
+          return samples.every((sample) {
+            final candidate = tz.TZDateTime.from(sample, entry.value);
+            final deviceLocal = sample.toLocal();
+            return candidate.timeZoneName == deviceLocal.timeZoneName &&
+                candidate.timeZoneOffset == deviceLocal.timeZoneOffset;
+          });
+        })
+        .map((entry) => entry.key)
+        .toSet();
+    // Windows zone names and abbreviations are not a unique IANA mapping.
+    // Use a device default only when the bundled rules identify one exact zone.
+    _defaultZoneWasAmbiguous = matches.length != 1;
+    return matches.length == 1 ? matches.single : 'UTC';
+  }
+
+  String? _localTimePreview(BuildContext context) {
+    final local = _parseLocalDateTime(_firstOccurrence.text);
+    if (local == null) return null;
+    final localizations = MaterialLocalizations.of(context);
+    final zone = _timeZone.text.trim();
+    try {
+      final rules = const IanaLocalScheduleTimeZoneRules();
+      final resolvedUtc = rules.resolveLocal(timeZoneId: zone, local: local);
+      final resolvedLocal = rules.toLocal(
+        timeZoneId: zone,
+        utc: resolvedUtc,
+      );
+      final formatted = '${localizations.formatMediumDate(resolvedLocal)} · '
+          '${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(resolvedLocal))}';
+      final adjusted = resolvedLocal.year != local.year ||
+          resolvedLocal.month != local.month ||
+          resolvedLocal.day != local.day ||
+          resolvedLocal.hour != local.hour ||
+          resolvedLocal.minute != local.minute;
+      return context.ventioText(
+        adjusted
+            ? 'native.ui.report_schedule_time_adjusted'
+            : 'native.ui.report_schedule_local_time_preview',
+        params: {
+          'time': formatted,
+          'zone': zone.replaceAll('_', ' '),
+        },
+      );
+    } on LocalScheduleException {
+      return context.ventioText(
+        'native.ui.report_schedule_time_zone_invalid',
+      );
+    }
   }
 
   DateTime? _parseLocalDateTime(String value) {
@@ -439,28 +639,61 @@ class _Stage093ReportScheduleAuthoringState
     return valueLocal;
   }
 
+  String? get _selectedPdfChartId =>
+      _outputFormat == 'pdf' && _pdfContentSelection.startsWith('chart:')
+      ? _pdfContentSelection.substring('chart:'.length)
+      : null;
+
   String? _validateInputs() {
     if (_parseLocalDateTime(_firstOccurrence.text) == null) {
-      return 'Enter a valid local date and time as YYYY-MM-DD HH:MM.';
+      return context.ventioText(
+        'native.ui.report_schedule_invalid_date_time',
+      );
     }
     final zone = _timeZone.text.trim();
     if (zone.length > 100 ||
         !RegExp(r'^[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+.-]+)*$').hasMatch(zone)) {
-      return 'Enter a valid IANA time zone, such as Asia/Beirut.';
+      return context.ventioText(
+        'native.ui.report_schedule_time_zone_invalid',
+      );
+    }
+    try {
+      const IanaLocalScheduleTimeZoneRules().resolveLocal(
+        timeZoneId: zone,
+        local: _parseLocalDateTime(_firstOccurrence.text)!,
+      );
+    } on LocalScheduleException {
+      return context.ventioText(
+        'native.ui.report_schedule_time_zone_invalid',
+      );
+    }
+    final chartId = _selectedPdfChartId;
+    if (chartId != null &&
+        !widget.report.charts.any((chart) => chart.id == chartId)) {
+      return context.ventioText(
+        'native.ui.report_schedule_chart_unavailable',
+      );
     }
     final retention = int.tryParse(_retentionDays.text.trim());
     if (retention == null ||
         retention < 0 ||
         retention > Stage093ReportScheduleRequest.maximumRetentionDays) {
-      return 'Retention must be between 0 and '
-          '${Stage093ReportScheduleRequest.maximumRetentionDays} days.';
+      return context.ventioText(
+        'native.ui.report_schedule_retention_bounds',
+        params: {
+          'maximum': Stage093ReportScheduleRequest.maximumRetentionDays,
+        },
+      );
     }
     if (_daily) {
       final maximum = int.tryParse(_maximumOccurrences.text.trim());
       if (maximum == null ||
           maximum < 1 ||
           maximum > localScheduleMaxOccurrences) {
-        return 'Daily runs must be bounded to 1–$localScheduleMaxOccurrences occurrences.';
+        return context.ventioText(
+          'native.ui.report_schedule_daily_occurrence_bounds',
+          params: {'maximum': localScheduleMaxOccurrences},
+        );
       }
     }
     return null;
@@ -479,7 +712,9 @@ class _Stage093ReportScheduleAuthoringState
     final session = widget.store.authenticatedLocalSession;
     if (session == null) {
       setState(() {
-        _message = 'Sign in to the local workspace to create a schedule.';
+        _message = context.ventioText(
+          'native.ui.report_schedule_sign_in_required',
+        );
         _messageIsError = true;
       });
       return;
@@ -530,6 +765,19 @@ class _Stage093ReportScheduleAuthoringState
               canonicalJson(report.toJson())) {
         throw const FormatException('The installed report definition changed.');
       }
+      final pdfChartId = _selectedPdfChartId;
+      if (pdfChartId != null) {
+        final chart = Stage086ReportChartDefinition.fromInstalledMetadata(
+          bundle: bundle,
+          reportId: report.id,
+          chartId: pdfChartId,
+        );
+        if (chart == null || !chart.isValid) {
+          throw const FormatException(
+            'The configured PDF chart is no longer available.',
+          );
+        }
+      }
       final validatedFilters = report.resolveParameterFilters(
         suppliedValues: filters,
         sourceDocType: sourceTypes.single,
@@ -552,6 +800,8 @@ class _Stage093ReportScheduleAuthoringState
         reportId: report.id,
         reportVersion: packageVersion,
         outputFormat: _outputFormat,
+        pdfContentMode: pdfChartId == null ? 'data' : 'chart',
+        pdfChartId: pdfChartId,
         destinationProfileId: stage093DocumentsReportsProfile,
         scope: scope,
         filters: filters,
@@ -573,14 +823,15 @@ class _Stage093ReportScheduleAuthoringState
       _reloadSchedules();
       widget.onCreated?.call(scheduleId);
       setState(() {
-        _message = 'Report schedule saved.';
+        _message = context.ventioText('native.ui.report_schedule_saved');
         _messageIsError = false;
       });
     } catch (_) {
       if (mounted) {
         setState(() {
-          _message =
-              'The report schedule could not be saved. Check access, time zone, and report details.';
+          _message = context.ventioText(
+            'native.ui.report_schedule_save_failed',
+          );
           _messageIsError = true;
         });
       }
@@ -594,31 +845,76 @@ class _Stage093ReportScheduleAuthoringState
     return 'report-${DateTime.now().toUtc().microsecondsSinceEpoch}-$nonce';
   }
 
-  String _displayValue(Object? value) => switch (value) {
-    null => 'Any',
-    bool() || num() || String() => value.toString(),
-    _ => 'Unavailable',
+  String _displayValue(BuildContext context, Object? value) => switch (value) {
+    null => context.ventioText('native.ui.report_schedule_filter_any'),
+    bool() || num() => value.toString(),
+    String() => value.length <= 120
+        ? value
+        : context.ventioText('native.ui.report_value_unavailable'),
+    _ => context.ventioText('native.ui.report_value_unavailable'),
   };
 
   @override
   Widget build(BuildContext context) {
-    final filterLines = widget.currentFilters.entries.toList(growable: false)
+    final filterFields = widget.report.filterFields.toSet();
+    final filterLines = widget.currentFilters.entries
+        .where((entry) => filterFields.contains(entry.key))
+        .toList(growable: false)
       ..sort((left, right) => left.key.compareTo(right.key));
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('Schedule report', style: Theme.of(context).textTheme.titleLarge),
+        Text(
+          context.ventioText('native.ui.report_schedule_title'),
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
         const SizedBox(height: 8),
         Text(widget.report.label),
-        const Text('Runs using the current report and workspace access.'),
+        Text(
+          context.ventioText('native.ui.report_schedule_current_access'),
+        ),
         if (filterLines.isNotEmpty) ...[
           const SizedBox(height: 8),
-          const Text('Current report filters'),
-          for (final entry in filterLines)
-            ListTile(
-              dense: true,
-              title: Text(entry.key),
-              subtitle: Text(_displayValue(entry.value)),
+          Text(
+            context.ventioText('native.ui.report_schedule_current_filters'),
+          ),
+          FutureBuilder<({Map<String, String> labels, Set<String> references})>(
+            future: _filterPresentation,
+            builder: (context, snapshot) {
+              final presentation = snapshot.data;
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: LinearProgressIndicator(),
+                );
+              }
+              if (snapshot.hasError || presentation == null) {
+                return Text(
+                  context.ventioText('native.ui.report_value_unavailable'),
+                );
+              }
+              return Column(
+                children: [
+                  for (final entry in filterLines)
+                    ListTile(
+                      dense: true,
+                      title: Text(
+                        presentation.labels[entry.key] ??
+                            context.ventioText(
+                              'native.ui.report_filter_field',
+                            ),
+                      ),
+                      subtitle: Text(
+                        presentation.references.contains(entry.key)
+                            ? context.ventioText(
+                                'native.ui.report_value_unavailable',
+                              )
+                            : _displayValue(context, entry.value),
+                      ),
+                    ),
+                ],
+              );
+            },
             ),
         ],
         const SizedBox(height: 8),
@@ -634,16 +930,80 @@ class _Stage093ReportScheduleAuthoringState
               : (value) {
                   if (value != null) setState(() => _outputFormat = value);
                 },
-          decoration: const InputDecoration(labelText: 'Output format'),
+          decoration: InputDecoration(
+            labelText: context.ventioText(
+              'native.ui.report_schedule_output_format',
+            ),
+          ),
         ),
+        if (_outputFormat == 'pdf' &&
+            widget.report.charts.any(
+              (chart) => const {'bar', 'line', 'pie'}.contains(chart.type),
+            ))
+          DropdownButtonFormField<String>(
+            key: const ValueKey('stage093-pdf-content'),
+            initialValue: widget.report.charts.any(
+                  (chart) => 'chart:${chart.id}' == _pdfContentSelection,
+                )
+                ? _pdfContentSelection
+                : 'data',
+            items: [
+              DropdownMenuItem(
+                value: 'data',
+                child: Text(
+                  context.ventioText(
+                    'native.ui.report_schedule_pdf_data_only',
+                  ),
+                ),
+              ),
+              for (final chart in widget.report.charts.where(
+                (chart) => const {'bar', 'line', 'pie'}.contains(chart.type),
+              ))
+                DropdownMenuItem(
+                  value: 'chart:${chart.id}',
+                  child: Text(
+                    context.ventioText(
+                      'native.ui.report_schedule_pdf_chart',
+                      params: {
+                        'type': context.ventioText(
+                          switch (chart.type) {
+                            'bar' => 'native.ui.report_chart_bar',
+                            'line' => 'native.ui.report_chart_line',
+                            'pie' => 'native.ui.report_chart_pie',
+                            _ => 'native.ui.report_schedule_chart_unavailable',
+                          },
+                        ),
+                        'chart': chart.title,
+                      },
+                    ),
+                  ),
+                ),
+            ],
+            onChanged: _saving
+                ? null
+                : (value) {
+                    if (value != null) {
+                      setState(() => _pdfContentSelection = value);
+                    }
+                  },
+            decoration: InputDecoration(
+              labelText: context.ventioText(
+                'native.ui.report_schedule_pdf_content',
+              ),
+            ),
+          ),
         TextField(
           key: const ValueKey('stage093-first-occurrence'),
           controller: _firstOccurrence,
           readOnly: true,
           onTap: _saving ? null : _pickFirstOccurrence,
-          decoration: const InputDecoration(
-            labelText: 'First local date and time',
-            hintText: 'Choose date and time',
+          decoration: InputDecoration(
+            labelText: context.ventioText(
+              'native.ui.report_schedule_first_local_time',
+            ),
+            hintText: context.ventioText(
+              'native.ui.report_schedule_choose_date_time',
+            ),
             suffixIcon: Icon(Icons.calendar_month_outlined),
           ),
         ),
@@ -652,17 +1012,43 @@ class _Stage093ReportScheduleAuthoringState
           controller: _timeZone,
           readOnly: true,
           onTap: _saving ? null : _chooseTimeZone,
-          decoration: const InputDecoration(
-            labelText: 'Time zone',
+          decoration: InputDecoration(
+            labelText: context.ventioText(
+              'native.ui.report_schedule_time_zone',
+            ),
             suffixIcon: Icon(Icons.public),
+          ),
+        ),
+        if (_defaultZoneWasAmbiguous)
+          Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 8),
+            child: Text(
+              context.ventioText(
+                'native.ui.report_schedule_device_zone_fallback',
+              ),
+            ),
+          ),
+        if (_localTimePreview(context) case final preview?)
+          Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 8),
+            child: Text(preview),
+          ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+            context.ventioText(
+              'native.ui.report_schedule_dst_repeated_earlier',
+            ),
           ),
         ),
         SwitchListTile(
           key: const ValueKey('stage093-daily-toggle'),
           contentPadding: EdgeInsets.zero,
-          title: const Text('Repeat daily'),
-          subtitle: const Text(
-            'Daily schedules stop after a fixed number of runs.',
+          title: Text(
+            context.ventioText('native.ui.report_schedule_repeat_daily'),
+          ),
+          subtitle: Text(
+            context.ventioText('native.ui.report_schedule_daily_bounded'),
           ),
           value: _daily,
           onChanged: _saving ? null : (value) => setState(() => _daily = value),
@@ -672,22 +1058,35 @@ class _Stage093ReportScheduleAuthoringState
             key: const ValueKey('stage093-maximum-occurrences'),
             controller: _maximumOccurrences,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Maximum daily occurrences',
-              helperText: 'Between 1 and $localScheduleMaxOccurrences',
+            decoration: InputDecoration(
+              labelText: context.ventioText(
+                'native.ui.report_schedule_maximum_daily_occurrences',
+              ),
+              helperText: context.ventioText(
+                'native.ui.report_schedule_daily_occurrences_range',
+                params: {'maximum': localScheduleMaxOccurrences},
+              ),
             ),
           ),
         DropdownButtonFormField<LocalReportMissedRunPolicy>(
           key: const ValueKey('stage093-missed-policy'),
           initialValue: _missedRunPolicy,
-          items: const [
+          items: [
             DropdownMenuItem(
               value: LocalReportMissedRunPolicy.skip,
-              child: Text('Skip missed runs'),
+              child: Text(
+                context.ventioText(
+                  'native.ui.report_schedule_skip_missed_runs',
+                ),
+              ),
             ),
             DropdownMenuItem(
               value: LocalReportMissedRunPolicy.runOnce,
-              child: Text('Run once after a missed time'),
+              child: Text(
+                context.ventioText(
+                  'native.ui.report_schedule_run_once_after_missed',
+                ),
+              ),
             ),
           ],
           onChanged: _saving
@@ -695,17 +1094,26 @@ class _Stage093ReportScheduleAuthoringState
               : (value) {
                   if (value != null) setState(() => _missedRunPolicy = value);
                 },
-          decoration: const InputDecoration(labelText: 'Missed-run policy'),
+          decoration: InputDecoration(
+            labelText: context.ventioText(
+              'native.ui.report_schedule_missed_run_policy',
+            ),
+          ),
         ),
         TextField(
           key: const ValueKey('stage093-retention-days'),
           controller: _retentionDays,
           keyboardType: TextInputType.number,
           decoration: InputDecoration(
-            labelText: 'Output retention in days',
-            helperText:
-                'Saved under the approved Ventio reports folder; 0–'
-                '${Stage093ReportScheduleRequest.maximumRetentionDays} days.',
+            labelText: context.ventioText(
+              'native.ui.report_schedule_output_retention_days',
+            ),
+            helperText: context.ventioText(
+              'native.ui.report_schedule_output_retention_helper',
+              params: {
+                'maximum': Stage093ReportScheduleRequest.maximumRetentionDays,
+              },
+            ),
           ),
         ),
         if (_message case final message?)
@@ -735,14 +1143,18 @@ class _Stage093ReportScheduleAuthoringState
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.schedule),
-          label: Text(_saving ? 'Saving…' : 'Save report schedule'),
+          label: Text(
+            _saving
+                ? context.ventioText('native.ui.saving')
+                : context.ventioText('native.ui.report_schedule_save'),
+          ),
         ),
         const SizedBox(height: 24),
         Text(
-          'Your report schedules',
+          context.ventioText('native.ui.report_schedule_your_schedules'),
           style: Theme.of(context).textTheme.titleMedium,
         ),
-        FutureBuilder<List<LocalScheduleSnapshot>>(
+        FutureBuilder<Stage093ReportScheduleListing>(
           key: ValueKey('stage093-schedules-$_sessionGeneration'),
           future: _ownedSchedules,
           builder: (context, snapshot) {
@@ -753,20 +1165,44 @@ class _Stage093ReportScheduleAuthoringState
               );
             }
             if (snapshot.hasError) {
-              return const Text(
-                'Schedules are unavailable under the current policy.',
+              return Text(
+                context.ventioText(
+                  'native.ui.report_schedule_unavailable',
+                ),
               );
             }
-            final schedules = (snapshot.data ?? const <LocalScheduleSnapshot>[])
-                .where((item) => item.jobType == stage093ReportScheduleJobType)
-                .toList(growable: false);
+            final listing = snapshot.data;
+            final schedules = listing?.schedules
+                    .where(
+                      (item) => item.jobType == stage093ReportScheduleJobType,
+                    )
+                    .toList(growable: false) ??
+                const <LocalScheduleSnapshot>[];
             if (schedules.isEmpty) {
-              return const Text('No report schedules yet.');
+              return Column(
+                children: [
+                  Text(
+                    context.ventioText(
+                      'native.ui.report_schedule_no_schedules',
+                    ),
+                  ),
+                  if (listing?.truncated ?? false)
+                    Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Text(
+                        context.ventioText(
+                          'native.ui.report_schedule_list_scan_limit',
+                        ),
+                      ),
+                    ),
+                ],
+              );
             }
             return Column(
               children: [
                 for (final schedule in schedules)
                   Card(
+                    color: Theme.of(context).colorScheme.surfaceContainerLow,
                     child: ListTile(
                       key: ValueKey('stage093-schedule-${schedule.scheduleId}'),
                       title: Text(context.ventioText(
@@ -781,17 +1217,51 @@ class _Stage093ReportScheduleAuthoringState
                           context.ventioText(
                             'native.ui.report_schedule_next',
                             params: {
-                              'time': _localScheduleTime(
+                              'time': _scheduleTimeInZone(
                                 context,
                                 schedule.nextRunUtc,
+                                schedule.timeZoneId,
                               ),
-                              'zone': schedule.timeZoneId,
+                              'zone': schedule.timeZoneId.replaceAll('_', ' '),
                             },
                           )
                         else
                           _scheduleStateLabel(context, schedule.state),
+                        if (schedule.state != LocalScheduleState.active ||
+                            schedule.intervalDays != null)
+                          context.ventioText(
+                            'native.ui.report_schedule_first_run_at',
+                            params: {
+                              'time': _scheduledWallTime(
+                                context,
+                                schedule.firstOccurrenceLocal,
+                              ),
+                              'zone': schedule.timeZoneId.replaceAll('_', ' '),
+                            },
+                          ),
+                        if (schedule.intervalDays == null)
+                          context.ventioText(
+                            'native.ui.report_schedule_once',
+                          )
+                        else
+                          context.ventioText(
+                            'native.ui.report_schedule_every_days',
+                            params: {'count': schedule.intervalDays},
+                          ),
+                        switch (schedule.missedPolicy) {
+                          LocalMissedRunPolicy.skip => context.ventioText(
+                            'native.ui.report_schedule_missed_skip',
+                          ),
+                          LocalMissedRunPolicy.runOnce => context.ventioText(
+                            'native.ui.report_schedule_missed_run_once',
+                          ),
+                          LocalMissedRunPolicy.catchUp =>
+                            context.ventioText(
+                              'native.ui.report_schedule_missed_catch_up',
+                            ),
+                        },
                         if (schedule.lastErrorCode != null)
-                          _safeExecutionError(schedule.lastErrorCode),
+                          _safeExecutionError(context),
                       ].join(' · ')),
                       trailing:
                           schedule.state == LocalScheduleState.active ||
@@ -803,7 +1273,9 @@ class _Stage093ReportScheduleAuthoringState
                                     key: ValueKey(
                                       'stage093-pause-${schedule.scheduleId}',
                                     ),
-                                    tooltip: 'Pause schedule',
+                                    tooltip: context.ventioText(
+                                      'native.ui.report_schedule_pause',
+                                    ),
                                     onPressed: () => _changeSchedule(
                                       schedule.scheduleId,
                                       schedule.state,
@@ -815,7 +1287,9 @@ class _Stage093ReportScheduleAuthoringState
                                     key: ValueKey(
                                       'stage093-resume-${schedule.scheduleId}',
                                     ),
-                                    tooltip: 'Resume schedule',
+                                  tooltip: context.ventioText(
+                                    'native.ui.report_schedule_resume',
+                                  ),
                                     onPressed: () => _changeSchedule(
                                       schedule.scheduleId,
                                       schedule.state,
@@ -826,7 +1300,9 @@ class _Stage093ReportScheduleAuthoringState
                                   key: ValueKey(
                                     'stage093-cancel-${schedule.scheduleId}',
                                   ),
-                                  tooltip: 'Cancel schedule',
+                                  tooltip: context.ventioText(
+                                    'native.ui.report_schedule_cancel',
+                                  ),
                                   onPressed: () => _changeSchedule(
                                     schedule.scheduleId,
                                     schedule.state,
@@ -839,23 +1315,47 @@ class _Stage093ReportScheduleAuthoringState
                           : null,
                     ),
                   ),
+                if (listing?.truncated ?? false)
+                  Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Text(
+                      context.ventioText(
+                        'native.ui.report_schedule_list_scan_limit',
+                      ),
+                    ),
+                  ),
               ],
             );
           },
         ),
         const SizedBox(height: 20),
         Text(
-          'Recent report executions',
+          context.ventioText('native.ui.report_schedule_recent_executions'),
           style: Theme.of(context).textTheme.titleMedium,
         ),
-        FutureBuilder<List<Stage093ReportExecutionSnapshot>>(
+        FutureBuilder<Stage093ReportExecutionListing>(
           key: ValueKey('stage093-executions-$_sessionGeneration'),
           future: _ownedExecutions,
-          builder: (context, snapshot) =>
-              Stage093ReportExecutionStatusPanel(
-                snapshot: snapshot,
-                onOpenOutput: _openExecutionOutput,
-              ),
+          builder: (context, snapshot) {
+            final executionSnapshot = snapshot.hasError
+                ? AsyncSnapshot<List<Stage093ReportExecutionSnapshot>>.withError(
+                    snapshot.connectionState,
+                    snapshot.error!,
+                    snapshot.stackTrace ?? StackTrace.empty,
+                  )
+                : snapshot.hasData
+                ? AsyncSnapshot<List<Stage093ReportExecutionSnapshot>>.withData(
+                    snapshot.connectionState,
+                    snapshot.data!.executions,
+                  )
+                : AsyncSnapshot<List<Stage093ReportExecutionSnapshot>>.nothing()
+                    .inState(snapshot.connectionState);
+            return Stage093ReportExecutionStatusPanel(
+              snapshot: executionSnapshot,
+              onOpenOutput: _openExecutionOutput,
+              historyTruncated: snapshot.data?.truncated ?? false,
+            );
+          },
         ),
       ],
     );

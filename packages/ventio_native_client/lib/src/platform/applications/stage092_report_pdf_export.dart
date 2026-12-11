@@ -42,7 +42,15 @@ final class LocalReportPdfExportWorkflow {
     required LocalReportCsvDestinationPicker pickDestination,
     required LocalAuthorizedReportPdfLoader loadAuthorizedResult,
     required List<LocalReportCsvColumn> columns,
+    Map<String, LocalReportPdfAggregateTotal> aggregateTotals = const {},
+    String grandTotalLabel = 'Grand total',
+    Map<String, String> filterLabels = const {},
+    Set<String> referenceFieldNames = const {},
+    bool groupKeyIsReference = false,
+    String unavailableValue = 'Unavailable',
     ExtensionBundle? chartBundle,
+    String? chartId,
+    @Deprecated('Use chartId. Retained for scheduled payload compatibility.')
     String? barChartId,
   }) async {
     await _requireCurrentContext(initialContext, readCurrentContext);
@@ -62,7 +70,14 @@ final class LocalReportPdfExportWorkflow {
       title: title,
       result: result,
       columns: columns,
+      aggregateTotals: aggregateTotals,
+      grandTotalLabel: grandTotalLabel,
+      filterLabels: filterLabels,
+      referenceFieldNames: referenceFieldNames,
+      groupKeyIsReference: groupKeyIsReference,
+      unavailableValue: unavailableValue,
       chartBundle: chartBundle,
+      chartId: chartId,
       barChartId: barChartId,
     );
     Future<void> reauthorizeForPublication() async {

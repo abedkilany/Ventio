@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -22,6 +23,7 @@ import '../records/local_csv_import_dialog.dart';
 
 const _gridPageSize = 50;
 const _gridMaximumRecords = 1000;
+const _gridMaximumExportReferenceLabels = 200;
 
 /// Internal standalone-local spreadsheet-like record surface. Authorization is
 /// re-evaluated through LocalApplicationService at every read/write boundary.
@@ -551,6 +553,19 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       }
       final hasMore = loaded.length > _gridPageSize;
       final visible = loaded.take(_gridPageSize).toList(growable: false);
+      final groupField = group == null ? null : _field(group);
+      final groupReferences = groupField?.type == 'reference'
+          ? <RuntimeReferenceKey>[
+              for (final groupCount in result.groupCounts)
+                if (groupCount.value is String &&
+                    (groupCount.value as String).isNotEmpty)
+                  (
+                    groupField.referenceModuleId ?? widget.moduleId,
+                    groupField.referenceTo!,
+                    groupCount.value as String,
+                  ),
+            ]
+          : const <RuntimeReferenceKey>[];
       final referenceLabels = await loadRuntimeReferenceLabels(
         applications: _applications,
         moduleId: widget.moduleId,
@@ -558,6 +573,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         fields: widget.definition.fields.where((field) => readable.contains(field.name)),
         records: visible,
         isCurrent: isCurrent,
+        additionalReferences: groupReferences,
       );
       if (!isCurrent()) return;
       final canLookAhead =
@@ -788,7 +804,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     if (controller == null || fieldName == null || recordId == null) {
       return true;
     }
-    if (controller.text == _editingInitialText) {
+    if (!_hasMeaningfulInlineEdit(controller, fieldName, recordId)) {
       setState(_clearEditor);
       return true;
     }
@@ -832,6 +848,45 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     return false;
   }
 
+  Future<void> _handleSystemBack() async {
+    if (!mounted) return;
+    final navigator = Navigator.of(context);
+    if (!navigator.canPop()) return;
+    if (!await _requestLeave() || !mounted) return;
+    if (ModalRoute.of(context)?.isCurrent == true && navigator.canPop()) {
+      navigator.pop();
+    }
+  }
+
+  bool _hasMeaningfulInlineEdit(
+    TextEditingController controller,
+    String fieldName,
+    String recordId,
+  ) {
+    if (controller.text == _editingInitialText) return false;
+    final record = _records.where((item) => item.recordId == recordId).firstOrNull;
+    if (record == null) return true;
+    final field = _field(fieldName);
+    final parsed = _parseValue(field, controller.text);
+    if ((controller.text.trim().isNotEmpty && parsed == null) ||
+        field.validate(parsed) != null) {
+      return true;
+    }
+    final current = record.values[fieldName];
+    if (field.type == 'decimal' &&
+        parsed is num &&
+        current is num &&
+        field.precision != null) {
+      try {
+        return ExactDecimal.toScaledInteger(parsed, field.precision!) !=
+            ExactDecimal.toScaledInteger(current, field.precision!);
+      } on Object {
+        return true;
+      }
+    }
+    return canonicalJson(parsed) != canonicalJson(current);
+  }
+
   void _cancelEdit() {
     setState(_clearEditor);
     _focusSelected();
@@ -870,7 +925,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       if (rawValue == null || rawValue.toString().trim().isEmpty) continue;
       final display = _gridDisplayValue(field, rawValue);
       if (display == '—' ||
-          display == 'Unavailable' ||
+          display == record.recordId ||
+          display == context.ventioText('native.ui.report_value_unavailable') ||
           RegExp(
             r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
           ).hasMatch(display)) {
@@ -1000,11 +1056,12 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
               field.validate(parsed) == null;
           return AlertDialog(
             key: const ValueKey('s067-bulk-update-preview'),
-            title: Text(
-              selected.length == 1
-                  ? 'Bulk edit 1 record'
-                  : 'Bulk edit ${selected.length} records',
-            ),
+            title: selected.length == 1
+                ? const VentioText('native.ui.bulk_edit_one_record')
+                : VentioText(
+                    'native.ui.bulk_edit_many_records',
+                    params: {'count': selected.length},
+                  ),
             content: SizedBox(
               width: 420,
               child: Column(
@@ -1018,7 +1075,12 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                       for (final item in fields)
                         DropdownMenuItem(
                           value: item.name,
-                          child: Text(item.label),
+                          child: Text(
+                            context.extensionMetadataText(
+                              item.labelKey,
+                              item.label,
+                            ),
+                          ),
                         ),
                     ],
                     onChanged: (value) {
@@ -1034,8 +1096,20 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                     key: const ValueKey('s067-bulk-update-value'),
                     controller: controller,
                     decoration: InputDecoration(
-                      labelText: 'New ${field.label}',
-                      errorText: valid ? null : 'Enter a valid value.',
+                      labelText: context.ventioText(
+                        'native.ui.grid_new_field_value',
+                        params: {
+                          'field': context.extensionMetadataText(
+                            field.labelKey,
+                            field.label,
+                          ),
+                        },
+                      ),
+                      errorText: valid
+                          ? null
+                          : context.ventioText(
+                              'native.ui.grid_enter_valid_value',
+                            ),
                     ),
                     onChanged: (_) => setDialogState(() {}),
                   ),
@@ -1044,47 +1118,61 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                     'native.ui.bulk_edit_preview_records',
                     params: {'count': selected.length},
                   ),
-                  for (var index = 0;
-                      index < selected.length && index < 12;
-                      index++)
-                    ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        _bulkPreviewRecordLabel(
-                          selected[index],
-                          field.name,
-                          index,
-                        ),
-                      ),
-                      subtitle: Text(
-                        '${context.extensionMetadataText(field.labelKey, field.label)}: '
-                        '${_gridDisplayValue(field, selected[index].values[field.name])} → '
-                        '${_gridDisplayValue(field, parsed)}',
-                        softWrap: true,
+                  const SizedBox(height: 4),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 280),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (var index = 0;
+                              index < selected.length && index < 12;
+                              index++)
+                            ListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                _bulkPreviewRecordLabel(
+                                  selected[index],
+                                  field.name,
+                                  index,
+                                ),
+                              ),
+                              subtitle: Text(
+                                '${context.extensionMetadataText(field.labelKey, field.label)}: '
+                                '${_gridDisplayValue(field, selected[index].values[field.name])} → '
+                                '${_gridDisplayValue(field, parsed)}',
+                                softWrap: true,
+                              ),
+                            ),
+                          if (selected.length > 12)
+                            Text(
+                              context.ventioText(
+                                'native.ui.bulk_preview_more_records',
+                                params: {'count': selected.length - 12},
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                  if (selected.length > 12)
-                    Text(
-                      context.ventioText(
-                        'native.ui.bulk_preview_more_records',
-                        params: {'count': selected.length - 12},
-                      ),
-                    ),
+                  ),
                 ],
               ),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'),
+                child: const VentioText('native.ui.cancel'),
               ),
               FilledButton(
                 key: const ValueKey('s067-bulk-update-apply'),
                 onPressed: valid
                     ? () => Navigator.pop(context, {fieldName: parsed})
                     : null,
-                child: const Text('Apply to all'),
+                child: VentioText(
+                  'native.ui.bulk_edit_apply_count',
+                  params: {'count': selected.length},
+                ),
               ),
             ],
           );
@@ -1395,6 +1483,60 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     }
     final selectedDestination = destination;
     if (selectedDestination == null || !mounted) return;
+    final exportSession = widget.store.authenticatedLocalSession;
+    final unavailableLabel = context.ventioText(
+      'native.ui.report_value_unavailable',
+    );
+    final referenceLabels = <RuntimeReferenceKey, Future<String>>{};
+    Future<Object?> formatCsvCell(String fieldName, Object? value) async {
+      final field = widget.definition.fields
+          .where((item) => item.name == fieldName)
+          .firstOrNull;
+      if (field == null ||
+          field.type != 'reference' ||
+          value == null ||
+          value == '') {
+        return value;
+      }
+      if (value is! String || field.referenceTo == null) {
+        return unavailableLabel;
+      }
+      final key = (
+        field.referenceModuleId ?? widget.moduleId,
+        field.referenceTo!,
+        value,
+      );
+      if (!referenceLabels.containsKey(key) &&
+          referenceLabels.length >= _gridMaximumExportReferenceLabels) {
+        return unavailableLabel;
+      }
+      return referenceLabels.putIfAbsent(key, () async {
+        if (exportSession == null ||
+            !identical(exportSession, widget.store.authenticatedLocalSession)) {
+          return unavailableLabel;
+        }
+        try {
+          final target = await _applications.getRecord(
+            moduleId: key.$1,
+            docTypeName: key.$2,
+            recordId: key.$3,
+            scope: widget.scope,
+          );
+          if (!identical(
+            exportSession,
+            widget.store.authenticatedLocalSession,
+          )) {
+            return unavailableLabel;
+          }
+          if (target == null || target.recordId != key.$3) {
+            return unavailableLabel;
+          }
+          return runtimeRecordTitle(target) ?? unavailableLabel;
+        } on Object {
+          return unavailableLabel;
+        }
+      });
+    }
     setState(() => _exporting = true);
     try {
       final result =
@@ -1419,7 +1561,13 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                         : true,
                   ),
             ],
-            isCancelled: () => !mounted,
+            formatCell: formatCsvCell,
+            isCancelled: () =>
+                !mounted ||
+                !identical(
+                  exportSession,
+                  widget.store.authenticatedLocalSession,
+                ),
           );
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -1448,6 +1596,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   Widget _cell(LocalExtensionRecord record, LocalGridColumnPreference column) {
     final fieldName = column.fieldName;
     final field = _field(fieldName);
+    final numeric = const {'integer', 'decimal'}.contains(field.type);
     final isEditing =
         _editingRecordId == record.recordId && _editingField == fieldName;
     final selected =
@@ -1475,7 +1624,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
               : null,
           child: Container(
             constraints: const BoxConstraints(minHeight: 48),
-            alignment: Alignment.centerLeft,
+            alignment: numeric ? Alignment.centerRight : Alignment.centerLeft,
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             decoration: BoxDecoration(
               border: Border.all(
@@ -1522,6 +1671,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                   )
                 : Text(
                     _gridDisplayValue(field, record.values[fieldName]),
+                    textAlign: numeric ? TextAlign.right : TextAlign.left,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1538,13 +1688,154 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     );
   }
 
+  String _queryFieldLabel(BuildContext context, FieldDefinition field) {
+    final label = context.extensionMetadataText(field.labelKey, field.label);
+    if (field.type != 'reference') return label;
+    return '$label (${context.ventioText('native.ui.grid_reference_id_suffix')})';
+  }
+
   String _displayGroupValue(BuildContext context, Object? value) {
     if (value == null) return context.ventioText('native.ui.none');
     if (value is String && value.isEmpty) {
       return context.ventioText('native.ui.empty_text_value');
     }
+    if (_groupBy case final groupFieldName?) {
+      return _gridDisplayValue(_field(groupFieldName), value);
+    }
     return value.toString();
   }
+
+  Widget _searchField(BuildContext context) => TextField(
+    controller: _searchController,
+    decoration: InputDecoration(
+      labelText: context.ventioText('native.ui.search_records'),
+      helperText: context.ventioText('native.ui.grid_search_stored_values'),
+      prefixIcon: const Icon(Icons.search),
+      suffixIcon: _searchController.text.isEmpty
+          ? null
+          : IconButton(
+              tooltip: context.ventioText('native.ui.grid_clear_search'),
+              onPressed: () {
+                _searchController.clear();
+                setState(() => _pageIndex = 0);
+                _loadPage(reset: true);
+              },
+              icon: const Icon(Icons.clear),
+            ),
+    ),
+    onChanged: (_) {
+      setState(() {
+        if (_pageIndex != 0) _pageIndex = 0;
+      });
+    },
+    onSubmitted: (_) => _loadPage(reset: true),
+  );
+
+  Widget _filterFieldDropdown(BuildContext context) => DropdownButtonFormField<String?>(
+    initialValue: _filterField,
+    isExpanded: true,
+    decoration: InputDecoration(
+      labelText: context.ventioText('native.ui.filter_field'),
+    ),
+    items: [
+      for (final field in widget.definition.fields)
+        if (_readableFields.contains(field.name))
+        DropdownMenuItem<String?>(
+          value: field.name,
+          child: Text(
+            context.extensionMetadataText(field.labelKey, field.label),
+          ),
+        ),
+    ],
+    onChanged: (value) {
+      setState(() {
+        _filterField = value;
+        _pageIndex = 0;
+      });
+      _loadPage(reset: true);
+    },
+  );
+
+  Widget _filterValueField(BuildContext context) => TextField(
+    controller: _filterController,
+    enabled: _filterField != null,
+    decoration: InputDecoration(
+      labelText: context.ventioText('native.ui.grid_filter_contains'),
+      helperText: _filterField == null
+          ? context.ventioText('native.ui.grid_choose_filter_field')
+          : _field(_filterField!).type == 'reference'
+          ? context.ventioText('native.ui.grid_reference_filter_by_id')
+          : null,
+    ),
+    onChanged: (_) {
+      setState(() {
+        if (_pageIndex != 0) _pageIndex = 0;
+      });
+    },
+    onSubmitted: (_) => _loadPage(reset: true),
+  );
+
+  void _clearFilter() {
+    setState(() {
+      _filterField = null;
+      _filterController.clear();
+      _pageIndex = 0;
+    });
+    _loadPage(reset: true);
+  }
+
+  Widget _queryToolbar(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      if (constraints.maxWidth >= 850) {
+        return Row(
+          children: [
+            Expanded(flex: 4, child: _searchField(context)),
+            const SizedBox(width: 12),
+            Expanded(flex: 2, child: _filterFieldDropdown(context)),
+            const SizedBox(width: 12),
+            Expanded(flex: 3, child: _filterValueField(context)),
+            IconButton(
+              tooltip: context.ventioText('native.ui.grid_clear_filter'),
+              onPressed: _filterField == null && _filterController.text.isEmpty
+                  ? null
+                  : _clearFilter,
+              icon: const Icon(Icons.clear),
+            ),
+          ],
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _searchField(context),
+          const SizedBox(height: 8),
+          _filterFieldDropdown(context),
+          Row(
+            children: [
+              Expanded(child: _filterValueField(context)),
+              IconButton(
+                tooltip: context.ventioText('native.ui.grid_clear_filter'),
+                onPressed:
+                    _filterField == null && _filterController.text.isEmpty
+                    ? null
+                    : _clearFilter,
+                icon: const Icon(Icons.clear),
+              ),
+            ],
+          ),
+        ],
+      );
+    },
+  );
+
+  void _clearBulkSelection() {
+    if (_bulkSelectedRevisions.isEmpty) return;
+    setState(_bulkSelectedRevisions.clear);
+  }
+
+  bool get _hasActiveQuery =>
+      _searchController.text.trim().isNotEmpty ||
+      (_filterField != null && _filterController.text.trim().isNotEmpty);
 
   @override
   Widget build(BuildContext context) {
@@ -1567,66 +1858,141 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         _writableFields.isNotEmpty &&
         (widget.definition.operations.contains('create') ||
             widget.definition.operations.contains('update'));
-    return Scaffold(
+    final canEditRows =
+        widget.definition.operations.contains('update') &&
+        _writableFields.isNotEmpty;
+    final hasListRowActions = widget.definition.actions.any(
+      (item) => item.placement == 'listRow',
+    );
+    final rowActionsWidth =
+        44.0 +
+        48.0 +
+        (canEditRows ? 48.0 : 0.0) +
+        (hasListRowActions ? 48.0 : 0.0);
+    final compactAppBar = MediaQuery.sizeOf(context).width < 900;
+    final listToolbarActions = widget.definition.actions.where(
+      (item) => item.placement == 'listToolbar',
+    );
+    final canExport = !_loading && !_exporting && _visibleColumns.isNotEmpty;
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_handleSystemBack());
+      },
+      child: Scaffold(
       appBar: AppBar(
-        title: Text(widget.definition.pageTitle),
+        leading: Navigator.of(context).canPop()
+            ? BackButton(onPressed: () => unawaited(_handleSystemBack()))
+            : null,
+        title: Text(
+          context.extensionMetadataText(
+            widget.definition.pageTitleKey,
+            widget.definition.pageTitle,
+          ),
+        ),
         actions: [
-          if (canBulkEdit)
+          if (canCreate && compactAppBar)
+            IconButton(
+              key: const ValueKey('s050-grid-new-record'),
+              tooltip: context.ventioText('native.ui.new_record'),
+              onPressed: _loading || _saving ? null : _createRecord,
+              icon: const Icon(Icons.add),
+            )
+          else if (canCreate)
             TextButton.icon(
-              key: const ValueKey('s067-bulk-update-open'),
-              onPressed: _loading || _saving || !canApplyBulkSelection
-                  ? null
-                  : _bulkEditSelected,
-              icon: const Icon(Icons.edit_note),
-              label: Text(
-                _bulkSelectedRevisions.isEmpty
-                    ? 'Bulk edit'
-                    : 'Bulk edit (${_bulkSelectedRevisions.length})',
-              ),
+              key: const ValueKey('s050-grid-new-record'),
+              onPressed: _loading || _saving ? null : _createRecord,
+              icon: const Icon(Icons.add),
+              label: const VentioText('native.ui.new_record'),
             ),
-          for (final action in widget.definition.actions.where(
-            (item) => item.placement == 'listToolbar',
-          ))
-            if (_actionLabels[action.labelKey] case final label?)
-              TextButton.icon(
-                key: ValueKey('s055-action:${action.id}'),
-                onPressed: _loading
-                    ? null
-                    : () => _invokeLocalAction(action, 'listToolbar'),
-                icon: Icon(switch (action.kind) {
-                  'openList' => Icons.list_alt,
-                  _ => Icons.add,
-                }),
-                label: Text(label),
-              ),
-          IconButton(
-            key: const ValueKey('s068-local-csv-import'),
-            tooltip: 'Import CSV',
-            onPressed: _loading || !canImport ? null : _importCsv,
-            icon: const Icon(Icons.file_upload_outlined),
-          ),
-          IconButton(
-            key: const ValueKey('s069-local-csv-export'),
-            tooltip: 'Export CSV',
-            onPressed: _loading || _exporting || _visibleColumns.isEmpty
-                ? null
-                : _exportCsv,
-            icon: const Icon(Icons.file_download_outlined),
-          ),
-          IconButton(
-            tooltip: 'Refresh records',
-            onPressed: _loading ? null : _loadPage,
-            icon: const Icon(Icons.refresh),
-          ),
+          if (compactAppBar)
+            PopupMenuButton<String>(
+              tooltip: context.ventioText('native.ui.grid_more_actions'),
+              onSelected: (value) {
+                if (value == 'import') {
+                  _importCsv();
+                } else if (value == 'export') {
+                  _exportCsv();
+                } else if (value == 'refresh') {
+                  _loadPage();
+                } else if (value.startsWith('action:')) {
+                  final actionId = value.substring('action:'.length);
+                  final action = listToolbarActions
+                      .where((item) => item.id == actionId)
+                      .firstOrNull;
+                  if (action != null) {
+                    _invokeLocalAction(action, 'listToolbar');
+                  }
+                }
+              },
+              itemBuilder: (context) => [
+                for (final action in listToolbarActions)
+                  if (_actionLabels[action.labelKey] case final label?)
+                    PopupMenuItem<String>(
+                      value: 'action:${action.id}',
+                      enabled: !_loading,
+                      child: Text(
+                        context.extensionMetadataText(action.labelKey, label),
+                      ),
+                    ),
+                if (listToolbarActions.any(
+                  (action) => _actionLabels.containsKey(action.labelKey),
+                ))
+                  const PopupMenuDivider(),
+                if (canImport)
+                  PopupMenuItem<String>(
+                    key: const ValueKey('s068-local-csv-import'),
+                    value: 'import',
+                    enabled: !_loading && !_saving,
+                    child: Text(context.ventioText('native.ui.grid_import_csv')),
+                  ),
+                PopupMenuItem<String>(
+                  key: const ValueKey('s069-local-csv-export'),
+                  value: 'export',
+                  enabled: canExport,
+                  child: Text(context.ventioText('native.ui.grid_export_csv')),
+                ),
+                PopupMenuItem<String>(
+                  value: 'refresh',
+                  enabled: !_loading,
+                  child: Text(context.ventioText('native.ui.refresh_records')),
+                ),
+              ],
+            )
+          else ...[
+            for (final action in listToolbarActions)
+              if (_actionLabels[action.labelKey] case final label?)
+                TextButton.icon(
+                  key: ValueKey('s055-action:${action.id}'),
+                  onPressed: _loading
+                      ? null
+                      : () => _invokeLocalAction(action, 'listToolbar'),
+                  icon: Icon(switch (action.kind) {
+                    'openList' => Icons.list_alt,
+                    _ => Icons.add,
+                  }),
+                  label: Text(label),
+                ),
+            IconButton(
+              key: const ValueKey('s068-local-csv-import'),
+              tooltip: context.ventioText('native.ui.grid_import_csv'),
+              onPressed: _loading || !canImport ? null : _importCsv,
+              icon: const Icon(Icons.file_upload_outlined),
+            ),
+            IconButton(
+              key: const ValueKey('s069-local-csv-export'),
+              tooltip: context.ventioText('native.ui.grid_export_csv'),
+              onPressed: canExport ? _exportCsv : null,
+              icon: const Icon(Icons.file_download_outlined),
+            ),
+            IconButton(
+              tooltip: context.ventioText('native.ui.refresh_records'),
+              onPressed: _loading ? null : _loadPage,
+              icon: const Icon(Icons.refresh),
+            ),
+          ],
         ],
       ),
-      floatingActionButton: canCreate
-          ? FloatingActionButton.extended(
-              onPressed: _loading ? null : _createRecord,
-              icon: const Icon(Icons.add),
-              label: const Text('New record'),
-            )
-          : null,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -1637,67 +2003,48 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                 const LinearProgressIndicator(
                   key: ValueKey('s069-local-csv-export-progress'),
                 ),
-              TextField(
-                controller: _searchController,
-                decoration: const InputDecoration(
-                  labelText: 'Search records',
-                  prefixIcon: Icon(Icons.search),
-                ),
-                onChanged: (_) {
-                  if (_pageIndex != 0) setState(() => _pageIndex = 0);
-                },
-                onSubmitted: (_) => _loadPage(reset: true),
-              ),
-              if (!_loading && _readableFields.isNotEmpty)
-                Row(
-                  children: [
-                    DropdownButton<String>(
-                      value: _filterField,
-                      hint: const Text('Filter field'),
-                      items: [
-                        for (final name in _readableFields)
-                          DropdownMenuItem(value: name, child: Text(_field(name).label)),
-                      ],
-                      onChanged: (value) {
-                        setState(() {
-                          _filterField = value;
-                          _pageIndex = 0;
-                        });
-                        _loadPage(reset: true);
-                      },
+              if (_loading)
+                _searchField(context)
+              else
+                _queryToolbar(context),
+              if (_bulkSelectedRevisions.isNotEmpty && canBulkEdit)
+                Card(
+                  color: Theme.of(context).colorScheme.secondaryContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: TextField(
-                        controller: _filterController,
-                        enabled: _filterField != null,
-                        decoration: InputDecoration(
-                          labelText: 'Filter contains',
-                          helperText: _filterField == null
-                              ? 'Choose a filter field first'
-                              : null,
+                    child: Row(
+                      children: [
+                        const Icon(Icons.checklist),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            context.ventioText(
+                              'native.ui.grid_selected_count',
+                              params: {'count': _bulkSelectedRevisions.length},
+                            ),
+                          ),
                         ),
-                        onChanged: (_) {
-                          if (_pageIndex != 0) setState(() => _pageIndex = 0);
-                        },
-                        onSubmitted: (_) => _loadPage(reset: true),
-                      ),
+                        IconButton(
+                          tooltip: context.ventioText(
+                            'native.ui.grid_clear_selection',
+                          ),
+                          onPressed: _clearBulkSelection,
+                          icon: const Icon(Icons.close),
+                        ),
+                        FilledButton.icon(
+                          key: const ValueKey('s067-bulk-update-open'),
+                          onPressed: _loading || _saving || !canApplyBulkSelection
+                              ? null
+                              : _bulkEditSelected,
+                          icon: const Icon(Icons.edit_note),
+                          label: const VentioText('native.ui.bulk_edit'),
+                        ),
+                      ],
                     ),
-                    IconButton(
-                      tooltip: 'Clear filter',
-                      onPressed: _filterField == null
-                          ? null
-                          : () {
-                              setState(() {
-                                _filterField = null;
-                                _filterController.clear();
-                                _pageIndex = 0;
-                              });
-                              _loadPage(reset: true);
-                            },
-                      icon: const Icon(Icons.clear),
-                    ),
-                  ],
+                  ),
                 ),
               if (!_loading && _readableScalarFields.isNotEmpty)
                 Wrap(
@@ -1721,10 +2068,6 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                             : null,
                         hint: Text(context.ventioText('native.ui.sort_by')),
                         items: [
-                          DropdownMenuItem<String?>(
-                            value: null,
-                            child: Text(context.ventioText('native.ui.none')),
-                          ),
                           for (final field in _readableScalarFields)
                             if (!_sortFieldSelections.asMap().entries.any(
                               (entry) =>
@@ -1733,7 +2076,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                             ))
                               DropdownMenuItem<String?>(
                                 value: field.name,
-                                child: Text(field.label),
+                                child: Text(
+                                  _queryFieldLabel(context, field),
+                                ),
                               ),
                         ],
                         onChanged: (value) => _setSortField(index, value),
@@ -1757,7 +2102,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                       if (index < _sortFieldSelections.length)
                         IconButton(
                           key: ValueKey('s053-sort-remove:$index'),
-                          tooltip: 'Remove sort criterion',
+                          tooltip: context.ventioText('native.ui.grid_remove_sort'),
                           onPressed: () => _setSortField(index, null),
                           icon: const Icon(Icons.close),
                         ),
@@ -1777,14 +2122,15 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                         context.ventioText('native.ui.group_by_field'),
                       ),
                       items: [
-                        DropdownMenuItem<String?>(
-                          value: null,
-                          child: Text(context.ventioText('native.ui.none')),
-                        ),
                         for (final field in _readableScalarFields)
                           DropdownMenuItem<String?>(
                             value: field.name,
-                            child: Text(field.label),
+                            child: Text(
+                              context.extensionMetadataText(
+                                field.labelKey,
+                                field.label,
+                              ),
+                            ),
                           ),
                       ],
                       onChanged: (value) {
@@ -1795,6 +2141,20 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                         _loadPage(reset: true);
                       },
                     ),
+                    if (_groupBy != null)
+                      IconButton(
+                        tooltip: context.ventioText(
+                          'native.ui.grid_clear_grouping',
+                        ),
+                        onPressed: () {
+                          setState(() {
+                            _groupBy = null;
+                            _pageIndex = 0;
+                          });
+                          _loadPage(reset: true);
+                        },
+                        icon: const Icon(Icons.close),
+                      ),
                   ],
                 ),
               if (!_loading && _groupBy != null)
@@ -1824,7 +2184,34 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                     : _error != null
                     ? const SizedBox.shrink()
                     : _records.isEmpty
-                    ? const Center(child: Text('No records are available.'))
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              _hasActiveQuery
+                                  ? Icons.search_off
+                                  : Icons.inbox_outlined,
+                              size: 36,
+                              color: Theme.of(context).colorScheme.outline,
+                            ),
+                            const SizedBox(height: 8),
+                            VentioText(
+                              _hasActiveQuery
+                                  ? 'native.ui.no_matching_records'
+                                  : 'native.ui.grid_no_records',
+                            ),
+                            if (canCreate && !_hasActiveQuery) ...[
+                              const SizedBox(height: 12),
+                              FilledButton.icon(
+                                onPressed: _loading ? null : _createRecord,
+                                icon: const Icon(Icons.add),
+                                label: const VentioText('native.ui.new_record'),
+                              ),
+                            ],
+                          ],
+                        ),
+                      )
                     : Scrollbar(
                         key: const ValueKey('s050-grid-vertical-scrollbar'),
                         controller: _gridVerticalController,
@@ -1841,7 +2228,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                 children: [
                                   Row(
                                     children: [
-                                      const SizedBox(width: 224),
+                                      SizedBox(width: rowActionsWidth),
                                       for (final column in columns)
                                         SizedBox(
                                           width: column.widthLogicalPixels
@@ -1861,7 +2248,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                                       children: [
                                                         Expanded(
                                                           child: Text(
-                                                            _field(column.fieldName).label,
+                                                            context.extensionMetadataText(
+                                                              _field(column.fieldName).labelKey,
+                                                              _field(column.fieldName).label,
+                                                            ),
                                                             overflow:
                                                                 TextOverflow
                                                                     .ellipsis,
@@ -1919,7 +2309,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                     Row(
                                       children: [
                                         SizedBox(
-                                          width: 224,
+                                          width: rowActionsWidth,
                                           child: Row(
                                             children: [
                                               SizedBox(
@@ -1961,7 +2351,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                                   record.authorityState == 'LOCAL_ONLY')
                                                 IconButton(
                                                   key: ValueKey('grid-edit-record:${record.recordId}'),
-                                                  tooltip: 'Edit record',
+                                                tooltip: context.ventioText(
+                                                  'native.ui.edit_record',
+                                                ),
                                                   onPressed: _saving || _editingField != null
                                                       ? null : () => _editRecordDirect(record),
                                                   icon: const Icon(Icons.edit_outlined),
@@ -2039,25 +2431,33 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                 children: [
                   IconButton(
                     key: const ValueKey('s050-grid-page-previous'),
-                    tooltip: 'Previous page',
+                    tooltip: context.ventioText(
+                      'native.wave2.previous_page_s049',
+                    ),
                     onPressed: _pageIndex > 0 && !_loading
                         ? () => _changePage(-1)
                         : null,
                     icon: const Icon(
                       Icons.chevron_left,
-                      semanticLabel: 'Previous page',
+                      semanticLabel: context.ventioText(
+                        'native.wave2.previous_page_s049',
+                      ),
                     ),
                   ),
                   Text('Page ${_pageIndex + 1}'),
                   IconButton(
                     key: const ValueKey('s050-grid-page-next'),
-                    tooltip: 'Next page',
+                    tooltip: context.ventioText(
+                      'native.wave2.next_page_c08ac736',
+                    ),
                     onPressed: _hasNextPage && !_loading
                         ? () => _changePage(1)
                         : null,
                     icon: const Icon(
                       Icons.chevron_right,
-                      semanticLabel: 'Next page',
+                      semanticLabel: context.ventioText(
+                        'native.wave2.next_page_c08ac736',
+                      ),
                     ),
                   ),
                 ],
@@ -2065,6 +2465,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

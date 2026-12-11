@@ -8,6 +8,7 @@ import '../platform/localization/app_localization.dart';
 import 'dynamic_record_details_page.dart';
 import 'dynamic_record_form_page.dart';
 import 'dynamic_record_grid_page.dart';
+import 'page_layout_icon_registry.dart' show builderGeneratedPageIcon;
 import 'runtime_presentation_support.dart';
 
 @visibleForTesting
@@ -27,6 +28,7 @@ class PageLayoutRenderer extends StatefulWidget {
     required this.scope,
     this.previewOnly = false,
     this.previewValues,
+    this.previewActionLabels,
     super.key,
   });
 
@@ -37,6 +39,7 @@ class PageLayoutRenderer extends StatefulWidget {
   final RecordScope scope;
   final bool previewOnly;
   final Map<String, dynamic>? previewValues;
+  final Map<String, String>? previewActionLabels;
 
   @override
   State<PageLayoutRenderer> createState() => _PageLayoutRendererState();
@@ -335,10 +338,53 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
     final key = _key(binding.moduleId, binding.docType);
     final definition = _definitions[key];
     if (widget.previewOnly) {
+      final fields = definition == null
+          ? const <FieldDefinition>[]
+          : definition.listColumns
+                .map((name) => definition.fields
+                    .where(
+                      (field) => field.name == name && field.type != 'table',
+                    )
+                    .firstOrNull)
+                .whereType<FieldDefinition>()
+                .toList(growable: false);
       return Card(
-        child: SizedBox(
-          height: 180,
-          child: Center(child: Text('List preview · ${binding.docType}')),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ListTile(
+              title: Text(definition?.pageTitle ??
+                  context.ventioText('native.ui.layout_component_list')),
+              subtitle: Text(context.ventioText('native.ui.layout_sample_data_only')),
+            ),
+            if (fields.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(context.ventioText('native.ui.layout_no_preview_columns')),
+              )
+            else
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: DataTable(
+                  columns: [
+                    for (final field in fields)
+                      DataColumn(
+                        label: Text(context.extensionMetadataText(
+                          field.labelKey,
+                          field.label,
+                        )),
+                      ),
+                  ],
+                  rows: [
+                    for (var row = 1; row <= 2; row++)
+                      DataRow(cells: [
+                        for (final field in fields)
+                          DataCell(Text(_sampleCellText(field, row))),
+                      ]),
+                  ],
+                ),
+              ),
+          ],
         ),
       );
     }
@@ -429,13 +475,14 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ListTile(
-              title: Text(definition?.pageTitle ?? binding.docType),
-              subtitle: const Text('Table preview · Sample data only'),
+              title: Text(definition?.pageTitle ??
+                  context.ventioText('native.ui.layout_component_table')),
+              subtitle: Text(context.ventioText('native.ui.layout_sample_data_only')),
             ),
             if (columns.isEmpty)
               const Padding(
                 padding: EdgeInsets.all(16),
-                child: Text('No configured columns available for preview.'),
+                child: Text(context.ventioText('native.ui.layout_no_preview_columns')),
               )
             else
               SingleChildScrollView(
@@ -576,7 +623,7 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
               Text(label, style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 8),
               Text(sample, style: Theme.of(context).textTheme.headlineMedium),
-              const Text('Sample value · Preview only'),
+              Text(context.ventioText('native.ui.layout_sample_value_preview_only')),
             ],
           ),
         ),
@@ -747,27 +794,43 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
         .firstOrNull;
     final label = action == null
         ? null
-        : _ownerBundle?.englishCatalog[action.labelKey] ??
+        : widget.previewActionLabels?[action.id] ??
+            _ownerBundle?.englishCatalog[action.labelKey] ??
             action.id.split('_').where((part) => part.isNotEmpty)
                 .map((part) => part[0].toUpperCase() + part.substring(1)).join(' ');
+    final alignment = switch (node.alignment) {
+      'center' => AlignmentDirectional.center,
+      'end' => AlignmentDirectional.centerEnd,
+      _ => AlignmentDirectional.centerStart,
+    };
+    final icon = node.iconId == null
+        ? switch (action?.kind) {
+            'createRecord' => Icons.add,
+            'editRecord' => Icons.edit_outlined,
+            'openRecord' => Icons.open_in_new,
+            'openList' => Icons.list_alt,
+            'deleteRecord' => Icons.delete_outline,
+            _ => Icons.play_arrow_outlined,
+          }
+        : builderGeneratedPageIcon(node.iconId);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: FilledButton.icon(
+        alignment: alignment,
+        child: LayoutBuilder(
+          builder: (context, constraints) => SizedBox(
+            width: node.width == 'full' && constraints.hasBoundedWidth
+                ? constraints.maxWidth
+                : null,
+            child: FilledButton.icon(
         key: ValueKey('s056-action:${node.id}'),
         onPressed: action == null || widget.previewOnly
             ? null
             : () => _invokeAction(action),
-        icon: Icon(switch (action?.kind) {
-          'createRecord' => Icons.add,
-          'editRecord' => Icons.edit_outlined,
-          'openRecord' => Icons.open_in_new,
-          'openList' => Icons.list_alt,
-          'deleteRecord' => Icons.delete_outline,
-          _ => Icons.play_arrow_outlined,
-        }),
-        label: Text(label ?? 'Unavailable action'),
+        icon: Icon(icon),
+        label: Text(label ?? context.ventioText('native.ui.layout_action_unavailable')),
+            ),
+          ),
         ),
       ),
     );

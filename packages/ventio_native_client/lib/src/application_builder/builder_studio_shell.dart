@@ -547,15 +547,25 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
     if (!mounted ||
         !widget.standaloneMode ||
         widget.sandboxMode ||
-        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||
-        widget.store.authenticatedLocalSession == null) {
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
       return;
     }
-    unawaited(_dispatchSchedulesIfIdle());
-    _scheduleDispatchTimer ??= Timer.periodic(
-      const Duration(seconds: 15),
-      (_) => unawaited(_dispatchSchedulesIfIdle()),
-    );
+    // The start gate is also service activity: read the session inside the
+    // same private zone as dispatch so resume/retry polling cannot refresh the
+    // human-idle timestamp.
+    unawaited(widget.store.runScheduledWorkWithoutHumanActivity(() async {
+      if (widget.store.authenticatedLocalSession == null ||
+          !mounted ||
+          WidgetsBinding.instance.lifecycleState !=
+              AppLifecycleState.resumed) {
+        return;
+      }
+      unawaited(_dispatchSchedulesIfIdle());
+      _scheduleDispatchTimer ??= Timer.periodic(
+        const Duration(seconds: 15),
+        (_) => unawaited(_dispatchSchedulesIfIdle()),
+      );
+    }));
   }
 
   Future<void> _dispatchSchedulesIfIdle() async {
@@ -2278,7 +2288,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
     else if (_loadError != null)
       BuilderStateCard(
         icon: Icons.error_outline,
-        title: context.ventioText('native.ui.extensions_could_not_be_loaded'),
+        title: context.ventioText('native.ui.applications_could_not_be_loaded'),
         body: _loadError!,
         action: TextButton.icon(
           onPressed: _load,
@@ -2289,14 +2299,14 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
     else if (_extensions.isEmpty)
       BuilderStateCard(
         icon: Icons.extension_outlined,
-        title: context.ventioText('native.ui.start_with_an_extension'),
+        title: context.ventioText('native.ui.start_with_an_application'),
         body: context.ventioText(
-          'native.ui.create_a_local_draft_add_one_or_more_doctypes_then_preview_the_screens_g',
+          'native.ui.create_a_local_application_draft_then_preview_its_pages',
         ),
         action: FilledButton.icon(
           onPressed: _createExtension,
           icon: const Icon(Icons.add),
-          label: const VentioText('native.ui.create_your_first_extension'),
+          label: const VentioText('native.ui.create_your_first_application'),
         ),
       )
     else
@@ -2544,9 +2554,8 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
   Widget _workspaceStudio(BuildContext context) => _workspaceContent(
     context,
     id: 'studio',
-    title: 'Extension Studio',
-    description:
-        'Create, import and manage local declarative extension packages.',
+    title: context.ventioText('native.ui.application_studio'),
+    description: context.ventioText('native.ui.application_studio_description'),
     children: [
       Wrap(
         spacing: 10,
@@ -2847,7 +2856,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         ),
         VentioWorkspaceSection(
           id: 'studio',
-          label: 'Extension Studio',
+          label: context.ventioText('native.ui.application_studio'),
           icon: Icons.extension_outlined,
           parentId: 'applications',
           builder: _workspaceStudio,

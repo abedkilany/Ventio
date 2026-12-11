@@ -41,11 +41,11 @@ class Stage096InternalNotesPanel extends StatefulWidget {
   loadMentionRecipientUserIds;
 
   @override
-  State<Stage096InternalNotesPanel> createState() =>
-      _Stage096InternalNotesPanelState();
+  Stage096InternalNotesPanelState createState() =>
+      Stage096InternalNotesPanelState();
 }
 
-class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
+class Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
     with WidgetsBindingObserver {
   final _body = TextEditingController();
   final _editor = TextEditingController();
@@ -59,8 +59,36 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
   Object? _sessionSnapshot;
   Set<String> _mentionRecipientUserIds = const {};
   Set<String> _editingMentionRecipientUserIds = const {};
+  Set<String> _editingInitialMentionRecipientUserIds = const {};
   int _composerGeneration = 0;
   bool _foreground = true;
+
+  bool get hasUnsavedDraft {
+    if (_body.text.trim().isNotEmpty || _mentionRecipientUserIds.isNotEmpty) {
+      return true;
+    }
+    final note = _editingNote;
+    if (note == null) return false;
+    return _editor.text != note.body ||
+        _editingMentionRecipientUserIds.length !=
+            _editingInitialMentionRecipientUserIds.length ||
+        !_editingMentionRecipientUserIds
+            .containsAll(_editingInitialMentionRecipientUserIds);
+  }
+
+  bool get isSaving => _saving;
+
+  void discardDraft() {
+    if (_saving) return;
+    _body.clear();
+    _mentionRecipientUserIds = const {};
+    _composerGeneration++;
+    if (_editingNote != null) {
+      _cancelEdit();
+    } else if (mounted) {
+      setState(() {});
+    }
+  }
 
   @override
   void initState() {
@@ -102,6 +130,7 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
     _editor.clear();
     _mentionRecipientUserIds = const {};
     _editingMentionRecipientUserIds = const {};
+    _editingInitialMentionRecipientUserIds = const {};
     _composerGeneration++;
     _editGeneration++;
     setState(() {
@@ -200,7 +229,6 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
       await _reload();
     } catch (_) {
       if (mounted && generation == _generation && _contextCurrent) {
-        _body.clear();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Internal note could not be saved.')),
         );
@@ -243,6 +271,7 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
     recipientIds = recipientIds.intersection(eligibleIds);
     _editGeneration++;
     _editor.text = note.body;
+    _editingInitialMentionRecipientUserIds = Set.unmodifiable(recipientIds);
     setState(() {
       _editingNote = note;
       _editingMentionRecipientUserIds = recipientIds;
@@ -253,6 +282,7 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
     _editGeneration++;
     _editor.clear();
     _editingMentionRecipientUserIds = const {};
+    _editingInitialMentionRecipientUserIds = const {};
     if (mounted) {
       setState(() {
         _editingNote = null;
@@ -297,7 +327,6 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
           _contextCurrent &&
           editGeneration == _editGeneration &&
           identical(session, widget.currentSession())) {
-        _cancelEdit();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Internal note could not be edited.')),
         );
@@ -367,6 +396,7 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
           enabled: _contextCurrent && !_saving,
           maxLines: 3,
           maxLength: Stage096InternalNoteRepository.maxBodyUtf8Bytes,
+          onChanged: (_) => setState(() {}),
           decoration: const InputDecoration(
             labelText: 'Add an internal note',
             border: OutlineInputBorder(),
@@ -403,6 +433,7 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
                 enabled: !_saving,
                 maxLines: 5,
                 maxLength: Stage096InternalNoteRepository.maxBodyUtf8Bytes,
+                onChanged: (_) => setState(() {}),
               )
             else
               Stage097MentionComposer(

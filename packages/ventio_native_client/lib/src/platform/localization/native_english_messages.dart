@@ -31,7 +31,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.first_run_client_details':
       'Connect to an existing Host in your organization.',
   'native.ui.first_run_connect': 'Connect',
-  'native.app.title': 'Ventio Extension Builder',
+  'native.app.title': 'Ventio Application Builder',
   'native.ui.users_permissions': 'Users & permissions',
   'native.ui.host_overview': 'Host overview',
   'native.ui.host_settings': 'Host settings',
@@ -385,7 +385,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.a_saved_record_could_not_enter_the_host_queue':
       'A saved record could not enter the Host queue',
   'native.ui.add_a_doctype_to_define_permission_keys':
-      'Add a DocType to define permission keys.',
+      'Add a record type to define permission keys.',
   'native.ui.add_a_field_to_the_new_schema_first':
       'Add a field to the new schema first.',
   'native.ui.form_sections': 'Form sections',
@@ -407,7 +407,9 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.assign_each_form_field_to_a_section':
       'Assign every generated form field to exactly one section.',
   'native.ui.add_default': 'Add default',
-  'native.ui.add_doctype': 'Add DocType',
+  'native.ui.add_doctype': 'Add record type',
+  'native.ui.add_one_field_before_saving_record_type':
+      'Add at least one field to the record type.',
   'native.ui.add_field': 'Add field',
   'native.ui.add_custom_field': 'Add custom field',
   'native.ui.move_custom_field_up': 'Move custom field up',
@@ -469,7 +471,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.assign_role': 'Assign role',
   'native.ui.assign_user': 'Assign user',
   'native.ui.branch_roles': 'Branch roles',
-  'native.ui.build_an_extension': 'Build an extension',
+  'native.ui.build_an_extension': 'Build an application',
   'native.ui.cancel': 'Cancel',
   'native.ui.choice_list': 'Choice list',
   'native.ui.choice_values': 'Choice values',
@@ -524,7 +526,7 @@ const ventioNativeEnglishMessages = <String, String>{
       'Resolve the listed dependency issues before activation.',
   'native.ui.dependency_preview_ready':
       'Ready for local activation in this order:',
-  'native.ui.device_local_extension_copy': 'Device-local extension copy',
+  'native.ui.device_local_extension_copy': 'Application on this device',
   'native.ui.device_model': 'Device model',
   'native.ui.discard_local_edits_and_use_host_version':
       'Discard local edits and use Host version',
@@ -534,9 +536,13 @@ const ventioNativeEnglishMessages = <String, String>{
       'Disconnect this device from Host?',
   'native.ui.display_name': 'Display name',
   'native.ui.doctype_definitions_are_validated_metadata_they_cannot_contain_sql_scrip':
-      'DocType definitions are validated metadata. They cannot contain SQL, scripts or downloaded executable code.',
-  'native.ui.doctype_id': 'DocType ID',
-  'native.ui.doctypes_summary': 'DocTypes: {names}',
+      'Record types are configuration only. They cannot contain SQL, scripts, or downloaded executable code.',
+  'native.ui.doctype_id': 'Record type ID',
+  'native.ui.doctypes_summary': 'Record types: {names}',
+  'native.ui.enter_record_type_id_before_adding_fields':
+      'Enter a record type ID before adding fields.',
+  'native.ui.enter_record_type_id_before_adding_component':
+      'Enter a record type ID before adding a page component.',
   'native.ui.tenant_summary': 'Tenant: {tenantId}',
   'native.ui.edit_document': 'Edit {label}',
   'native.ui.decimal_precision_summary': 'precision {precision}',
@@ -653,7 +659,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.invalid_child_doctype_id':
       'Use a stable ID starting with a capital letter.',
   'native.ui.enter_child_doctype_label': 'Enter a child DocType label.',
-  'native.ui.select_a_doctype': 'Select a DocType.',
+  'native.ui.select_a_doctype': 'Select a record type.',
   'native.ui.table_json_help':
       'Enter a JSON array of flat row objects (up to 500 rows).',
   'native.ui.table_json_error':
@@ -816,15 +822,92 @@ const ventioNativeEnglishMessages = <String, String>{
       'The record could not be queued for deletion. Try again after resolving pending changes.',
   'native.ui.choose_conflict_values':
       'Choose which value to keep for each field. Saving the merge creates a new command against Host revision {revision}; the Host will validate it again.',
-  'native.ui.extension': 'Extension',
-  'native.ui.doctypes': 'DocTypes',
+  'native.ui.extension': 'Application',
+  'native.ui.application_status_active': 'Active',
+  'native.ui.application_status_disabled': 'Disabled',
+  'native.ui.application_status_draft': 'Draft',
+  'native.ui.application_version': 'Version {version}',
+  'native.ui.application_studio': 'Application Studio',
+  'native.ui.application_studio_description':
+      'Create, import, and manage applications on this device.',
+  'native.ui.builder_section_basic': 'Basic',
+  'native.ui.builder_section_fields': 'Fields',
+  'native.ui.builder_section_advanced': 'Advanced',
+  'native.ui.builder_section_page_layout': 'Page and form layout',
+  'native.ui.create_doctype': 'Create record type',
+  'native.ui.basic_configuration': 'Basic configuration',
+  'native.ui.advanced_configuration': 'Advanced configuration',
+  'native.ui.advanced_configuration_help':
+      'Optional rules, relationships, numbering, and specialized settings.',
+  'native.ui.applications_could_not_be_loaded':
+      'Applications could not be loaded',
+  'native.ui.start_with_an_application': 'Start with an application',
+  'native.ui.create_a_local_application_draft_then_preview_its_pages':
+      'Create a local application draft, add record types, then preview its pages.',
+  'native.ui.create_your_first_application': 'Create your first application',
+  'native.ui.application_ready_active_title': 'Application is active',
+  'native.ui.application_ready_draft_title': 'Get your application ready',
+  'native.ui.application_ready_active_body':
+      'Open a records page to start working.',
+  'native.ui.application_ready_empty_body':
+      'Add your first record type to define the information you need.',
+  'native.ui.application_ready_activate_body':
+      'Activate the application to use its pages and save records.',
+  'native.ui.application_ready_dependencies_body':
+      'Resolve the dependency issues below before activation.',
+  'native.ui.application_open_doctype': 'Open {label}',
+  'native.ui.application_add_first_doctype': 'Add first record type',
+  'native.ui.application_activate': 'Activate application',
+  'native.ui.application_lifecycle_active_body':
+      'Pages are active on this device. Disabling keeps the application and its records here.',
+  'native.ui.application_lifecycle_draft_body':
+      'Activate this draft to use its forms and records on this device.',
+  'native.ui.application_disable_on_device': 'Disable on device',
+  'native.ui.application_activate_on_device': 'Activate on device',
+  'native.ui.application_pages': 'Application pages',
+  'native.ui.preview_ready_title': 'Ready to preview',
+  'native.ui.preview_review_title': 'Review required before activation',
+  'native.ui.preview_ready_summary':
+      '{pageCount} pages · {dependencyCount} dependency issues · {migrationCount} migration warnings',
+  'native.ui.preview_technical_details': 'Advanced technical details',
+  'native.ui.layout_component_container': 'Container',
+  'native.ui.layout_component_section': 'Section',
+  'native.ui.layout_component_list': 'Record list',
+  'native.ui.layout_component_form': 'Record form',
+  'native.ui.layout_component_table': 'Data table',
+  'native.ui.layout_component_metric': 'Metric',
+  'native.ui.layout_component_text': 'Text',
+  'native.ui.layout_component_action': 'Action · {label}',
+  'native.ui.layout_component_generic': 'Component',
+  'native.ui.layout_action_width': 'Width',
+  'native.ui.layout_action_width_full': 'Full',
+  'native.ui.layout_action_width_compact': 'Compact',
+  'native.ui.layout_action_alignment': 'Alignment',
+  'native.ui.layout_action_align_start': 'Start',
+  'native.ui.layout_action_align_center': 'Center',
+  'native.ui.layout_action_align_end': 'End',
+  'native.ui.layout_action_icon': 'Icon',
+  'native.ui.layout_action_icon_default': 'Use action default',
+  'native.ui.layout_row_container': 'Row container',
+  'native.ui.layout_column_container': 'Column container',
+  'native.ui.layout_table_columns': 'Table · {count} columns',
+  'native.ui.layout_metric_type': '{type} metric',
+  'native.ui.layout_records_from': 'Records from {label}',
+  'native.ui.layout_page_root': 'Page layout',
+  'native.ui.layout_sample_data_only': 'Sample data only · Preview',
+  'native.ui.layout_sample_value_preview_only':
+      'Sample value · Preview only',
+  'native.ui.layout_no_preview_columns':
+      'Add fields and select columns to preview sample rows.',
+  'native.ui.layout_action_unavailable': 'Action unavailable',
+  'native.ui.doctypes': 'Record types',
   'native.ui.each_doctype_creates_a_records_page_these_settings_control_its_navigatio':
-      'Each DocType creates a records page. These settings control its navigation label, icon and order; access still follows the DocType permissions.',
+      'Each record type creates a records page. These settings control its navigation label, icon, and order; access still follows its permissions.',
   'native.ui.edit_extension_details': 'Edit extension details',
   'native.ui.editable_draft_version': 'Editable draft · version {version}',
   'native.ui.edit_field': 'Edit field',
   'native.ui.edit_record': 'Edit record',
-  'native.ui.edit_schema': 'Edit DocType',
+  'native.ui.edit_schema': 'Edit record type',
   'native.ui.enter_an_https_host_origin_or_http_for_a_same_device_loopback_host':
       'Enter an HTTPS Host origin, or HTTP for a same-device loopback Host.',
   'native.ui.existing_field_id': 'Existing field ID',
@@ -853,9 +936,50 @@ const ventioNativeEnglishMessages = <String, String>{
       'Changes to {count} selected records',
   'native.ui.bulk_preview_more_records':
       'and {count} more selected records',
+  'native.ui.grid_clear_filter': 'Clear filter',
+  'native.ui.grid_clear_grouping': 'Clear grouping',
+  'native.ui.grid_clear_search': 'Clear search',
+  'native.ui.grid_clear_selection': 'Clear selection',
+  'native.ui.grid_choose_filter_field': 'Choose a filter field first',
+  'native.ui.grid_filter_contains': 'Filter contains',
+  'native.ui.grid_import_csv': 'Import CSV',
+  'native.ui.grid_export_csv': 'Export CSV',
+  'native.ui.grid_more_actions': 'More actions',
   'native.ui.grid_leave_dirty_body':
       'This record has changes that have not been saved. Save or discard them before leaving.',
   'native.ui.grid_leave_dirty_title': 'Unsaved changes',
+  'native.ui.detail_drafts_leave_dirty_title':
+      'Unsaved comments or notes',
+  'native.ui.detail_drafts_leave_dirty_body':
+      'This comment or note has not been saved. Stay to keep it, or discard it before leaving.',
+  'native.ui.grid_no_records': 'No records available yet.',
+  'native.ui.grid_reference_filter_by_id':
+      'Reference filters match record IDs.',
+  'native.ui.grid_search_stored_values':
+      'Search checks values stored in this workspace.',
+  'native.ui.grid_remove_sort': 'Remove sort criterion',
+  'native.ui.grid_selected_count': 'Selected: {count}',
+  'native.ui.grid_reference_id_suffix': 'ID',
+  'native.ui.grid_new_field_value': 'New value for {field}',
+  'native.ui.grid_enter_valid_value': 'Enter a valid value.',
+  'native.ui.bulk_edit_one_record': 'Changes to 1 selected record',
+  'native.ui.bulk_edit_many_records': 'Changes to {count} selected records',
+  'native.ui.bulk_edit_apply_count': 'Apply changes to {count} records',
+  'native.ui.bulk_edit': 'Bulk edit',
+  'native.ui.report_id_in_use': 'That report ID is already in use.',
+  'native.ui.print_format_id_in_use':
+      'That print format ID is already in use.',
+  'native.ui.section_id_in_use': 'That section ID is already in use.',
+  'native.ui.field_id_in_use': 'That field ID is already in use.',
+  'native.ui.doctype_id_in_use': 'That DocType ID is already in use.',
+  'native.ui.doctype_id_check_unavailable':
+      'Could not verify DocType IDs. Try again before saving.',
+  'native.ui.module_id_in_use': 'That application ID is already in use.',
+  'native.ui.action_id_in_use': 'That action ID is already in use.',
+  'native.ui.relationship_id_in_use':
+      'That relationship ID is already in use.',
+  'native.ui.action_configuration_invalid':
+      'Enter a valid action ID, English label, placement, kind, and same-app target.',
   'native.ui.preview_application': 'Preview application',
   'native.ui.host_authorization_required': 'Host authorization required',
   'native.ui.host_authoritative_records': 'Host-authoritative records',
@@ -896,7 +1020,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.load_more': 'Load more',
   'native.ui.load_more_host_records': 'Load more Host records',
   'native.ui.local_activation_controls_this_device_only_submit_this_declarative_packa':
-      'Local activation controls this device only. Submit this declarative package for Host review before sharing its definition with other devices. Record commands stay provisional until Host receipts confirm acceptance.',
+      'Activation changes only this device. To share the application, submit it to Host for review first. Records remain provisional until Host confirms them.',
   'native.ui.local_command_queue': 'Local command queue',
   'native.ui.local_installation_only': 'Local installation only',
   'native.ui.local_package_validation_failed':
@@ -914,8 +1038,8 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.local_records_need_host_connection':
       'Records stay on this device as provisional work until an authenticated Host connection is configured.',
   'native.ui.list_preview_activation_body':
-      'This screen is rendered from the DocType definition. Saving is disabled until the extension is activated on this device.',
-  'native.ui.metadata_preview': 'Metadata preview',
+      'Explore this records page in preview mode. Changes made here are not saved; activate the application, then open it to create and save records.',
+  'native.ui.metadata_preview': 'Preview mode',
   'native.ui.lower_values_appear_first_values_from_0_to_10000_are_supported':
       'Lower values appear first. Values from 0 to 10000 are supported.',
   'native.ui.maintenance_requests': 'Maintenance Requests',
@@ -939,14 +1063,15 @@ const ventioNativeEnglishMessages = <String, String>{
       'No approved extensions are available for this Host scope.',
   'native.ui.no_data_transformations_safe_optional_additions_and_widened_constraints':
       'No data transformations. Safe optional additions and widened constraints need no step.',
-  'native.ui.no_doctypes_yet': 'No DocTypes yet',
+  'native.ui.no_doctypes_yet': 'No record types yet',
   'native.ui.no_filter': 'No filter',
   'native.ui.no_host_connection_is_configured_the_fixture_below_is_simulated_and_cann':
       'No Host connection is configured. The fixture below is simulated and cannot confirm shared state.',
   'native.ui.no_matching_records': 'No matching records',
   'native.ui.no_matching_icons': 'No matching icons.',
+  'native.ui.target_record_type': 'Target record type',
   'native.ui.no_record_operations_are_enabled_for_this_doctype':
-      'No record operations are enabled for this DocType.',
+      'No record operations are enabled for this record type.',
   'native.ui.no_requests_yet': 'No requests yet',
   'native.ui.no_roles_are_defined_yet_create_a_role_add_namespaced_permissions_then_a':
       'No roles are defined yet. Create a role, add namespaced permissions, then assign it to an existing user in this branch.',
@@ -998,7 +1123,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.refresh_host_version': 'Refresh Host version',
   'native.ui.refresh_records': 'Refresh records',
   'native.ui.refresh_roles': 'Refresh roles',
-  'native.ui.related_doctype': 'Related DocType',
+  'native.ui.related_doctype': 'Related record type',
   'native.ui.relationship': 'Relationship',
   'native.ui.remote_hosts_require_https': 'Remote Hosts require HTTPS.',
   'native.ui.removal_is_allowed_only_when_the_extension_has_no_local_records_this_act':
@@ -1028,9 +1153,11 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.save_changes': 'Save changes',
   'native.ui.save_on_device': 'Save on device',
   'native.ui.save_field': 'Save field',
+  'native.ui.save_record_type': 'Save record type',
+  'native.ui.unsaved_record_type_changes': 'Unsaved record type changes',
   'native.ui.saved_requests_will_remain_in_this_device_s_local_queue_after_the_app_re':
       'Saved requests will remain in this device’s local queue after the app restarts.',
-  'native.ui.schema_designer': 'Schema designer',
+  'native.ui.schema_designer': 'Record type designer',
   'native.ui.search_icons': 'Search icons',
   'native.ui.search_records': 'Search records',
   'native.ui.selected_record_number': 'Selected record {number}',
@@ -1039,7 +1166,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.separate_stable_values_with_commas':
       'Separate stable values with commas.',
   'native.ui.shown_in_extension_navigation_and_on_the_records_page':
-      'Shown in extension navigation and on the records page.',
+      'Shown in application navigation and on the records page.',
   'native.ui.sort_by': 'Sort by',
   'native.ui.descending': 'Descending',
   'native.ui.create_report': 'Create report',
@@ -1051,22 +1178,115 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.none': 'None',
   'native.ui.report_filter_field': 'Filter field',
   'native.ui.report_grand_total': 'Grand total',
+  'native.ui.report_export_csv': 'Export CSV',
+  'native.ui.report_export_pdf': 'Export PDF',
   'native.ui.report_id': 'Report ID',
   'native.ui.report_label': 'Report label',
   'native.ui.report_schedule_last_run': 'Last run: {time}',
   'native.ui.report_schedule_next': 'Next: {time} ({zone})',
   'native.ui.report_schedule_open_folder': 'Open folder',
   'native.ui.report_schedule_open_output': 'Open report',
+  'native.ui.report_schedule_local_time_preview':
+      'Scheduled for {time} ({zone})',
   'native.ui.report_schedule_output_missing':
       'This report output is no longer available.',
   'native.ui.report_schedule_output_open_failed':
       'The report could not be opened.',
+  'native.ui.report_schedule_pdf_bar_chart': 'Bar chart · {chart}',
+  'native.ui.report_schedule_pdf_content': 'PDF content',
+  'native.ui.report_schedule_pdf_data_only': 'Data only',
+  'native.ui.report_schedule_pdf_chart': '{type} chart · {chart}',
+  'native.ui.report_schedule_time_adjusted':
+      'Adjusted to {time} ({zone}) for the time-zone transition.',
+  'native.ui.report_schedule_time_zone_invalid': 'Choose a valid time zone.',
+  'native.ui.report_schedule_title': 'Schedule report',
+  'native.ui.report_schedule_current_access':
+      'Runs using the current report and workspace access.',
+  'native.ui.report_schedule_current_filters': 'Current report filters',
+  'native.ui.report_schedule_filter_any': 'Any',
+  'native.ui.report_schedule_invalid_date_time':
+      'Choose a valid first date and time.',
+  'native.ui.report_schedule_retention_bounds':
+      'Retention must be between 0 and {maximum} days.',
+  'native.ui.report_schedule_daily_occurrence_bounds':
+      'Daily runs must be bounded to 1–{maximum} occurrences.',
+  'native.ui.report_schedule_sign_in_required':
+      'Sign in to the local workspace to create a schedule.',
+  'native.ui.report_schedule_saved': 'Report schedule saved.',
+  'native.ui.report_schedule_save_failed':
+      'The report schedule could not be saved. Check access, time zone, and report details.',
+  'native.ui.report_schedule_change_failed':
+      'The schedule could not be changed under the current policy.',
+  'native.ui.report_schedule_output_format': 'Output format',
+  'native.ui.report_schedule_first_local_time': 'First local date and time',
+  'native.ui.report_schedule_choose_date_time': 'Choose date and time',
+  'native.ui.report_schedule_time_zone': 'Time zone',
+  'native.ui.report_schedule_repeat_daily': 'Repeat daily',
+  'native.ui.report_schedule_daily_bounded':
+      'Daily schedules stop after a fixed number of runs.',
+  'native.ui.report_schedule_maximum_daily_occurrences':
+      'Maximum daily occurrences',
+  'native.ui.report_schedule_daily_occurrences_range': 'Between 1 and {maximum}',
+  'native.ui.report_schedule_skip_missed_runs': 'Skip missed runs',
+  'native.ui.report_schedule_run_once_after_missed':
+      'Run once after a missed time',
+  'native.ui.report_schedule_missed_run_policy': 'Missed-run policy',
+  'native.ui.report_schedule_output_retention_days':
+      'Output retention in days',
+  'native.ui.report_schedule_output_retention_helper':
+      'Saved under the approved Ventio reports folder; 0–{maximum} days.',
+  'native.ui.report_schedule_time_zone_search': 'Search city or region',
+  'native.ui.report_schedule_save': 'Save report schedule',
+  'native.ui.report_schedule_your_schedules': 'Your report schedules',
+  'native.ui.report_schedule_recent_executions': 'Recent report executions',
+  'native.ui.report_schedule_history_scan_limit':
+      'Showing up to 100 matching executions. This view scans at most 10,000 recent execution records; older matches may not appear here.',
+  'native.ui.report_schedule_list_scan_limit':
+      'Showing up to 100 matching schedules. This view scans at most 10,000 owned schedules; some matches may be outside this view.',
+  'native.ui.report_schedule_unavailable':
+      'Schedules are unavailable under the current policy.',
+  'native.ui.report_schedule_no_schedules': 'No report schedules yet.',
+  'native.ui.report_schedule_pause': 'Pause schedule',
+  'native.ui.report_schedule_resume': 'Resume schedule',
+  'native.ui.report_schedule_cancel': 'Cancel schedule',
+  'native.ui.report_schedule_execution_pending': 'Pending',
+  'native.ui.report_schedule_execution_running': 'Running',
+  'native.ui.report_schedule_execution_retry': 'Retry scheduled',
+  'native.ui.report_schedule_execution_completed': 'Completed',
+  'native.ui.report_schedule_execution_failed': 'Failed',
+  'native.ui.report_schedule_attention':
+      'Needs attention. Check access and output availability.',
+  'native.ui.report_schedule_dst_repeated_earlier':
+      'When clocks repeat, the earlier occurrence is used.',
+  'native.ui.report_schedule_device_zone_fallback':
+      'UTC is selected when the device zone cannot be matched safely.',
   'native.ui.report_schedule_runs': 'Runs scheduled: {enqueued}/{maximum}',
   'native.ui.report_schedule_state_active': 'Active',
   'native.ui.report_schedule_state_cancelled': 'Cancelled',
   'native.ui.report_schedule_state_completed': 'Completed',
   'native.ui.report_schedule_state_paused': 'Paused',
+  'native.ui.report_schedule_missed_catch_up':
+      'Missed-run catch-up is enabled',
+  'native.ui.report_schedule_chart_unavailable':
+      'Choose a configured chart or data-only output.',
+  'native.ui.report_schedule_execution_status_unavailable':
+      'Execution status is unavailable under the current sign-in or access policy.',
+  'native.ui.report_schedule_no_executions': 'No report executions yet.',
+  'native.ui.report_schedule_updated': 'Updated {time}',
+  'native.ui.report_schedule_retry_at': 'Retry at {time}',
+  'native.ui.report_schedule_once': 'Once',
+  'native.ui.report_schedule_every_days': 'Every {count} days',
+  'native.ui.report_schedule_first_run': 'First run: {time} ({zone})',
+  'native.ui.report_schedule_first_run_at': 'First run: {time} ({zone})',
+  'native.ui.report_schedule_missed_skip': 'Skip missed runs',
+  'native.ui.report_schedule_missed_run_once': 'Run once after a missed time',
   'native.ui.report_summary': 'Summary',
+  'native.ui.report_schedule_action': 'Schedule report',
+  'native.ui.report_pdf_content_choice': 'Choose PDF content',
+  'native.ui.report_pdf_data_only': 'Data only',
+  'native.ui.report_chart_bar': 'Bar',
+  'native.ui.report_chart_line': 'Line',
+  'native.ui.report_chart_pie': 'Pie',
   'native.ui.report_value_unavailable': 'Unavailable',
   'native.ui.reports': 'Reports',
   'native.ui.reports_are_saved_as_bounded_package_metadata_and_host_permissions_are_rechecked':
@@ -1184,7 +1404,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.s072_route_when_false': 'When false, continue to',
   'native.ui.s072_route_when_null': 'When null, continue to',
   'native.ui.s072_route_next': 'Then continue to',
-  'native.ui.source_doctype': 'Source DocType',
+  'native.ui.source_doctype': 'Source record type',
   'native.ui.sum_numeric_field': 'Sum numeric field',
   'native.ui.stable_identifier_use_letters_numbers_and_underscores':
       'Stable identifier. Start with an uppercase letter, then use letters, numbers and underscores.',
@@ -1235,7 +1455,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.use_this_scope': 'Use this scope',
   'native.ui.users_in_this_branch': 'Users in this branch',
   'native.ui.validate_package': 'Validate package',
-  'native.ui.ventio_extension_builder': 'Ventio · Extension Builder',
+  'native.ui.ventio_extension_builder': 'Ventio · Application Builder',
   'native.ui.ventio_framework': 'Ventio Framework',
   'native.ui.verify_host': 'Verify Host',
   'native.ui.version': 'Version',
@@ -1250,7 +1470,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.workspace_actions': 'Workspace actions',
   'native.ui.write_permission_optional': 'Write permission (optional)',
   'native.ui.yes_no': 'Yes / no',
-  'native.ui.your_extensions': 'Your extensions',
+  'native.ui.your_extensions': 'Your applications',
   'native.ui.enable_document_numbering': 'Enable document numbering',
   'native.ui.enable_governed_document_lifecycle':
       'Enable governed document lifecycle',
@@ -1843,13 +2063,13 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.local_yearly': 'Yearly',
   'native.ui.local_monthly': 'Monthly',
   'native.ui.local_numbering_scope': 'Numbering scope',
-  'native.ui.local_doctype': 'DocType',
+  'native.ui.local_doctype': 'Record type',
   'native.ui.local_deleted_number_policy': 'Deleted number policy',
   'native.ui.local_preserve_deleted_numbers': 'Preserve deleted numbers',
   'native.ui.local_reuse_the_latest_deleted':
       'Reuse the latest deleted number when safe',
   'native.ui.local_relationship_id': 'Relationship ID',
-  'native.ui.local_target_doctype': 'Target DocType',
+  'native.ui.local_target_doctype': 'Target record type',
   'native.ui.local_cardinality': 'Cardinality',
   'native.ui.local_one_to_one': 'One to one',
   'native.ui.local_one_to_many': 'One to many',

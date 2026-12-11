@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
@@ -34,6 +35,53 @@ import 'builder_reports_and_widgets.dart'
         builderIsHostRecordReadDenial,
         builderMessageNamespace;
 import 'builder_support.dart';
+
+String _suggestBuilderIdentifier(
+  String label, {
+  required String fallback,
+  Set<String> used = const {},
+  String prefix = '',
+}) {
+  final words = RegExp(r'[A-Za-z0-9]+')
+      .allMatches(label.toLowerCase())
+      .map((match) => match.group(0)!)
+      .toList(growable: false);
+  var base = words.isEmpty ? fallback : words.join('_');
+  if (!RegExp(r'^[a-z]').hasMatch(base)) base = '${fallback}_$base';
+  base = '$prefix$base';
+  if (base.length > 64) {
+    base = base.substring(0, 64).replaceFirst(RegExp(r'_+$'), '');
+  }
+  var candidate = base;
+  var suffix = 2;
+  while (used.any((id) => id.toLowerCase() == candidate.toLowerCase())) {
+    final tail = '_$suffix';
+    final head = base.substring(
+      0,
+      (64 - tail.length).clamp(1, base.length).toInt(),
+    );
+    candidate = '$head$tail';
+    suffix++;
+  }
+  return candidate;
+}
+
+String _suggestDocTypeIdentifier(String label, Set<String> used) {
+  final base = _suggestBuilderIdentifier(label, fallback: 'docType')
+      .split('_')
+      .map((word) =>
+          word.isEmpty ? '' : word[0].toUpperCase() + word.substring(1))
+      .join();
+  var candidate = base;
+  var suffix = 2;
+  while (used.any((name) => name.toLowerCase() == candidate.toLowerCase())) {
+    final tail = '$suffix';
+    final headLength = (80 - tail.length).clamp(1, base.length).toInt();
+    candidate = '${base.substring(0, headLength)}$tail';
+    suffix++;
+  }
+  return candidate;
+}
 
 class _BuilderLayoutSnapshot {
   const _BuilderLayoutSnapshot({
@@ -91,10 +139,13 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   String _seriesGapPolicy = 'preserve';
   String _seriesScope = 'doctype';
   bool _namingEnabled = false;
+  bool _advancedExpanded = false;
+  bool _seriesIdCustomized = false;
   bool _governedLifecycleEnabled = false;
   String _pageIcon = 'list';
   bool _pageTitleCustomized = false;
   bool _docTypeIdCustomized = false;
+  final Set<String> _existingDocTypeIds = {};
   final _basicAnchor = GlobalKey();
   final _fieldsAnchor = GlobalKey();
   final _advancedAnchor = GlobalKey();
@@ -130,8 +181,10 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   String _actionKind = 'openList';
   String? _actionTargetDocType;
   bool _actionEditorVisible = false;
+  bool _actionIdCustomized = false;
   final _newSectionIdController = TextEditingController();
   final _newSectionLabelController = TextEditingController();
+  bool _newSectionIdCustomized = false;
   final _conditionValueController = TextEditingController();
   String? _conditionTarget;
   String? _conditionProperty;
@@ -150,6 +203,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   @override
   void initState() {
     super.initState();
+    unawaited(_loadExistingDocTypeIds());
     final metadata = widget.existing;
     if (metadata != null) {
       // Preserve the existing classification when the Builder edits a
@@ -201,6 +255,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       if (rawNaming is Map) {
         _namingEnabled = true;
         _seriesIdController.text = rawNaming['seriesId'] as String? ?? '';
+        _seriesIdCustomized = true;
         _seriesPrefixController.text = rawNaming['prefix'] as String? ?? '';
         _seriesPaddingController.text = (rawNaming['padding'] as int? ?? 6)
             .toString();
@@ -328,6 +383,20 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     _loadActionTargetDocTypes();
   }
 
+  Future<void> _loadExistingDocTypeIds() async {
+    try {
+      final docTypes = await _applications.listDocTypes(widget.moduleId);
+      if (!mounted) return;
+      setState(() {
+        _existingDocTypeIds
+          ..clear()
+          ..addAll(docTypes.map((item) => item['name']! as String));
+      });
+    } on Object {
+      // Saving still performs a fresh collision check and reports its result.
+    }
+  }
+
   Future<void> _loadActionTargetDocTypes() async {
     try {
       final docTypes = await _applications.listDocTypes(widget.moduleId);
@@ -433,7 +502,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       choice = await showDialog<String>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Unsaved DocType changes'),
+          title: const VentioText('native.ui.unsaved_record_type_changes'),
           content: const Text('Save your changes before leaving, or discard the draft edits.'),
           actions: [
             TextButton(
@@ -465,18 +534,6 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     return false;
   }
 
-  // A conservative dependency check for advanced contracts that this editor
-  // cannot yet safely rewrite (e.g. nested calculation field scopes).
-  bool _containsExactFieldValue(Object? value, String name) {
-    if (value is List) {
-      return value.any((item) => _containsExactFieldValue(item, name));
-    }
-    if (value is Map) {
-      return value.values.any((item) => _containsExactFieldValue(item, name));
-    }
-    return value == name;
-  }
-
   void _renameDraftFieldReferences(String oldName, String newName) {
     void renameList(List<String> names) {
       for (var i = 0; i < names.length; i++) {
@@ -506,6 +563,48 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       }
     }
 
+    void renameCalculationExpression(Object? node) {
+      if (node is Map) {
+        if (node['op'] == 'field' && node['name'] == oldName) {
+          node['name'] = newName;
+        }
+        if (node['op'] == 'sum' && node['rowsField'] == oldName) {
+          node['rowsField'] = newName;
+        }
+        for (final key in const [
+          'left',
+          'right',
+          'values',
+          'condition',
+          'then',
+          'else',
+          'value',
+        ]) {
+          renameCalculationExpression(node[key]);
+        }
+      } else if (node is List) {
+        for (final item in node) {
+          renameCalculationExpression(item);
+        }
+      }
+    }
+
+    void renameCalculations(Iterable<Map<String, dynamic>> fields) {
+      for (final field in fields) {
+        final calculation = field['calculation'];
+        if (calculation is! Map) continue;
+        for (final key in const [
+          'leftField',
+          'rightField',
+          'rowsField',
+          'valueField',
+        ]) {
+          if (calculation[key] == oldName) calculation[key] = newName;
+        }
+        renameCalculationExpression(calculation['expression']);
+      }
+    }
+
     void renameLayout(Iterable<Map<String, dynamic>> nodes) {
       for (final node in nodes) {
         final binding = node['binding'];
@@ -532,6 +631,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     renameList(_formFields);
     renameList(_detailFields);
     renameSections(_formSections);
+    renameCalculations(_fields);
     for (final rule in _crossFieldRules) {
       if (rule['field'] == oldName) rule['field'] = newName;
       if (rule['otherField'] == oldName) rule['otherField'] = newName;
@@ -542,6 +642,13 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     if (_hierarchyParentField == oldName) _hierarchyParentField = newName;
     if (_seriesField == oldName) _seriesField = newName;
     renameLayout(_pageLayoutChildren);
+    // Cancel must restore the renamed draft layout, not the stale pre-rename
+    // field reference captured when the builder opened.
+    renameList(_initialListColumns);
+    renameList(_initialFormFields);
+    renameSections(_initialFormSections);
+    renameList(_initialDetailFields);
+    renameLayout(_initialPageLayoutChildren);
     // Undo must not resurrect references to the former draft identity.
     for (final snapshot in _layoutUndoStack) {
       renameList(snapshot.listColumns);
@@ -559,7 +666,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     final docTypeName = _nameController.text.trim();
     final docTypeNameError = builderDocTypeIdentifierError(docTypeName);
     if (docTypeNameError != null) {
-      _message('Enter a valid DocType ID before adding fields.');
+      _message(context.ventioText(
+        'native.ui.enter_record_type_id_before_adding_fields',
+      ));
       return;
     }
     final docTypes = await _applications.listDocTypes(widget.moduleId);
@@ -588,22 +697,14 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     );
     if (field == null || !mounted) return;
     final nextName = field['name']! as String;
-    if (_fields.any((item) =>
-        !identical(item, existing) && item['name'] == nextName)) {
-      _message('Field IDs must be unique in this DocType.');
+    if (_fields.any((item) => !identical(item, existing) &&
+        (item['name'] as String).toLowerCase() == nextName.toLowerCase())) {
+      _message(context.ventioText('native.ui.field_id_in_use'));
       return;
     }
     final previousName = existing?['name'] as String?;
     final draftRename = widget.existing == null &&
         previousName != null && previousName != nextName;
-    if (draftRename && previousName != null &&
-        ([..._fields, field].any((item) =>
-            _containsExactFieldValue(item['calculation'], previousName) ||
-            _containsExactFieldValue(item['childDocType'], previousName)) ||
-         _containsExactFieldValue(_relationships, previousName))) {
-      _message('This field has advanced dependencies. Remove or update those dependencies before renaming it.');
-      return;
-    }
     setState(() {
       if (existing == null) {
         _fields.add(field);
@@ -640,14 +741,23 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       context: context,
       builder: (context) => _RelationshipEditorDialog(
         targetDocTypes: targets,
+        usedIds: _relationships
+            .asMap()
+            .entries
+            .where((entry) => entry.key != index)
+            .map((entry) => entry.value['id'])
+            .whereType<String>()
+            .toSet(),
         existing: index == null ? null : _relationships[index],
       ),
     );
     if (result == null) return;
     if (_relationships.asMap().entries.any(
-      (entry) => entry.key != index && entry.value['id'] == result['id'],
+      (entry) => entry.key != index &&
+          (entry.value['id'] as String).toLowerCase() ==
+              (result['id'] as String).toLowerCase(),
     )) {
-      _message('Relationship IDs must be unique in this DocType.');
+      _message(context.ventioText('native.ui.relationship_id_in_use'));
       return;
     }
     setState(() {
@@ -955,16 +1065,19 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     final id = _newSectionIdController.text.trim();
     final label = _newSectionLabelController.text.trim();
     final labelSlug = id.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_');
-    if (!RegExp(r'^[A-Za-z][A-Za-z0-9_-]{0,63}$').hasMatch(id) ||
-        label.isEmpty ||
-        label.length > 120 ||
-        _formSections.any(
-          (section) =>
-              (section['id'] as String).toLowerCase() == id.toLowerCase(),
-        ) ||
+    if (_formSections.any(
+      (section) =>
+          (section['id'] as String).toLowerCase() == id.toLowerCase(),
+    ) ||
         (_formSections.isEmpty &&
             _formFields.isNotEmpty &&
             id.toLowerCase() == 'general')) {
+      _message(context.ventioText('native.ui.section_id_in_use'));
+      return;
+    }
+    if (!RegExp(r'^[A-Za-z][A-Za-z0-9_-]{0,63}$').hasMatch(id) ||
+        label.isEmpty ||
+        label.length > 120) {
       _message(context.ventioText('native.ui.invalid_section_id_or_label'));
       return;
     }
@@ -986,6 +1099,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       });
       _newSectionIdController.clear();
       _newSectionLabelController.clear();
+      _newSectionIdCustomized = false;
     });
   }
 
@@ -1573,7 +1687,10 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   }
 
   void _toggleLocalActionEditor() {
-    setState(() => _actionEditorVisible = !_actionEditorVisible);
+    setState(() {
+      _actionEditorVisible = !_actionEditorVisible;
+      if (_actionEditorVisible) _actionIdCustomized = false;
+    });
   }
 
   void _addLocalAction() {
@@ -1586,7 +1703,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         ? 'label_${ascii.encode(label).map((byte) => byte.toRadixString(16).padLeft(2, '0')).join()}'
         : '';
     if (!idPattern.hasMatch(id) ||
-        _localActions.any((action) => action['id'] == id) ||
+        _localActions.any(
+          (action) => (action['id'] as String).toLowerCase() == id.toLowerCase(),
+        ) ||
         label.isEmpty ||
         label.length > 120 ||
         !isAsciiLabel ||
@@ -1600,9 +1719,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             target != _nameController.text.trim()) ||
         !_allowedLocalActionKinds.contains(_actionKind) ||
         _localActions.length >= LocalUiActionDefinition.maxActions) {
-      _message(
-        'Enter a valid action ID, English label, placement, kind, and same-app target.',
-      );
+      _message(_localActions.any(
+              (action) => (action['id'] as String).toLowerCase() == id.toLowerCase(),
+            )
+          ? context.ventioText('native.ui.action_id_in_use')
+          : context.ventioText('native.ui.action_configuration_invalid'));
       return;
     }
     final typeSlug = _nameController.text.trim().toLowerCase();
@@ -1617,6 +1738,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       });
       _actionIdController.clear();
       _actionLabelController.clear();
+      _actionIdCustomized = false;
       _actionEditorVisible = false;
     });
   }
@@ -1657,6 +1779,22 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   List<Map<String, dynamic>> _copyPageLayoutChildren(
     Iterable<Map<String, dynamic>> nodes,
   ) => nodes.map(_copyPageLayoutNode).toList(growable: true);
+
+  String _pageLayoutNodeTitle(String type, Map<String, dynamic> node) =>
+      switch (type) {
+        'container' => context.ventioText('native.ui.layout_component_container'),
+        'section' => node['title'] as String? ?? context.ventioText('native.ui.layout_component_section'),
+        'list' => context.ventioText('native.ui.layout_component_list'),
+        'form' => context.ventioText('native.ui.layout_component_form'),
+        'table' => context.ventioText('native.ui.layout_component_table'),
+        'metric' => context.ventioText('native.ui.layout_component_metric'),
+        'text' => context.ventioText('native.ui.layout_component_text'),
+        'action' => context.ventioText(
+            'native.ui.layout_component_action',
+            params: {'label': _localActionLabel(node['actionId'] as String? ?? '')},
+          ),
+        _ => context.ventioText('native.ui.layout_component_generic'),
+      };
 
   List<Map<String, dynamic>> _copyFormSections(
     Iterable<Map<String, dynamic>> sections,
@@ -2060,7 +2198,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     if (!_pageLayoutHasRoom()) return;
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      _message('Enter the DocType ID before adding a bound component.');
+      _message(context.ventioText(
+        'native.ui.enter_record_type_id_before_adding_component',
+      ));
       return;
     }
     final fields = _fields
@@ -2149,7 +2289,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     if (!_pageLayoutHasRoom()) return;
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      _message('Enter the DocType ID before adding a bound component.');
+      _message(context.ventioText(
+        'native.ui.enter_record_type_id_before_adding_component',
+      ));
       return;
     }
     final numericFields = _fields
@@ -2299,7 +2441,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     }
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      _message('Enter the DocType ID before adding a bound component.');
+      _message(context.ventioText(
+        'native.ui.enter_record_type_id_before_adding_component',
+      ));
       return;
     }
     _recordLayoutUndo();
@@ -2314,7 +2458,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   }
 
   Map<String, dynamic> _pageLayoutJson() => {
-    'version': PageLayoutDefinition.currentVersion,
+    'version': _pageLayoutUsesV2Properties(_pageLayoutChildren)
+        ? PageLayoutDefinition.currentVersion
+        : 1,
     'root': {
       'id': 'root',
       'type': 'container',
@@ -2322,6 +2468,41 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       'children': _copyPageLayoutChildren(_pageLayoutChildren),
     },
   };
+
+  bool _pageLayoutUsesV2Properties(List<Map<String, dynamic>> nodes) {
+    for (final node in nodes) {
+      if (node['type'] == 'action' &&
+          ((node['width'] != null && node['width'] != 'compact') ||
+              (node['alignment'] != null && node['alignment'] != 'start') ||
+              node['iconId'] != null)) {
+        return true;
+      }
+      final children = node['children'];
+      if (children is List) {
+        final childNodes = children.whereType<Map<String, dynamic>>().toList();
+        if (_pageLayoutUsesV2Properties(childNodes)) return true;
+      }
+    }
+    return false;
+  }
+
+  void _setPageLayoutActionProperty(
+    String nodeId,
+    String key,
+    String? value,
+  ) {
+    final found = _findPageLayoutNode(nodeId, _pageLayoutChildren);
+    if (found == null || found.node['type'] != 'action') return;
+    if (found.node[key] == value) return;
+    _recordLayoutUndo();
+    setState(() {
+      if (value == null) {
+        found.node.remove(key);
+      } else {
+        found.node[key] = value;
+      }
+    });
+  }
 
   Widget _pageLayoutNodeListEditor(String containerId, int depth) {
     final nodes = _pageLayoutChildrenOf(containerId) ?? const [];
@@ -2386,15 +2567,33 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     final type = node['type']! as String;
     final isContainer = const {'container', 'section'}.contains(type);
     final direction = node['direction'] as String? ?? 'column';
+    final binding = node['binding'] as Map?;
+    final boundName = binding?['docType'] as String?;
+    final sourceLabel = boundName == _nameController.text.trim() &&
+            _labelController.text.trim().isNotEmpty
+        ? _labelController.text.trim()
+        : boundName ?? '';
     final subtitle = switch (type) {
       'text' => node['value'] as String? ?? '',
-      'action' => node['actionId'] as String? ?? '',
-      'container' => '${direction == 'row' ? 'Row' : 'Column'} container',
+      'action' => _localActionLabel(node['actionId'] as String? ?? ''),
+      'container' => context.ventioText(
+        direction == 'row'
+            ? 'native.ui.layout_row_container'
+            : 'native.ui.layout_column_container',
+      ),
       'section' => node['title'] as String? ?? '',
-      'table' => 'Table · ${(node['columns'] as List?)?.length ?? 0} columns',
-      'metric' => '${node['aggregation']} metric',
-      _ =>
-        '${(node['binding'] as Map?)?['moduleId']}::${(node['binding'] as Map?)?['docType']}',
+      'table' => context.ventioText(
+        'native.ui.layout_table_columns',
+        params: {'count': '${(node['columns'] as List?)?.length ?? 0}'},
+      ),
+      'metric' => context.ventioText(
+        'native.ui.layout_metric_type',
+        params: {'type': '${node['aggregation']}'},
+      ),
+      _ => context.ventioText(
+        'native.ui.layout_records_from',
+        params: {'label': sourceLabel},
+      ),
     };
     return LongPressDraggable<String>(
       key: ValueKey('s057-drag:$id'),
@@ -2403,7 +2602,10 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         elevation: 6,
         child: SizedBox(
           width: 320,
-          child: ListTile(title: Text('$type · $id'), subtitle: Text(subtitle)),
+          child: ListTile(
+            title: Text(_pageLayoutNodeTitle(type, node)),
+            subtitle: Text(subtitle),
+          ),
         ),
       ),
       childWhenDragging: Opacity(
@@ -2454,7 +2656,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
               'container' => Icons.view_column_outlined,
               _ => Icons.bolt_outlined,
             }),
-            title: Text('$type · $id'),
+            title: Text(_pageLayoutNodeTitle(type, node)),
             subtitle: Text(subtitle),
             trailing: Wrap(
               spacing: 0,
@@ -2499,11 +2701,28 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                       ))
                         PopupMenuItem<String>(
                           value: targetContainerId,
-                          child: Text(
-                            targetContainerId == 'root'
-                                ? 'Root container'
-                                : 'Container $targetContainerId',
-                          ),
+                          child: Text(() {
+                            if (targetContainerId == 'root') {
+                              return context.ventioText(
+                                'native.ui.layout_page_root',
+                              );
+                            }
+                            final target = _findPageLayoutNode(
+                              targetContainerId,
+                              _pageLayoutChildren,
+                            )?.node;
+                            if (target?['type'] == 'section') {
+                              return target?['title'] as String? ??
+                                  context.ventioText(
+                                    'native.ui.layout_component_section',
+                                  );
+                            }
+                            return context.ventioText(
+                              target?['direction'] == 'row'
+                                  ? 'native.ui.layout_row_container'
+                                  : 'native.ui.layout_column_container',
+                            );
+                          }()),
                         ),
                   ],
                   icon: const Icon(Icons.drive_file_move_outline),
@@ -2521,6 +2740,78 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             Padding(
               padding: const EdgeInsets.only(left: 12, right: 12, bottom: 12),
               child: _pageLayoutNodeListEditor(id, depth + 1),
+            ),
+          if (type == 'action')
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 8,
+                children: [
+                  SizedBox(
+                    width: 160,
+                    child: DropdownButtonFormField<String>(
+                      key: ValueKey('s056-action-width:$id:${node['width']}'),
+                      initialValue: node['width'] as String? ?? 'compact',
+                      decoration: InputDecoration(
+                        labelText: context.ventioText('native.ui.layout_action_width'),
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: 'full', child: VentioText('native.ui.layout_action_width_full')),
+                        DropdownMenuItem(value: 'compact', child: VentioText('native.ui.layout_action_width_compact')),
+                      ],
+                      onChanged: (value) => _setPageLayoutActionProperty(
+                        id,
+                        'width',
+                        value == 'compact' ? null : value,
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 180,
+                    child: DropdownButtonFormField<String>(
+                      key: ValueKey('s056-action-alignment:$id:${node['alignment']}'),
+                      initialValue: node['alignment'] as String? ?? 'start',
+                      decoration: InputDecoration(
+                        labelText: context.ventioText('native.ui.layout_action_alignment'),
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: 'start', child: VentioText('native.ui.layout_action_align_start')),
+                        DropdownMenuItem(value: 'center', child: VentioText('native.ui.layout_action_align_center')),
+                        DropdownMenuItem(value: 'end', child: VentioText('native.ui.layout_action_align_end')),
+                      ],
+                      onChanged: (value) => _setPageLayoutActionProperty(
+                        id,
+                        'alignment',
+                        value == 'start' ? null : value,
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 220,
+                    child: DropdownButtonFormField<String>(
+                      key: ValueKey('s056-action-icon:$id:${node['iconId']}'),
+                      initialValue: node['iconId'] as String?,
+                      decoration: InputDecoration(
+                        labelText: context.ventioText('native.ui.layout_action_icon'),
+                      ),
+                      items: [
+                        const DropdownMenuItem<String>(
+                          value: null,
+                          child: VentioText('native.ui.layout_action_icon_default'),
+                        ),
+                        for (final iconId in pageLayoutActionIconIds)
+                          DropdownMenuItem<String>(
+                            value: iconId,
+                            child: Text(builderGeneratedPageIconLabel(iconId)),
+                          ),
+                      ],
+                      onChanged: (value) =>
+                          _setPageLayoutActionProperty(id, 'iconId', value),
+                    ),
+                  ),
+                ],
+              ),
             ),
         ],
       ),
@@ -2557,10 +2848,16 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
           'read': 'platform.records.read',
           'create': 'platform.records.create',
         },
-        fields: const [],
-        listColumns: const [],
-        formFields: const [],
-        detailFields: const [],
+        fields: _fields
+            .map((field) => FieldDefinition.fromJson(field))
+            .toList(growable: false),
+        listColumns: List<String>.of(_listColumns),
+        formFields: List<String>.of(_formFields),
+        detailFields: List<String>.of(_detailFields),
+        pageTitle: _pageTitleController.text.trim().isEmpty
+            ? label
+            : _pageTitleController.text.trim(),
+        pageIcon: _pageIcon,
         actions: actions,
         pageLayout: pageLayout,
       );
@@ -2578,6 +2875,10 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
               branchId: 'preview-branch',
             ),
             previewOnly: true,
+            previewActionLabels: {
+              for (final action in _localActions)
+                (action['id']! as String): _localActionLabel(action),
+            },
           ),
         ),
       );
@@ -2624,7 +2925,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                               final entry = matches[index];
                               return ListTile(
                                 leading: Icon(entry.value),
-                                title: Text(entry.key),
+                                title: Text(
+                                  builderGeneratedPageIconLabel(entry.key),
+                                ),
                                 selected: entry.key == _pageIcon,
                                 onTap: () => Navigator.of(dialogContext)
                                     .pop(entry.key),
@@ -2757,11 +3060,23 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             TextFormField(
               key: const ValueKey('s055-action-id'),
               controller: _actionIdController,
+              onChanged: (_) => _actionIdCustomized = true,
               decoration: const InputDecoration(labelText: 'Action ID'),
             ),
             TextFormField(
               key: const ValueKey('s055-action-label'),
               controller: _actionLabelController,
+              onChanged: (label) {
+                if (_actionIdCustomized) return;
+                _actionIdController.text = _suggestBuilderIdentifier(
+                  label,
+                  fallback: 'action',
+                  used: _localActions
+                      .map((action) => action['id'])
+                      .whereType<String>()
+                      .toSet(),
+                );
+              },
               decoration: const InputDecoration(
                 labelText: 'English button label',
               ),
@@ -2813,7 +3128,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             ),
             DropdownButtonFormField<String>(
               key: const ValueKey('s055-action-target-doctype'),
-              decoration: const InputDecoration(labelText: 'Target DocType'),
+                decoration: InputDecoration(
+                  labelText: context.ventioText(
+                    'native.ui.target_record_type',
+                  ),
+                ),
               initialValue:
                   _availableActionTargets.contains(_actionTargetDocType)
                   ? _actionTargetDocType
@@ -2864,6 +3183,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 onPressed: () => setState(() {
                   _newSectionIdController.text = '';
                   _newSectionLabelController.text = '';
+                  _newSectionIdCustomized = false;
                 }),
                 icon: const Icon(Icons.add),
                 label: const VentioText('native.ui.add_section'),
@@ -2873,6 +3193,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 child: TextField(
                   key: const ValueKey('s051-section-new-id'),
                   controller: _newSectionIdController,
+                  onChanged: (_) => _newSectionIdCustomized = true,
                   decoration: const InputDecoration(
                     label: VentioText('native.ui.section_id'),
                   ),
@@ -2883,6 +3204,21 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 child: TextField(
                   key: const ValueKey('s051-section-new-label'),
                   controller: _newSectionLabelController,
+                  onChanged: (label) {
+                    if (_newSectionIdCustomized) return;
+                    final used = _formSections
+                        .map((section) => section['id'])
+                        .whereType<String>()
+                        .toSet();
+                    if (_formSections.isEmpty && _formFields.isNotEmpty) {
+                      used.add('general');
+                    }
+                    _newSectionIdController.text = _suggestBuilderIdentifier(
+                      label,
+                      fallback: 'section',
+                      used: used,
+                    );
+                  },
                   decoration: const InputDecoration(
                     label: VentioText('native.ui.section_label'),
                   ),
@@ -3131,9 +3467,40 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   }
 
   Future<void> _save() async {
-    if (_saving || !_formKey.currentState!.validate()) return;
+    if (_saving) return;
+    if (!_formKey.currentState!.validate()) {
+      if (!_advancedExpanded) {
+        setState(() => _advancedExpanded = true);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _formKey.currentState?.validate();
+        });
+      }
+      return;
+    }
+    final candidateName = _nameController.text.trim();
+    final currentName = widget.existing?['name'] as String?;
+    late final List<Map<String, dynamic>> existingTypes;
+    try {
+      existingTypes = await _applications.listDocTypes(widget.moduleId);
+    } on Object {
+      _message(context.ventioText('native.ui.doctype_id_check_unavailable'));
+      return;
+    }
+    final nameConflict = existingTypes.any((item) {
+      final existingName = item['name'];
+      return existingName is String &&
+          existingName.toLowerCase() == candidateName.toLowerCase() &&
+          (currentName == null ||
+              currentName.toLowerCase() != candidateName.toLowerCase());
+    });
+    if (nameConflict) {
+      _message(context.ventioText('native.ui.doctype_id_in_use'));
+      return;
+    }
     if (_fields.isEmpty) {
-      _message('Add at least one field to the DocType.');
+      _message(context.ventioText(
+        'native.ui.add_one_field_before_saving_record_type',
+      ));
       return;
     }
     if (_listColumns.isEmpty) {
@@ -3433,7 +3800,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       },
       child: Scaffold(
       appBar: AppBar(
-        title: Text(editing ? 'Edit DocType' : 'New DocType'),
+        title: VentioText(
+          editing ? 'native.ui.edit_schema' : 'native.ui.create_doctype',
+        ),
         actions: MediaQuery.sizeOf(context).width < 600
             ? null
             : [
@@ -3467,17 +3836,26 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                      runSpacing: 6,
                      children: [
                        for (final item in [
-                         ('Basic', _basicAnchor),
-                         ('Fields', _fieldsAnchor),
-                         ('Advanced', _advancedAnchor),
-                         ('Page and form layout', _layoutAnchor),
+                         (context.ventioText('native.ui.builder_section_basic'), _basicAnchor),
+                         (context.ventioText('native.ui.builder_section_fields'), _fieldsAnchor),
+                         (context.ventioText('native.ui.builder_section_advanced'), _advancedAnchor),
+                         (context.ventioText('native.ui.builder_section_page_layout'), _layoutAnchor),
                        ])
                          OutlinedButton(
                            onPressed: () {
-                             final target = item.$2.currentContext;
-                             if (target != null) Scrollable.ensureVisible(
-                               target, duration: const Duration(milliseconds: 200),
-                             );
+                             if (identical(item.$2, _advancedAnchor) &&
+                                 !_advancedExpanded) {
+                               setState(() => _advancedExpanded = true);
+                             }
+                             WidgetsBinding.instance.addPostFrameCallback((_) {
+                               final target = item.$2.currentContext;
+                               if (target != null && mounted) {
+                                 Scrollable.ensureVisible(
+                                   target,
+                                   duration: const Duration(milliseconds: 200),
+                                 );
+                               }
+                             });
                            },
                            child: Text(item.$1),
                          ),
@@ -3496,7 +3874,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                      child: Column(
                        crossAxisAlignment: CrossAxisAlignment.stretch,
                        children: [
-                 Text('Basic configuration', key: _basicAnchor,
+                 Text(context.ventioText('native.ui.basic_configuration'), key: _basicAnchor,
                    style: Theme.of(context).textTheme.titleLarge),
                  const SizedBox(height: 12),
                 if (MediaQuery.sizeOf(context).width < 600)
@@ -3538,7 +3916,19 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                     ),
                     border: OutlineInputBorder(),
                   ),
-                  validator: builderDocTypeIdentifierError,
+                  validator: (value) {
+                    final candidate = value?.trim() ?? '';
+                    final syntaxError = builderDocTypeIdentifierError(value);
+                    if (syntaxError != null) return syntaxError;
+                    final current = widget.existing?['name'] as String?;
+                    if (_existingDocTypeIds.any((id) =>
+                        id.toLowerCase() == candidate.toLowerCase() &&
+                        (current == null ||
+                            current.toLowerCase() != candidate.toLowerCase()))) {
+                      return context.ventioText('native.ui.doctype_id_in_use');
+                    }
+                    return null;
+                  },
                   onChanged: (_) => setState(() => _docTypeIdCustomized = true),
                 ),
                 const SizedBox(height: 12),
@@ -3552,16 +3942,22 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                     if (!_pageTitleCustomized) {
                       _pageTitleController.text = value;
                     }
+                    if (!_seriesIdCustomized) {
+                      _seriesIdController.text = _suggestBuilderIdentifier(
+                        '$value series',
+                        fallback: 'numbering_series',
+                      );
+                    }
                     if (!editing && !_docTypeIdCustomized) {
-                      final words = RegExp(r'[A-Za-z0-9]+').allMatches(value)
-                          .map((match) => match.group(0)!).toList();
-                      var suggested = words.map((word) =>
-                          word[0].toUpperCase() + word.substring(1)).join();
-                      if (suggested.isNotEmpty &&
-                          !RegExp(r'^[A-Z]').hasMatch(suggested)) {
-                        suggested = 'Doc$suggested';
-                      }
-                      _nameController.text = suggested;
+                      final existingName =
+                          (widget.existing?['name'] as String? ?? '')
+                              .toLowerCase();
+                      final usedNames = _existingDocTypeIds
+                          .where((name) =>
+                              name.toLowerCase() != existingName)
+                          .toSet();
+                      _nameController.text =
+                          _suggestDocTypeIdentifier(value, usedNames);
                     }
                   },
                   validator: (value) =>
@@ -3664,7 +4060,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               Icon(builderGeneratedPageIcon(_pageIcon)),
-                              Text(_pageIcon),
+                              Text(builderGeneratedPageIconLabel(_pageIcon)),
                               OutlinedButton.icon(
                                 onPressed: _choosePageIcon,
                                 icon: const Icon(Icons.search),
@@ -3704,7 +4100,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                Text('Fields', key: _fieldsAnchor,
+                Text(context.ventioText('native.ui.builder_section_fields'), key: _fieldsAnchor,
                   style: Theme.of(context).textTheme.titleLarge),
                 Wrap(
                   alignment: WrapAlignment.spaceBetween,
@@ -3773,9 +4169,18 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                           : null,
                     ),
                 const SizedBox(height: 24),
-                Text('Advanced configuration', key: _advancedAnchor,
-                  style: Theme.of(context).textTheme.titleLarge),
-                const Text('Optional rules, numbering and specialized configuration.'),
+                KeyedSubtree(
+                  key: _advancedAnchor,
+                  child: ExpansionTile(
+                    key: ValueKey('doctype-advanced:$_advancedExpanded'),
+                    initiallyExpanded: _advancedExpanded,
+                    maintainState: true,
+                    onExpansionChanged: (expanded) =>
+                        setState(() => _advancedExpanded = expanded),
+                    title: Text(context.ventioText('native.ui.advanced_configuration')),
+                    subtitle: Text(context.ventioText('native.ui.advanced_configuration_help')),
+                    children: [
+                const SizedBox(height: 8),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
@@ -3856,6 +4261,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                           const SizedBox(height: 12),
                           TextFormField(
                             controller: _seriesIdController,
+                            onChanged: (_) => _seriesIdCustomized = true,
                             decoration: InputDecoration(
                               labelText: context.ventioText(
                                 'native.ui.numbering_series_id',
@@ -4076,6 +4482,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                   ),
                 ),
                 const SizedBox(height: 24),
+                    ],
+                  ),
+                ),
                 Text('Page and form layout', key: _layoutAnchor,
                   style: Theme.of(context).textTheme.titleLarge),
                 _layoutCard(
@@ -4234,7 +4643,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                     key: const ValueKey('s055-action-save'),
                     onPressed: _saving ? null : _save,
                     icon: const Icon(Icons.save_outlined),
-                    label: Text(_saving ? 'Saving…' : 'Save DocType'),
+                    label: Text(context.ventioText(
+                      _saving ? 'native.ui.saving' : 'native.ui.save_record_type',
+                    )),
                   ),
                 ),
                        ],
@@ -4429,6 +4840,7 @@ class _FieldEditorDialog extends StatefulWidget {
 
 class _FieldEditorDialogState extends State<_FieldEditorDialog> {
   final _formKey = GlobalKey<FormState>();
+  bool _nameCustomized = false;
   late final TextEditingController _name;
   late final TextEditingController _label;
   late final TextEditingController _minLength;
@@ -4462,6 +4874,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
     super.initState();
     final field = widget.existing;
     _name = TextEditingController(text: field?['name'] as String? ?? '');
+    _nameCustomized = field != null;
     _label = TextEditingController(text: field?['label'] as String? ?? '');
     _minLength = TextEditingController(
       text: field?['minLength']?.toString() ?? '',
@@ -5101,6 +5514,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
               children: [
                 TextFormField(
                   controller: _name,
+                  onChanged: (_) => _nameCustomized = true,
                   readOnly: widget.customField && widget.existing != null,
                   decoration: InputDecoration(
                     labelText: context.ventioText('native.ui.field_id'),
@@ -5123,6 +5537,19 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _label,
+                  onChanged: (label) {
+                    if (_nameCustomized || widget.existing != null) return;
+                    final used = widget.availableFields
+                        .map((field) => field['name'])
+                        .whereType<String>()
+                        .toSet();
+                    _name.text = _suggestBuilderIdentifier(
+                      label,
+                      fallback: 'field',
+                      used: used,
+                      prefix: widget.customField ? 'custom_' : '',
+                    );
+                  },
                   decoration: InputDecoration(
                     labelText: context.ventioText('native.ui.label'),
                   ),
@@ -5924,12 +6351,14 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _label;
+  bool _nameCustomized = false;
   final List<Map<String, dynamic>> _fields = [];
 
   @override
   void initState() {
     super.initState();
     final existing = widget.existing;
+    _nameCustomized = existing != null;
     _name = TextEditingController(text: existing?['name'] as String? ?? '');
     _label = TextEditingController(text: existing?['label'] as String? ?? '');
     final rawFields = existing?['fields'];
@@ -5986,7 +6415,9 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
     try {
       FieldDefinition.fromJson(field, childField: true);
       final duplicate = _fields.any(
-        (item) => item['name'] == field['name'] && !identical(item, existing),
+        (item) => !identical(item, existing) &&
+            (item['name'] as String).toLowerCase() ==
+                (field['name'] as String).toLowerCase(),
       );
       if (duplicate) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -6062,6 +6493,7 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
           children: [
             TextFormField(
               controller: _name,
+              onChanged: (_) => _nameCustomized = true,
               decoration: InputDecoration(
                 labelText: context.ventioText('native.ui.child_doctype_id'),
               ),
@@ -6078,6 +6510,19 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
             const SizedBox(height: 8),
             TextFormField(
               controller: _label,
+              onChanged: (value) {
+                if (_nameCustomized || widget.existing != null) return;
+                final slug = _suggestBuilderIdentifier(
+                  value,
+                  fallback: 'child_record',
+                );
+                _name.text = slug
+                    .split('_')
+                    .map((word) => word.isEmpty
+                        ? ''
+                        : word[0].toUpperCase() + word.substring(1))
+                    .join();
+              },
               decoration: InputDecoration(
                 labelText: context.ventioText('native.ui.child_doctype_label'),
               ),
@@ -7393,10 +7838,12 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
 class _RelationshipEditorDialog extends StatefulWidget {
   const _RelationshipEditorDialog({
     required this.targetDocTypes,
+    this.usedIds = const {},
     this.existing,
   });
 
   final List<String> targetDocTypes;
+  final Set<String> usedIds;
   final Map<String, dynamic>? existing;
 
   @override
@@ -7406,6 +7853,7 @@ class _RelationshipEditorDialog extends StatefulWidget {
 
 class _RelationshipEditorDialogState extends State<_RelationshipEditorDialog> {
   final _formKey = GlobalKey<FormState>();
+  bool _idCustomized = false;
   late final TextEditingController _id;
   late final TextEditingController _name;
   late String? _target;
@@ -7416,6 +7864,7 @@ class _RelationshipEditorDialogState extends State<_RelationshipEditorDialog> {
   void initState() {
     super.initState();
     _id = TextEditingController(text: widget.existing?['id'] as String? ?? '');
+    _idCustomized = widget.existing != null;
     _name = TextEditingController(
       text: widget.existing?['name'] as String? ?? '',
     );
@@ -7459,6 +7908,7 @@ class _RelationshipEditorDialogState extends State<_RelationshipEditorDialog> {
           children: [
             TextFormField(
               controller: _id,
+              onChanged: (_) => _idCustomized = true,
               enabled: widget.existing == null,
               decoration: InputDecoration(
                 labelText: context.ventioText(
@@ -7473,6 +7923,14 @@ class _RelationshipEditorDialogState extends State<_RelationshipEditorDialog> {
             ),
             TextFormField(
               controller: _name,
+              onChanged: (label) {
+                if (_idCustomized || widget.existing != null) return;
+                _id.text = _suggestBuilderIdentifier(
+                  label,
+                  fallback: 'relationship',
+                  used: widget.usedIds,
+                );
+              },
               decoration: InputDecoration(
                 labelText: context.ventioText('native.ui.display_name'),
               ),

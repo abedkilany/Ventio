@@ -7,6 +7,15 @@ import 'safe_text_pattern.dart';
 
 final RegExp _docTypeIdentifier = RegExp(r'^[A-Z][A-Za-z0-9_]*$');
 final RegExp _docFieldIdentifier = RegExp(r'^[a-z][A-Za-z0-9_]*$');
+const Set<String> pageLayoutActionIconIds = {
+  'list', 'folder', 'article', 'location', 'business', 'tag', 'event',
+  'checklist', 'grid', 'inventory', 'cart', 'payments', 'people', 'person',
+  'warehouse', 'truck', 'chart', 'analytics', 'receipt', 'restaurant',
+  'health', 'school', 'construction', 'settings', 'calendar', 'clock',
+  'support', 'store', 'star', 'favorite', 'mail', 'phone', 'camera', 'gift',
+  'work', 'bank', 'home', 'lock', 'devices', 'document', 'qr', 'tools',
+  'globe', 'leaf', 'box',
+};
 const maxRowsPerTableField = 500;
 
 /// Reserved local metadata key for a stable owned child-row identity.
@@ -1113,7 +1122,7 @@ class LocalUiActionDefinition {
 class PageLayoutDefinition {
   const PageLayoutDefinition({required this.version, required this.root});
 
-  static const int currentVersion = 1;
+  static const int currentVersion = 2;
   static const int maxDepth = 8;
   static const int maxNodes = 100;
   static const int maxTextLength = 1000;
@@ -1130,17 +1139,19 @@ class PageLayoutDefinition {
     const keys = {'version', 'root'};
     if (json.keys.toSet().difference(keys).isNotEmpty ||
         keys.difference(json.keys.toSet()).isNotEmpty ||
-        json['version'] != currentVersion ||
+        !const {1, currentVersion}.contains(json['version']) ||
         json['version'] is! int) {
       throw const ContractError(
         'INVALID_DOCTYPE',
         'ui.pageLayout must use the supported versioned shape.',
       );
     }
+    final version = json['version'] as int;
     var count = 0;
     final ids = <String>{};
     final root = PageLayoutNode.fromJson(
       json['root'],
+      layoutVersion: version,
       depth: 1,
       countNode: () {
         count++;
@@ -1166,7 +1177,7 @@ class PageLayoutDefinition {
         'ui.pageLayout references an undeclared local UI action.',
       );
     }
-    return PageLayoutDefinition(version: currentVersion, root: root);
+    return PageLayoutDefinition(version: version, root: root);
   }
 
   Map<String, dynamic> toJson() => {'version': version, 'root': root.toJson()};
@@ -1185,6 +1196,9 @@ class PageLayoutNode {
     this.columns = const [],
     this.metricField,
     this.metricAggregation,
+    this.width,
+    this.alignment,
+    this.iconId,
   });
 
   static final _idPattern = RegExp(r'^[A-Za-z][A-Za-z0-9_-]{0,63}$');
@@ -1201,9 +1215,13 @@ class PageLayoutNode {
   final List<String> columns;
   final String? metricField;
   final String? metricAggregation;
+  final String? width;
+  final String? alignment;
+  final String? iconId;
 
   factory PageLayoutNode.fromJson(
     Object? raw, {
+    required int layoutVersion,
     required int depth,
     required void Function() countNode,
     required Set<String> ids,
@@ -1236,6 +1254,7 @@ class PageLayoutNode {
           .map(
             (child) => PageLayoutNode.fromJson(
               child,
+              layoutVersion: layoutVersion,
               depth: depth + 1,
               countNode: countNode,
               ids: ids,
@@ -1275,6 +1294,7 @@ class PageLayoutNode {
           .map(
             (child) => PageLayoutNode.fromJson(
               child,
+              layoutVersion: layoutVersion,
               depth: depth + 1,
               countNode: countNode,
               ids: ids,
@@ -1374,17 +1394,42 @@ class PageLayoutNode {
     }
 
     if (type == 'action') {
-      const keys = {'id', 'type', 'actionId'};
+      const requiredKeys = {'id', 'type', 'actionId'};
+      const v2Keys = {'width', 'alignment', 'iconId'};
+      final allowedKeys = layoutVersion >= 2
+          ? requiredKeys.union(v2Keys)
+          : requiredKeys;
       final actionId = requireString(json, 'actionId');
-      if (json.keys.toSet().difference(keys).isNotEmpty ||
-          keys.difference(json.keys.toSet()).isNotEmpty ||
+      final width = json['width'] == null
+          ? null
+          : requireString(json, 'width');
+      final alignment = json['alignment'] == null
+          ? null
+          : requireString(json, 'alignment');
+      final iconId = json['iconId'] == null
+          ? null
+          : requireString(json, 'iconId');
+      if (json.keys.toSet().difference(allowedKeys).isNotEmpty ||
+          requiredKeys.difference(json.keys.toSet()).isNotEmpty ||
+          (layoutVersion == 1 && v2Keys.any(json.containsKey)) ||
+          (width != null && !const {'compact', 'full'}.contains(width)) ||
+          (alignment != null &&
+              !const {'start', 'center', 'end'}.contains(alignment)) ||
+          (iconId != null && !pageLayoutActionIconIds.contains(iconId)) ||
           !_idPattern.hasMatch(actionId)) {
         throw const ContractError(
           'INVALID_DOCTYPE',
           'Page layout actions require a stable declared action ID.',
         );
       }
-      return PageLayoutNode(id: id, type: type, actionId: actionId);
+      return PageLayoutNode(
+        id: id,
+        type: type,
+        actionId: actionId,
+        width: width,
+        alignment: alignment,
+        iconId: iconId,
+      );
     }
 
     throw const ContractError(
@@ -1426,7 +1471,15 @@ class PageLayoutNode {
             if (metricField != null) 'field': metricField,
           },
         'text' => {'id': id, 'type': type, 'value': value},
-        'action' => {'id': id, 'type': type, 'actionId': actionId},
+        'action' => {
+            'id': id,
+            'type': type,
+            'actionId': actionId,
+            if (width != null && width != 'compact') 'width': width,
+            if (alignment != null && alignment != 'start')
+              'alignment': alignment,
+            if (iconId != null) 'iconId': iconId,
+          },
         _ => throw StateError('Unsupported validated page layout node.'),
       };
 }

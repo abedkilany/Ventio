@@ -79,6 +79,7 @@ Future<Map<RuntimeReferenceKey, String>> loadRuntimeReferenceLabels({
   required Iterable<FieldDefinition> fields,
   required Iterable<LocalExtensionRecord> records,
   required bool Function() isCurrent,
+  Iterable<RuntimeReferenceKey> additionalReferences = const [],
 }) async {
   final references = <RuntimeReferenceKey>{};
   for (final field in fields) {
@@ -96,6 +97,10 @@ Future<Map<RuntimeReferenceKey, String>> loadRuntimeReferenceLabels({
       }
     }
   }
+  for (final reference in additionalReferences) {
+    if (references.length >= 200) break;
+    references.add(reference);
+  }
   final labels = <RuntimeReferenceKey, String>{};
   for (final key in references) {
     if (!isCurrent()) return const {};
@@ -109,7 +114,7 @@ Future<Map<RuntimeReferenceKey, String>> loadRuntimeReferenceLabels({
       if (!isCurrent()) return const {};
       if (target != null) {
         final label = runtimeRecordTitle(target);
-        if (label != target.recordId && label.isNotEmpty) labels[key] = label;
+        if (label != null) labels[key] = label;
       }
     } on Object {
       // An inaccessible, missing, or invalid target has the same presentation.
@@ -128,9 +133,11 @@ String runtimeReferenceDisplayValue(
   if (field.type != 'reference' || value == null || value == '') {
     return runtimeDisplayValue(context, field, value);
   }
-  if (value is! String || field.referenceTo == null) return 'Unavailable';
+  if (value is! String || field.referenceTo == null) {
+    return context.ventioText('native.ui.report_value_unavailable');
+  }
   return labels[(field.referenceModuleId ?? moduleId, field.referenceTo!, value)]
-      ?? 'Unavailable';
+      ?? context.ventioText('native.ui.report_value_unavailable');
 }
 
 String runtimeDisplayValue(
@@ -161,10 +168,40 @@ String runtimeDisplayValue(
   return value.toString();
 }
 
-String runtimeRecordTitle(LocalExtensionRecord record) {
-  final first = record.values.values.firstWhere(
-    (value) => value != null && value.toString().isNotEmpty,
-    orElse: () => record.recordId,
-  );
-  return first.toString();
+String? runtimeRecordTitle(LocalExtensionRecord record) {
+  const preferredFields = [
+    'display_name',
+    'name',
+    'title',
+    'label',
+    'product_name',
+    'customer_name',
+    'category_name',
+    'employee_name',
+    'code',
+    'barcode',
+  ];
+  final entries = record.values.entries.indexed.where((entry) {
+    final fieldName = entry.$2.key;
+    return (record.readableFields == null ||
+            record.readableFields!.contains(fieldName)) &&
+        !const {'record_id', 'uuid', 'id'}.contains(fieldName) &&
+        entry.$2.value is String &&
+        (entry.$2.value as String).trim().isNotEmpty &&
+        entry.$2.value != record.recordId &&
+        !RegExp(
+          r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+        ).hasMatch((entry.$2.value as String).trim());
+  }).toList();
+  entries.sort((left, right) {
+    final leftPriority = preferredFields.indexOf(left.$2.key);
+    final rightPriority = preferredFields.indexOf(right.$2.key);
+    final normalizedLeft = leftPriority < 0 ? preferredFields.length : leftPriority;
+    final normalizedRight = rightPriority < 0
+        ? preferredFields.length
+        : rightPriority;
+    final byPriority = normalizedLeft.compareTo(normalizedRight);
+    return byPriority != 0 ? byPriority : left.$1.compareTo(right.$1);
+  });
+  return entries.isEmpty ? null : (entries.first.$2.value as String).trim();
 }
