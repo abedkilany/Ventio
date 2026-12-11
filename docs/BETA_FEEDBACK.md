@@ -42,6 +42,7 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-028 | Desktop workspace navigation | High priority / unexpected return to Home | Open |
 | BETA-029 | Page layout designer / preview | UX / visual preview fidelity | Open |
 | BETA-030 | Custom local actions / field labels | UX / unlabeled controls | Open |
+| BETA-031 | Custom page runtime / action completion | Functional / stale data after save | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -341,6 +342,18 @@ This register collects observations during actual use. Record feedback before ma
 - **Related:** BETA-001, BETA-002, BETA-004, BETA-014, BETA-019.
 - **Status:** Open — owner-confirmed UX defect; no implementation authorized.
 
+## BETA-031 — Refresh bound page components automatically after successful record operations
+
+- **Observed:** 2026-12-11, Windows Beta 0.1.27, Product custom page containing a text component, seven-column table, Sum metric for stock_quantity and a New Product action configured as createRecord. The owner created a second product with quantity 100. The owner reports that the page did not update until manually pressing Refresh. Before/after screenshots show the original single record and total 119, then two records and total 219.
+- **Owner feedback:** The custom page must update automatically after saving; manual Refresh should not be necessary.
+- **Impact:** Stale lists and metrics can mislead users about whether an operation succeeded and encourage duplicate submissions.
+- **Investigation:** Inspect action completion, navigation return values, record-change notifications, binding invalidation and page reload behavior. The root cause has not yet been established; this observation does not prove that the earlier ProfitTest save issue has the same cause.
+- **Required direction:** After successful authorized record creation or modification, update affected bound tables, lists, metrics and other dependent components consistently without requiring manual refresh. Preserve selection, scroll and relevant page context where practical. Handle cancellation and failed operations correctly; avoid premature success feedback, duplicate records and unnecessary reloads. Preserve permissions and scope.
+- **Acceptance:** Starting with the Product record at quantity 119, create a second authorized product at quantity 100 via the custom action. On returning from successful save, both rows and aggregate 219 appear automatically. Verify updates and other supported mutations, cancellation, failure handling and consistency across bound components.
+- **Positive evidence:** The custom createRecord action worked, the second record was visible after manual refresh, and the runtime Sum metric correctly displayed 219. The original water record remained intact at 119.
+- **Related:** BETA-029, BETA-027, BETA-028.
+- **Status:** Open — owner-observed stale custom page after successful creation; no implementation authorized.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -373,3 +386,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Extended BETA-029 with metric preview placeholder evidence.
 - 2026-12-11: Extended BETA-029 with successful runtime table rendering and metric value 119; noted missing default controls in the selected layout.
 - 2026-12-11: Recorded BETA-030 on unlabeled custom action selectors and raw action identifiers.
+- 2026-12-11: Recorded BETA-031 on missing automatic refresh after custom create action; second record and correct sum 219 verified after manual refresh.
