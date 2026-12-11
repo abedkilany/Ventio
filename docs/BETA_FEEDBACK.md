@@ -45,6 +45,8 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-031 | Custom page runtime / action completion | Functional / stale data after save | Open |
 | BETA-032 | Page layout designer / component properties | Enhancement / visual customization | Open |
 | BETA-033 | Report results / charts | UX / professional report presentation | Open |
+| BETA-034 | Report export / destination | UX / save location selection | Open |
+| BETA-035 | Report PDF export | Functional enhancement / chart completeness | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -377,6 +379,22 @@ This register collects observations during actual use. Record feedback before ma
 - **Related:** BETA-001, BETA-014, BETA-016, BETA-029, BETA-032.
 - **Status:** Open — owner-confirmed presentation feedback; no implementation authorized.
 
+## BETA-034 — Let users choose the report export destination
+
+- **Observed:** 2026-12-11, Windows Beta 0.1.27, Inventory Summary, Export PDF. Owner reports that the file was exported without asking where to save it. The resulting filename was inventory_summary-1796952278486266.pdf.
+- **Required direction:** For interactive desktop exports, provide a native Save As dialog with an editable suggested filename and destination, cancel support, safe overwrite confirmation, and clear completion feedback showing the actual location. Audit other interactive export formats for the same issue; preserve scheduled/noninteractive export semantics and existing authorization controls.
+- **Acceptance:** The user can choose a folder and filename before interactive PDF export, cancel without creating a file, and locate the completed export easily. Errors are clearly reported. No silent overwrite.
+- **Status:** Open — owner-confirmed UX feedback; no implementation authorized.
+
+## BETA-035 — Include configured report charts in PDF exports
+
+- **Observed:** 2026-12-11, Windows Beta 0.1.27, Inventory Summary with Bar chart configured. Owner supplied the generated PDF inventory_summary-1796952278486266.pdf. Review of its rendered single page confirms title, metadata and table only, with no chart or grand total. Table shows Category, Count, Total Stock Quantity; Drink 1 / 119 and test 1 / 100, matching the displayed report values.
+- **Owner feedback:** The PDF omits the chart shown in the report interface.
+- **Suggested direction:** Include configured charts, human-readable labels and accurately formatted summary data in printable PDF reports. Use a professional print layout, readable typography, appropriate page dimensions, and pagination for larger datasets. Include meaningful grand totals where supported and consistent with BETA-033. Allow an explicit data-only export option if desired; distinguish PDF presentation from CSV data interchange. Preserve authorization, scope and report snapshot consistency.
+- **Acceptance:** Exporting Inventory Summary with its configured bar chart produces a readable PDF containing the two categories and their correct values (119 and 100), the chart with meaningful labels, and the report table. Chart and table use the same authorized result snapshot. Reports without charts remain valid.
+- **Related:** BETA-033, BETA-034.
+- **Status:** Open — artifact-confirmed omission; implementation deferred.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -413,3 +431,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded BETA-032 on limited component properties and proposed visual customization.
 - 2026-12-11: Updated BETA-028 with the owner's estimated five-minute recurrence of automatic Home navigation; added horizontal layout preview evidence to BETA-029.
 - 2026-12-11: Recorded BETA-033 on report and chart presentation; grouped count and sum values matched the two existing product records.
+- 2026-12-11: Recorded BETA-034 and BETA-035 on interactive export destination selection and missing chart in generated PDF; inspected supplied PDF and confirmed numeric data.
