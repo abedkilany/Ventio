@@ -40,7 +40,7 @@ final class Stage093ReportScheduleRequest {
         (pdfContentMode == 'chart' &&
             (outputFormat != 'pdf' ||
                 pdfChartId == null ||
-                !_chartIdentifier.hasMatch(pdfChartId))) ||
+                !_chartIdentifier.hasMatch(pdfChartId!))) ||
         destinationProfileId != stage093DocumentsReportsProfile ||
         filters.length > maximumFilters ||
         filters.keys.any((key) => !_identifier.hasMatch(key)) ||
