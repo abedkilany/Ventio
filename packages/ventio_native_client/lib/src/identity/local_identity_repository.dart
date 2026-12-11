@@ -791,6 +791,9 @@ class LocalIdentityRepository
       if (generation != _sessionGeneration) return null;
 
       await _clearAuthenticationFailures(workspaceId);
+      // Logout, lock, or credential revocation may occur while the database
+      // write is awaiting completion. Never resurrect an invalidated session.
+      if (generation != _sessionGeneration) return null;
 
       return _establishLocalSession(
         workspaceId: workspaceId,
@@ -845,6 +848,15 @@ class LocalIdentityRepository
     final newVerifier = await AccountPassword.hash(newPassword);
     final timestamp = _clock().toUtc().toIso8601String();
     await _transactions.runRetryingWrite((transaction) async {
+      final owner = await _requireCurrentOwner(transaction);
+      if (!identical(session, authenticatedLocalSession) ||
+          owner['workspace_id'] != session.workspaceId ||
+          owner['owner_user_id'] != session.userId) {
+        throw const ExtensionStoreException(
+          'LOCAL_AUTH_REQUIRED',
+          'Sign in again before changing the owner password.',
+        );
+      }
       final affected = await transaction.update(
         localUsersTableName,
         {'password_verifier': newVerifier, 'updated_at_utc': timestamp},
@@ -856,6 +868,12 @@ class LocalIdentityRepository
         throw const ExtensionStoreException(
           'LOCAL_CREDENTIAL_INVALID',
           'The owner credential changed while the request was in progress.',
+        );
+      }
+      if (!identical(session, authenticatedLocalSession)) {
+        throw const ExtensionStoreException(
+          'LOCAL_AUTH_REQUIRED',
+          'Sign in again before changing the owner password.',
         );
       }
     });
@@ -1964,6 +1982,12 @@ class LocalIdentityRepository
       );
     }
     final owner = await _ownerPointer(database);
+    if (!identical(session, authenticatedLocalSession)) {
+      throw const ExtensionStoreException(
+        'LOCAL_AUTH_REQUIRED',
+        'The local sign-in changed while checking owner access.',
+      );
+    }
     if (session.workspaceId != owner['workspace_id'] ||
         session.userId != owner['owner_user_id'] ||
         owner['state'] != 'ACTIVE') {
