@@ -84,14 +84,21 @@ class LocalApplicationPreviewPage extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       children: [
         Text(moduleName, style: Theme.of(context).textTheme.headlineMedium),
-        SelectableText('$moduleId · $moduleVersion'),
-        const SizedBox(height: 16),
-        BuilderLocalOnlyNotice(
-          title: context.ventioText('native.ui.metadata_preview'),
-          body: context.ventioText('native.ui.form_preview_cannot_save'),
+        const SizedBox(height: 12),
+        const BuilderLocalOnlyNotice(
+          title: 'Preview mode',
+          body: 'Explore your application. Changes made here are not saved.',
           icon: Icons.visibility_outlined,
         ),
-        const SizedBox(height: 16),
+        if (!compatible || !dependencyPreview.canActivate || migrationWarnings.isNotEmpty)
+          const ListTile(
+            leading: Icon(Icons.warning_amber_outlined),
+            title: Text('Review technical details before activation'),
+          ),
+        ExpansionTile(
+          title: const Text('Advanced · Technical details'),
+          children: [
+        SelectableText('$moduleId · $moduleVersion'),
         ListTile(
           leading: Icon(
             compatible ? Icons.check_circle_outline : Icons.error_outline,
@@ -134,7 +141,10 @@ class LocalApplicationPreviewPage extends StatelessWidget {
               title: const VentioText('native.ui.local_migration_warning'),
               subtitle: Text(warning),
             ),
+          ],
+        ),
         const Divider(),
+        const Text('Application pages'),
         for (final metadata in docTypes)
           Card(
             child: ListTile(
@@ -146,10 +156,7 @@ class LocalApplicationPreviewPage extends StatelessWidget {
               title: Text(
                 metadata['label'] as String? ?? metadata['name'] as String,
               ),
-              subtitle: VentioText(
-                'native.ui.local_generated_list_and_form',
-                params: {'value1': metadata['name']},
-              ),
+              subtitle: const Text('Preview records and form'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push<void>(
                 MaterialPageRoute<void>(
@@ -1271,6 +1278,19 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     );
   }
 
+  Future<File?> _chooseWindowsReportDestination(String suggested, String extension) async {
+    final path = await const MethodChannel('ventio/stage089_no_replace_publisher')
+        .invokeMethod<String>('chooseReportDestination', {
+      'suggestedName': '$suggested.$extension',
+      'extension': extension,
+    });
+    if (path == null) return null;
+    if (!path.toLowerCase().endsWith('.$extension')) {
+      throw const FormatException('Invalid report file extension.');
+    }
+    return File(path);
+  }
+
   Future<void> _exportLocalReportCsv({
     required ReportDefinition report,
     required DocTypeDefinition source,
@@ -1281,8 +1301,15 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     try {
       final suggestedName =
           '${report.id}-${DateTime.now().microsecondsSinceEpoch}';
+      File? windowsDestination;
+      String? selectedName;
+      if (Platform.isWindows) {
+        windowsDestination = await _chooseWindowsReportDestination(suggestedName, 'csv');
+        if (windowsDestination == null) return;
+        selectedName = suggestedName;
+      } else {
       final destinationName = TextEditingController(text: suggestedName);
-      final selectedName = await showDialog<String>(
+      selectedName = await showDialog<String>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: const Text('Export report as CSV'),
@@ -1317,6 +1344,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         ),
       );
       destinationName.dispose();
+      }
       if (!mounted || selectedName == null) return;
       if (!RegExp(
         r'^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$',
@@ -1372,14 +1400,19 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       )) {
         throw const LocalReportCsvExportContextChanged();
       }
+      final File destination;
+      if (windowsDestination != null) {
+        destination = windowsDestination;
+      } else {
       final outputDirectory = Directory(
         '${documents.path}${Platform.pathSeparator}Ventio Reports',
       );
       await outputDirectory.create(recursive: true);
-      final destination = File(
+      destination = File(
         '${outputDirectory.path}${Platform.pathSeparator}'
         '$selectedName.csv',
       );
+      }
       final outcome = await const LocalReportCsvExportWorkflow().export(
         initialContext: initialContext,
         readCurrentContext: () async {
@@ -1498,9 +1531,50 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     required Map<String, Object?> resolvedFilters,
   }) async {
     try {
+      String? barChartId;
+      ExtensionBundle? chartBundle;
+      final barCharts = report.charts.where((chart) => chart.type == 'bar').toList();
+      if (barCharts.isNotEmpty) {
+        final selection = await showDialog<String>(
+          context: context,
+          builder: (context) => SimpleDialog(
+            title: const Text('Choose PDF content'),
+            children: [
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(context, 'data'),
+                child: const Text('Data only'),
+              ),
+              for (final chart in barCharts)
+                SimpleDialogOption(
+                  onPressed: () => Navigator.pop(context, 'chart:${chart.id}'),
+                  child: Text('Bar chart · ${chart.id}'),
+                ),
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+            ],
+          ),
+        );
+        if (!mounted || selection == null) return;
+        if (selection.startsWith('chart:')) {
+          barChartId = selection.substring(6);
+          chartBundle = await widget.store.readInstalledBundle(widget.moduleId);
+          if (!mounted || chartBundle.version != initialContext.packageVersion ||
+              !_reportContextIsCurrent(initialContext.sessionIdentity,
+                initialContext.moduleId, initialContext.scopeIdentity)) return;
+        }
+      }
       final suggested = '${report.id}-${DateTime.now().microsecondsSinceEpoch}';
+      File? windowsDestination;
+      String? selectedName;
+      if (Platform.isWindows) {
+        windowsDestination = await _chooseWindowsReportDestination(suggested, 'pdf');
+        if (windowsDestination == null) return;
+        selectedName = suggested;
+      } else {
       final nameController = TextEditingController(text: suggested);
-      final selectedName = await showDialog<String>(
+      selectedName = await showDialog<String>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: const Text('Export report as PDF'),
@@ -1535,6 +1609,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         ),
       );
       nameController.dispose();
+      }
       if (!mounted || selectedName == null) return;
       if (!RegExp(
             r'^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$',
@@ -1588,13 +1663,18 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       )) {
         throw const LocalReportCsvExportContextChanged();
       }
+      final File destination;
+      if (windowsDestination != null) {
+        destination = windowsDestination;
+      } else {
       final outputDirectory = Directory(
         '${documents.path}${Platform.pathSeparator}Ventio Reports',
       );
       await outputDirectory.create(recursive: true);
-      final destination = File(
+      destination = File(
         '${outputDirectory.path}${Platform.pathSeparator}$selectedName.pdf',
       );
+      }
       final outcome = await const LocalReportPdfExportWorkflow().export(
         title: report.label,
         initialContext: initialContext,
@@ -1685,6 +1765,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
           return result;
         },
         columns: columns,
+        chartBundle: chartBundle,
+        barChartId: barChartId,
       );
       if (mounted && outcome.isSuccess) {
         _message('PDF exported to ${outcome.file!.path}');

@@ -3,6 +3,8 @@
 #include <flutter/standard_method_codec.h>
 
 #include <windows.h>
+#include <commdlg.h>
+#include <vector>
 
 #include <cstdint>
 #include <limits>
@@ -48,6 +50,54 @@ void Stage089NoReplaceFilePublisher::Register(
       [](const flutter::MethodCall<flutter::EncodableValue>& call,
          std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
              result) {
+        if (call.method_name() == "chooseReportDestination") {
+          const auto* arguments = std::get_if<flutter::EncodableMap>(call.arguments());
+          if (!arguments) {
+            result->Error("invalid_arguments", "Expected report format and filename.");
+            return;
+          }
+          const auto* name = ReadPath(*arguments, "suggestedName");
+          const auto* ext = ReadPath(*arguments, "extension");
+          std::wstring wide_name;
+          if (!name || !ext || (*ext != "csv" && *ext != "pdf") ||
+              !Utf8ToWide(*name, &wide_name) || wide_name.size() >= 32768) {
+            result->Error("invalid_arguments", "Invalid report filename.");
+            return;
+          }
+          std::vector<wchar_t> buffer(32768, L'\0');
+          wide_name.copy(buffer.data(), wide_name.size());
+          OPENFILENAMEW dialog{};
+          dialog.lStructSize = sizeof(dialog);
+          dialog.hwndOwner = GetActiveWindow();
+          dialog.lpstrFilter = *ext == "csv" ? L"CSV files (*.csv)\0*.csv\0\0"
+                                               : L"PDF files (*.pdf)\0*.pdf\0\0";
+          dialog.lpstrFile = buffer.data();
+          dialog.nMaxFile = static_cast<DWORD>(buffer.size());
+          dialog.lpstrDefExt = *ext == "csv" ? L"csv" : L"pdf";
+          dialog.Flags = OFN_EXPLORER | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR |
+                         OFN_OVERWRITEPROMPT | OFN_HIDEREADONLY;
+          if (!GetSaveFileNameW(&dialog)) {
+            if (CommDlgExtendedError() == 0) result->Success();
+            else result->Error("save_dialog_failed", "Windows Save As failed.");
+            return;
+          }
+          const std::wstring path(buffer.data());
+          const int length = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS,
+              path.data(), static_cast<int>(path.size()), nullptr, 0, nullptr, nullptr);
+          if (length <= 0) {
+            result->Error("invalid_path", "The selected path is invalid.");
+            return;
+          }
+          std::string utf8(static_cast<size_t>(length), '\0');
+          if (WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS,
+              path.data(), static_cast<int>(path.size()), utf8.data(), length,
+              nullptr, nullptr) != length) {
+            result->Error("invalid_path", "The selected path is invalid.");
+            return;
+          }
+          result->Success(flutter::EncodableValue(utf8));
+          return;
+        }
         if (call.method_name() != "moveFileNoReplace") {
           result->NotImplemented();
           return;

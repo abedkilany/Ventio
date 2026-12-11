@@ -10,6 +10,7 @@ import 'package:ventio_core/ventio_core.dart';
 import '../application_manager/host_extension_packages.dart';
 import '../platform/applications/local_sample_report_service.dart';
 import '../platform/applications/stage089_report_csv_export_service.dart';
+import 'stage086_report_chart.dart';
 
 Future<(pw.Font, pw.Font)?>? _systemFontCache;
 
@@ -208,6 +209,8 @@ Future<List<int>> buildAuthorizedReportPdf({
   required String title,
   required LocalSampleReportResult result,
   required List<LocalReportCsvColumn> columns,
+  ExtensionBundle? chartBundle,
+  String? barChartId,
   bool useSystemFonts = true,
 }) async {
   if (title.trim().isEmpty ||
@@ -217,6 +220,25 @@ Future<List<int>> buildAuthorizedReportPdf({
       columns.isEmpty ||
       columns.length > 9) {
     throw const FormatException('The authorized report is outside PDF bounds.');
+  }
+  Stage086ReportChartDefinition? chart;
+  Stage086ChartProjection? chartProjection;
+  if (barChartId != null) {
+    if (chartBundle == null) {
+      throw const FormatException('Report chart metadata is unavailable.');
+    }
+    chart = Stage086ReportChartDefinition.fromInstalledMetadata(
+      bundle: chartBundle, reportId: result.reportId, chartId: barChartId,
+    );
+    if (chart == null || chart.type != Stage086ChartType.bar) {
+      throw const FormatException('The configured bar chart is unavailable.');
+    }
+    chartProjection = Stage086ChartProjection.project(
+      bundle: chartBundle, definition: chart, result: result,
+    );
+    if (chartProjection.status != Stage086ChartStatus.ready) {
+      throw const FormatException('The authorized chart data is unavailable.');
+    }
   }
   final ratioRows = authorizedRatioExportRows(result);
   final detail = columns.any((column) => column.isDetailField);
@@ -311,6 +333,9 @@ Future<List<int>> buildAuthorizedReportPdf({
         title,
         ...filterCells,
         ...rows.expand((row) => row),
+        if (chart != null) chart.title,
+        if (chartProjection != null)
+          ...chartProjection.points.map((point) => point.label),
       ])) {
     throw const FormatException('PDF_FONT_UNAVAILABLE');
   }
@@ -339,8 +364,45 @@ Future<List<int>> buildAuthorizedReportPdf({
       ),
     pw.SizedBox(height: 12),
   ];
-  final dataRows = rows.skip(1).toList(growable: false);
-  if (dataRows.isEmpty) {
+  if (chart != null && chartProjection != null) {
+    final points = chartProjection.points;
+    var largest = 0.0;
+    for (final point in points) {
+      if (point.value.abs() > largest) largest = point.value.abs();
+    }
+    content.add(pw.Text(chart.title,
+      style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)));
+    if (chart.yAxisLabel != null) content.add(pw.Text(chart.yAxisLabel!));
+    for (final point in points) {
+      final extent = largest == 0 ? 0.0 : 100 * point.value.abs() / largest;
+      content.add(pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(vertical: 5),
+        child: pw.Row(children: [
+          pw.SizedBox(width: 110, child: pw.Text(point.label)),
+          pw.SizedBox(width: 100, child: pw.Align(
+            alignment: pw.Alignment.centerRight,
+            child: pw.Container(height: 12,
+              width: point.value < 0 ? extent : 0,
+              color: PdfColors.blue700),
+          )),
+          pw.Container(width: 1, height: 16, color: PdfColors.grey700),
+          pw.SizedBox(width: 100, child: pw.Align(
+            alignment: pw.Alignment.centerLeft,
+            child: pw.Container(height: 12,
+              width: point.value > 0 ? extent : 0,
+              color: PdfColors.blue700),
+          )),
+          pw.SizedBox(width: 8),
+          pw.Expanded(child: pw.Text(_reportPdfCell(point.sourceValue))),
+        ]),
+      ));
+    }
+    if (chart.xAxisLabel != null) content.add(pw.Text(chart.xAxisLabel!));
+  }
+  final dataRows = barChartId == null
+      ? rows.skip(1).toList(growable: false)
+      : const <List<String>>[];
+  if (barChartId == null && dataRows.isEmpty) {
     content.add(
       pw.Table(
         border: pw.TableBorder.all(color: PdfColors.grey600, width: .5),

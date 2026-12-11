@@ -747,16 +747,28 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
         .firstOrNull;
     final label = action == null
         ? null
-        : _ownerBundle?.englishCatalog[action.labelKey] ?? action.id;
+        : _ownerBundle?.englishCatalog[action.labelKey] ??
+            action.id.split('_').where((part) => part.isNotEmpty)
+                .map((part) => part[0].toUpperCase() + part.substring(1)).join(' ');
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: FilledButton.icon(
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: FilledButton.icon(
         key: ValueKey('s056-action:${node.id}'),
         onPressed: action == null || widget.previewOnly
             ? null
             : () => _invokeAction(action),
-        icon: const Icon(Icons.bolt_outlined),
+        icon: Icon(switch (action?.kind) {
+          'createRecord' => Icons.add,
+          'editRecord' => Icons.edit_outlined,
+          'openRecord' => Icons.open_in_new,
+          'openList' => Icons.list_alt,
+          'deleteRecord' => Icons.delete_outline,
+          _ => Icons.play_arrow_outlined,
+        }),
         label: Text(label ?? 'Unavailable action'),
+        ),
       ),
     );
   }

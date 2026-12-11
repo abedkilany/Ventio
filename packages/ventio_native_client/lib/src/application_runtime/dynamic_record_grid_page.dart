@@ -1085,6 +1085,50 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     }
   }
 
+  Future<void> _editRecordDirect(LocalExtensionRecord record) async {
+    if (_loading || _saving || _editingField != null) return;
+    final session = widget.store.authenticatedLocalSession;
+    final generation = _generation;
+    try {
+      final current = await _applications.getRecord(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+        recordId: record.recordId,
+        scope: widget.scope,
+      );
+      if (!mounted || generation != _generation ||
+          !identical(session, widget.store.authenticatedLocalSession)) return;
+      if (current == null || current.documentStatus != 0 ||
+          !widget.definition.operations.contains('update') ||
+          _writableFields.isEmpty ||
+          current.authorityState != 'LOCAL_ONLY') {
+        throw const FormatException('Record edit unavailable.');
+      }
+      final changed = await Navigator.of(context).push<bool>(
+        MaterialPageRoute<bool>(
+          builder: (_) => DynamicRecordFormPage(
+            store: widget.store,
+            applicationService: _applications,
+            moduleId: widget.moduleId,
+            definition: widget.definition,
+            scope: widget.scope,
+            record: current,
+            readableFields: _readableFields,
+            writableFields: _writableFields,
+          ),
+        ),
+      );
+      if (changed == true && mounted &&
+          identical(session, widget.store.authenticatedLocalSession)) {
+        await _loadPage();
+      }
+    } on Object {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Record edit is unavailable.')),
+      );
+    }
+  }
+
   Future<void> _createRecord() async {
     final changed = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
@@ -1652,7 +1696,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                 children: [
                                   Row(
                                     children: [
-                                      const SizedBox(width: 176),
+                                      const SizedBox(width: 224),
                                       for (final column in columns)
                                         SizedBox(
                                           width: column.widthLogicalPixels
@@ -1730,7 +1774,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                     Row(
                                       children: [
                                         SizedBox(
-                                          width: 176,
+                                          width: 224,
                                           child: Row(
                                             children: [
                                               SizedBox(
@@ -1766,6 +1810,17 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                                   Icons.open_in_new,
                                                 ),
                                               ),
+                                              if (widget.definition.operations.contains('update') &&
+                                                  _writableFields.isNotEmpty &&
+                                                  record.documentStatus == 0 &&
+                                                  record.authorityState == 'LOCAL_ONLY')
+                                                IconButton(
+                                                  key: ValueKey('grid-edit-record:${record.recordId}'),
+                                                  tooltip: 'Edit record',
+                                                  onPressed: _saving || _editingField != null
+                                                      ? null : () => _editRecordDirect(record),
+                                                  icon: const Icon(Icons.edit_outlined),
+                                                ),
                                               if (widget.definition.actions.any(
                                                 (item) =>
                                                     item.placement == 'listRow',

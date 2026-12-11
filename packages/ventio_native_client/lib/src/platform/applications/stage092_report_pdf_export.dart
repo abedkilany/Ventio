@@ -42,6 +42,8 @@ final class LocalReportPdfExportWorkflow {
     required LocalReportCsvDestinationPicker pickDestination,
     required LocalAuthorizedReportPdfLoader loadAuthorizedResult,
     required List<LocalReportCsvColumn> columns,
+    ExtensionBundle? chartBundle,
+    String? barChartId,
   }) async {
     await _requireCurrentContext(initialContext, readCurrentContext);
     final destination = await pickDestination();
@@ -60,6 +62,8 @@ final class LocalReportPdfExportWorkflow {
       title: title,
       result: result,
       columns: columns,
+      chartBundle: chartBundle,
+      barChartId: barChartId,
     );
     Future<void> reauthorizeForPublication() async {
       await _requireCurrentContext(initialContext, readCurrentContext);
