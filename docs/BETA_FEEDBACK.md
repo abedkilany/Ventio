@@ -12,7 +12,7 @@ This register collects observations during actual use. Record feedback before ma
 
 **Scope:** First installed Windows Beta 0.1.27, standalone local workspace. Owner-led manual UX and functional observation; not a new automated test cycle, not comprehensive acceptance, not commercial release approval. The installed build remains unchanged. No implementation fixes or automated test execution authorized during this evaluation.
 
-**Register totals at this checkpoint:** 37 observations; all 37 open. Former BETA-026 removed at owner request because it was a configuration mistake, not a product defect. Its successful live calculation evidence remains in the manual verification matrix; the retired identifier is not reused.
+**Register totals at this checkpoint:** 38 observations; all 38 open. Former BETA-026 removed at owner request because it was a configuration mistake, not a product defect. Its successful live calculation evidence remains in the manual verification matrix; the retired identifier is not reused.
 
 ### Scenario and current local data
 
@@ -53,6 +53,7 @@ This register collects observations during actual use. Record feedback before ma
 | Horizontal component arrangement | Preview working; saved | Row layout preview observed; saved runtime arrangement not independently verified; visual customization limited, BETA-032 |
 | Summary report and bar chart | Correct grouped values; poor presentation | Both group counts and sums correct; BETA-033 |
 | Detail report creation and execution | Created; execution blocked | Inventory Details listed, but running it displays generic policy-unavailable message; BETA-038 |
+| Advanced Ratio analysis | Correct on screen; export incomplete | Average Stock returns 109.50 (219 / 2); CSV and PDF omit computed ratio; BETA-039 |
 | PDF export | File generated; incomplete presentation | Supplied one-page PDF contains correct table, no chart; destination not requested; BETA-034, BETA-035 |
 | One-time scheduled PDF | Working | Completed 1/1, actual PDF supplied and inspected; correct values; UX and chart omissions BETA-035/036/037 |
 | CSV export and Excel compatibility | Working | Supplied artifact inspected; owner confirmed opening in Excel; CSV is data-only by format. Owner wants explicit choice of export content; BETA-035 |
@@ -60,8 +61,8 @@ This register collects observations during actual use. Record feedback before ma
 ### Priority handoff and continuation
 
 - Prioritize silent unsaved work loss (BETA-025), unexpected periodic Home navigation (BETA-028), blocked calculated-field schema additions (BETA-024), unconfirmed calculated-record persistence (BETA-027), and stale custom page data after successful save (BETA-031). Also retain the draft field rename blocker (BETA-008). This is a proposed triage sequence, not authorization to implement.
-- Preserve all 37 active register entries and their evidence/acceptance criteria. Consolidate related UX changes in a later owner-reviewed plan rather than implementing piecemeal.
-- Detail report creation observed, execution blocked (BETA-038). Continue manual exploration with advanced report analysis. One-time scheduled PDF execution and actual output verified; see positive verification and BETA-036/037. Further untested or incomplete areas include automation/workflows, advanced report analysis and chart modes, print formats, backup/restore, import, permissions/role behavior, deletion, application export/import and sharing, host/network/multi-device behavior, and Android. This list is not an exhaustive coverage claim.
+- Preserve all 38 active register entries and their evidence/acceptance criteria. Consolidate related UX changes in a later owner-reviewed plan rather than implementing piecemeal.
+- Detail report creation observed, execution blocked (BETA-038). Advanced Ratio analysis confirmed, but exports omit its result (BETA-039). Manual report round reaches its agreed stopping point; remaining advanced modes and dashboard composition are not manually accepted. One-time scheduled PDF execution and actual output verified; see positive verification and BETA-036/037. Further untested or incomplete areas include automation/workflows, advanced report analysis and chart modes, print formats, backup/restore, import, permissions/role behavior, deletion, application export/import and sharing, host/network/multi-device behavior, and Android. This list is not an exhaustive coverage claim.
 - Owner's assessment: the results are better than expected despite the volume of feedback; continue collecting observations. Owner explicitly distinguishes previously tested functionality from new achievements and wants real-use feedback rather than inflated completion claims.
 - Do not modify the installed application or source code during feedback collection. Keep existing local sample records intact. No passwords, workspace secrets or raw local database files are included in this checkpoint.
 
@@ -125,6 +126,7 @@ No AI-builder implementation, additional testing engine, or architectural commit
 | BETA-036 | Report schedule authoring | UX / date, time and time-zone entry | Open |
 | BETA-037 | Report schedules and execution history | UX / presentation and output discoverability | Open |
 | BETA-038 | Detail report execution | Functional blocker / generic policy error | Open |
+| BETA-039 | Advanced report export | Functional / missing computed analysis result | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -484,7 +486,7 @@ No AI-builder implementation, additional testing engine, or architectural commit
 
 - **Observed:** Inventory Summary; schedule ID 876b89bc-5c8a-447b-a50e-86a70c017d08. Screenshots show completed · 1/1 runs and Recent report executions: Completed · PDF, attempt 0, updated 2026-12-11T01:52:02.615682Z. Scheduled time 2026-12-11T01:52:00.000Z corresponds to 03:52 Asia/Beirut. Completion status appeared approximately 2.6 seconds after scheduled time; this is not a measured execution duration.
 - **Result:** Schedule creation, one-time enqueue and recorded successful PDF execution verified through UI. Installed-source inspection of local_extension_store.dart (_scheduledReportTarget, _publishScheduledReportEffect) confirms the intended destination is the Windows Documents known folder / Ventio / Reports, with filenames scheduled-<64 lowercase hexadecimal characters>.pdf, and completion state follows successful publication or verified existing output. Owner located and supplied the generated scheduled-2a94bb7b60f88615b89e9e09ed91e74371cad992396eda8689f26acacc7da1b6.pdf. Direct extraction and rendered-page inspection verified valid one-page A4 PDF, 7519 bytes, Inventory Summary, 2 authorized rows, package 0.1.9; Category / Count / Total Stock Quantity: Drink / 1 / 119 and test / 1 / 100. Correct combined quantity 219 (calculated from rows, not printed as total). No chart, consistent with existing BETA-035; extend the content choice to scheduled exports as well. One-time scheduled PDF generation and output retrieval now verified end to end. Daily recurrence, missed-run behavior, retention and restart recovery not manually verified.
-- **Next manual action:** Finish advanced report analysis before beginning diagnosis; detail rows execution blocked, BETA-038. No new engine or automated test execution authorized.
+- **Next action:** Ratio analysis exercised; close the agreed manual report round and proceed to diagnosis of recorded findings under the owner's remediation sequence, subject to owner direction. No new engine or automated test execution authorized.
 
 ## BETA-038 — Investigate local detail report execution failure
 
@@ -494,6 +496,15 @@ No AI-builder implementation, additional testing engine, or architectural commit
 - **Acceptance:** An authorized detail report over supported Product fields returns the two existing records with correct human-readable values. Unsupported or unauthorized fields are handled according to policy with actionable feedback; denied access remains denied. Confirm detail exports and existing summary behavior after repair.
 - **Related:** BETA-023, BETA-033.
 - **Status:** Open — execution blocked in owner scenario; root cause unverified; no implementation authorized.
+
+## BETA-039 — Preserve advanced analysis results in report exports
+
+- **Observed:** 2026-12-11, Windows Beta 0.1.27, Average Stock (average_stock), package 0.1.11. Source Product, Summary, no filter/group/chart, Stock Quantity selected, Advanced analysis Ratio, no row split, numerator sum_1, denominator row_count. Owner screenshot confirms these analysis settings and the result dialog: 2 rows, Total: 109.50.
+- **Positive evidence:** Ratio calculation is correct for the existing records: (119 + 100) / 2 = 109.50. The owner supplied average_stock-1796954814716445.csv and average_stock-1796954821818662.pdf. Direct CSV parsing confirms UTF-8 BOM, quoted columns Count and Total Stock Quantity, row 2 / 219. PDF text extraction and visual rendering confirm a one-page Average Stock report with the same two columns and values. Neither output includes 109.50. File generation and base aggregates work; the actual advanced result is missing.
+- **Required investigation:** Compare authorized advanced-analysis projection in report display against CSV/PDF export projection; check scheduled exports and other supported advanced analysis types for the same omission without assuming they are affected. Determine intended handling of derived metrics, null/undefined ratios, formatting and report snapshots.
+- **Suggested direction:** Include the actual selected analysis result in data exports with meaningful column/metric labels and precision. Preserve any relevant underlying aggregates and authorization. If base-data-only export is offered, make the choice explicit rather than silently omitting the analysis. Apply the owner's chart/data content preference from BETA-035 consistently. On-screen label Total for an average is misleading; include this in BETA-033 presentation redesign.
+- **Acceptance:** Average Stock displays and exports the same authorized calculated result 109.50 with a meaningful label in both CSV and PDF. Underlying count 2 and sum 219 remain correct. Scheduled and other advanced report export paths are investigated and covered as applicable. Existing ordinary summary and detail export semantics and security controls remain intact.
+- **Status:** Open — discrepancy confirmed by supplied artifacts; root cause not yet established; no code change or test execution authorized.
 
 ## Change log
 
@@ -539,3 +550,4 @@ No AI-builder implementation, additional testing engine, or architectural commit
 - 2026-12-11: Verified owner-supplied scheduled PDF visually and by text extraction; successful one-time schedule confirmed end to end. Existing BETA-035 applies to scheduled chart-capable export content selection too. No new defect entry.
 - 2026-12-11: At owner request, removed former BETA-026 from the register and detailed defect sections. Retained successful live calculation evidence in the verification matrix and historical audit trail. Remaining 36 entries are all open; BETA-027 remains unresolved. No renumbering or code changes.
 - 2026-12-11: Corrected BETA-028 timing assumption (no fixed interval established); recorded BETA-038 for detail report execution failure with exact screenshot error. Register now 37 open entries.
+- 2026-12-11: Recorded BETA-039 after confirming correct on-screen Ratio result and its omission in both actual CSV/PDF artifacts. Register totals 38 open entries. Manual report round reached the agreed stopping point; remaining untested report capabilities are not accepted by implication.
