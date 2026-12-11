@@ -340,11 +340,19 @@ class Stage086ChartProjection {
     }
     final points = <Stage086ChartPoint>[];
     final labels = <String>{};
+    final referenceKeys = <Object?>{};
     for (final group in result.groups) {
       final raw = group.aggregates[definition.aggregateId];
       String? label;
       if (referenceGroup) {
         final key = group.key;
+        if (!referenceKeys.add(key)) {
+          return Stage086ChartProjection._(
+            status: Stage086ChartStatus.invalid,
+            points: const [],
+            message: 'The chart data is invalid.',
+          );
+        }
         if (key == null) {
           label = '(empty)';
         } else if (key is String) {
