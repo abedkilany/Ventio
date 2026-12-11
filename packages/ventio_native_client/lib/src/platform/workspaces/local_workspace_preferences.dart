@@ -7,6 +7,7 @@ import '../../application_manager/local_extension_store.dart';
 import '../../applications/local_application_navigation_catalog.dart';
 import '../../database/workspace_store.dart';
 import '../applications/local_application_service.dart';
+import '../localization/app_localization.dart';
 import '../navigation/unified_workspace_shell.dart';
 
 const localWorkspacePreferencesId = 'personal-workspace';
