@@ -1572,6 +1572,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     final fieldName = column.fieldName;
     final field = _field(fieldName);
     final numeric = const {'integer', 'decimal'}.contains(field.type);
+    final displayValue = _gridDisplayValue(field, record.values[fieldName]);
     final isEditing =
         _editingRecordId == record.recordId && _editingField == fieldName;
     final selected =
@@ -1644,11 +1645,14 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                       ),
                     ),
                   )
-                : Text(
-                    _gridDisplayValue(field, record.values[fieldName]),
-                    textAlign: numeric ? TextAlign.right : TextAlign.left,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                : Tooltip(
+                    message: displayValue,
+                    child: Text(
+                      displayValue,
+                      textAlign: numeric ? TextAlign.right : TextAlign.left,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
           ),
         ),
@@ -2245,7 +2249,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                                 ),
                                               ),
                                               PopupMenuButton<String>(
-                                                tooltip: 'Column options',
+                                                tooltip: context.ventioText('native.ui.grid_column_options'),
                                                 onSelected: (action) =>
                                                     _adjustColumn(
                                                       column.fieldName,
@@ -2255,23 +2259,19 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                                     const [
                                                       PopupMenuItem(
                                                         value: 'left',
-                                                        child: Text(
-                                                          'Move left',
-                                                        ),
+                                                        child: VentioText('native.ui.grid_column_move_left'),
                                                       ),
                                                       PopupMenuItem(
                                                         value: 'right',
-                                                        child: Text(
-                                                          'Move right',
-                                                        ),
+                                                        child: VentioText('native.ui.grid_column_move_right'),
                                                       ),
                                                       PopupMenuItem(
                                                         value: 'wider',
-                                                        child: Text('Widen'),
+                                                        child: VentioText('native.ui.grid_column_widen'),
                                                       ),
                                                       PopupMenuItem(
                                                         value: 'narrower',
-                                                        child: Text('Narrow'),
+                                                        child: VentioText('native.ui.grid_column_narrow'),
                                                       ),
                                                     ],
                                               ),
@@ -2313,7 +2313,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                                 key: ValueKey<String>(
                                                   's050-grid-open-record:${record.recordId}',
                                                 ),
-                                                tooltip: 'Open record',
+                                                tooltip: context.ventioText('native.ui.grid_open_record'),
                                                 onPressed: () =>
                                                     _openRecord(record),
                                                 icon: const Icon(
@@ -2341,7 +2341,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                                   key: ValueKey(
                                                     's055-action-menu:${record.recordId}',
                                                   ),
-                                                  tooltip: 'Record actions',
+                                                  tooltip: context.ventioText('native.ui.grid_record_actions'),
                                                   onSelected: (id) {
                                                     final action = widget
                                                         .definition
@@ -2396,8 +2396,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
               if (_limitReached)
                 const Padding(
                   padding: EdgeInsets.all(8),
-                  child: Text(
-                    'Further records are not shown in this grid session.',
+                  child: VentioText(
+                    'native.ui.grid_limit_notice',
                     key: ValueKey('s050-grid-limit-reached'),
                   ),
                 ),
@@ -2412,14 +2412,14 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                     onPressed: _pageIndex > 0 && !_loading
                         ? () => _changePage(-1)
                         : null,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.chevron_left,
                       semanticLabel: context.ventioText(
                         'native.wave2.previous_page_s049',
                       ),
                     ),
                   ),
-                  Text('Page ${_pageIndex + 1}'),
+                  Text(context.ventioText('native.ui.grid_page_number', params: {'page': _pageIndex + 1})),
                   IconButton(
                     key: const ValueKey('s050-grid-page-next'),
                     tooltip: context.ventioText(
@@ -2428,7 +2428,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                     onPressed: _hasNextPage && !_loading
                         ? () => _changePage(1)
                         : null,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.chevron_right,
                       semanticLabel: context.ventioText(
                         'native.wave2.next_page_c08ac736',
