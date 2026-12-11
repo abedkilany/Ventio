@@ -1,3 +1,5 @@
+import 'package:ventio_core/ventio_core.dart' show ExtensionBundle;
+
 import '../application_manager/local_extension_store.dart';
 
 /// A validated navigation target derived from an installed local package.
