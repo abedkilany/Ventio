@@ -12,7 +12,7 @@ This register collects observations during actual use. Record feedback before ma
 
 **Scope:** First installed Windows Beta 0.1.27, standalone local workspace. Owner-led manual UX and functional observation; not a new automated test cycle, not comprehensive acceptance, not commercial release approval. The installed build remains unchanged. No implementation fixes or automated test execution authorized during this evaluation.
 
-**Register totals at this checkpoint:** 36 observations; all 36 open. Former BETA-026 removed at owner request because it was a configuration mistake, not a product defect. Its successful live calculation evidence remains in the manual verification matrix; the retired identifier is not reused.
+**Register totals at this checkpoint:** 37 observations; all 37 open. Former BETA-026 removed at owner request because it was a configuration mistake, not a product defect. Its successful live calculation evidence remains in the manual verification matrix; the retired identifier is not reused.
 
 ### Scenario and current local data
 
@@ -46,12 +46,13 @@ This register collects observations during actual use. Record feedback before ma
 | Live typed-expression calculations | Working after configuration correction | Inputs 0.70 / 1.00 / 119; outputs 0.30 / 83.30 / 35.70; configuration corrected by owner; no defect |
 | Save calculated record | Unresolved | Owner reports save attempt; unfiltered ProfitTest empty; storage vs retrieval not established; BETA-027 |
 | Back navigation with unsaved schema edits | Failed | Silent loss of pending work reported; BETA-025 |
-| Ordinary navigation / Home stability | Failed in observed usage | Alarming leave-page warning and unexpected Home transition approximately every five minutes (owner estimate); BETA-021, BETA-028 |
+| Ordinary navigation / Home stability | Failed in observed usage | Alarming leave-page warning and unexpected Home transitions at irregular, undetermined intervals (owner corrected prior five-minute estimate); BETA-021, BETA-028 |
 | Custom page text and table | Working with limitations | Actual table rendered configured labels and existing record; preview placeholders and raw reference values; BETA-029, BETA-023 |
 | Custom page metric | Working after refresh | Sum 119 then 219; preview 123 is fixed sample text, not live result |
 | Custom create action | Working with refresh defect | Second product persisted and appeared after manual refresh; BETA-030, BETA-031 |
 | Horizontal component arrangement | Preview working; saved | Row layout preview observed; saved runtime arrangement not independently verified; visual customization limited, BETA-032 |
 | Summary report and bar chart | Correct grouped values; poor presentation | Both group counts and sums correct; BETA-033 |
+| Detail report creation and execution | Created; execution blocked | Inventory Details listed, but running it displays generic policy-unavailable message; BETA-038 |
 | PDF export | File generated; incomplete presentation | Supplied one-page PDF contains correct table, no chart; destination not requested; BETA-034, BETA-035 |
 | One-time scheduled PDF | Working | Completed 1/1, actual PDF supplied and inspected; correct values; UX and chart omissions BETA-035/036/037 |
 | CSV export and Excel compatibility | Working | Supplied artifact inspected; owner confirmed opening in Excel; CSV is data-only by format. Owner wants explicit choice of export content; BETA-035 |
@@ -59,8 +60,8 @@ This register collects observations during actual use. Record feedback before ma
 ### Priority handoff and continuation
 
 - Prioritize silent unsaved work loss (BETA-025), unexpected periodic Home navigation (BETA-028), blocked calculated-field schema additions (BETA-024), unconfirmed calculated-record persistence (BETA-027), and stale custom page data after successful save (BETA-031). Also retain the draft field rename blocker (BETA-008). This is a proposed triage sequence, not authorization to implement.
-- Preserve all 36 active register entries and their evidence/acceptance criteria. Consolidate related UX changes in a later owner-reviewed plan rather than implementing piecemeal.
-- Continue manual exploration with detail rows and advanced report analysis. One-time scheduled PDF execution and actual output verified; see positive verification and BETA-036/037. Further untested or incomplete areas include automation/workflows, advanced report analysis and chart modes, print formats, backup/restore, import, permissions/role behavior, deletion, application export/import and sharing, host/network/multi-device behavior, and Android. This list is not an exhaustive coverage claim.
+- Preserve all 37 active register entries and their evidence/acceptance criteria. Consolidate related UX changes in a later owner-reviewed plan rather than implementing piecemeal.
+- Detail report creation observed, execution blocked (BETA-038). Continue manual exploration with advanced report analysis. One-time scheduled PDF execution and actual output verified; see positive verification and BETA-036/037. Further untested or incomplete areas include automation/workflows, advanced report analysis and chart modes, print formats, backup/restore, import, permissions/role behavior, deletion, application export/import and sharing, host/network/multi-device behavior, and Android. This list is not an exhaustive coverage claim.
 - Owner's assessment: the results are better than expected despite the volume of feedback; continue collecting observations. Owner explicitly distinguishes previously tested functionality from new achievements and wants real-use feedback rather than inflated completion claims.
 - Do not modify the installed application or source code during feedback collection. Keep existing local sample records intact. No passwords, workspace secrets or raw local database files are included in this checkpoint.
 
@@ -123,6 +124,7 @@ No AI-builder implementation, additional testing engine, or architectural commit
 | BETA-035 | Report PDF export | Functional enhancement / chart completeness | Open |
 | BETA-036 | Report schedule authoring | UX / date, time and time-zone entry | Open |
 | BETA-037 | Report schedules and execution history | UX / presentation and output discoverability | Open |
+| BETA-038 | Detail report execution | Functional blocker / generic policy error | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -383,7 +385,7 @@ No AI-builder implementation, additional testing engine, or architectural commit
 
 - **Observed:** 2026-12-11, Windows Beta 0.1.27, local workspace. Owner reports several unexpected returns to Home, previously attributed to accidental clicks. Most recently, the owner reports the transition occurred while not interacting with the application. Screenshot confirms the destination is the workspace Home page; it does not establish the trigger.
 - **Priority:** High — interrupted workflows and potential loss of unsaved work. Actual data loss in this scenario has not been established.
-- **Owner follow-up (2026-12-11):** Unexpected automatic navigation to Home recurs approximately every five minutes. This is an owner-observed estimate, not a measured interval. Prioritize investigation of periodic timers, scheduled refreshes and workspace/session lifecycle events near that interval, without assuming any particular trigger or disabling legitimate security controls.
+- **Owner follow-up (2026-12-11, corrected):** The earlier approximate five-minute estimate is withdrawn. Unexpected returns to Home do not follow a confirmed fixed interval. The owner does not know whether a specific interaction, elapsed time, or an error triggers them. Investigate event and time-dependent causes without anchoring on a five-minute timer or disabling legitimate security controls.
 - **Required investigation:** Reproduce during idle time, record entry, schema editing and save completion. Inspect navigation lifecycle, workspace/session state changes, asynchronous refreshes, route invalidation, error handling and any keyboard/mouse event paths. Capture the actual trigger and relevant diagnostics without exposing secrets. Do not assume an idle timeout, crash, user input or connection issue without evidence.
 - **Required direction:** Keep the current page and draft stable during ordinary idle time and background state updates. Deliberate security/session transitions must have appropriate, understandable feedback and preserve or safely protect unsaved work where supported. Successful save must return to the intended context. Preserve legitimate authentication and security safeguards.
 - **Acceptance:** No unexplained navigation to Home during normal use or idle periods; deliberate navigation and security-required transitions remain correct; unsaved work is protected and saved records remain accessible.
@@ -482,7 +484,16 @@ No AI-builder implementation, additional testing engine, or architectural commit
 
 - **Observed:** Inventory Summary; schedule ID 876b89bc-5c8a-447b-a50e-86a70c017d08. Screenshots show completed · 1/1 runs and Recent report executions: Completed · PDF, attempt 0, updated 2026-12-11T01:52:02.615682Z. Scheduled time 2026-12-11T01:52:00.000Z corresponds to 03:52 Asia/Beirut. Completion status appeared approximately 2.6 seconds after scheduled time; this is not a measured execution duration.
 - **Result:** Schedule creation, one-time enqueue and recorded successful PDF execution verified through UI. Installed-source inspection of local_extension_store.dart (_scheduledReportTarget, _publishScheduledReportEffect) confirms the intended destination is the Windows Documents known folder / Ventio / Reports, with filenames scheduled-<64 lowercase hexadecimal characters>.pdf, and completion state follows successful publication or verified existing output. Owner located and supplied the generated scheduled-2a94bb7b60f88615b89e9e09ed91e74371cad992396eda8689f26acacc7da1b6.pdf. Direct extraction and rendered-page inspection verified valid one-page A4 PDF, 7519 bytes, Inventory Summary, 2 authorized rows, package 0.1.9; Category / Count / Total Stock Quantity: Drink / 1 / 119 and test / 1 / 100. Correct combined quantity 219 (calculated from rows, not printed as total). No chart, consistent with existing BETA-035; extend the content choice to scheduled exports as well. One-time scheduled PDF generation and output retrieval now verified end to end. Daily recurrence, missed-run behavior, retention and restart recovery not manually verified.
-- **Next manual action:** Finish remaining report scenarios (detail rows and advanced analysis) before beginning diagnosis. No new engine or automated test execution authorized.
+- **Next manual action:** Finish advanced report analysis before beginning diagnosis; detail rows execution blocked, BETA-038. No new engine or automated test execution authorized.
+
+## BETA-038 — Investigate local detail report execution failure
+
+- **Observed:** 2026-12-11, Windows Beta 0.1.27, Product Management. Owner created Inventory Details (inventory_details), source Product, Detail rows, following guided configuration selecting all seven fields and no filter. Screenshot confirms both Inventory Summary and Inventory Details listed; opening/running the detail report displays the snackbar "The local report is unavailable under the current policy." Actual saved field selection is not independently inspected.
+- **Positive evidence:** The report definition is visible in the report list. The earlier summary report and scheduled PDF succeeded in the same local workspace. No detail report output is verified.
+- **Required investigation:** Reproduce with the exact persisted definition, local authenticated scope, source DocType and package version. Trace the report execution and authorization path, field projection (including relationship field), schema/metadata validation and underlying exception mapped to the generic message. Determine whether a legitimate policy denial, report configuration limitation, stale state or implementation defect occurred; do not assume a cause. Compare summary and detail paths without bypassing security.
+- **Acceptance:** An authorized detail report over supported Product fields returns the two existing records with correct human-readable values. Unsupported or unauthorized fields are handled according to policy with actionable feedback; denied access remains denied. Confirm detail exports and existing summary behavior after repair.
+- **Related:** BETA-023, BETA-033.
+- **Status:** Open — execution blocked in owner scenario; root cause unverified; no implementation authorized.
 
 ## Change log
 
@@ -527,3 +538,4 @@ No AI-builder implementation, additional testing engine, or architectural commit
 - 2026-12-11: Recorded BETA-036 and BETA-037 and positive one-time PDF schedule execution evidence; verified intended output path against installed-build source. Actual generated file inspection pending.
 - 2026-12-11: Verified owner-supplied scheduled PDF visually and by text extraction; successful one-time schedule confirmed end to end. Existing BETA-035 applies to scheduled chart-capable export content selection too. No new defect entry.
 - 2026-12-11: At owner request, removed former BETA-026 from the register and detailed defect sections. Retained successful live calculation evidence in the verification matrix and historical audit trail. Remaining 36 entries are all open; BETA-027 remains unresolved. No renumbering or code changes.
+- 2026-12-11: Corrected BETA-028 timing assumption (no fixed interval established); recorded BETA-038 for detail report execution failure with exact screenshot error. Register now 37 open entries.
