@@ -496,10 +496,19 @@ class _Stage088DashboardPageState extends State<Stage088DashboardPage>
             referenceLabels: referenceLabels,
           );
         } else if (chartDefinition != null) {
+          final chartReferenceLabels = await Stage086ReferenceLabels.load(
+            applications: application,
+            bundle: bundle,
+            result: result,
+            scope: scope,
+            isCurrent: requestIsCurrent,
+          );
+          if (!continueRequest()) return;
           charts[card.id] = Stage086ReportChart(
             bundle: bundle,
             definition: chartDefinition,
             result: result,
+            referenceLabels: chartReferenceLabels,
           );
         } else if (kpi != null && effectiveKpi != null) {
           Stage087ReportRunContext? comparisonRun;
