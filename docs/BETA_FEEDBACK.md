@@ -63,6 +63,25 @@ This register collects observations during actual use. Record feedback before ma
 - Owner's assessment: the results are better than expected despite the volume of feedback; continue collecting observations. Owner explicitly distinguishes previously tested functionality from new achievements and wants real-use feedback rather than inflated completion claims.
 - Do not modify the installed application or source code during feedback collection. Keep existing local sample records intact. No passwords, workspace secrets or raw local database files are included in this checkpoint.
 
+## Owner-directed remediation sequence and deferred automation
+
+Decision recorded 2026-12-11. The owner explicitly rejects starting a new automated application-testing engine before resolving the existing beta findings. The current manual evaluation remains a feedback-collection activity; this decision defines the subsequent remediation sequence and does not itself authorize code changes or test execution.
+
+1. Diagnose the recorded problems, reproduce where needed, identify root causes, and consolidate related findings.
+2. Implement the approved remedies while preserving existing functionality, security, data, and compatibility.
+3. Add targeted regression protection for the corrected problems.
+4. Verify compatibility with the existing test suite and previously accepted behavior. Do not weaken existing assertions merely to obtain passing results.
+5. Close the outstanding findings on verified evidence, including appropriate installed-build acceptance; do not silently close unresolved items.
+6. Only after this closure gate, begin design and implementation of a new automated installed-application exercise engine (working name VAUS). No VAUS implementation, new standalone test-engine project, or associated execution is authorized now.
+
+### Deferred product concept — AI-assisted live application creation
+
+Owner vision: A user asks AI to build a business application in Ventio using natural language. During execution the actual application takes shape visibly on screen, like an artist painting the requested design in front of the user.
+
+This is a product concept distinct from automated QA. A future shared, validated action/orchestration layer could support both automated test scenarios and visible AI-assisted application construction, but the choice of architecture is deferred. Potential design principles for later review: translate user intent into a reviewable plan; construct tables, fields, relationships, calculations, pages, reports and other supported configuration through authorized operations; present meaningful live progress and actual evolving design state; keep edits in a protected draft until deliberate approval; support cancellation, recovery and validation; never bypass authorization, data protection or schema migration safeguards. A visible construction experience need not depend on brittle simulated mouse clicks for production authoring; external desktop automation can remain an independent verification path.
+
+No AI-builder implementation, additional testing engine, or architectural commitment is authorized at this checkpoint. Preserve the idea for later product planning. This is not an additional BETA defect and does not change the current register totals (35 entries, 34 open, 1 closed).
+
 ## Register
 
 | ID | Area | Category | Status |
@@ -493,3 +512,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded BETA-034 and BETA-035 on interactive export destination selection and missing chart in generated PDF; inspected supplied PDF and confirmed numeric data.
 - 2026-12-11: Recorded successful CSV artifact inspection; correct headers, values and encoding.
 - 2026-12-11: Added consolidated manual beta checkpoint, local scenario state, verification matrix and continuation point; recorded owner-confirmed Excel opening and explicit chart versus data-only export preference in BETA-035. Register remains 35 entries (34 open, 1 closed).
+- 2026-12-11: Recorded owner-directed remediation sequence and closure gate before VAUS; preserved deferred AI-assisted live application construction concept. Documentation only.
