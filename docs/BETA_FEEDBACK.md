@@ -395,6 +395,10 @@ This register collects observations during actual use. Record feedback before ma
 - **Related:** BETA-033, BETA-034.
 - **Status:** Open — artifact-confirmed omission; implementation deferred.
 
+## Positive verification — report CSV export
+
+- **CSV artifact verification (2026-12-11):** Inspected the owner-supplied inventory_summary-1796952453249742.csv. Valid UTF-8 with BOM, comma-separated quoted fields and CRLF line endings. Headers: Category, Count, Total Stock Quantity. Rows: Drink / 1 / 119 and test / 1 / 100. Values match the on-screen report and PDF. Human-readable headers are correct. File structure is suitable for Excel import; opening in Excel itself was not tested. No new defect established by this artifact. Interactive CSV destination selection remains within BETA-034 audit scope and was not separately confirmed.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -432,3 +436,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Updated BETA-028 with the owner's estimated five-minute recurrence of automatic Home navigation; added horizontal layout preview evidence to BETA-029.
 - 2026-12-11: Recorded BETA-033 on report and chart presentation; grouped count and sum values matched the two existing product records.
 - 2026-12-11: Recorded BETA-034 and BETA-035 on interactive export destination selection and missing chart in generated PDF; inspected supplied PDF and confirmed numeric data.
+- 2026-12-11: Recorded successful CSV artifact inspection; correct headers, values and encoding.
