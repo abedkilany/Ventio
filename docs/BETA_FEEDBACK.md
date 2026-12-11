@@ -12,7 +12,7 @@ This register collects observations during actual use. Record feedback before ma
 
 **Scope:** First installed Windows Beta 0.1.27, standalone local workspace. Owner-led manual UX and functional observation; not a new automated test cycle, not comprehensive acceptance, not commercial release approval. The installed build remains unchanged. No implementation fixes or automated test execution authorized during this evaluation.
 
-**Register totals at this checkpoint:** 35 observations; 34 open, 1 closed (BETA-026, configuration corrected by owner, not a code fix).
+**Register totals at this checkpoint:** 37 observations; 36 open, 1 closed (BETA-026, configuration corrected by owner, not a code fix).
 
 ### Scenario and current local data
 
@@ -58,8 +58,8 @@ This register collects observations during actual use. Record feedback before ma
 ### Priority handoff and continuation
 
 - Prioritize silent unsaved work loss (BETA-025), unexpected periodic Home navigation (BETA-028), blocked calculated-field schema additions (BETA-024), unconfirmed calculated-record persistence (BETA-027), and stale custom page data after successful save (BETA-031). Also retain the draft field rename blocker (BETA-008). This is a proposed triage sequence, not authorization to implement.
-- Preserve all 35 register entries and their evidence/acceptance criteria. Consolidate related UX changes in a later owner-reviewed plan rather than implementing piecemeal.
-- Continue manual exploration from **Inventory Summary → Schedule report**. Scheduling has not yet been exercised. Further untested or incomplete areas include automation/workflows, advanced report analysis and chart modes, print formats, backup/restore, import, permissions/role behavior, deletion, application export/import and sharing, host/network/multi-device behavior, and Android. This list is not an exhaustive coverage claim.
+- Preserve all 37 register entries and their evidence/acceptance criteria. Consolidate related UX changes in a later owner-reviewed plan rather than implementing piecemeal.
+- Continue manual exploration by inspecting the generated scheduled PDF under Documents / Ventio / Reports. One-time scheduling has recorded successful execution; see positive verification and BETA-036/037. Further untested or incomplete areas include automation/workflows, advanced report analysis and chart modes, print formats, backup/restore, import, permissions/role behavior, deletion, application export/import and sharing, host/network/multi-device behavior, and Android. This list is not an exhaustive coverage claim.
 - Owner's assessment: the results are better than expected despite the volume of feedback; continue collecting observations. Owner explicitly distinguishes previously tested functionality from new achievements and wants real-use feedback rather than inflated completion claims.
 - Do not modify the installed application or source code during feedback collection. Keep existing local sample records intact. No passwords, workspace secrets or raw local database files are included in this checkpoint.
 
@@ -121,6 +121,8 @@ No AI-builder implementation, additional testing engine, or architectural commit
 | BETA-033 | Report results / charts | UX / professional report presentation | Open |
 | BETA-034 | Report export / destination | UX / save location selection | Open |
 | BETA-035 | Report PDF export | Functional enhancement / chart completeness | Open |
+| BETA-036 | Report schedule authoring | UX / date, time and time-zone entry | Open |
+| BETA-037 | Report schedules and execution history | UX / presentation and output discoverability | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -473,6 +475,26 @@ No AI-builder implementation, additional testing engine, or architectural commit
 
 - **CSV artifact verification (2026-12-11):** Inspected the owner-supplied inventory_summary-1796952453249742.csv. Valid UTF-8 with BOM, comma-separated quoted fields and CRLF line endings. Headers: Category, Count, Total Stock Quantity. Rows: Drink / 1 / 119 and test / 1 / 100. Values match the on-screen report and PDF. Human-readable headers are correct. File structure is suitable for Excel import; the owner subsequently confirmed that the file opened successfully in Microsoft Excel. No new CSV format defect established by this artifact. Interactive CSV destination selection remains within BETA-034 audit scope and was not separately confirmed.
 
+## BETA-036 — Simplify report schedule date and time selection
+
+- **Observed:** 2026-12-11, Windows Beta 0.1.27, Schedule report for Inventory Summary. Owner reports difficult and complicated date/time entry. The UI uses free-text date/time and IANA zone inputs. After reopening, the authoring form defaults to UTC while the existing saved schedule correctly shows Asia/Beirut; this is not evidence of a timezone calculation defect.
+- **Suggested direction:** Native date and time pickers, clear local-time preview, recognizable timezone selector with appropriate device-local default when available, explicit recurrence and missed-run options. Preserve IANA timezone semantics, DST handling, validation and authorization.
+- **Acceptance:** Users can schedule a report without typing a timestamp or knowing IANA identifiers, understand the intended execution time, and review the actual saved configuration.
+- **Status:** Open — owner-confirmed usability issue; no implementation authorized.
+
+## BETA-037 — Improve schedule and execution history presentation
+
+- **Observed:** Owner strongly dislikes white cards in Schedule report. Screenshots show raw UUIDs, UTC ISO timestamps, technical module/scope identifiers, lowercase completed schedule state, and a completed one-shot schedule still displaying 'next'. Execution history shows Completed · PDF but no visible open-file or open-folder action.
+- **Suggested direction:** Redesign schedule/history presentation using coherent theme, meaningful report names, concise status labels, local date/time and readable run counts. Distinguish last run from next scheduled run; expose technical identifiers only when needed. Provide authorized output discovery and open-file/open-folder actions for retained files, with clear missing/expired-file feedback. Preserve security and retention policy; do not permit arbitrary filesystem access.
+- **Acceptance:** A user can understand completed and pending schedules and locate generated reports without manually searching a folder or deciphering technical IDs.
+- **Status:** Open — owner-confirmed visual feedback; output discoverability improvement proposed from the screenshots and subsequent user question.
+
+## Positive verification — one-time scheduled PDF
+
+- **Observed:** Inventory Summary; schedule ID 876b89bc-5c8a-447b-a50e-86a70c017d08. Screenshots show completed · 1/1 runs and Recent report executions: Completed · PDF, attempt 0, updated 2026-12-11T01:52:02.615682Z. Scheduled time 2026-12-11T01:52:00.000Z corresponds to 03:52 Asia/Beirut. Completion status appeared approximately 2.6 seconds after scheduled time; this is not a measured execution duration.
+- **Result:** Schedule creation, one-time enqueue and recorded successful PDF execution verified through UI. Installed-source inspection of local_extension_store.dart (_scheduledReportTarget, _publishScheduledReportEffect) confirms the intended destination is the Windows Documents known folder / Ventio / Reports, with filenames scheduled-<64 lowercase hexadecimal characters>.pdf, and completion state follows successful publication or verified existing output. Actual file presence and contents on the owner's PC await direct inspection. Daily recurrence, missed-run behavior, retention and restart recovery not manually verified.
+- **Next manual action:** Open Documents / Ventio / Reports and inspect the scheduled PDF; then finish remaining report scenarios before beginning diagnosis.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -513,3 +535,4 @@ No AI-builder implementation, additional testing engine, or architectural commit
 - 2026-12-11: Recorded successful CSV artifact inspection; correct headers, values and encoding.
 - 2026-12-11: Added consolidated manual beta checkpoint, local scenario state, verification matrix and continuation point; recorded owner-confirmed Excel opening and explicit chart versus data-only export preference in BETA-035. Register remains 35 entries (34 open, 1 closed).
 - 2026-12-11: Recorded owner-directed remediation sequence and closure gate before VAUS; preserved deferred AI-assisted live application construction concept. Documentation only.
+- 2026-12-11: Recorded BETA-036 and BETA-037 and positive one-time PDF schedule execution evidence; verified intended output path against installed-build source. Actual generated file inspection pending.
