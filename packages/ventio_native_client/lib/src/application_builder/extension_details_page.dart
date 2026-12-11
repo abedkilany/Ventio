@@ -128,7 +128,7 @@ class LocalApplicationPreviewPage extends StatelessWidget {
               title: Text(
                 metadata['label'] as String? ?? metadata['name'] as String,
               ),
-              subtitle: const Text('Preview records and form'),
+              subtitle: const VentioText('native.ui.preview_records_and_form'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push<void>(
                 MaterialPageRoute<void>(
