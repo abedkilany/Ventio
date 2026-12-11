@@ -43,6 +43,7 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-029 | Page layout designer / preview | UX / visual preview fidelity | Open |
 | BETA-030 | Custom local actions / field labels | UX / unlabeled controls | Open |
 | BETA-031 | Custom page runtime / action completion | Functional / stale data after save | Open |
+| BETA-032 | Page layout designer / component properties | Enhancement / visual customization | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -354,6 +355,15 @@ This register collects observations during actual use. Record feedback before ma
 - **Related:** BETA-029, BETA-027, BETA-028.
 - **Status:** Open — owner-observed stale custom page after successful creation; no implementation authorized.
 
+## BETA-032 — Provide usable visual component properties
+
+- **Observed:** 2026-12-11, Windows Beta 0.1.27. The New Product action in the saved custom Product page stretches across the full available width and displays a generic lightning icon.
+- **Source evidence:** At the installed baseline 722c85951ccb6b518b5e23d7c0561b810b252000, the layout node editor in doctype_builder_page.dart exposes component ordering, container movement and removal, but no direct size, alignment, color, typography, spacing or icon property editor for action components. The runtime action renderer uses a fixed lightning icon.
+- **Suggested direction (assistant proposal pending owner review):** Add accessible component property editing for width, height, alignment, spacing, typography and theme-aware styling, with configurable meaningful action icons. Support responsive layout constraints and sensible desktop defaults; integrate with the visual preview improvement in BETA-029. Preserve action semantics, permissions, validated metadata and compatibility with existing layouts.
+- **Acceptance:** A designer can position New Product near the page heading, select a compact width and appropriate icon, and preview the result without code. Existing layouts remain valid and usable on supported screen sizes.
+- **Related:** BETA-003, BETA-005, BETA-029, BETA-030.
+- **Status:** Open — source-confirmed customization limitation and screenshot evidence; proposed enhancement pending owner review; no implementation authorized.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -387,3 +397,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Extended BETA-029 with successful runtime table rendering and metric value 119; noted missing default controls in the selected layout.
 - 2026-12-11: Recorded BETA-030 on unlabeled custom action selectors and raw action identifiers.
 - 2026-12-11: Recorded BETA-031 on missing automatic refresh after custom create action; second record and correct sum 219 verified after manual refresh.
+- 2026-12-11: Recorded BETA-032 on limited component properties and proposed visual customization.
