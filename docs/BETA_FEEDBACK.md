@@ -8,6 +8,61 @@
 
 This register collects observations during actual use. Record feedback before making changes. Proposed remedies are not approved implementation tasks until the owner reviews them. Do not treat successful automated tests as a substitute for user acceptance.
 
+## Manual beta checkpoint — 2026-12-11
+
+**Scope:** First installed Windows Beta 0.1.27, standalone local workspace. Owner-led manual UX and functional observation; not a new automated test cycle, not comprehensive acceptance, not commercial release approval. The installed build remains unchanged. No implementation fixes or automated test execution authorized during this evaluation.
+
+**Register totals at this checkpoint:** 35 observations; 34 open, 1 closed (BETA-026, configuration corrected by owner, not a code fix).
+
+### Scenario and current local data
+
+- Application: Product Management (com.alibaba.products); initial local activation succeeded. Latest report output displays application version 0.1.9; this is distinct from Windows Beta 0.1.27.
+- Product DocType: barcode, product_name, category (original text), cost_price, sellingprice, stock_quantity, and optional category_link (relationship to Category). Read/create/update declared; delete disabled by design.
+- Original Product record: barcode 5285008060187, Nestle Pure Life Water 2L, original category Drink, cost 0.70, selling price 1.00, stock 119 (originally 120, updated to 119). Related category was renamed from Drinks to Beverages; edit form resolved the new name automatically.
+- Second Product record: barcode 123456789, name test, original category test, cost 10, selling price 15, quantity 100. Created through custom New Product action, visible after Refresh.
+- Category DocType: category_name; four records originally Drinks, Snacks, Dairy, Chocolate; Drinks renamed to Beverages.
+- ProfitTest DocType: three base inputs and three calculated fields. Live results verified after owner corrected configuration; attempted record not visible in unfiltered list. Do not treat it as confirmed persisted or delete/recreate records blindly.
+- Product custom page: text Product & Inventory Management, seven-column table, stock quantity Sum metric, New Product createRecord action. Metric and action moved into a row container; horizontal preview observed and owner confirmed saving. Saved horizontal runtime presentation has not been separately verified.
+- Inventory Summary report (inventory_summary): Product source, Summary, original Category text grouping, sum stock_quantity, Bar chart, no advanced analysis. Two groups: Drink count 1 / quantity 119; test count 1 / quantity 100; combined quantity 219.
+
+### Manual verification matrix
+
+| Area / scenario | Observed result | Qualification / related feedback |
+| --- | --- | --- |
+| Windows installer and local workspace | Working | Installed and opened workspace; no broader installer/environment coverage |
+| Password login and reopening | Working with friction | Repeated long password entry; BETA-020 |
+| Create application and configure fields | Working with workaround | Draft ID rename blocked saving; restored sellingprice; BETA-001–008 |
+| Generated preview and activation | Working with UX issues | Application locally active and available in navigation; preview is not a persistence test; BETA-009–015 |
+| Create/read Product | Working | Original record appeared with all six initial field values |
+| Bulk update and refresh | Working with UX issues | 120 → 119 retained after refresh; BETA-018 |
+| Direct inline editing | Not successfully exercised | Owner could not invoke directly; BETA-017 |
+| General search | Working in two cases | pepsi no results; Nestle returned record; field filter and multi-sort/grouping not functionally accepted; BETA-019 |
+| Restart persistence | Working for original Product | Closed/reopened and authenticated; quantity 119 retained |
+| Add Category table and records | Working | Four choices appeared in relationship picker |
+| Add optional relationship to populated Product | Working in observed scenario | Existing Product preserved |
+| Dynamic relationship resolution | Working in edit form | Drinks → Beverages automatically; raw UUID remains in grid/details/custom table; BETA-023 |
+| Add calculated fields to populated Product | Blocked | Schema upgrade 3 → 4 rejected required computed fields without validated setDefault; BETA-024 |
+| Create empty ProfitTest schema | Working | Separate table avoids populated-table migration blocker |
+| Live typed-expression calculations | Working after configuration correction | Inputs 0.70 / 1.00 / 119; outputs 0.30 / 83.30 / 35.70; BETA-026 closed |
+| Save calculated record | Unresolved | Owner reports save attempt; unfiltered ProfitTest empty; storage vs retrieval not established; BETA-027 |
+| Back navigation with unsaved schema edits | Failed | Silent loss of pending work reported; BETA-025 |
+| Ordinary navigation / Home stability | Failed in observed usage | Alarming leave-page warning and unexpected Home transition approximately every five minutes (owner estimate); BETA-021, BETA-028 |
+| Custom page text and table | Working with limitations | Actual table rendered configured labels and existing record; preview placeholders and raw reference values; BETA-029, BETA-023 |
+| Custom page metric | Working after refresh | Sum 119 then 219; preview 123 is fixed sample text, not live result |
+| Custom create action | Working with refresh defect | Second product persisted and appeared after manual refresh; BETA-030, BETA-031 |
+| Horizontal component arrangement | Preview working; saved | Row layout preview observed; saved runtime arrangement not independently verified; visual customization limited, BETA-032 |
+| Summary report and bar chart | Correct grouped values; poor presentation | Both group counts and sums correct; BETA-033 |
+| PDF export | File generated; incomplete presentation | Supplied one-page PDF contains correct table, no chart; destination not requested; BETA-034, BETA-035 |
+| CSV export and Excel compatibility | Working | Supplied artifact inspected; owner confirmed opening in Excel; CSV is data-only by format. Owner wants explicit choice of export content; BETA-035 |
+
+### Priority handoff and continuation
+
+- Prioritize silent unsaved work loss (BETA-025), unexpected periodic Home navigation (BETA-028), blocked calculated-field schema additions (BETA-024), unconfirmed calculated-record persistence (BETA-027), and stale custom page data after successful save (BETA-031). Also retain the draft field rename blocker (BETA-008). This is a proposed triage sequence, not authorization to implement.
+- Preserve all 35 register entries and their evidence/acceptance criteria. Consolidate related UX changes in a later owner-reviewed plan rather than implementing piecemeal.
+- Continue manual exploration from **Inventory Summary → Schedule report**. Scheduling has not yet been exercised. Further untested or incomplete areas include automation/workflows, advanced report analysis and chart modes, print formats, backup/restore, import, permissions/role behavior, deletion, application export/import and sharing, host/network/multi-device behavior, and Android. This list is not an exhaustive coverage claim.
+- Owner's assessment: the results are better than expected despite the volume of feedback; continue collecting observations. Owner explicitly distinguishes previously tested functionality from new achievements and wants real-use feedback rather than inflated completion claims.
+- Do not modify the installed application or source code during feedback collection. Keep existing local sample records intact. No passwords, workspace secrets or raw local database files are included in this checkpoint.
+
 ## Register
 
 | ID | Area | Category | Status |
@@ -373,7 +428,7 @@ This register collects observations during actual use. Record feedback before ma
 
 - **Observed:** 2026-12-11, Windows Beta 0.1.27, Inventory Summary report, Product source, grouped by original Category text field, sum of stock_quantity, bar chart. The result opens in a modal dialog, displays two blue bars without visible numeric axis ticks or bar values, repeats the report title, exposes internal identifiers row_count and sum_1, and renders grouped results as unstructured text rather than a readable table. The footer contains Export CSV, Export PDF, Schedule report and Close.
 - **Owner feedback:** The report presentation looks terrible and is unsuitable as a professional business interface.
-- **Positive functional evidence:** Two groups are displayed: Drink count 1 / sum 119 and test count 1 / sum 100. These match the existing records. The expected combined count is 2 and quantity 219; no explicit grand total is visible in the screenshot. Export and scheduling behavior have not yet been tested.
+- **Positive functional evidence:** Two groups are displayed: Drink count 1 / sum 119 and test count 1 / sum 100. These match the existing records. The expected combined count is 2 and quantity 219; no explicit grand total is visible in the screenshot. PDF and CSV exports were subsequently exercised (BETA-034, BETA-035 and positive CSV verification); scheduling has not yet been tested.
 - **Suggested direction (pending owner review):** Provide a dedicated, responsive desktop report page with clear title, relevant filters, readable summary metrics, appropriately formatted data table with totals where semantically applicable, chart axes/units and value labels or accessible tooltips, meaningful aggregate names, and coherent export/schedule actions. Avoid raw implementation identifiers and unexplained version metadata in the ordinary results view. Preserve existing report definitions, permissions, scope, aggregation accuracy and export semantics.
 - **Acceptance:** The Inventory Summary report presents Drink 119 and test 100 with clear human-readable count and stock quantity labels, accurately labeled chart values, and meaningful totals where supported. A business user can interpret the report without technical knowledge. Large result sets and desktop resizing remain usable.
 - **Related:** BETA-001, BETA-014, BETA-016, BETA-029, BETA-032.
@@ -389,15 +444,15 @@ This register collects observations during actual use. Record feedback before ma
 ## BETA-035 — Include configured report charts in PDF exports
 
 - **Observed:** 2026-12-11, Windows Beta 0.1.27, Inventory Summary with Bar chart configured. Owner supplied the generated PDF inventory_summary-1796952278486266.pdf. Review of its rendered single page confirms title, metadata and table only, with no chart or grand total. Table shows Category, Count, Total Stock Quantity; Drink 1 / 119 and test 1 / 100, matching the displayed report values.
-- **Owner feedback:** The PDF omits the chart shown in the report interface.
-- **Suggested direction:** Include configured charts, human-readable labels and accurately formatted summary data in printable PDF reports. Use a professional print layout, readable typography, appropriate page dimensions, and pagination for larger datasets. Include meaningful grand totals where supported and consistent with BETA-033. Allow an explicit data-only export option if desired; distinguish PDF presentation from CSV data interchange. Preserve authorization, scope and report snapshot consistency.
-- **Acceptance:** Exporting Inventory Summary with its configured bar chart produces a readable PDF containing the two categories and their correct values (119 and 100), the chart with meaningful labels, and the report table. Chart and table use the same authorized result snapshot. Reports without charts remain valid.
+- **Owner feedback:** The PDF omits the chart shown in the report interface. Follow-up: the owner explicitly requests a choice between exporting the chart and exporting only the numbers/data, rather than forcing charts into every export.
+- **Suggested direction:** Include configured charts, human-readable labels and accurately formatted summary data in printable PDF reports. Use a professional print layout, readable typography, appropriate page dimensions, and pagination for larger datasets. Include meaningful grand totals where supported and consistent with BETA-033. Provide an explicit user-controlled export content choice: chart or numbers/data only. For PDF, consider chart-only, data-only and combined chart-and-data modes (combined mode is a proposal, not an additional owner requirement). CSV remains a data interchange format and cannot contain an embedded chart; offer an appropriate chart-capable format rather than misrepresenting CSV. Preserve the verified Excel-compatible CSV path. Preserve authorization, scope and report snapshot consistency.
+- **Acceptance:** The user can explicitly select chart export or data-only export. Chart-capable output shows the configured bar chart with correct values (119 and 100) and meaningful labels; data-only output contains the correct authorized results and no chart. If combined mode is implemented, chart and table use the same authorized result snapshot. CSV stays valid and Excel-compatible; reports without charts remain valid.
 - **Related:** BETA-033, BETA-034.
 - **Status:** Open — artifact-confirmed omission; implementation deferred.
 
 ## Positive verification — report CSV export
 
-- **CSV artifact verification (2026-12-11):** Inspected the owner-supplied inventory_summary-1796952453249742.csv. Valid UTF-8 with BOM, comma-separated quoted fields and CRLF line endings. Headers: Category, Count, Total Stock Quantity. Rows: Drink / 1 / 119 and test / 1 / 100. Values match the on-screen report and PDF. Human-readable headers are correct. File structure is suitable for Excel import; opening in Excel itself was not tested. No new defect established by this artifact. Interactive CSV destination selection remains within BETA-034 audit scope and was not separately confirmed.
+- **CSV artifact verification (2026-12-11):** Inspected the owner-supplied inventory_summary-1796952453249742.csv. Valid UTF-8 with BOM, comma-separated quoted fields and CRLF line endings. Headers: Category, Count, Total Stock Quantity. Rows: Drink / 1 / 119 and test / 1 / 100. Values match the on-screen report and PDF. Human-readable headers are correct. File structure is suitable for Excel import; the owner subsequently confirmed that the file opened successfully in Microsoft Excel. No new CSV format defect established by this artifact. Interactive CSV destination selection remains within BETA-034 audit scope and was not separately confirmed.
 
 ## Change log
 
@@ -437,3 +492,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded BETA-033 on report and chart presentation; grouped count and sum values matched the two existing product records.
 - 2026-12-11: Recorded BETA-034 and BETA-035 on interactive export destination selection and missing chart in generated PDF; inspected supplied PDF and confirmed numeric data.
 - 2026-12-11: Recorded successful CSV artifact inspection; correct headers, values and encoding.
+- 2026-12-11: Added consolidated manual beta checkpoint, local scenario state, verification matrix and continuation point; recorded owner-confirmed Excel opening and explicit chart versus data-only export preference in BETA-035. Register remains 35 entries (34 open, 1 closed).
