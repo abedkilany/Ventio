@@ -35,6 +35,7 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-021 | Workspace navigation / leave-page warning | UX / dirty-state accuracy | Open |
 | BETA-022 | Record editing navigation | UX / excessive interaction cost | Open |
 | BETA-023 | Relationship fields / records grid | UX / reference display resolution | Open |
+| BETA-024 | Calculated fields / schema upgrade | Functional blocker / migration usability | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -259,6 +260,14 @@ This register collects observations during actual use. Record feedback before ma
 - **Related:** BETA-001, BETA-014, BETA-016, BETA-018, BETA-022.
 - **Status:** Open — owner-confirmed display defect; no implementation authorized.
 
+## BETA-024 — Support safe calculated-field additions to populated tables
+
+- **Observed:** 2026-12-11, Windows Beta 0.1.27, Product DocType schema 3 to 4, one existing product. Owner configured three decimal typed-expression fields: unit_profit = sellingprice - cost_price; stock_value = stock_quantity * cost_price; potential_profit = stock_quantity * unit_profit. Schema change preview blocked saving with DESTRUCTIVE_SCHEMA_CHANGE: New required field unit_profit needs a validated setDefault migration.
+- **Source evidence:** The field editor in doctype_builder_page.dart forces calculated fields to be required on serialization. The screenshot confirms the upgrade guard rejects the new required calculated field absent a validated migration. The appropriate migration/backfill behavior and any safe existing UI workaround remain unverified.
+- **Required direction:** Support validated, transactional calculation/backfill of newly added computed fields for existing records in dependency order, with a clear preview of affected records and errors. Distinguish computed fields from required manually entered fields. Never substitute arbitrary constant values for calculated results or bypass destructive-change protection. Preserve existing data, permissions, precision rules, rollback/recovery and reference integrity.
+- **Acceptance:** Adding the three valid expressions to the populated Product table succeeds through a safe reviewed upgrade; the existing record retains quantity 119 and prices 0.70 and 1.00, with calculated results 0.30, 83.30 and 35.70 respectively. Verify dependent recalculation when a source field changes. Invalid calculations or failed backfills are blocked atomically with an understandable explanation.
+- **Status:** Open — observed schema upgrade blocker; no implementation authorized.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -282,3 +291,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded BETA-023, raw relationship UUID in the generated records grid.
 - 2026-12-11: Extended BETA-023 with confirmed raw UUID display in the record details view; related decimal and status presentation observations noted.
 - 2026-12-11: Updated BETA-023 with successful dynamic relationship rename verification in the edit form.
+- 2026-12-11: Recorded BETA-024, calculated-field addition blocked on a populated DocType.
