@@ -303,6 +303,9 @@ void main() {
             LocalSampleReportRow(recordId: 'row-1', values: {'sku': sku}),
           ],
         );
+        // Isolate the reauthorization test from Windows temporary-directory
+        // aliases. The product intentionally rejects noncanonical PDF paths.
+        final canonicalDirectory = await directory.resolveSymbolicLinks();
         var loadCount = 0;
         var publisherInvoked = false;
         final workflow = LocalReportPdfExportWorkflow(
@@ -319,7 +322,7 @@ void main() {
             title: 'Stock report',
             initialContext: context,
             readCurrentContext: () async => context,
-            pickDestination: () async => File('${directory.path}/stock.pdf'),
+            pickDestination: () async => File('${canonicalDirectory}${Platform.pathSeparator}stock.pdf'),
             loadAuthorizedResult: () async =>
                 result(++loadCount == 1 ? 'A-1' : 'A-2'),
             columns: const [
