@@ -2411,6 +2411,29 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         unavailableValue:
             context.ventioText('native.ui.report_value_unavailable'),
         chartBundle: chartBundle,
+        loadReferenceLabels: (result) async {
+          final bundle = await widget.store.readInstalledBundle(
+            widget.moduleId,
+          );
+          final reports = bundle.reports.where((item) => item.id == report.id);
+          if (bundle.version != initialContext.packageVersion ||
+              reports.length != 1 ||
+              canonicalJson(reports.single.toJson()) !=
+                  initialContext.reportMetadataIdentity) {
+            throw const LocalReportCsvExportContextChanged();
+          }
+          return Stage086ReferenceLabels.load(
+            applications: _applications,
+            bundle: bundle,
+            result: result,
+            scope: widget.scope,
+            isCurrent: () => _reportContextIsCurrent(
+              initialContext.sessionIdentity,
+              initialContext.moduleId,
+              initialContext.scopeIdentity,
+            ),
+          );
+        },
         chartId: selectedChartId,
       );
       if (mounted && outcome.isSuccess) {
