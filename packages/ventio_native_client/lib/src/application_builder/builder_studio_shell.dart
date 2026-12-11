@@ -559,39 +559,42 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
   }
 
   Future<void> _dispatchSchedulesIfIdle() async {
-    final session = widget.store.authenticatedLocalSession;
-    if (!mounted ||
-        _scheduleDispatchRunning ||
-        session == null ||
-        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
-      return;
-    }
-    _scheduleDispatchRunning = true;
-    try {
-      await widget.store.dispatchDueLocalSchedulesForeground(
-        maxSchedules: 100,
-        maxJobs: 5,
-        canContinue: () =>
-            mounted &&
-            WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
-      );
-      if (!identical(session, widget.store.authenticatedLocalSession)) {
-        throw const LocalScheduleException('SCHEDULE_SESSION_REVOKED');
+    await widget.store.runScheduledWorkWithoutHumanActivity(() async {
+      final session = widget.store.authenticatedLocalSession;
+      if (!mounted ||
+          _scheduleDispatchRunning ||
+          session == null ||
+          WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+        return;
       }
-    } on Object {
-      // Global identity/storage failures stop polling until explicit refresh
-      // or app resume. Per-schedule failures are quarantined by LocalScheduleService.
-      _scheduleDispatchTimer?.cancel();
-      _scheduleDispatchTimer = null;
-      if (mounted) {
-        setState(() {
-          _scheduleDispatchWarning =
-              'Scheduled work paused after an authorization or storage issue. Refresh to retry.';
-        });
+      _scheduleDispatchRunning = true;
+      try {
+        await widget.store.dispatchDueLocalSchedulesForeground(
+          maxSchedules: 100,
+          maxJobs: 5,
+          canContinue: () =>
+              mounted &&
+              WidgetsBinding.instance.lifecycleState ==
+                  AppLifecycleState.resumed,
+        );
+        if (!identical(session, widget.store.authenticatedLocalSession)) {
+          throw const LocalScheduleException('SCHEDULE_SESSION_REVOKED');
+        }
+      } on Object {
+        // Global identity/storage failures stop polling until explicit refresh
+        // or app resume. Per-schedule failures are quarantined by LocalScheduleService.
+        _scheduleDispatchTimer?.cancel();
+        _scheduleDispatchTimer = null;
+        if (mounted) {
+          setState(() {
+            _scheduleDispatchWarning =
+                'Scheduled work paused after an authorization or storage issue. Refresh to retry.';
+          });
+        }
+      } finally {
+        _scheduleDispatchRunning = false;
       }
-    } finally {
-      _scheduleDispatchRunning = false;
-    }
+    });
   }
 
   void _retryScheduleDispatch() {

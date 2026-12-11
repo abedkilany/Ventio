@@ -240,12 +240,18 @@ Future<List<int>> buildAuthorizedReportPdf({
       throw const FormatException('The authorized chart data is unavailable.');
     }
   }
-  final ratioRows = authorizedRatioExportRows(result);
+  final analyticsRows = authorizedAnalyticsExportRows(result);
   final detail = columns.any((column) => column.isDetailField);
   final List<List<String>> rows;
-  if (ratioRows != null) {
+  if (analyticsRows != null) {
+    if (analyticsRows.length >
+        LocalReportCsvExportService.maximumRows + 1) {
+      throw const FormatException(
+        'The authorized analytics output exceeds the PDF row bound.',
+      );
+    }
     rows = [
-      for (final row in ratioRows)
+      for (final row in analyticsRows)
         [
           for (final value in row)
             if (value is AggregateDecimal)
@@ -357,7 +363,7 @@ Future<List<int>> buildAuthorizedReportPdf({
       title,
       style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
     ),
-    pw.Text('${result.rowCount} authorized rows · ${result.packageVersion}'),
+    pw.Text('${result.rowCount} records'),
     for (var index = 0; index < result.appliedFilters.length; index++)
       pw.Text(
         '${result.appliedFilters.keys.elementAt(index)}: ${filterCells[index]}',

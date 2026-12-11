@@ -43,8 +43,8 @@ import '../application_runtime/stage088_dashboard_page.dart';
 import '../application_runtime/dynamic_record_gantt_page.dart';
 import '../application_runtime/dynamic_record_kanban_page.dart';
 import '../application_runtime/dynamic_record_tree_page.dart';
-import '../application_runtime/stage086_report_chart.dart';
 import '../application_runtime/stage094_analytics_runtime.dart';
+import '../application_runtime/stage086_report_chart.dart';
 import '../application_runtime/stage093_report_schedule_authoring.dart';
 
 class LocalApplicationPreviewPage extends StatelessWidget {
@@ -221,6 +221,20 @@ String _formatReportValue(Object? value) {
   return value.toString();
 }
 
+String _reportValueForField(
+  BuildContext context,
+  DocTypeDefinition source,
+  String fieldName,
+  Object? value,
+) {
+  final fields = source.fields.where((field) => field.name == fieldName);
+  if (fields.length != 1) return '—';
+  if (fields.single.type == 'reference') {
+    return context.ventioText('native.ui.report_value_unavailable');
+  }
+  return _formatReportValue(value);
+}
+
 String _formatScaledReportDecimal(BigInt coefficient, int scale) {
   if (scale < 0 || scale > 9) {
     throw const FormatException('Report decimal scale is outside its bound.');
@@ -230,6 +244,128 @@ String _formatScaledReportDecimal(BigInt coefficient, int scale) {
   if (scale == 0) return '${negative ? '-' : ''}$digits';
   final split = digits.length - scale;
   return '${negative ? '-' : ''}${digits.substring(0, split)}.${digits.substring(split)}';
+}
+
+Widget _buildReportSummaryTable({
+  required BuildContext context,
+  required ReportDefinition report,
+  required DocTypeDefinition source,
+  required List<LocalSampleReportGroup> groups,
+}) {
+  final aggregateLabels = <String, String>{
+    for (final item in report.aggregates) item.id: item.label,
+    for (final item in report.calculatedColumns) item.id: item.label,
+  };
+  final showGroup = report.groupBy != null;
+  final groupLabel = showGroup
+      ? source.fields.singleWhere((field) => field.name == report.groupBy).label
+      : context.ventioText('native.ui.report_summary');
+  final totals = <String, Object?>{
+    for (final aggregate in report.aggregates)
+      aggregate.id: _reportAggregateTotal(
+        aggregate: aggregate,
+        values: [for (final group in groups) group.aggregates[aggregate.id]],
+        source: source,
+      ),
+  };
+  return SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: DataTable(
+      columns: [
+        DataColumn(label: Text(groupLabel)),
+        for (final entry in aggregateLabels.entries)
+          DataColumn(label: Text(entry.value)),
+      ],
+      rows: [
+        for (final group in groups)
+          DataRow(
+            cells: [
+              DataCell(
+                Text(
+                  showGroup
+                      ? _reportValueForField(
+                          context,
+                          source,
+                          report.groupBy!,
+                          group.key,
+                        )
+                      : _formatReportValue(group.key),
+                ),
+              ),
+              for (final id in aggregateLabels.keys)
+                DataCell(
+                  Text(_formatReportValue(group.aggregates[id])),
+                ),
+            ],
+          ),
+        if (showGroup && groups.isNotEmpty)
+          DataRow(
+            cells: [
+              DataCell(
+                Text(context.ventioText('native.ui.report_grand_total')),
+              ),
+              for (final id in aggregateLabels.keys)
+                DataCell(Text(_formatReportValue(totals[id]))),
+            ],
+          ),
+      ],
+    ),
+  );
+}
+
+Object? _reportAggregateTotal({
+  required ReportAggregateDefinition aggregate,
+  required List<Object?> values,
+  required DocTypeDefinition source,
+}) {
+  if (values.isEmpty || values.any((value) => value == null)) return null;
+  if (aggregate.operation == 'count') {
+    if (values.every((value) => value is int || value is BigInt)) {
+      return values.fold<BigInt>(
+        BigInt.zero,
+        (total, value) => total + (value is BigInt ? value : BigInt.from(value as int)),
+      );
+    }
+    return null;
+  }
+  if (aggregate.operation != 'sum' || aggregate.field == null) return null;
+  final field = source.fields.where((item) => item.name == aggregate.field);
+  if (field.length != 1) return null;
+  if (field.single.type == 'integer') {
+    final integers = values.map((value) {
+      if (value is int) return BigInt.from(value);
+      if (value is BigInt) return value;
+      if (value is String && RegExp(r'^-?(?:0|[1-9][0-9]*)$').hasMatch(value)) {
+        return BigInt.tryParse(value);
+      }
+      return null;
+    }).toList(growable: false);
+    if (integers.any((value) => value == null)) return null;
+    return integers.fold<BigInt>(BigInt.zero, (total, value) => total + value!);
+  }
+  final scale = field.single.precision;
+  if (field.single.type != 'decimal' || scale == null || scale < 0 || scale > 9) {
+    return null;
+  }
+  final scaled = values.map((value) {
+    try {
+      if (value is AggregateDecimal) {
+        return value.scale == scale ? value.coefficient : null;
+      }
+      if (value is num && value.isFinite) {
+        return ExactDecimal.toScaledInteger(value, scale);
+      }
+      if (value is String) return ExactDecimal.toScaledInteger(num.parse(value), scale);
+    } on FormatException {
+      return null;
+    }
+    return null;
+  }).toList(growable: false);
+  if (scaled.any((value) => value == null)) return null;
+  return AggregateDecimal(
+    scaled.fold<BigInt>(BigInt.zero, (total, value) => total + value!),
+    scale,
+  );
 }
 
 void _validateReportProjectionForDisplay(
@@ -1130,7 +1266,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('${result.rowCount} rows · ${result.packageVersion}'),
+              Text('${result.rowCount} records'),
               if (projection.analyticsResult case final analyticsResult?)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1139,11 +1275,43 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
               const SizedBox(height: 12),
               if (projection.appliedFilters.isNotEmpty)
                 for (final filter in projection.appliedFilters.entries)
-                  Text('${source.fields.singleWhere((item) => item.name == filter.key).label}: ${_formatReportValue(filter.value)}'),
-              for (final row in projection.rows)
-                for (final field in report.detailFields)
-                  if (row.values.containsKey(field))
-                    Text('${source.fields.singleWhere((item) => item.name == field).label}: ${_formatReportValue(row.values[field])}'),
+                  Text(
+                    '${source.fields.singleWhere((item) => item.name == filter.key).label}: ${_reportValueForField(context, source, filter.key, filter.value)}',
+                  ),
+              if (projection.rows.isNotEmpty)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: DataTable(
+                    columns: [
+                      for (final field in report.detailFields)
+                        DataColumn(
+                          label: Text(
+                            source.fields
+                                .singleWhere((item) => item.name == field)
+                                .label,
+                          ),
+                        ),
+                    ],
+                    rows: [
+                      for (final row in projection.rows)
+                        DataRow(
+                          cells: [
+                            for (final field in report.detailFields)
+                              DataCell(
+                                Text(
+                                  _reportValueForField(
+                                    context,
+                                    source,
+                                    field,
+                                    row.values[field],
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
               for (final chartMetadata in report.charts)
                 if (Stage086ReportChartDefinition.fromInstalledMetadata(
                       bundle: installedBundle,
@@ -1159,16 +1327,14 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                       result: result,
                     ),
                   ),
-              if (projection.analyticsResult == null)
-                for (final group in projection.groups) ...[
-                  if (projection.groups.length > 1 || group.key != null)
-                    Text('Group: ${_formatReportValue(group.key)}'),
-                  for (final aggregate in group.aggregates.entries)
-                    Text(
-                      '${report.aggregates.where((item) => item.id == aggregate.key).firstOrNull?.label ?? report.calculatedColumns.where((item) => item.id == aggregate.key).firstOrNull?.label ?? aggregate.key}: ${_formatReportValue(aggregate.value)}',
-                    ),
-                  const SizedBox(height: 8),
-                ],
+              if (projection.analyticsResult == null &&
+                  projection.groups.isNotEmpty)
+                _buildReportSummaryTable(
+                  context: context,
+                  report: report,
+                  source: source,
+                  groups: projection.groups,
+                ),
             ],
           ),
           actions: [
@@ -1535,6 +1701,26 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       ExtensionBundle? chartBundle;
       final barCharts = report.charts.where((chart) => chart.type == 'bar').toList();
       if (barCharts.isNotEmpty) {
+        chartBundle = await widget.store.readInstalledBundle(widget.moduleId);
+        if (!mounted ||
+            chartBundle.version != initialContext.packageVersion ||
+            !_reportContextIsCurrent(
+              initialContext.sessionIdentity,
+              initialContext.moduleId,
+              initialContext.scopeIdentity,
+            )) {
+          return;
+        }
+        final chartOptions = [
+          for (final item in barCharts)
+            if (Stage086ReportChartDefinition.fromInstalledMetadata(
+                  bundle: chartBundle,
+                  reportId: report.id,
+                  chartId: item.id,
+                )
+                case final definition?)
+              definition,
+        ];
         final selection = await showDialog<String>(
           context: context,
           builder: (context) => SimpleDialog(
@@ -1544,10 +1730,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                 onPressed: () => Navigator.pop(context, 'data'),
                 child: const Text('Data only'),
               ),
-              for (final chart in barCharts)
+              for (final chart in chartOptions)
                 SimpleDialogOption(
                   onPressed: () => Navigator.pop(context, 'chart:${chart.id}'),
-                  child: Text('Bar chart · ${chart.id}'),
+                  child: Text('Bar chart · ${chart.title}'),
                 ),
               SimpleDialogOption(
                 onPressed: () => Navigator.pop(context),
@@ -1559,10 +1745,6 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         if (!mounted || selection == null) return;
         if (selection.startsWith('chart:')) {
           barChartId = selection.substring(6);
-          chartBundle = await widget.store.readInstalledBundle(widget.moduleId);
-          if (!mounted || chartBundle.version != initialContext.packageVersion ||
-              !_reportContextIsCurrent(initialContext.sessionIdentity,
-                initialContext.moduleId, initialContext.scopeIdentity)) return;
         }
       }
       final suggested = '${report.id}-${DateTime.now().microsecondsSinceEpoch}';

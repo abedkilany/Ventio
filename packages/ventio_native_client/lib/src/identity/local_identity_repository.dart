@@ -306,6 +306,7 @@ class LocalIdentityRepository
   final DateTime Function() _clock;
   final LocalStoreTransactionBoundary _transactions;
   final bool _enforceIdentity;
+  final Object _nonHumanActivityZoneKey = Object();
   final LocalSchemaReadPort Function()? _extensionSchema;
   LocalAuditEventPort? _auditEvents;
   static const _idleTimeout = Duration(minutes: 30);
@@ -2202,10 +2203,22 @@ class LocalIdentityRepository
       _invalidateLocalSession();
       return null;
     }
-    _sessionLastActivityAtUtc = now;
-    _scheduleSessionExpiry();
+    if (Zone.current[_nonHumanActivityZoneKey] != true) {
+      _sessionLastActivityAtUtc = now;
+      _scheduleSessionExpiry();
+    }
     return session;
   }
+
+  /// Runs service work without treating its session reads as human activity.
+  /// Authentication, idle expiry, absolute expiry and revocation checks remain
+  /// active inside the zone; only the idle timestamp update is suppressed.
+  Future<T> runWithoutHumanActivity<T>(
+    Future<T> Function() action,
+  ) => runZoned<Future<T>>(
+    action,
+    zoneValues: {_nonHumanActivityZoneKey: true},
+  );
 
   @override
   String? get localAuditActorUserId => authenticatedLocalSession?.userId;

@@ -30,3 +30,32 @@ Require explicit revocation and Lock/Sign out. Password changes, recovery, resto
 ## Accumulated repair integration review
 - Source-inspected decimal scale helper signature, authorized getRecord path, chart projection and export reauthorization, and navigation reset separation. These are not compiled or runtime-verified.
 - Retain release gates for authorized reference labels after permission change, direct form edit permissions, navigation/revocation and pending route operations, export destination path/race and chart snapshot, derived-field migration rollback, schedule DST and idle behavior. Remaining 25 partial findings still need completion/review; BETA-020 remains security-design deferred.
+
+## BETA-REPAIR-10 focused review — starting main 6288f7430ad6ca4a30e4d696c7a477a842c02666
+
+Static source review only; no tests, build, runtime checks, or Actions were run.
+
+### Activity and scheduler polling
+
+`LocalIdentityRepository.authenticatedLocalSession` validates the session token, 30-minute idle deadline, and 12-hour absolute deadline, then refreshes `_sessionLastActivityAtUtc` and reschedules expiry. `BuilderStudioShell` dispatches foreground schedules every 15 seconds while the standalone workspace is open. Its polling path reads the authenticated-session getter before, during, and after scheduled work. Before this repair, those service reads could continually move the idle deadline even when nobody was using the UI.
+
+The scheduled dispatch path now runs inside a private non-human-activity zone. Session reads inside that operation continue to check identity, idle expiry, absolute expiry, and revocation; they no longer advance the human-idle timestamp. Ordinary UI reads still update the timestamp and retain the existing expiry timer. This isolates the known 15-second scheduler path without changing lockout, logout, password fallback, or absolute expiry behavior.
+
+This does not prove all application reads correspond to human input. Other background or repaint-driven reads outside the scheduled-dispatch zone may still refresh activity. Before any convenience-sign-in work, replace implicit getter-based activity with a reviewed UI-input activity signal and explicitly classified service reads across the application. Until that broader boundary is complete, retain the current password sign-in and timeout settings.
+
+### Convenience-sign-in threat model and gates
+
+The requested Windows Hello flow remains deferred. Treat OS user verification as a possible local gate, not as Ventio authentication by itself. A future implementation must establish proof of possession of a non-exportable, workspace/user/device-bound key after fresh OS verification; bind that proof to a one-use challenge and credential generation; and issue the ordinary in-memory Ventio session only through the existing owner/session/lockout boundary.
+
+Threats and required controls:
+
+- **Stolen or shared device:** require fresh per-use OS verification, clear device-local enrollment controls, explicit Lock and Sign out, and keep the existing password path available.
+- **Replay or cross-workspace use:** use a random, expiring, one-use challenge bound to the workspace, active owner, device enrollment, credential ID, and attempt; atomically reject consumed, stale, mismatched, or revoked challenges.
+- **Credential lifecycle changes:** revoke enrollment and pending attempts after password change, recovery rotation, workspace restore/owner replacement, user disable, explicit removal, lock, and sign out. Recheck the exact initiating identity at session issuance.
+- **Backup/restore:** never export a private key or OS credential. Treat a restored public enrollment record without its original device-bound key as unusable and require fresh password-authorized enrollment.
+- **Offline database exposure:** the current SQLite factory review does not establish encryption at rest. Do not claim an OS key protects database contents, derive a database key from a cached password, or reuse Host credential storage for standalone sign-in.
+- **Unsupported/cancelled verification:** fail closed for the convenience attempt, report a safe reason, and offer the unchanged password flow with existing failure accounting and lockout.
+
+Technical feasibility is not yet verified: the repository does not establish the available Windows Hello API, its ability to enforce user verification for every private-key use, TPM/non-exportability guarantees on supported devices, or behavior under enterprise policy and recovery. Do not implement enrollment or a session bypass until those platform properties and backup/revocation semantics are independently verified and the owner explicitly approves the final design.
+
+**Status:** BETA-020 remains `DEFERRED` for alternate sign-in. The scheduled idle-refresh mechanism has a source-level repair candidate, but the broader implicit-activity contract still requires targeted security verification before acceptance.

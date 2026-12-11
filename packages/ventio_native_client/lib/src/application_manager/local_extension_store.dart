@@ -69,6 +69,7 @@ import '../jobs/local_job_queue.dart';
 import '../jobs/local_workflow_transition_job_handler.dart';
 import '../jobs/stage079_local_schedule.dart';
 import '../application_runtime/stage093_report_schedule_policy.dart';
+import '../platform/applications/stage093_scheduled_report_opener.dart';
 import '../application_runtime/print_format_renderer.dart';
 import '../platform/applications/local_sample_report_service.dart';
 import '../platform/applications/local_report_staging.dart';
@@ -897,6 +898,102 @@ class LocalExtensionStore
     });
   }
 
+  /// Opens a completed scheduled output only after reauthorizing its execution
+  /// row and verifying the retained file against the stored publication hash.
+  /// Callers pass an execution ID from the actor-filtered status projection;
+  /// paths and filenames are never supplied by UI code.
+  Future<void> openScheduledReportOutput(
+    String eventId, {
+    bool revealInFolder = false,
+  }) async {
+    final session = _identity.authenticatedLocalSession;
+    if (session == null) throw const LocalJobAuthorizationDenied();
+    if (eventId.isEmpty || eventId.length > 256) {
+      throw const ExtensionStoreException(
+        'SCHEDULE_REPORT_OUTPUT_MISSING',
+        'The scheduled report output is unavailable.',
+      );
+    }
+    final output = await _readAuthorizedSnapshot((transaction) async {
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        throw const LocalJobAuthorizationDenied();
+      }
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.records.read',
+      );
+      final rows = await transaction.query(
+        _stage093ReportEffectsTable,
+        columns: const ['output_name', 'output_sha256', 'state'],
+        where:
+            'workspace_id = ? AND execution_user_id = ? AND event_id = ?',
+        whereArgs: [session.workspaceId, session.userId, eventId],
+        limit: 1,
+      );
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        throw const LocalJobAuthorizationDenied();
+      }
+      if (rows.length != 1 || rows.single['state'] != 'COMPLETED') {
+        throw const ExtensionStoreException(
+          'SCHEDULE_REPORT_OUTPUT_MISSING',
+          'The scheduled report output is unavailable.',
+        );
+      }
+      final name = rows.single['output_name'];
+      final digest = rows.single['output_sha256'];
+      if (name is! String ||
+          !RegExp(r'^scheduled-[a-f0-9]{64}\.(csv|pdf)$').hasMatch(name) ||
+          digest is! String ||
+          !RegExp(r'^[a-f0-9]{64}$').hasMatch(digest)) {
+        throw const ExtensionStoreException(
+          'SCHEDULE_REPORT_OUTPUT_MISSING',
+          'The scheduled report output is unavailable.',
+        );
+      }
+      return (name: name, digest: digest);
+    });
+
+    final directory = await _existingScheduledReportTargetDirectory();
+    final file = File(p.join(directory.path, output.name));
+    if (await FileSystemEntity.type(file.path, followLinks: false) !=
+            FileSystemEntityType.file ||
+        await _fileSha256(file) != output.digest ||
+        !identical(session, _identity.authenticatedLocalSession)) {
+      throw const ExtensionStoreException(
+        'SCHEDULE_REPORT_OUTPUT_MISSING',
+        'The scheduled report output is unavailable.',
+      );
+    }
+    final currentDirectory = await _existingScheduledReportTargetDirectory();
+    if (p.normalize(p.absolute(currentDirectory.path)) !=
+            p.normalize(p.absolute(directory.path)) ||
+        await FileSystemEntity.type(file.path, followLinks: false) !=
+            FileSystemEntityType.file ||
+        await _fileSha256(file) != output.digest ||
+        !identical(session, _identity.authenticatedLocalSession)) {
+      throw const ExtensionStoreException(
+        'SCHEDULE_REPORT_OUTPUT_MISSING',
+        'The scheduled report output is unavailable.',
+      );
+    }
+    try {
+      await openScheduledReportOutputPath(
+        file.path,
+        revealInFolder: revealInFolder,
+        isStillAuthorized: () =>
+            identical(session, _identity.authenticatedLocalSession),
+      );
+    } on Object {
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        throw const LocalJobAuthorizationDenied();
+      }
+      throw const ExtensionStoreException(
+        'SCHEDULE_REPORT_OUTPUT_OPEN_FAILED',
+        'The scheduled report could not be opened.',
+      );
+    }
+  }
+
   /// Owner-authorized lifecycle for workspace-local record share grants.
   /// Each repository call rechecks the current local session and target.
   LocalRecordSharingRepository get recordSharing {
@@ -1058,6 +1155,12 @@ class LocalExtensionStore
     );
     return results;
   }
+
+  /// Runs the foreground scheduler poll with normal authorization and expiry
+  /// checks, while preventing its session reads from counting as user input.
+  Future<T> runScheduledWorkWithoutHumanActivity<T>(
+    Future<T> Function() action,
+  ) => _identity.runWithoutHumanActivity(action);
 
   Future<bool> _failRevokedScheduledReportEffects(
     LocalWorkspaceSession session,
@@ -1839,9 +1942,46 @@ class LocalExtensionStore
     return sample.parent;
   }
 
+  /// Resolves the fixed schedule destination without creating it. Browsing an
+  /// output must report missing/expired files rather than recreating folders.
+  Future<Directory> _existingScheduledReportTargetDirectory() async {
+    final documents = await getApplicationDocumentsDirectory();
+    if (await FileSystemEntity.type(documents.path, followLinks: false) !=
+        FileSystemEntityType.directory) {
+      throw const ExtensionStoreException(
+        'SCHEDULE_REPORT_OUTPUT_MISSING',
+        'The scheduled report output is unavailable.',
+      );
+    }
+    var root = Directory(await documents.resolveSymbolicLinks());
+    for (final segment in const ['Ventio', 'Reports']) {
+      final next = Directory(p.join(root.path, segment));
+      if (await FileSystemEntity.type(next.path, followLinks: false) !=
+          FileSystemEntityType.directory) {
+        throw const ExtensionStoreException(
+          'SCHEDULE_REPORT_OUTPUT_MISSING',
+          'The scheduled report output is unavailable.',
+        );
+      }
+      final resolvedPath = await next.resolveSymbolicLinks();
+      if (!await LocalReportStaging.sameDirectoryIdentity(
+        next.path,
+        resolvedPath,
+      )) {
+        throw const ExtensionStoreException(
+          'SCHEDULE_REPORT_OUTPUT_MISSING',
+          'The scheduled report output is unavailable.',
+        );
+      }
+      root = next;
+    }
+    return root;
+  }
+
   static String _scheduledReportContentIdentity(
     LocalSampleReportResult result,
   ) => canonicalJson({
+    'rowCount': result.rowCount,
     'rows': result.rows
         .map((row) => {'recordId': row.recordId, 'values': row.values})
         .toList(growable: false),
@@ -1849,8 +1989,8 @@ class LocalExtensionStore
         .map((group) => {'key': group.key, 'aggregates': group.aggregates})
         .toList(growable: false),
     'filters': result.appliedFilters,
-    if (authorizedRatioExportIdentity(result) case final ratios?)
-      'ratios': ratios,
+    if (authorizedAnalyticsExportIdentity(result) case final analytics?)
+      'analytics': analytics,
   });
 
   static String _scheduledReportSourceHash(

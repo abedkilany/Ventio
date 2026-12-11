@@ -2586,6 +2586,70 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     }
   }
 
+  Future<void> _choosePageIcon() async {
+    var query = '';
+    final selected = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          final matches = builderGeneratedPageIcons.entries.where((entry) {
+            final id = entry.key.toLowerCase();
+            return id.contains(query.trim().toLowerCase());
+          }).toList(growable: false);
+          return AlertDialog(
+            title: const VentioText('native.ui.choose_a_page_icon'),
+            content: SizedBox(
+              width: 480,
+              height: 420,
+              child: Column(
+                children: [
+                  TextField(
+                    autofocus: true,
+                    decoration: InputDecoration(
+                      labelText: context.ventioText('native.ui.search_icons'),
+                      prefixIcon: Icon(Icons.search),
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (value) => setDialogState(() => query = value),
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: matches.isEmpty
+                        ? const Center(
+                            child: VentioText('native.ui.no_matching_icons'),
+                          )
+                        : ListView.builder(
+                            itemCount: matches.length,
+                            itemBuilder: (context, index) {
+                              final entry = matches[index];
+                              return ListTile(
+                                leading: Icon(entry.value),
+                                title: Text(entry.key),
+                                selected: entry.key == _pageIcon,
+                                onTap: () => Navigator.of(dialogContext)
+                                    .pop(entry.key),
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: const VentioText('native.ui.cancel'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    if (selected != null && mounted) {
+      setState(() => _pageIcon = selected);
+    }
+  }
+
   Widget _pageLayoutEditor() => Card(
     key: const ValueKey('s056-page-layout-editor'),
     child: Padding(
@@ -3587,39 +3651,29 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                           },
                         ),
                         const SizedBox(height: 12),
-                        DropdownButtonFormField<String>(
-                          initialValue: _pageIcon,
-                          isExpanded: true,
+                        InputDecorator(
                           decoration: InputDecoration(
                             labelText: context.ventioText(
                               'native.ui.navigation_icon',
                             ),
-                            border: OutlineInputBorder(),
+                            border: const OutlineInputBorder(),
                           ),
-                          items: [
-                            for (final entry
-                                in builderGeneratedPageIcons.entries)
-                              DropdownMenuItem(
-                                value: entry.key,
-                                child: Row(
-                                  children: [
-                                    Icon(entry.value),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        entry.key,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ],
+                          child: Wrap(
+                            spacing: 10,
+                            runSpacing: 8,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Icon(builderGeneratedPageIcon(_pageIcon)),
+                              Text(_pageIcon),
+                              OutlinedButton.icon(
+                                onPressed: _choosePageIcon,
+                                icon: const Icon(Icons.search),
+                                label: const VentioText(
+                                  'native.ui.choose_icon',
                                 ),
                               ),
-                          ],
-                          onChanged: (value) {
-                            if (value != null) {
-                              setState(() => _pageIcon = value);
-                            }
-                          },
+                            ],
+                          ),
                         ),
                       ],
                     ),

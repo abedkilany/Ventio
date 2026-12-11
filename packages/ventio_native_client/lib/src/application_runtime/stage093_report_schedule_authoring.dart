@@ -9,6 +9,7 @@ import '../application_manager/local_extension_store.dart';
 import '../jobs/stage079_local_schedule.dart';
 import '../jobs/local_job_queue.dart' show LocalJobAuthorizationDenied;
 import '../platform/applications/stage089_report_csv_export_service.dart';
+import '../platform/localization/app_localization.dart';
 import 'stage093_report_schedule_policy.dart';
 
 /// Typed authoring surface for one already-selected local report.
@@ -43,9 +44,17 @@ final class Stage093ReportScheduleAuthoring extends StatefulWidget {
 /// Read-only status panel that accepts only actor-filtered execution snapshots
 /// from [LocalExtensionStore.listScheduledReportExecutions].
 final class Stage093ReportExecutionStatusPanel extends StatelessWidget {
-  const Stage093ReportExecutionStatusPanel({required this.snapshot, super.key});
+  const Stage093ReportExecutionStatusPanel({
+    required this.snapshot,
+    this.onOpenOutput,
+    super.key,
+  });
 
   final AsyncSnapshot<List<Stage093ReportExecutionSnapshot>> snapshot;
+  final Future<void> Function(
+    Stage093ReportExecutionSnapshot execution, {
+    required bool revealInFolder,
+  })? onOpenOutput;
 
   @override
   Widget build(BuildContext context) {
@@ -79,11 +88,37 @@ final class Stage093ReportExecutionStatusPanel extends StatelessWidget {
                 '${_executionStateLabel(execution.state)} · ${execution.outputFormat.toUpperCase()}',
               ),
               subtitle: Text(
-                'Updated '
-                '${_localScheduleTime(context, execution.updatedAtUtc)}'
+                '${execution.state == Stage093ReportExecutionState.completed ? context.ventioText('native.ui.report_schedule_last_run', params: {'time': _localScheduleTime(context, execution.updatedAtUtc)}) : 'Updated ${_localScheduleTime(context, execution.updatedAtUtc)}'}'
                 '${execution.state == Stage093ReportExecutionState.retry && execution.nextAttemptAtUtc != null ? ' · retry at ${_localScheduleTime(context, execution.nextAttemptAtUtc!)}' : ''}'
                 '${execution.lastErrorCode == null ? '' : ' · ${_safeExecutionError(execution.lastErrorCode)}'}',
               ),
+              trailing: execution.state == Stage093ReportExecutionState.completed &&
+                      onOpenOutput != null
+                  ? Wrap(
+                      children: [
+                        IconButton(
+                          tooltip: context.ventioText(
+                            'native.ui.report_schedule_open_output',
+                          ),
+                          onPressed: () => onOpenOutput!(
+                            execution,
+                            revealInFolder: false,
+                          ),
+                          icon: const Icon(Icons.open_in_new),
+                        ),
+                        IconButton(
+                          tooltip: context.ventioText(
+                            'native.ui.report_schedule_open_folder',
+                          ),
+                          onPressed: () => onOpenOutput!(
+                            execution,
+                            revealInFolder: true,
+                          ),
+                          icon: const Icon(Icons.folder_open_outlined),
+                        ),
+                      ],
+                    )
+                  : null,
             ),
           ),
       ],
@@ -105,6 +140,16 @@ String _executionStateLabel(Stage093ReportExecutionState state) =>
       Stage093ReportExecutionState.completed => 'Completed',
       Stage093ReportExecutionState.failed => 'Failed',
     };
+
+String _scheduleStateLabel(
+  BuildContext context,
+  LocalScheduleState state,
+) => context.ventioText(switch (state) {
+  LocalScheduleState.active => 'native.ui.report_schedule_state_active',
+  LocalScheduleState.paused => 'native.ui.report_schedule_state_paused',
+  LocalScheduleState.cancelled => 'native.ui.report_schedule_state_cancelled',
+  LocalScheduleState.completed => 'native.ui.report_schedule_state_completed',
+});
 
 String _safeExecutionError(String? code) =>
     code != null && RegExp(r'^[A-Z0-9_]{1,80}$').hasMatch(code)
@@ -258,6 +303,35 @@ class _Stage093ReportScheduleAuthoringState
           _messageIsError = true;
         });
       }
+    }
+  }
+
+  Future<void> _openExecutionOutput(
+    Stage093ReportExecutionSnapshot execution, {
+    required bool revealInFolder,
+  }) async {
+    try {
+      await widget.store.openScheduledReportOutput(
+        execution.eventId,
+        revealInFolder: revealInFolder,
+      );
+    } on ExtensionStoreException catch (error) {
+      if (!mounted) return;
+      final key = error.code == 'SCHEDULE_REPORT_OUTPUT_MISSING'
+          ? 'native.ui.report_schedule_output_missing'
+          : 'native.ui.report_schedule_output_open_failed';
+      setState(() {
+        _message = context.ventioText(key);
+        _messageIsError = true;
+      });
+    } on Object {
+      if (!mounted) return;
+      setState(() {
+        _message = context.ventioText(
+          'native.ui.report_schedule_output_open_failed',
+        );
+        _messageIsError = true;
+      });
     }
   }
 
@@ -695,13 +769,30 @@ class _Stage093ReportScheduleAuthoringState
                   Card(
                     child: ListTile(
                       key: ValueKey('stage093-schedule-${schedule.scheduleId}'),
-                      title: Text(
-                        '${schedule.state.name[0].toUpperCase()}${schedule.state.name.substring(1)} · ${schedule.enqueuedOccurrences}/${schedule.maximumOccurrences} runs',
-                      ),
-                      subtitle: Text(
-                        '${schedule.state == LocalScheduleState.active ? 'Next: ${_localScheduleTime(context, schedule.nextRunUtc)} (device time)' : 'Schedule ${schedule.state.name}'} · ${schedule.timeZoneId}'
-                        '${schedule.lastErrorCode == null ? '' : ' · ${_safeExecutionError(schedule.lastErrorCode)}'}',
-                      ),
+                      title: Text(context.ventioText(
+                        'native.ui.report_schedule_runs',
+                        params: {
+                          'enqueued': schedule.enqueuedOccurrences,
+                          'maximum': schedule.maximumOccurrences,
+                        },
+                      )),
+                      subtitle: Text([
+                        if (schedule.state == LocalScheduleState.active)
+                          context.ventioText(
+                            'native.ui.report_schedule_next',
+                            params: {
+                              'time': _localScheduleTime(
+                                context,
+                                schedule.nextRunUtc,
+                              ),
+                              'zone': schedule.timeZoneId,
+                            },
+                          )
+                        else
+                          _scheduleStateLabel(context, schedule.state),
+                        if (schedule.lastErrorCode != null)
+                          _safeExecutionError(schedule.lastErrorCode),
+                      ].join(' · ')),
                       trailing:
                           schedule.state == LocalScheduleState.active ||
                               schedule.state == LocalScheduleState.paused
@@ -761,7 +852,10 @@ class _Stage093ReportScheduleAuthoringState
           key: ValueKey('stage093-executions-$_sessionGeneration'),
           future: _ownedExecutions,
           builder: (context, snapshot) =>
-              Stage093ReportExecutionStatusPanel(snapshot: snapshot),
+              Stage093ReportExecutionStatusPanel(
+                snapshot: snapshot,
+                onOpenOutput: _openExecutionOutput,
+              ),
         ),
       ],
     );

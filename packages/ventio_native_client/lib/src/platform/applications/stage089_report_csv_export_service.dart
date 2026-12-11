@@ -58,6 +58,189 @@ List<List<Object?>>? authorizedRatioExportRows(LocalSampleReportResult result) {
   ];
 }
 
+/// Flat, deterministic export rows for every authorized Stage094 projection.
+/// Pivot cells are emitted as long-form rows to keep wide pivots usable by
+/// spreadsheet and print consumers without dropping dimensions.
+List<List<Object?>>? authorizedAnalyticsExportRows(
+  LocalSampleReportResult result,
+) {
+  final analytics = result.analyticsResult;
+  if (analytics == null) return null;
+  if (!analytics.matchesRun(
+        moduleId: result.moduleId,
+        packageVersion: result.packageVersion,
+        reportId: result.reportId,
+        appliedFilters: result.appliedFilters,
+      ) ||
+      result.rowCount < 0 ||
+      result.rowCount > LocalReportCsvExportService.maximumRows) {
+    throw const LocalReportCsvSerializationException(
+      'The authorized analytics projection is invalid.',
+    );
+  }
+  switch (analytics.definition.kind) {
+    case Stage094AnalyticsKind.ratio:
+      return authorizedRatioExportRows(result);
+    case Stage094AnalyticsKind.pivot:
+      final pivot = analytics.pivot;
+      final pivotOutputRows = pivot == null
+          ? 0
+          : pivot.rowValues.length * pivot.columnValues.length +
+                pivot.rowValues.length +
+                pivot.columnValues.length +
+                1;
+      if (pivot == null ||
+          pivot.rowValues.length * pivot.columnValues.length > 20000 ||
+          pivotOutputRows > LocalReportCsvExportService.maximumRows) {
+        throw const LocalReportCsvSerializationException(
+          'The authorized pivot projection is invalid or exceeds its bound.',
+        );
+      }
+      final rows = <List<Object?>>[
+        const ['Row', 'Column', 'Measure'],
+      ];
+      for (final row in pivot.rowValues) {
+        for (final column in pivot.columnValues) {
+          rows.add([
+            _analyticsDimension(row),
+            _analyticsDimension(column),
+            pivot.cells[row]?[column] ?? 0,
+          ]);
+        }
+        rows.add([
+          _analyticsDimension(row),
+          'All columns',
+          pivot.rowTotals[row] ?? 0,
+        ]);
+      }
+      for (final column in pivot.columnValues) {
+        rows.add(['All rows', _analyticsDimension(column),
+          pivot.columnTotals[column] ?? 0]);
+      }
+      rows.add(['All rows', 'All columns', pivot.grandTotal]);
+      return rows;
+    case Stage094AnalyticsKind.periodComparison:
+      final comparison = analytics.comparison;
+      if (comparison == null ||
+          !comparison.containsKey('previous') ||
+          !comparison.containsKey('current') ||
+          !comparison.containsKey('difference') ||
+          !comparison.containsKey('percentChange')) {
+        throw const LocalReportCsvSerializationException(
+          'The authorized comparison projection is invalid.',
+        );
+      }
+      final scale = analytics.definition.outputScale;
+      final currency = comparison['currencyCode'];
+      if (currency != null && currency is! String) {
+        throw const LocalReportCsvSerializationException(
+          'The comparison currency is invalid.',
+        );
+      }
+      AggregateDecimal exact(Object? value, int outputScale) {
+        final BigInt coefficient;
+        final int sourceScale;
+        if (value is AggregateDecimal) {
+          coefficient = value.coefficient;
+          sourceScale = value.scale;
+        } else if (value is MoneyAmount) {
+          if (currency != value.currencyCode) {
+            throw const LocalReportCsvSerializationException(
+              'The comparison currency is inconsistent.',
+            );
+          }
+          coefficient = value.minorUnits;
+          sourceScale = value.decimalScale;
+        } else if (value is BigInt) {
+          coefficient = value;
+          sourceScale = 0;
+        } else if (value is int) {
+          coefficient = BigInt.from(value);
+          sourceScale = 0;
+        } else if (value is num && value.isFinite) {
+          coefficient = ExactDecimal.toScaledInteger(value, outputScale);
+          sourceScale = outputScale;
+        } else {
+          throw const LocalReportCsvSerializationException(
+            'The authorized comparison value is invalid.',
+          );
+        }
+        if (sourceScale < 0 || sourceScale > 9) {
+          throw const LocalReportCsvSerializationException(
+            'The authorized comparison scale is invalid.',
+          );
+        }
+        if (sourceScale <= outputScale) {
+          return AggregateDecimal(
+            coefficient * BigInt.from(10).pow(outputScale - sourceScale),
+            outputScale,
+          );
+        }
+        final divisor = BigInt.from(10).pow(sourceScale - outputScale);
+        if (coefficient.remainder(divisor) != BigInt.zero) {
+          throw const LocalReportCsvSerializationException(
+            'The authorized comparison value exceeds its declared scale.',
+          );
+        }
+        return AggregateDecimal(coefficient ~/ divisor, outputScale);
+      }
+      return [
+        const ['Metric', 'Value', 'Unit'],
+        [
+          'Previous (${analytics.definition.periods.first})',
+          exact(comparison['previous'], scale),
+          currency ?? '',
+        ],
+        [
+          'Current (${analytics.definition.periods.last})',
+          exact(comparison['current'], scale),
+          currency ?? '',
+        ],
+        ['Difference', exact(comparison['difference'], scale), currency ?? ''],
+        [
+          'Percent change',
+          if (comparison['percentChange'] == null)
+            ''
+          else
+            exact(comparison['percentChange'], 6),
+          '%',
+        ],
+      ];
+    case Stage094AnalyticsKind.trend:
+      if (analytics.trend.isEmpty || analytics.trend.length > 120) {
+        throw const LocalReportCsvSerializationException(
+          'The authorized trend projection is invalid.',
+        );
+      }
+      return [
+        [
+          'Period',
+          analytics.trend.first.currencyCode == null
+              ? 'Value'
+              : 'Value (${analytics.trend.first.currencyCode})',
+          'Change',
+          'Percent change',
+        ],
+        for (final point in analytics.trend)
+          [
+            point.period,
+            point.value,
+            point.change,
+            point.percentChange ?? '',
+          ],
+      ];
+  }
+}
+
+String _analyticsDimension(Object? value) => switch (value) {
+  null => '(empty)',
+  String() => value,
+  int() || BigInt() || bool() => value.toString(),
+  _ => throw const LocalReportCsvSerializationException(
+    'The authorized analytics dimension is invalid.',
+  ),
+};
+
 /// Keep the declared scale, including trailing zeros, without double conversion.
 String exactReportDecimalText(AggregateDecimal value) {
   if (value.scale < 0 || value.scale > 9) {
@@ -75,6 +258,12 @@ List<List<Object?>>? authorizedRatioExportIdentity(LocalSampleReportResult resul
     authorizedRatioExportRows(result)?.map((row) => row.map((cell) =>
         cell is AggregateDecimal ? exactReportDecimalText(cell) : cell
     ).toList(growable: false)).toList(growable: false);
+
+List<List<Object?>>? authorizedAnalyticsExportIdentity(
+  LocalSampleReportResult result,
+) => authorizedAnalyticsExportRows(result)?.map((row) => row.map((cell) =>
+    cell is AggregateDecimal ? exactReportDecimalText(cell) : cell
+).toList(growable: false)).toList(growable: false);
 
 /// A column in the already-authorized local report result being serialized.
 ///
@@ -143,8 +332,8 @@ class LocalReportCsvExportService {
     LocalSampleReportResult result, {
     required List<LocalReportCsvColumn> columns,
   }) {
-    final ratioRows = authorizedRatioExportRows(result);
-    if (ratioRows == null) _validate(result, columns);
+    final analyticsRows = authorizedAnalyticsExportRows(result);
+    if (analyticsRows == null) _validate(result, columns);
 
     final output = BytesBuilder(copy: false);
     // Match the existing CSV export's Excel-friendly UTF-8 signature.
@@ -161,8 +350,8 @@ class LocalReportCsvExportService {
       outputBytes += bytes.length;
     }
 
-    if (ratioRows != null) {
-      for (final row in ratioRows) {
+    if (analyticsRows != null) {
+      for (final row in analyticsRows) {
         appendRow(row);
       }
       return output.takeBytes();
@@ -270,6 +459,7 @@ class LocalReportCsvExportService {
       String() => value,
       DateTime() => value.toIso8601String(),
       int() => _number(value),
+      BigInt() => value.toString(),
       double() => _number(value),
       AggregateDecimal() => exactReportDecimalText(value),
       bool() => value ? 'true' : 'false',
@@ -630,6 +820,12 @@ class LocalReportCsvExportWorkflow {
       await _requireCurrentContext(initialContext, readCurrentContext);
 
       stage = LocalReportCsvExportFailureStage.publish;
+      final latestResult = await loadAuthorizedResult();
+      await _requireCurrentContext(initialContext, readCurrentContext);
+      if (!initialContext.matchesResult(latestResult) ||
+          _resultIdentity(latestResult) != _resultIdentity(result)) {
+        throw const LocalReportCsvExportContextChanged();
+      }
       staging = await LocalReportStaging.create(targetPath);
       final temporary = staging.file;
       final handle = await staging.openForWrite();
@@ -665,8 +861,8 @@ class LocalReportCsvExportWorkflow {
       }
       return LocalReportCsvExportOutcome.succeeded(
         file: File(targetPath),
-        exportedRows: authorizedRatioExportRows(result) != null
-            ? result.analyticsResult!.ratios.length
+        exportedRows: authorizedAnalyticsExportRows(result) != null
+            ? authorizedAnalyticsExportRows(result)!.length - 1
             : columns.any((column) => column.isDetailField)
                 ? result.rows.length
                 : result.groups.length,
@@ -695,6 +891,19 @@ class LocalReportCsvExportWorkflow {
       }
     }
   }
+
+  static String _resultIdentity(LocalSampleReportResult result) =>
+      canonicalJson({
+        'rowCount': result.rowCount,
+        'filters': result.appliedFilters,
+        'analytics': authorizedAnalyticsExportIdentity(result),
+        'groups': result.groups
+            .map((group) => {'key': group.key, 'aggregates': group.aggregates})
+            .toList(growable: false),
+        'rows': result.rows
+            .map((row) => {'recordId': row.recordId, 'values': row.values})
+            .toList(growable: false),
+      });
 
   static Future<void> _requireCurrentContext(
     LocalReportCsvExportContext expected,

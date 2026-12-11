@@ -398,8 +398,10 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.remove_section': 'Remove section',
   'native.ui.invalid_section_id_or_label':
       'Enter a unique section ID and a label of 1 to 120 characters.',
+  'native.ui.choose_a_page_icon': 'Choose a page icon',
   'native.ui.choose_at_least_one_form_field':
       'Choose at least one generated form field.',
+  'native.ui.choose_icon': 'Choose icon',
   'native.ui.every_form_section_needs_a_field':
       'Every form section must contain at least one field.',
   'native.ui.assign_each_form_field_to_a_section':
@@ -483,6 +485,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.choose_which_local_record_operations_this_doctype_supports_permission_ke':
       'Choose which local record operations this DocType supports. Permission keys are namespaced to this extension. These declarations do not grant user access; a Host administrator must grant each operation for an exact scope.',
   'native.ui.close': 'Close',
+  'native.ui.discard_changes': 'Discard changes',
   'native.ui.com_example_asset_register': 'com.example.asset_register',
   'native.ui.connect_to_host': 'Connect to Host',
   'native.ui.contains': 'Contains',
@@ -846,6 +849,13 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.generated_list_view': 'Generated list view',
   'native.ui.generated_list_preview_summary':
       'The list shows {count} configured {columns} and will support search and local filters when activated.',
+  'native.ui.bulk_edit_preview_records':
+      'Changes to {count} selected records',
+  'native.ui.bulk_preview_more_records':
+      'and {count} more selected records',
+  'native.ui.grid_leave_dirty_body':
+      'This record has changes that have not been saved. Save or discard them before leaving.',
+  'native.ui.grid_leave_dirty_title': 'Unsaved changes',
   'native.ui.preview_application': 'Preview application',
   'native.ui.host_authorization_required': 'Host authorization required',
   'native.ui.host_authoritative_records': 'Host-authoritative records',
@@ -934,6 +944,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.no_host_connection_is_configured_the_fixture_below_is_simulated_and_cann':
       'No Host connection is configured. The fixture below is simulated and cannot confirm shared state.',
   'native.ui.no_matching_records': 'No matching records',
+  'native.ui.no_matching_icons': 'No matching icons.',
   'native.ui.no_record_operations_are_enabled_for_this_doctype':
       'No record operations are enabled for this DocType.',
   'native.ui.no_requests_yet': 'No requests yet',
@@ -1020,7 +1031,9 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.saved_requests_will_remain_in_this_device_s_local_queue_after_the_app_re':
       'Saved requests will remain in this device’s local queue after the app restarts.',
   'native.ui.schema_designer': 'Schema designer',
+  'native.ui.search_icons': 'Search icons',
   'native.ui.search_records': 'Search records',
+  'native.ui.selected_record_number': 'Selected record {number}',
   'native.ui.semantic_version_for_example_0_1_0':
       'Semantic version, for example 0.1.0.',
   'native.ui.separate_stable_values_with_commas':
@@ -1037,8 +1050,24 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.no_reports_yet': 'No reports yet',
   'native.ui.none': 'None',
   'native.ui.report_filter_field': 'Filter field',
+  'native.ui.report_grand_total': 'Grand total',
   'native.ui.report_id': 'Report ID',
   'native.ui.report_label': 'Report label',
+  'native.ui.report_schedule_last_run': 'Last run: {time}',
+  'native.ui.report_schedule_next': 'Next: {time} ({zone})',
+  'native.ui.report_schedule_open_folder': 'Open folder',
+  'native.ui.report_schedule_open_output': 'Open report',
+  'native.ui.report_schedule_output_missing':
+      'This report output is no longer available.',
+  'native.ui.report_schedule_output_open_failed':
+      'The report could not be opened.',
+  'native.ui.report_schedule_runs': 'Runs scheduled: {enqueued}/{maximum}',
+  'native.ui.report_schedule_state_active': 'Active',
+  'native.ui.report_schedule_state_cancelled': 'Cancelled',
+  'native.ui.report_schedule_state_completed': 'Completed',
+  'native.ui.report_schedule_state_paused': 'Paused',
+  'native.ui.report_summary': 'Summary',
+  'native.ui.report_value_unavailable': 'Unavailable',
   'native.ui.reports': 'Reports',
   'native.ui.reports_are_saved_as_bounded_package_metadata_and_host_permissions_are_rechecked':
       'Reports are saved as bounded package metadata. Host permissions are checked again for each query.',

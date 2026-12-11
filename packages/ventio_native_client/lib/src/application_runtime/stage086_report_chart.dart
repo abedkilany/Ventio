@@ -58,6 +58,14 @@ class Stage086ReportChartDefinition {
       (value) => value.name == chart.type,
     );
     if (title == null || type.length != 1) return null;
+    final aggregateLabel = report.aggregates
+        .where((aggregate) => aggregate.id == chart.aggregateId)
+        .map((aggregate) => aggregate.label)
+        .firstOrNull ?? report.calculatedColumns
+            .where((column) => column.id == chart.aggregateId)
+            .map((column) => column.label)
+            .firstOrNull;
+    final configuredYAxisLabel = chart.yAxisLabel;
     return Stage086ReportChartDefinition(
       id: chart.id,
       moduleId: bundle.moduleId,
@@ -67,7 +75,10 @@ class Stage086ReportChartDefinition {
       title: title,
       type: type.single,
       xAxisLabel: chart.xAxisLabel,
-      yAxisLabel: chart.yAxisLabel,
+      yAxisLabel: configuredYAxisLabel == null ||
+              configuredYAxisLabel == chart.aggregateId
+          ? aggregateLabel ?? 'Value'
+          : configuredYAxisLabel,
       maximumPoints: chart.maximumPoints,
     );
   }
@@ -216,6 +227,25 @@ class Stage086ChartProjection {
         points: const [],
         message: 'The chart binding is unavailable.',
       );
+    }
+    final report = bundle.reports.singleWhere(
+      (item) => item.id == definition.reportId,
+    );
+    if (report.groupBy != null) {
+      final source = bundle.docTypes.where(
+        (item) => item.name == report.docType,
+      );
+      if (source.length != 1 ||
+          source.single.fields.any(
+            (field) =>
+                field.name == report.groupBy && field.type == 'reference',
+          )) {
+        return Stage086ChartProjection._(
+          status: Stage086ChartStatus.invalid,
+          points: const [],
+          message: 'Chart labels are unavailable under the current policy.',
+        );
+      }
     }
     if (result.groups.isEmpty) {
       return Stage086ChartProjection._(
@@ -445,7 +475,7 @@ class _Stage086ChartPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (size.width <= 0 || size.height <= 0) return;
-    final bounds = Rect.fromLTWH(12, 12, size.width - 24, size.height - 48);
+    final bounds = Rect.fromLTRB(48, 12, size.width - 12, size.height - 48);
     if (bounds.width <= 0 || bounds.height <= 0) return;
     if (type == Stage086ChartType.pie) {
       _paintPie(canvas, bounds);
@@ -465,6 +495,30 @@ class _Stage086ChartPainter extends CustomPainter {
     final minimum = rawMinimum < 0 ? rawMinimum : 0.0;
     final maximum = rawMaximum > 0 ? rawMaximum : 0.0;
     final span = maximum - minimum;
+    for (var tick = 0; tick <= 4; tick++) {
+      final fraction = tick / 4;
+      final y = bounds.bottom - fraction * bounds.height;
+      final value = minimum + fraction * span;
+      canvas.drawLine(
+        Offset(bounds.left, y),
+        Offset(bounds.right, y),
+        Paint()
+          ..color = surface.withValues(alpha: tick == 0 ? 0.42 : 0.2)
+          ..strokeWidth = 1,
+      );
+      final tickLabel = TextPainter(
+        text: TextSpan(
+          text: _stage086AxisValue(value),
+          style: TextStyle(color: labelColor, fontSize: 9),
+        ),
+        maxLines: 1,
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: 40);
+      tickLabel.paint(
+        canvas,
+        Offset(bounds.left - tickLabel.width - 5, y - tickLabel.height / 2),
+      );
+    }
     final baseline = rawMinimum < 0 && rawMaximum > 0
         ? bounds.top + maximum / span * bounds.height
         : rawMaximum < 0
@@ -498,6 +552,32 @@ class _Stage086ChartPainter extends CustomPainter {
         }
         canvas.drawCircle(Offset(x, y), 3, paint);
       }
+      final valueLabel = TextPainter(
+        text: TextSpan(
+          text: _stage086SourceValue(points[i].sourceValue),
+          style: TextStyle(color: labelColor, fontSize: 9),
+        ),
+        maxLines: 1,
+        ellipsis: '…',
+        textDirection: TextDirection.ltr,
+      )..layout(
+          maxWidth: (step > 12 ? step * 1.4 : step) < bounds.width
+              ? (step > 12 ? step * 1.4 : step)
+              : bounds.width,
+        );
+      final labelY = type == Stage086ChartType.bar && points[i].value < 0
+          ? (y + baseline) / 2 + 3
+          : y - valueLabel.height - 3;
+      valueLabel.paint(
+        canvas,
+        Offset(
+          (x - valueLabel.width / 2).clamp(
+            bounds.left,
+            bounds.right - valueLabel.width,
+          ).toDouble(),
+          labelY.clamp(0, bounds.bottom - valueLabel.height).toDouble(),
+        ),
+      );
     }
     if (type == Stage086ChartType.line) canvas.drawPath(path, linePaint);
     canvas.drawLine(
@@ -559,4 +639,34 @@ class _Stage086ChartPainter extends CustomPainter {
       oldDelegate.color != color ||
       oldDelegate.surface != surface ||
       oldDelegate.labelColor != labelColor;
+}
+
+String _stage086AxisValue(double value) {
+  if (!value.isFinite) return '—';
+  if (value.abs() >= 1000000 || (value != 0 && value.abs() < 0.001)) {
+    return value.toStringAsExponential(1);
+  }
+  return value.toStringAsFixed(value.abs() < 10 ? 1 : 0);
+}
+
+String _stage086SourceValue(Object value) {
+  if (value is AggregateDecimal) {
+    return _stage086ExactDecimalText(value);
+  }
+  if (value is BigInt || value is int) return value.toString();
+  if (value is double && value.isFinite) return _stage086AxisValue(value);
+  if (value is String) return value;
+  return '—';
+}
+
+String _stage086ExactDecimalText(AggregateDecimal value) {
+  if (value.scale < 0 || value.scale > 9) return '—';
+  final digits = value.coefficient.abs().toString().padLeft(
+    value.scale + 1,
+    '0',
+  );
+  final sign = value.coefficient.isNegative ? '-' : '';
+  if (value.scale == 0) return '$sign$digits';
+  final split = digits.length - value.scale;
+  return '$sign${digits.substring(0, split)}.${digits.substring(split)}';
 }

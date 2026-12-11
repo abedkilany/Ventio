@@ -125,8 +125,7 @@ final class LocalReportPdfExportWorkflow {
       canonicalJson({
         'rowCount': result.rowCount,
         'filters': result.appliedFilters,
-        if (authorizedRatioExportIdentity(result) case final ratios?)
-          'ratios': ratios,
+        'analytics': authorizedAnalyticsExportIdentity(result),
         'groups': result.groups
             .map((group) => {'key': group.key, 'aggregates': group.aggregates})
             .toList(growable: false),

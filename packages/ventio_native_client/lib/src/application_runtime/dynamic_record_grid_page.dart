@@ -14,6 +14,7 @@ import '../platform/applications/local_ui_action_dispatcher.dart';
 import '../platform/applications/local_grid_preferences_service.dart';
 import '../platform/attachments/local_record_attachment_service.dart';
 import '../platform/localization/app_localization.dart';
+import '../platform/navigation/unified_workspace_shell.dart';
 import 'dynamic_record_details_page.dart';
 import 'dynamic_record_form_page.dart';
 import 'runtime_presentation_support.dart';
@@ -77,8 +78,11 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   String? _selectedField;
   String? _editingRecordId;
   String? _editingField;
+  String? _editingInitialText;
   String? _editError;
   TextEditingController? _editController;
+  Route<dynamic>? _leaveGuardRoute;
+  bool _leaveDialogOpen = false;
   Map<String, String> _actionLabels = const {};
   Map<RuntimeReferenceKey, String> _referenceLabels = const {};
   late final LocalAuthenticatedSessionListener _sessionListener = (_) {
@@ -130,6 +134,20 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (identical(route, _leaveGuardRoute)) return;
+    if (_leaveGuardRoute != null) {
+      WorkspaceRouteLeaveGuard.unregister(_leaveGuardRoute!);
+    }
+    _leaveGuardRoute = route;
+    if (route != null) {
+      WorkspaceRouteLeaveGuard.register(route, _requestLeave);
+    }
+  }
+
+  @override
   void didUpdateWidget(covariant DynamicRecordGridPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.store != widget.store) {
@@ -155,6 +173,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
 
   @override
   void dispose() {
+    if (_leaveGuardRoute != null) {
+      WorkspaceRouteLeaveGuard.unregister(_leaveGuardRoute!);
+    }
     widget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
     _searchController.dispose();
     _filterController.dispose();
@@ -744,8 +765,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       _selectedField = fieldName;
       _editingRecordId = recordId;
       _editingField = fieldName;
+      _editingInitialText = value?.toString() ?? '';
       _editError = null;
-      _editController = TextEditingController(text: value?.toString() ?? '');
+      _editController = TextEditingController(text: _editingInitialText);
     });
   }
 
@@ -754,12 +776,113 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     _editController = null;
     _editingRecordId = null;
     _editingField = null;
+    _editingInitialText = null;
     _editError = null;
+  }
+
+  Future<bool> _requestLeave() async {
+    final controller = _editController;
+    final fieldName = _editingField;
+    final recordId = _editingRecordId;
+    if (_saving || _leaveDialogOpen) return false;
+    if (controller == null || fieldName == null || recordId == null) {
+      return true;
+    }
+    if (controller.text == _editingInitialText) {
+      setState(_clearEditor);
+      return true;
+    }
+
+    _leaveDialogOpen = true;
+    String? choice;
+    try {
+      choice = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const VentioText('native.ui.grid_leave_dirty_title'),
+          content: const VentioText('native.ui.grid_leave_dirty_body'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, 'stay'),
+              child: const VentioText('native.ui.navigation_stay'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, 'discard'),
+              child: const VentioText('native.ui.discard_changes'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, 'save'),
+              child: const VentioText('native.ui.save_changes'),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      _leaveDialogOpen = false;
+    }
+    if (!mounted) return false;
+    if (choice == 'discard') {
+      setState(_clearEditor);
+      return true;
+    }
+    if (choice == 'save') {
+      await _commitEdit();
+      return mounted && _editingField == null;
+    }
+    return false;
   }
 
   void _cancelEdit() {
     setState(_clearEditor);
     _focusSelected();
+  }
+
+  String _bulkPreviewRecordLabel(
+    LocalExtensionRecord record,
+    String changingFieldName,
+    int index,
+  ) {
+    const preferredNames = {
+      'display_name',
+      'name',
+      'title',
+      'label',
+      'product_name',
+      'code',
+      'barcode',
+    };
+    final candidates = [
+      ...widget.definition.fields.where(
+        (field) => preferredNames.contains(field.name),
+      ),
+      ...widget.definition.fields.where(
+        (field) => !preferredNames.contains(field.name),
+      ),
+    ];
+    for (final field in candidates) {
+      if (field.name == changingFieldName ||
+          !_readableFields.contains(field.name) ||
+          (record.readableFields != null &&
+              !record.readableFields!.contains(field.name))) {
+        continue;
+      }
+      final rawValue = record.values[field.name];
+      if (rawValue == null || rawValue.toString().trim().isEmpty) continue;
+      final display = _gridDisplayValue(field, rawValue);
+      if (display == '—' ||
+          display == 'Unavailable' ||
+          RegExp(
+            r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+          ).hasMatch(display)) {
+        continue;
+      }
+      final label = context.extensionMetadataText(field.labelKey, field.label);
+      return '$label: $display';
+    }
+    return context.ventioText(
+      'native.ui.selected_record_number',
+      params: {'number': index + 1},
+    );
   }
 
   Object? _parseValue(FieldDefinition field, String raw) {
@@ -917,15 +1040,37 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                     onChanged: (_) => setDialogState(() {}),
                   ),
                   const SizedBox(height: 12),
-                  const Text('Preview of selected records'),
-                  for (final record in selected.take(12))
-                    Text(
-                      '${record.recordId}: ${_gridDisplayValue(field, record.values[field.name])} → ${_gridDisplayValue(field, parsed)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                  VentioText(
+                    'native.ui.bulk_edit_preview_records',
+                    params: {'count': selected.length},
+                  ),
+                  for (var index = 0;
+                      index < selected.length && index < 12;
+                      index++)
+                    ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        _bulkPreviewRecordLabel(
+                          selected[index],
+                          field.name,
+                          index,
+                        ),
+                      ),
+                      subtitle: Text(
+                        '${context.extensionMetadataText(field.labelKey, field.label)}: '
+                        '${_gridDisplayValue(field, selected[index].values[field.name])} → '
+                        '${_gridDisplayValue(field, parsed)}',
+                        softWrap: true,
+                      ),
                     ),
                   if (selected.length > 12)
-                    Text('and ${selected.length - 12} more selected records'),
+                    Text(
+                      context.ventioText(
+                        'native.ui.bulk_preview_more_records',
+                        params: {'count': selected.length - 12},
+                      ),
+                    ),
                 ],
               ),
             ),
