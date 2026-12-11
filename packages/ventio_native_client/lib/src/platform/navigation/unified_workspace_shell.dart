@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show AppExitResponse;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
@@ -1103,6 +1104,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
                             ),
                           ],
                         ),
+                      ),
                     ),
                   ),
                   if (!drawer && !pinned && _sidebarOpen)
