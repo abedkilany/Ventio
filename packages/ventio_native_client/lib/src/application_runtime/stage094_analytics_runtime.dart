@@ -304,7 +304,7 @@ class Stage094AnalyticsResultView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pivot = result.pivot;
-    if (pivot != null) return _pivotView(pivot);
+    if (pivot != null) return _pivotView(context, pivot);
     final comparison = result.comparison;
     if (comparison != null) {
       final currency = comparison['currencyCode'] as String?;
@@ -350,7 +350,7 @@ class Stage094AnalyticsResultView extends StatelessWidget {
     );
   }
 
-  Widget _pivotView(Stage094PivotResult pivot) {
+  Widget _pivotView(BuildContext context, Stage094PivotResult pivot) {
     final columns = pivot.columnValues.take(_maxRenderedColumns).toList();
     final rows = pivot.rowValues.take(_maxRenderedRows).toList();
     return SingleChildScrollView(
