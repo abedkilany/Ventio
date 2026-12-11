@@ -2775,6 +2775,8 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
       authorizationRevision: jsonEncode([
         _identityFingerprint(_hostIdentity),
         _localAuthorizationRevision,
+      ]),
+      navigationRevision: jsonEncode([
         _applicationNavigationRevision,
         _localWorkspacePreferences?.toJson(),
       ]),

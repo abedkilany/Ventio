@@ -18,6 +18,7 @@ import '../host/host_transport.dart';
 import '../platform/applications/local_application_service.dart';
 import '../platform/attachments/local_record_attachment_service.dart';
 import '../platform/localization/app_localization.dart';
+import '../platform/navigation/unified_workspace_shell.dart';
 import '../synchronization/host_sync_service.dart';
 import 'builder_host_support.dart';
 import 'builder_reports_and_widgets.dart'
@@ -139,6 +140,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   String _docTypeKind = 'operational';
   late final String _initialDraftFingerprint;
   bool _leaveDialogOpen = false;
+  ModalRoute<dynamic>? _leaveGuardRoute;
 
   @override
   void initState() {
@@ -343,7 +345,24 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (identical(route, _leaveGuardRoute)) return;
+    if (_leaveGuardRoute != null) {
+      WorkspaceRouteLeaveGuard.unregister(_leaveGuardRoute!);
+    }
+    _leaveGuardRoute = route;
+    if (route != null) {
+      WorkspaceRouteLeaveGuard.register(route, _requestLeave);
+    }
+  }
+
+  @override
   void dispose() {
+    if (_leaveGuardRoute != null) {
+      WorkspaceRouteLeaveGuard.unregister(_leaveGuardRoute!);
+    }
     _nameController.dispose();
     _labelController.dispose();
     _descriptionController.dispose();
@@ -396,11 +415,12 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     'migrationSteps': _migrationSteps,
   });
 
-  Future<void> _requestLeave() async {
-    if (!mounted || _saving || _leaveDialogOpen) return;
+  Future<bool> _requestLeave() async {
+    if (!mounted || _saving || _leaveDialogOpen) return false;
+    final route = ModalRoute.of(context);
     if (_draftFingerprint() == _initialDraftFingerprint) {
       Navigator.of(context).pop(false);
-      return;
+      return true;
     }
     _leaveDialogOpen = true;
     String? choice;
@@ -429,12 +449,15 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     } finally {
       _leaveDialogOpen = false;
     }
-    if (!mounted) return;
+    if (!mounted || route?.isCurrent != true) return false;
     if (choice == 'discard') {
       Navigator.of(context).pop(false);
+      return true;
     } else if (choice == 'save') {
       await _save();
+      return route?.isCurrent == false;
     }
+    return false;
   }
 
   // A conservative dependency check for advanced contracts that this editor

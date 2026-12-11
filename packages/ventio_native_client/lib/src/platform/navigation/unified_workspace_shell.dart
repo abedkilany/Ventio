@@ -60,6 +60,22 @@ class VentioWorkspaceSection {
   final VoidCallback? onOpen;
 }
 
+/// Optional route-specific leave policy. Unknown routes retain the generic
+/// confirmation; security-required route removal never waits for consent.
+class WorkspaceRouteLeaveGuard {
+  static final _guards = Expando<Future<bool> Function()>();
+
+  static void register(Route<dynamic> route, Future<bool> Function() guard) {
+    _guards[route] = guard;
+  }
+
+  static void unregister(Route<dynamic> route) {
+    _guards[route] = null;
+  }
+
+  static Future<bool> Function()? forRoute(Route<dynamic> route) => _guards[route];
+}
+
 class VentioWorkspaceShell extends StatefulWidget {
   const VentioWorkspaceShell({
     required this.sections,
@@ -71,6 +87,7 @@ class VentioWorkspaceShell extends StatefulWidget {
     this.navigatorKey,
     this.accountLabel,
     this.authorizationRevision,
+    this.navigationRevision,
     this.sidebarPreferenceScope,
     this.sidebarPreferences = const _FileSidebarPreferences(),
     super.key,
@@ -85,6 +102,7 @@ class VentioWorkspaceShell extends StatefulWidget {
   final GlobalKey<NavigatorState>? navigatorKey;
   final String? accountLabel;
   final String? authorizationRevision;
+  final String? navigationRevision;
   final String? sidebarPreferenceScope;
   final VentioSidebarPreferences sidebarPreferences;
 
@@ -99,6 +117,8 @@ class VentioWorkspaceShell extends StatefulWidget {
 class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
     with WidgetsBindingObserver {
   String _selected = 'home';
+  String? _openedSectionId;
+  int _navigationGeneration = 0;
   static const double _headerHeight = 60;
   static const double _sidebarWidth = 244;
   static const Duration _slideDuration = Duration(milliseconds: 180);
@@ -125,32 +145,51 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
     }
   }
 
+  String get _authorizationTarget {
+    if (_navigatorKey.currentState?.canPop() == true &&
+        _openedSectionId != null) {
+      return _openedSectionId!;
+    }
+    return _current.id;
+  }
+
   Future<void> _recheckCurrentSection() async {
-    final sectionId = _current.id;
+    final sectionId = _authorizationTarget;
+    final generation = _navigationGeneration;
     try {
       await widget.authorizeSection(sectionId);
     } on Object {
-      if (mounted && _section(sectionId) != null) {
+      if (mounted && generation == _navigationGeneration &&
+          sectionId == _authorizationTarget) {
         _clearNavigationState();
       }
     }
   }
 
   Future<void> _refreshWorkspace() async {
+    final sectionId = _authorizationTarget;
+    final generation = _navigationGeneration;
     try {
-      await widget.authorizeSection(_current.id);
+      await widget.authorizeSection(sectionId);
     } on Object {
-      _clearNavigationState();
+      if (mounted && generation == _navigationGeneration &&
+          sectionId == _authorizationTarget) {
+        _clearNavigationState();
+      }
       return;
     }
-    widget.onRefresh();
+    if (mounted && generation == _navigationGeneration) widget.onRefresh();
   }
 
   void _clearNavigationState() {
     if (!mounted) return;
-    setState(() => _selected = widget.sections.first.id);
+    final generation = ++_navigationGeneration;
+    setState(() {
+      _openedSectionId = null;
+      _selected = widget.sections.first.id;
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || generation != _navigationGeneration) return;
       _navigatorKey.currentState?.popUntil((route) => route.isFirst);
     });
   }
@@ -273,6 +312,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
       return;
     }
     _switching = true;
+    final generation = _navigationGeneration;
     try {
       try {
         await widget.authorizeSection(id);
@@ -280,13 +320,23 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
         await _recheckCurrentSection();
         return;
       }
-      if (!mounted) return;
+      if (!mounted || generation != _navigationGeneration) return;
       if (destination == _current.id && requested.onOpen == null) {
         _closeSidebar();
         return;
       }
       final navigator = _navigatorKey.currentState;
       if (navigator?.canPop() == true) {
+        Route<dynamic>? top;
+        navigator!.popUntil((route) {
+          top = route;
+          return true;
+        });
+        final guard = top == null ? null : WorkspaceRouteLeaveGuard.forRoute(top!);
+        if (guard != null) {
+          final leave = await guard();
+          if (!leave || !mounted || generation != _navigationGeneration) return;
+        } else {
         final leave = await showDialog<bool>(
           context: context,
           useRootNavigator: false,
@@ -307,23 +357,40 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
             ],
           ),
         );
-        if (leave != true || !mounted) return;
-        navigator!.popUntil((route) => route.isFirst);
+        if (leave != true || !mounted ||
+            generation != _navigationGeneration) return;
+        }
+        // Recheck the destination before discarding the remaining stack.
+        try {
+          await widget.authorizeSection(id);
+        } on Object {
+          if (mounted && generation == _navigationGeneration) {
+            await _recheckCurrentSection();
+          }
+          return;
+        }
+        if (!mounted || generation != _navigationGeneration) return;
+        navigator.popUntil((route) => route.isFirst);
       }
       // Resolve again after the confirmation: permissions may have changed.
       final currentRequest = _section(id);
-      if (!mounted || currentRequest == null || _section(destination) == null) {
+      if (!mounted || generation != _navigationGeneration ||
+          currentRequest == null || _section(destination) == null) {
         return;
       }
       try {
         await widget.authorizeSection(id);
       } on Object {
-        _clearNavigationState();
+        if (mounted && generation == _navigationGeneration) {
+          await _recheckCurrentSection();
+        }
         return;
       }
-      if (!mounted) return;
+      if (!mounted || generation != _navigationGeneration) return;
+      _navigationGeneration++;
       setState(() {
         _selected = destination;
+        _openedSectionId = currentRequest.onOpen == null ? null : currentRequest.id;
         if (currentRequest.parentId != null) {
           _expanded.add(currentRequest.parentId!);
         }
@@ -347,14 +414,28 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
       _keepSidebar = false;
       _loadSidebarPreference();
     }
-    final removed = _section(_selected) == null;
+    final removed = _section(_selected) == null ||
+        (_openedSectionId != null &&
+            _navigatorKey.currentState?.canPop() == true &&
+            _section(_openedSectionId!) == null);
     final authorizationChanged =
         oldWidget.authorizationRevision != widget.authorizationRevision;
     if (removed || authorizationChanged) {
+      final generation = ++_navigationGeneration;
       _selected = widget.sections.first.id;
+      _openedSectionId = null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
+        if (!mounted || generation != _navigationGeneration) return;
         _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+      });
+    } else if (oldWidget.navigationRevision != widget.navigationRevision) {
+      // Catalog and preference updates are not session revocation. Reauthorize
+      // the current target without discarding its route on a successful check.
+      final generation = _navigationGeneration;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && generation == _navigationGeneration) {
+          unawaited(_recheckCurrentSection());
+        }
       });
     }
   }

@@ -2980,13 +2980,23 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
   Future<void> _changeState() async {
     final extension = _extension;
     if (extension == null) return;
+    if (_busy) return;
+    final wasActive = extension.state == ExtensionState.active;
     await _run(() async {
-      if (extension.state == ExtensionState.active) {
+      if (wasActive) {
         await _applications.disable(widget.moduleId);
       } else {
         await _applications.activate(widget.moduleId);
       }
     });
+    if (!mounted) return;
+    final current = _extension;
+    if (current == null || _error != null) return;
+    if (!wasActive && current.state == ExtensionState.active) {
+      _message('Application activated. Open a generated records page to start using it.');
+    } else if (wasActive && current.state != ExtensionState.active) {
+      _message('Application disabled on this device.');
+    }
   }
 
   Future<void> _releaseVersion() async {
@@ -3338,6 +3348,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                     ),
                     const SizedBox(height: 20),
                     _extensionHeader(extension),
+                    const SizedBox(height: 16),
+                    _applicationReadyCard(extension),
                     const SizedBox(height: 24),
                     _versionHistoryCard(extension),
                     const SizedBox(height: 24),
@@ -3726,7 +3738,11 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                   ),
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
-                BuilderStatusPill(label: extension.state.databaseValue),
+                BuilderStatusPill(label: switch (extension.state) {
+                  ExtensionState.draft => 'Draft',
+                  ExtensionState.active => 'Active',
+                  ExtensionState.disabled => 'Disabled',
+                }),
                 BuilderStatusPill(
                   label: context.ventioText('native.ui.local_only'),
                 ),
@@ -4046,6 +4062,61 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       ),
     ),
   );
+
+  Widget _applicationReadyCard(LocalExtension extension) {
+    final active = extension.state == ExtensionState.active;
+    final readable = _docTypes.where((metadata) {
+      final operations = metadata['operations'];
+      return operations is List && operations.contains('read');
+    }).toList(growable: false);
+    final ready = _docTypes.isNotEmpty &&
+        (_dependencyPreview?.canActivate ?? true);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              active ? 'Application is active' : 'Get your application ready',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(active
+                ? 'Open a generated records page to start working.'
+                : _docTypes.isEmpty
+                    ? 'Add your first DocType to define the records you need.'
+                    : ready
+                        ? 'Activate the application to use its generated pages.'
+                        : 'Resolve the dependency issues below before activation.'),
+            const SizedBox(height: 12),
+            if (active)
+              for (final metadata in readable)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: OutlinedButton.icon(
+                    onPressed: _busy ? null : () => _openPreview(metadata, previewOnly: false),
+                    icon: const Icon(Icons.open_in_new),
+                    label: Text('Open ${metadata['label'] ?? metadata['name']}'),
+                  ),
+                )
+            else if (_docTypes.isEmpty)
+              FilledButton.icon(
+                onPressed: _busy ? null : () => _addDocType(),
+                icon: const Icon(Icons.add),
+                label: const Text('Add first DocType'),
+              )
+            else
+              FilledButton.icon(
+                onPressed: _busy || !ready ? null : _changeState,
+                icon: const Icon(Icons.play_arrow),
+                label: const Text('Activate application'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _lifecycleCard(LocalExtension extension) {
     final active = extension.state == ExtensionState.active;
