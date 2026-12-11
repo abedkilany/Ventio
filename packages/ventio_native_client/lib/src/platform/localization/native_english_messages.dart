@@ -381,7 +381,7 @@ const ventioNativeEnglishMessages = <String, String>{
       'The Host could not complete the user-management request.',
   'native.ui.correlation_reference': 'Reference: {correlationId}',
   'native.ui.a_doctype_defines_the_fields_relationships_validation_and_permissions_fo':
-      'A DocType defines the fields, relationships, validation and permissions for a kind of record.',
+      'A record type defines the fields, relationships, validation and permissions for a kind of record.',
   'native.ui.a_saved_record_could_not_enter_the_host_queue':
       'A saved record could not enter the Host queue',
   'native.ui.add_a_doctype_to_define_permission_keys':
@@ -495,11 +495,11 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.copy_package_json': 'Copy package JSON',
   'native.ui.could_not_load_host_roles': 'Could not load Host roles',
   'native.ui.create_a_local_draft_add_one_or_more_doctypes_then_preview_the_screens_g':
-      'Create a local draft, add one or more DocTypes, then preview the screens generated from your metadata.',
+      'Create an application draft, add one or more record types, then preview the screens before activating it.',
   'native.ui.create_a_record_on_this_device_or_change_your_search_and_filters':
       'Create a record on this device or change your search and filters.',
   'native.ui.create_another_extension_to_add_a_dependency':
-      'Create another extension to add a dependency.',
+      'Create another application to add a dependency.',
   'native.ui.create_requests_offline_a_local_save_is_provisional_and_is_not_host_appr':
       'Create requests offline. A local save is provisional and is not Host approval.',
   'native.ui.create_role': 'Create role',
@@ -510,7 +510,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.date': 'Date',
   'native.ui.date_and_time': 'Date and time',
   'native.ui.decimal': 'Decimal',
-  'native.ui.declarative_extension_package': 'Declarative extension package',
+  'native.ui.declarative_extension_package': 'Application package',
   'native.ui.declared_record_operations': 'Declared record operations',
   'native.ui.define_reusable_records_fields_relationships_and_screens_without_adding':
       'Define reusable records, fields, relationships and screens without adding a page to the Flutter app.',
@@ -583,7 +583,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.too_long': 'Enter no more than {maxLength} characters.',
   'native.ui.rename_role_title': 'Rename {roleId}',
   'native.ui.no_description': 'No description.',
-  'native.ui.operational_doctype': '{label} · operational DocType',
+  'native.ui.operational_doctype': '{label} · operational record type',
   'native.ui.required': 'Required',
   'native.ui.fields_count': 'Fields ({count})',
   'native.ui.saving': 'Saving…',
@@ -634,31 +634,31 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.extension_module_version': '{moduleId} · v{version}',
   'native.ui.long_text': 'Long text',
   'native.ui.child_table': 'Child table',
-  'native.ui.child_doctype': 'Child DocType',
-  'native.ui.child_doctype_id': 'Child DocType ID',
-  'native.ui.child_doctype_label': 'Child DocType label',
+  'native.ui.child_doctype': 'Child record type',
+  'native.ui.child_doctype_id': 'Child record type ID',
+  'native.ui.child_doctype_label': 'Child record type label',
   'native.ui.add_child_field': 'Add child field',
-  'native.ui.save_child_doctype': 'Save child DocType',
-  'native.ui.configure_child_doctype': 'Configure child DocType',
-  'native.ui.edit_child_doctype': 'Edit child DocType · {name}',
+  'native.ui.save_child_doctype': 'Save child record type',
+  'native.ui.configure_child_doctype': 'Configure child record type',
+  'native.ui.edit_child_doctype': 'Edit child record type · {name}',
   'native.ui.child_field_uses_parent_table_access':
       'This field inherits the parent table field’s permissions and scope.',
   'native.ui.child_fields_inherit_parent_table_access':
       'Child fields inherit the parent table field’s permissions and scope. Nested tables are not supported.',
   'native.ui.enter_child_doctype_name_first':
-      'Enter a valid child DocType ID before adding fields.',
+      'Enter a valid child record type ID before adding fields.',
   'native.ui.child_doctype_field_limit':
-      'A child DocType can contain at most 50 fields.',
+      'A child record type can contain at most 50 fields.',
   'native.ui.child_field_ids_unique': 'Child field IDs must be unique.',
   'native.ui.invalid_child_field_schema':
       'The child field definition is invalid. Check its type and constraints.',
   'native.ui.add_child_doctype_field':
-      'Add at least one field to the child DocType.',
+      'Add at least one field to the child record type.',
   'native.ui.invalid_child_doctype':
-      'The child DocType definition is invalid. Review its fields.',
+      'The child record type definition is invalid. Review its fields.',
   'native.ui.invalid_child_doctype_id':
       'Use a stable ID starting with a capital letter.',
-  'native.ui.enter_child_doctype_label': 'Enter a child DocType label.',
+  'native.ui.enter_child_doctype_label': 'Enter a child record type label.',
   'native.ui.select_a_doctype': 'Select a record type.',
   'native.ui.table_json_help':
       'Enter a JSON array of flat row objects (up to 500 rows).',
@@ -903,7 +903,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.doctypes': 'Record types',
   'native.ui.each_doctype_creates_a_records_page_these_settings_control_its_navigatio':
       'Each record type creates a records page. These settings control its navigation label, icon, and order; access still follows its permissions.',
-  'native.ui.edit_extension_details': 'Edit extension details',
+  'native.ui.edit_extension_details': 'Edit application details',
   'native.ui.editable_draft_version': 'Editable draft · version {version}',
   'native.ui.edit_field': 'Edit field',
   'native.ui.edit_record': 'Edit record',
@@ -921,7 +921,7 @@ const ventioNativeEnglishMessages = <String, String>{
       'Ventio stores an immutable declarative snapshot on this device. This does not activate or install the application.',
   'native.ui.release_local_version_title': 'Release version {version}?',
   'native.ui.release_version': 'Release draft version',
-  'native.ui.extensions_could_not_be_loaded': 'Extensions could not be loaded',
+  'native.ui.extensions_could_not_be_loaded': 'Applications could not be loaded',
   'native.ui.fetch_the_latest_host_version_before_reviewing_this_conflict':
       'Fetch the latest Host version before reviewing this conflict.',
   'native.ui.field_id': 'Field ID',
@@ -936,6 +936,20 @@ const ventioNativeEnglishMessages = <String, String>{
       'Changes to {count} selected records',
   'native.ui.bulk_preview_more_records':
       'and {count} more selected records',
+  'native.ui.grid_column_options': 'Column options',
+  'native.ui.grid_column_move_left': 'Move left',
+  'native.ui.grid_column_move_right': 'Move right',
+  'native.ui.grid_column_widen': 'Widen',
+  'native.ui.grid_column_narrow': 'Narrow',
+  'native.ui.grid_open_record': 'Open record',
+  'native.ui.grid_record_actions': 'Record actions',
+  'native.ui.grid_page_number': 'Page {page}',
+  'native.ui.grid_limit_notice': 'Further records are not shown in this grid session.',
+  'native.ui.layout_move_component_up': 'Move component up',
+  'native.ui.layout_move_component_down': 'Move component down',
+  'native.ui.layout_move_component_to_container': 'Move component to container',
+  'native.ui.layout_remove_component': 'Remove component',
+  'native.ui.preview_records_and_form': 'Preview records and form',
   'native.ui.grid_clear_filter': 'Clear filter',
   'native.ui.grid_clear_grouping': 'Clear grouping',
   'native.ui.grid_clear_search': 'Clear search',
@@ -971,9 +985,9 @@ const ventioNativeEnglishMessages = <String, String>{
       'That print format ID is already in use.',
   'native.ui.section_id_in_use': 'That section ID is already in use.',
   'native.ui.field_id_in_use': 'That field ID is already in use.',
-  'native.ui.doctype_id_in_use': 'That DocType ID is already in use.',
+  'native.ui.doctype_id_in_use': 'That record type ID is already in use.',
   'native.ui.doctype_id_check_unavailable':
-      'Could not verify DocType IDs. Try again before saving.',
+      'Could not verify record type IDs. Try again before saving.',
   'native.ui.module_id_in_use': 'That application ID is already in use.',
   'native.ui.action_id_in_use': 'That action ID is already in use.',
   'native.ui.relationship_id_in_use':
@@ -1101,7 +1115,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.form_preview_cannot_save':
       'Values are for preview and cannot be saved.',
   'native.ui.form_operation_not_declared':
-      'This DocType does not declare the required create or update operation.',
+      'This record type does not declare the required create or update operation.',
   'native.ui.correct_form_errors_before_saving':
       'Correct the highlighted form errors before saving.',
   'native.ui.form_save_failed': 'The record could not be saved. Try again.',
@@ -1132,7 +1146,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.remove_field': 'Remove field',
   'native.ui.remove_field_from_this_draft': 'Remove field from this draft?',
   'native.ui.remove_migration_step': 'Remove migration step',
-  'native.ui.remove_this_local_extension': 'Remove this local extension?',
+  'native.ui.remove_this_local_extension': 'Remove this local application?',
   'native.ui.rename': 'Rename',
   'native.ui.replace_local_values': 'Replace local values',
   'native.ui.required_field': 'Required field',
@@ -1141,7 +1155,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.retry_host_query': 'Retry Host query',
   'native.ui.retry_queue_recovery': 'Retry queue recovery',
   'native.ui.review_and_resolve_conflict': 'Review and resolve conflict',
-  'native.ui.review_extension_package': 'Review extension package',
+  'native.ui.review_extension_package': 'Review application package',
   'native.ui.review_record_conflict': 'Review record conflict',
   'native.ui.role_actions': 'Role actions',
   'native.ui.role_id': 'Role ID',
@@ -1442,8 +1456,8 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.this_doctype_does_not_grant_the_update_operation_so_merged_values_cannot':
       'This DocType does not grant the update operation, so merged values cannot be submitted.',
   'native.ui.this_doctype_does_not_permit_listing_or_opening_records_on_this_device':
-      'This DocType does not permit listing or opening records on this device.',
-  'native.ui.this_extension_was_removed': 'This extension was removed.',
+      'This record type does not permit listing or opening records on this device.',
+  'native.ui.this_extension_was_removed': 'This application was removed.',
   'native.ui.this_removes_the_saved_host_scope_and_this_endpoint_s_device_credential':
       'This removes the saved Host scope and this endpoint’s device credential. Local drafts and records stay on this device.',
   'native.ui.this_replaces_the_local_provisional_values_with_the_latest_host_values_o':
