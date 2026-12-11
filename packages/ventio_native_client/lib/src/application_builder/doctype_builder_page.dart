@@ -1897,6 +1897,13 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     });
   }
 
+  String _localActionLabelForId(String id) {
+    for (final action in _localActions) {
+      if (action['id'] == id) return _localActionLabel(action);
+    }
+    return _localActionLabel(const <String, dynamic>{});
+  }
+
   String _localActionLabel(Map<String, dynamic> action) {
     final key = action['labelKey'];
     if (key is! String) return 'Local action';
@@ -1945,7 +1952,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         'text' => context.ventioText('native.ui.layout_component_text'),
         'action' => context.ventioText(
             'native.ui.layout_component_action',
-            params: {'label': _localActionLabel(node['actionId'] as String? ?? '')},
+            params: {'label': _localActionLabelForId(node['actionId'] as String? ?? '')},
           ),
         _ => context.ventioText('native.ui.layout_component_generic'),
       };
@@ -2729,7 +2736,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         : boundName ?? '';
     final subtitle = switch (type) {
       'text' => node['value'] as String? ?? '',
-      'action' => _localActionLabel(node['actionId'] as String? ?? ''),
+      'action' => _localActionLabelForId(node['actionId'] as String? ?? ''),
       'container' => context.ventioText(
         direction == 'row'
             ? 'native.ui.layout_row_container'
