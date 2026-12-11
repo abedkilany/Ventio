@@ -218,9 +218,21 @@ Future<List<int>> buildAuthorizedReportPdf({
       columns.length > 9) {
     throw const FormatException('The authorized report is outside PDF bounds.');
   }
+  final ratioRows = authorizedRatioExportRows(result);
   final detail = columns.any((column) => column.isDetailField);
   final List<List<String>> rows;
-  if (detail) {
+  if (ratioRows != null) {
+    rows = [
+      for (final row in ratioRows)
+        [
+          for (final value in row)
+            if (value is AggregateDecimal)
+              exactReportDecimalText(value)
+            else
+              _reportPdfCell(value),
+        ],
+    ];
+  } else if (detail) {
     final names = columns.map((column) => column.fieldName).toList();
     if (columns.any((column) => !column.isDetailField) ||
         names.any((name) => name == null || name.isEmpty) ||

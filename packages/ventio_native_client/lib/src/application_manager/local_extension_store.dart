@@ -1849,6 +1849,8 @@ class LocalExtensionStore
         .map((group) => {'key': group.key, 'aggregates': group.aggregates})
         .toList(growable: false),
     'filters': result.appliedFilters,
+    if (authorizedRatioExportIdentity(result) case final ratios?)
+      'ratios': ratios,
   });
 
   static String _scheduledReportSourceHash(

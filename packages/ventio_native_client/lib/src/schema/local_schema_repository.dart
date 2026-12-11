@@ -366,7 +366,11 @@ class LocalSchemaRepository implements LocalSchemaReadPort {
     DocTypeDefinition next,
   ) {
     try {
-      validateDocTypeUpgrade(previous, next);
+      validateDocTypeUpgrade(
+        previous,
+        next,
+        recomputeNewDerivedFields: true,
+      );
     } on ContractError catch (error) {
       throw ExtensionStoreException(error.code, error.details);
     }

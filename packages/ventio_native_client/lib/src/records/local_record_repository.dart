@@ -4827,7 +4827,11 @@ class LocalRecordRepository
     final hasTransformations = nextDefinition.migrations.any(
       (migration) => migration.steps.isNotEmpty,
     );
-    if (hasTransformations &&
+    final addsDerivedFields = nextDefinition.fields.any(
+      (field) => field.calculation != null &&
+          !previousDefinition.fields.any((old) => old.name == field.name),
+    );
+    if ((hasTransformations || addsDerivedFields) &&
         rows.any(
           (row) =>
               row['pending_command_id'] != null ||

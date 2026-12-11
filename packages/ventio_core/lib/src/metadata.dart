@@ -3681,8 +3681,11 @@ final RegExp _fieldIdentifier = RegExp(r'^[a-z][a-z0-9_]{0,79}$');
 /// required field can be populated by the trusted migration DSL.
 void validateDocTypeUpgrade(
   DocTypeDefinition previous,
-  DocTypeDefinition next,
-) {
+  DocTypeDefinition next, {
+  // Opt in only at a storage boundary that recomputes and validates every
+  // existing record before committing the schema and data atomically.
+  bool recomputeNewDerivedFields = false,
+}) {
   final path = <DocTypeMigration>[];
   final migrationsByFrom = {
     for (final migration in next.migrations) migration.fromVersion: migration,
@@ -3773,8 +3776,12 @@ void validateDocTypeUpgrade(
     }
   }
   for (final field in next.fields) {
+    final derivesOnUpgrade = recomputeNewDerivedFields &&
+        field.readOnly &&
+        field.calculation != null;
     if (!names.contains(field.name) &&
         field.required &&
+        !derivesOnUpgrade &&
         !defaults.containsKey(field.name)) {
       throw ContractError(
         'DESTRUCTIVE_SCHEMA_CHANGE',

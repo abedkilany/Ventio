@@ -16,6 +16,7 @@ import '../platform/attachments/local_record_attachment_service.dart';
 import '../platform/localization/app_localization.dart';
 import 'dynamic_record_details_page.dart';
 import 'dynamic_record_form_page.dart';
+import 'runtime_presentation_support.dart';
 import '../records/local_csv_import_dialog.dart';
 
 const _gridPageSize = 50;
@@ -893,7 +894,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                   const Text('Preview of selected records'),
                   for (final record in selected.take(12))
                     Text(
-                      '${record.recordId}: ${_displayValue(record.values[field.name])} → ${_displayValue(parsed)}',
+                      '${record.recordId}: ${_gridDisplayValue(field, record.values[field.name])} → ${_gridDisplayValue(field, parsed)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1305,7 +1306,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                     ),
                   )
                 : Text(
-                    _displayValue(record.values[fieldName]),
+                    _gridDisplayValue(field, record.values[fieldName]),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1315,12 +1316,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     );
   }
 
-  String _displayValue(Object? value) => switch (value) {
-    null => '—',
-    bool value => value ? 'true' : 'false',
-    List() || Map() => '—',
-    _ => value.toString(),
-  };
+  String _gridDisplayValue(FieldDefinition field, Object? value) {
+    if (value is List || value is Map) return '—';
+    return runtimeDisplayValue(context, field, value);
+  }
 
   String _displayGroupValue(BuildContext context, Object? value) {
     if (value == null) return context.ventioText('native.ui.none');

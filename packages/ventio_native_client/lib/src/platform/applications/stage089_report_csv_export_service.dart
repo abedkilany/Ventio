@@ -20,9 +20,61 @@ Set<String> requiredReportCsvSourceFields(ReportDefinition report) => {
   ...report.parameters.map((parameter) => parameter.field),
   ...report.detailFields,
   if (report.groupBy != null) report.groupBy!,
+  if (report.analytics?.rowField case final field?) field,
+  if (report.analytics?.columnField case final field?) field,
   for (final aggregate in report.aggregates)
     if (aggregate.field != null) aggregate.field!,
 };
+
+/// Shared ratio projection for interactive and scheduled CSV/PDF. The
+/// analytics runner has already authorized and calculated these exact values.
+/// Never match against the legacy summary's group keys: its grouping can differ.
+List<List<Object?>>? authorizedRatioExportRows(LocalSampleReportResult result) {
+  final analytics = result.analyticsResult;
+  if (analytics == null ||
+      analytics.definition.kind != Stage094AnalyticsKind.ratio) return null;
+  if (!analytics.matchesRun(
+        moduleId: result.moduleId,
+        packageVersion: result.packageVersion,
+        reportId: result.reportId,
+        appliedFilters: result.appliedFilters,
+      ) ||
+      result.rowCount < 0 ||
+      result.rowCount > LocalReportCsvExportService.maximumRows ||
+      analytics.ratios.length > LocalReportCsvExportService.maximumRows ||
+      analytics.ratios.isEmpty ||
+      (analytics.definition.rowField == null && analytics.ratios.length != 1)) {
+    throw const LocalReportCsvSerializationException(
+      'The authorized ratio projection is invalid.',
+    );
+  }
+  return [
+    ['Group', 'Ratio'],
+    for (final ratio in analytics.ratios)
+      [
+        analytics.definition.rowField == null ? 'Total' : ratio.groupValue,
+        ratio.value,
+      ],
+  ];
+}
+
+/// Keep the declared scale, including trailing zeros, without double conversion.
+String exactReportDecimalText(AggregateDecimal value) {
+  if (value.scale < 0 || value.scale > 9) {
+    throw const LocalReportCsvSerializationException('Invalid report scale.');
+  }
+  final digits = value.coefficient.abs().toString().padLeft(value.scale + 1, '0');
+  final sign = value.coefficient.isNegative ? '-' : '';
+  if (value.scale == 0) return '$sign$digits';
+  final split = digits.length - value.scale;
+  return '$sign${digits.substring(0, split)}.${digits.substring(split)}';
+}
+
+/// Canonical scalar identity for freshness checks of the newly exported data.
+List<List<Object?>>? authorizedRatioExportIdentity(LocalSampleReportResult result) =>
+    authorizedRatioExportRows(result)?.map((row) => row.map((cell) =>
+        cell is AggregateDecimal ? exactReportDecimalText(cell) : cell
+    ).toList(growable: false)).toList(growable: false);
 
 /// A column in the already-authorized local report result being serialized.
 ///
@@ -91,7 +143,8 @@ class LocalReportCsvExportService {
     LocalSampleReportResult result, {
     required List<LocalReportCsvColumn> columns,
   }) {
-    _validate(result, columns);
+    final ratioRows = authorizedRatioExportRows(result);
+    if (ratioRows == null) _validate(result, columns);
 
     final output = BytesBuilder(copy: false);
     // Match the existing CSV export's Excel-friendly UTF-8 signature.
@@ -108,6 +161,12 @@ class LocalReportCsvExportService {
       outputBytes += bytes.length;
     }
 
+    if (ratioRows != null) {
+      for (final row in ratioRows) {
+        appendRow(row);
+      }
+      return output.takeBytes();
+    }
     appendRow(columns.map((column) => column.label));
     if (columns.any((column) => column.isDetailField)) {
       for (final row in result.rows) {
@@ -212,6 +271,7 @@ class LocalReportCsvExportService {
       DateTime() => value.toIso8601String(),
       int() => _number(value),
       double() => _number(value),
+      AggregateDecimal() => exactReportDecimalText(value),
       bool() => value ? 'true' : 'false',
       _ => throw const LocalReportCsvSerializationException(
         'Report CSV supports only scalar values.',
@@ -605,9 +665,11 @@ class LocalReportCsvExportWorkflow {
       }
       return LocalReportCsvExportOutcome.succeeded(
         file: File(targetPath),
-        exportedRows: columns.any((column) => column.isDetailField)
-            ? result.rows.length
-            : result.groups.length,
+        exportedRows: authorizedRatioExportRows(result) != null
+            ? result.analyticsResult!.ratios.length
+            : columns.any((column) => column.isDetailField)
+                ? result.rows.length
+                : result.groups.length,
       );
     } on LocalReportCsvExportFailure {
       rethrow;

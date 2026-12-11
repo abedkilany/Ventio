@@ -8,6 +8,7 @@ import '../platform/localization/app_localization.dart';
 import 'dynamic_record_details_page.dart';
 import 'dynamic_record_form_page.dart';
 import 'dynamic_record_grid_page.dart';
+import 'runtime_presentation_support.dart';
 
 @visibleForTesting
 const pageLayoutRecordLimit = 50;
@@ -475,7 +476,7 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
                           setState(() => _selectedRecord = record),
                       cells: [
                         for (final field in columns)
-                          DataCell(Text(_cellText(record.values[field.name]))),
+                          DataCell(Text(_cellText(field, record.values[field.name]))),
                       ],
                     ),
                 ],
@@ -639,10 +640,10 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
     }
   }
 
-  String _cellText(Object? value) {
+  String _cellText(FieldDefinition field, Object? value) {
     if (value == null) return '';
     if (value is List || value is Map) return 'Available';
-    final text = value.toString();
+    final text = runtimeDisplayValue(context, field, value);
     return text.length <= 200 ? text : '${text.substring(0, 200)}…';
   }
 

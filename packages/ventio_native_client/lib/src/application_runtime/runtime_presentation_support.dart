@@ -75,6 +75,22 @@ String runtimeDisplayValue(
   if (field.type == 'enum') {
     return runtimeEnumLabel(context, field, value.toString());
   }
+  if (field.type == 'decimal' && value is num && value.isFinite &&
+      field.precision != null) {
+    final precision = field.precision!;
+    if (precision >= 0 && precision <= 9) {
+      try {
+        final scaled = ExactDecimal.toScaledInteger(value, precision);
+        final digits = scaled.abs().toString().padLeft(precision + 1, '0');
+        final sign = scaled.isNegative ? '-' : '';
+        if (precision == 0) return '$sign$digits';
+        final split = digits.length - precision;
+        return '$sign${digits.substring(0, split)}.${digits.substring(split)}';
+      } on Object {
+        // Do not silently round an invalid stored value.
+      }
+    }
+  }
   return value.toString();
 }
 
