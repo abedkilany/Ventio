@@ -492,6 +492,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   Future<bool> _requestLeave() async {
     if (!mounted || _saving || _leaveDialogOpen) return false;
     final route = ModalRoute.of(context);
+    if (route?.isCurrent != true) return false;
     if (_draftFingerprint() == _initialDraftFingerprint) {
       Navigator.of(context).pop(false);
       return true;
@@ -507,15 +508,15 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, 'stay'),
-              child: const Text('Stay'),
+              child: const VentioText('native.ui.navigation_stay'),
             ),
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, 'discard'),
-              child: const Text('Discard changes'),
+              child: const VentioText('native.ui.discard_changes'),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, 'save'),
-              child: const Text('Save changes'),
+              child: const VentioText('native.ui.save_changes'),
             ),
           ],
         ),
@@ -568,8 +569,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         if (node['op'] == 'field' && node['name'] == oldName) {
           node['name'] = newName;
         }
-        if (node['op'] == 'sum' && node['rowsField'] == oldName) {
-          node['rowsField'] = newName;
+        if (node['op'] == 'sum') {
+          if (node['rowsField'] == oldName) node['rowsField'] = newName;
+          // A sum's value expression is evaluated in the child table scope.
+          // A parent field rename must not rewrite child field identities.
+          return;
         }
         for (final key in const [
           'left',
@@ -597,7 +601,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
           'leftField',
           'rightField',
           'rowsField',
-          'valueField',
+          // valueField is a child-table field, not a parent field.
         ]) {
           if (calculation[key] == oldName) calculation[key] = newName;
         }
@@ -2663,7 +2667,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
               children: [
                 IconButton(
                   key: ValueKey('s057-move-up:$id'),
-                  tooltip: 'Move component up',
+                  tooltip: context.ventioText('native.ui.layout_move_component_up'),
                   onPressed: index == 0
                       ? null
                       : () => _movePageLayoutNode(id, parentId, index - 1),
@@ -2671,7 +2675,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 ),
                 IconButton(
                   key: ValueKey('s057-move-down:$id'),
-                  tooltip: 'Move component down',
+                  tooltip: context.ventioText('native.ui.layout_move_component_down'),
                   onPressed:
                       index ==
                           (_pageLayoutChildrenOf(parentId)?.length ?? 0) - 1
@@ -2681,7 +2685,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 ),
                 PopupMenuButton<String>(
                   key: ValueKey('s057-move-to:$id'),
-                  tooltip: 'Move component to container',
+                  tooltip: context.ventioText('native.ui.layout_move_component_to_container'),
                   onSelected: (targetContainerId) {
                     final targets = _pageLayoutChildrenOf(targetContainerId);
                     if (targets != null) {
@@ -2729,7 +2733,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 ),
                 IconButton(
                   key: ValueKey('s056-remove:$id'),
-                  tooltip: 'Remove component',
+                  tooltip: context.ventioText('native.ui.layout_remove_component'),
                   onPressed: () => _removePageLayoutNode(id),
                   icon: const Icon(Icons.delete_outline),
                 ),
@@ -2824,10 +2828,10 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       return;
     }
     final name = _nameController.text.trim();
-    final actions = _localActions
-        .map(LocalUiActionDefinition.fromJson)
-        .toList(growable: false);
     try {
+      final actions = _localActions
+          .map(LocalUiActionDefinition.fromJson)
+          .toList(growable: false);
       final pageLayout = PageLayoutDefinition.fromJson(
         _pageLayoutJson(),
         actions: actions,
