@@ -74,6 +74,7 @@ import '../platform/applications/stage093_scheduled_report_opener.dart';
 import '../application_runtime/stage086_report_chart.dart';
 import '../application_runtime/print_format_renderer.dart';
 import '../platform/applications/local_sample_report_service.dart';
+import '../platform/applications/local_application_service.dart';
 import '../platform/applications/local_report_staging.dart';
 import '../platform/applications/stage089_report_csv_export_service.dart';
 import '../platform/applications/stage092_pdf_file_service.dart';
@@ -1753,8 +1754,7 @@ class LocalExtensionStore
         expectedSession,
       );
       if (!initial.context.sameAs(current.context) ||
-          _scheduledReportContentIdentity(initial.result) !=
-              _scheduledReportContentIdentity(current.result)) {
+          _scheduledReportSourceHash(current) != sourceDigest) {
         throw const LocalReportCsvExportContextChanged();
       }
       await _requireScheduledReportPublication(
@@ -2035,8 +2035,22 @@ class LocalExtensionStore
       reportMetadataIdentity: canonicalJson(report.toJson()),
       resolvedFilters: result.appliedFilters,
     );
+    final referenceLabels = request.outputFormat == 'pdf'
+        ? await Stage086ReferenceLabels.load(
+            applications: LocalApplicationService(this),
+            bundle: bundle,
+            result: result,
+            scope: request.scope,
+            isCurrent: () =>
+                identical(expectedSession, _identity.authenticatedLocalSession),
+          )
+        : null;
+    if (!identical(expectedSession, _identity.authenticatedLocalSession)) {
+      throw const LocalJobAuthorizationDenied();
+    }
     return _Stage093ScheduledReportSnapshot(
       result: result,
+      referenceLabels: referenceLabels,
       context: context,
       columns: columns,
       title: report.label,
@@ -2063,6 +2077,7 @@ class LocalExtensionStore
           await buildAuthorizedReportPdf(
             title: snapshot.title,
             result: snapshot.result,
+            referenceLabels: snapshot.referenceLabels,
             columns: snapshot.columns,
             chartBundle: snapshot.pdfContentMode == 'chart'
                 ? snapshot.bundle
@@ -2297,6 +2312,8 @@ class LocalExtensionStore
               },
             },
             'result': _scheduledReportContentIdentity(snapshot.result),
+            if (snapshot.referenceLabels case final labels?)
+              'referenceLabels': labels.labels,
           }),
         ),
       )
@@ -9593,6 +9610,7 @@ extension LocalExtensionStoreInternalGridFieldChoices on LocalExtensionStore {
 final class _Stage093ScheduledReportSnapshot {
   const _Stage093ScheduledReportSnapshot({
     required this.result,
+    this.referenceLabels,
     required this.context,
     required this.columns,
     required this.title,
@@ -9606,6 +9624,7 @@ final class _Stage093ScheduledReportSnapshot {
   });
 
   final LocalSampleReportResult result;
+  final Stage086ReferenceLabels? referenceLabels;
   final LocalReportCsvExportContext context;
   final List<LocalReportCsvColumn> columns;
   final String title;
