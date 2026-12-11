@@ -1221,7 +1221,7 @@ class PageLayoutNode {
 
   factory PageLayoutNode.fromJson(
     Object? raw, {
-    required int layoutVersion,
+    int layoutVersion = 1,
     required int depth,
     required void Function() countNode,
     required Set<String> ids,
