@@ -128,13 +128,16 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
   LocalWorkspacePreferences? _localWorkspacePreferences;
   String _applicationNavigationRevision = '[]';
   int _catalogSecurityRevision = 0;
+  // Direct application routes (including Home shortcuts and saved views)
+  // keep their owning module until the route and its nested pages leave.
+  final Map<Object, String> _openCatalogModules = {};
   int _workspaceLoadGeneration = 0;
   Future<void> _workspacePreferencesLoad = Future<void>.value();
   final Map<String, DateTime> _navigationFailuresLogged = {};
 
-  // Removing or changing an existing route/version must invalidate even
-  // direct routes opened from Home or Studio. Additions and cosmetic changes
-  // alone do not revoke an existing route.
+  // Invalidate affected open application routes, not unrelated drafts.
+  // Untracked nested routes retain conservative invalidation; the shell
+  // separately handles removal of the selected section and session changes.
   void _recordCatalogSecurityChange(
     List<LocalApplicationNavigationTarget> next,
   ) {
@@ -142,7 +145,12 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
       for (final entry in next)
         (entry.moduleId, entry.routeId, entry.moduleVersion),
     };
+    final hasUntrackedNestedRoute =
+        _openCatalogModules.isEmpty &&
+        (_workspaceNavigator.currentState?.canPop() ?? false);
     if (_applicationNavigationEntries.any((entry) =>
+        (hasUntrackedNestedRoute ||
+            _openCatalogModules.containsValue(entry.moduleId)) &&
         !nextIdentities.contains(
           (entry.moduleId, entry.routeId, entry.moduleVersion),
         ))) {
@@ -348,17 +356,25 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
       final service = _localWorkspacePreferencesService;
       if (service == null) throw _unavailableApplicationTarget();
       await service.authorizeRoute(view.routeId);
-      await _pageNavigator.push<void>(
-        MaterialPageRoute<void>(
-          settings: RouteSettings(name: 'saved-view:${view.id}'),
-          builder: (_) => LocalWorkspaceSavedViewPage(
-            store: widget.store,
-            applicationService: _applications,
-            scope: widget.scope,
-            view: view,
+      final target = await _navigationCatalog.resolveTarget(view.routeId);
+      if (target == null || !mounted) throw _unavailableApplicationTarget();
+      final routeToken = Object();
+      _openCatalogModules[routeToken] = target.moduleId;
+      try {
+        await _pageNavigator.push<void>(
+          MaterialPageRoute<void>(
+            settings: RouteSettings(name: 'saved-view:${view.id}'),
+            builder: (_) => LocalWorkspaceSavedViewPage(
+              store: widget.store,
+              applicationService: _applications,
+              scope: widget.scope,
+              view: view,
+            ),
           ),
-        ),
-      );
+        );
+      } finally {
+        _openCatalogModules.remove(routeToken);
+      }
     } on Object {
       await _load();
       if (mounted) {
@@ -2277,23 +2293,30 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
           throw _unavailableApplicationTarget();
         }
       }
-      await _pageNavigator.push<void>(
-        MaterialPageRoute<void>(
-          settings: routeId == null ? null : RouteSettings(name: routeId),
-          builder: (context) => ExtensionDetailsPage(
-            store: widget.store,
-            applicationService: _applications,
-            trustedPageContext: trustedPageContext,
-            queue: widget.queue,
-            moduleId: moduleId,
-            initialDocTypeName: initialDocTypeName,
-            scope: widget.scope,
-            hostProfile: _hostProfile,
-            credentialVault: widget.credentialVault,
-            hostPackageClientFactory: widget.hostPackageClientFactory,
+      if (!mounted) return;
+      final routeToken = Object();
+      _openCatalogModules[routeToken] = moduleId;
+      try {
+        await _pageNavigator.push<void>(
+          MaterialPageRoute<void>(
+            settings: routeId == null ? null : RouteSettings(name: routeId),
+            builder: (context) => ExtensionDetailsPage(
+              store: widget.store,
+              applicationService: _applications,
+              trustedPageContext: trustedPageContext,
+              queue: widget.queue,
+              moduleId: moduleId,
+              initialDocTypeName: initialDocTypeName,
+              scope: widget.scope,
+              hostProfile: _hostProfile,
+              credentialVault: widget.credentialVault,
+              hostPackageClientFactory: widget.hostPackageClientFactory,
+            ),
           ),
-        ),
-      );
+        );
+      } finally {
+        _openCatalogModules.remove(routeToken);
+      }
     } on Object {
       if (mounted) {
         _message('The extension is unavailable under the current policy.');
