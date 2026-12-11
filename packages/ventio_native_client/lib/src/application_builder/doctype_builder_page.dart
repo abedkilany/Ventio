@@ -94,6 +94,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   bool _governedLifecycleEnabled = false;
   String _pageIcon = 'list';
   bool _pageTitleCustomized = false;
+  bool _docTypeIdCustomized = false;
+  final _basicAnchor = GlobalKey();
+  final _fieldsAnchor = GlobalKey();
+  final _advancedAnchor = GlobalKey();
+  final _layoutAnchor = GlobalKey();
   String? _hierarchyParentField;
   int _hierarchyMaxDepth = 16;
   final _formKey = GlobalKey<FormState>();
@@ -3389,10 +3394,47 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
           constraints: const BoxConstraints(maxWidth: double.infinity),
           child: Form(
             key: _formKey,
-            child: ListView(
-              key: const ValueKey('doctype-builder-scroll'),
-              padding: const EdgeInsets.all(24),
-              children: [
+            child: Column(
+               children: [
+                 Padding(
+                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                   child: Wrap(
+                     spacing: 8,
+                     runSpacing: 6,
+                     children: [
+                       for (final item in [
+                         ('Basic', _basicAnchor),
+                         ('Fields', _fieldsAnchor),
+                         ('Advanced', _advancedAnchor),
+                         ('Page and form layout', _layoutAnchor),
+                       ])
+                         OutlinedButton(
+                           onPressed: () {
+                             final target = item.$2.currentContext;
+                             if (target != null) Scrollable.ensureVisible(
+                               target, duration: const Duration(milliseconds: 200),
+                             );
+                           },
+                           child: Text(item.$1),
+                         ),
+                       FilledButton.icon(
+                         onPressed: _saving ? null : _save,
+                         icon: const Icon(Icons.save_outlined),
+                         label: const Text('Save'),
+                       ),
+                     ],
+                   ),
+                 ),
+                 Expanded(
+                   child: SingleChildScrollView(
+                     key: const ValueKey('doctype-builder-scroll'),
+                     padding: const EdgeInsets.all(24),
+                     child: Column(
+                       crossAxisAlignment: CrossAxisAlignment.stretch,
+                       children: [
+                 Text('Basic configuration', key: _basicAnchor,
+                   style: Theme.of(context).textTheme.titleLarge),
+                 const SizedBox(height: 12),
                 if (MediaQuery.sizeOf(context).width < 600)
                   Wrap(
                     spacing: 8,
@@ -3433,7 +3475,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                     border: OutlineInputBorder(),
                   ),
                   validator: builderDocTypeIdentifierError,
-                  onChanged: (_) => setState(() {}),
+                  onChanged: (_) => setState(() => _docTypeIdCustomized = true),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
@@ -3445,6 +3487,17 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                   onChanged: (value) {
                     if (!_pageTitleCustomized) {
                       _pageTitleController.text = value;
+                    }
+                    if (!editing && !_docTypeIdCustomized) {
+                      final words = RegExp(r'[A-Za-z0-9]+').allMatches(value)
+                          .map((match) => match.group(0)!).toList();
+                      var suggested = words.map((word) =>
+                          word[0].toUpperCase() + word.substring(1)).join();
+                      if (suggested.isNotEmpty &&
+                          !RegExp(r'^[A-Z]').hasMatch(suggested)) {
+                        suggested = 'Doc$suggested';
+                      }
+                      _nameController.text = suggested;
                     }
                   },
                   validator: (value) =>
@@ -3597,6 +3650,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                   ),
                 ),
                 const SizedBox(height: 24),
+                Text('Fields', key: _fieldsAnchor,
+                  style: Theme.of(context).textTheme.titleLarge),
                 Wrap(
                   alignment: WrapAlignment.spaceBetween,
                   spacing: 16,
@@ -3663,6 +3718,10 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                             )
                           : null,
                     ),
+                const SizedBox(height: 24),
+                Text('Advanced configuration', key: _advancedAnchor,
+                  style: Theme.of(context).textTheme.titleLarge),
+                const Text('Optional rules, numbering and specialized configuration.'),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
@@ -3963,6 +4022,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                   ),
                 ),
                 const SizedBox(height: 24),
+                Text('Page and form layout', key: _layoutAnchor,
+                  style: Theme.of(context).textTheme.titleLarge),
                 _layoutCard(
                   title: context.ventioText('native.ui.list_page_columns'),
                   description: context.ventioText(
@@ -4122,7 +4183,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                     label: Text(_saving ? 'Saving…' : 'Save DocType'),
                   ),
                 ),
-              ],
+                       ],
+                     ),
+                   ),
+                 ),
+               ],
             ),
           ),
         ),

@@ -1,6 +1,8 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/local_extension_store.dart';
@@ -77,9 +79,9 @@ final class Stage093ReportExecutionStatusPanel extends StatelessWidget {
                 '${_executionStateLabel(execution.state)} · ${execution.outputFormat.toUpperCase()}',
               ),
               subtitle: Text(
-                'Schedule ${execution.scheduleId} · attempt ${execution.attemptCount} · '
-                'updated ${execution.updatedAtUtc.toUtc().toIso8601String()}'
-                '${execution.state == Stage093ReportExecutionState.retry && execution.nextAttemptAtUtc != null ? ' · retry at ${execution.nextAttemptAtUtc!.toUtc().toIso8601String()}' : ''}'
+                'Updated '
+                '${_localScheduleTime(context, execution.updatedAtUtc)}'
+                '${execution.state == Stage093ReportExecutionState.retry && execution.nextAttemptAtUtc != null ? ' · retry at ${_localScheduleTime(context, execution.nextAttemptAtUtc!)}' : ''}'
                 '${execution.lastErrorCode == null ? '' : ' · ${_safeExecutionError(execution.lastErrorCode)}'}',
               ),
             ),
@@ -87,6 +89,12 @@ final class Stage093ReportExecutionStatusPanel extends StatelessWidget {
       ],
     );
   }
+}
+
+String _localScheduleTime(BuildContext context, DateTime utc) {
+  final local = utc.toLocal();
+  final locale = MaterialLocalizations.of(context);
+  return '${locale.formatMediumDate(local)} · ${locale.formatTimeOfDay(TimeOfDay.fromDateTime(local))}';
 }
 
 String _executionStateLabel(Stage093ReportExecutionState state) =>
@@ -276,6 +284,62 @@ class _Stage093ReportScheduleAuthoringState
     }
   }
 
+  Future<void> _pickFirstOccurrence() async {
+    final now = DateTime.now();
+    final initial = _parseLocalDateTime(_firstOccurrence.text) ?? now.add(const Duration(minutes: 5));
+    final date = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100, 12, 31),
+    );
+    if (date == null || !mounted) return;
+    final time = await showTimePicker(
+      context: context, initialTime: TimeOfDay.fromDateTime(initial),
+    );
+    if (time == null || !mounted) return;
+    String two(int n) => n.toString().padLeft(2, '0');
+    setState(() => _firstOccurrence.text =
+      '${date.year}-${two(date.month)}-${two(date.day)} ${two(time.hour)}:${two(time.minute)}');
+  }
+
+  Future<void> _chooseTimeZone() async {
+    tzdata.initializeTimeZones();
+    final zones = tz.timeZoneDatabase.locations.keys.toList()..sort();
+    final picked = await showDialog<String>(
+      context: context,
+      builder: (context) {
+        var query = '';
+        return StatefulBuilder(builder: (context, update) {
+          final matches = zones.where((zone) =>
+              zone.toLowerCase().contains(query.toLowerCase())).toList();
+          return AlertDialog(
+            title: const Text('Choose time zone'),
+            content: SizedBox(
+              width: 400, height: 360,
+              child: Column(children: [
+                TextField(
+                  autofocus: true,
+                  decoration: const InputDecoration(labelText: 'Search city or region'),
+                  onChanged: (value) => update(() => query = value),
+                ),
+                Expanded(child: ListView.builder(
+                  itemCount: matches.length,
+                  itemBuilder: (context, index) => ListTile(
+                    title: Text(matches[index].replaceAll('_', ' ')),
+                    onTap: () => Navigator.pop(context, matches[index]),
+                  ),
+                )),
+              ]),
+            ),
+            actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel'))],
+          );
+        });
+      },
+    );
+    if (mounted && picked != null) setState(() => _timeZone.text = picked);
+  }
+
   DateTime? _parseLocalDateTime(String value) {
     final match = RegExp(
       r'^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$',
@@ -308,7 +372,7 @@ class _Stage093ReportScheduleAuthoringState
     final zone = _timeZone.text.trim();
     if (zone.length > 100 ||
         !RegExp(r'^[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+.-]+)*$').hasMatch(zone)) {
-      return 'Enter a valid IANA time zone, such as Europe/Beirut.';
+      return 'Enter a valid IANA time zone, such as Asia/Beirut.';
     }
     final retention = int.tryParse(_retentionDays.text.trim());
     if (retention == null ||
@@ -472,11 +536,7 @@ class _Stage093ReportScheduleAuthoringState
         Text('Schedule report', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
         Text(widget.report.label),
-        Text('Module: ${widget.moduleId} · Package: ${widget.packageVersion}'),
-        Text(
-          'Scope: ${widget.scope.organizationId} / '
-          '${widget.scope.companyId} / ${widget.scope.branchId}',
-        ),
+        const Text('Runs using the current report and workspace access.'),
         if (filterLines.isNotEmpty) ...[
           const SizedBox(height: 8),
           const Text('Current report filters'),
@@ -505,18 +565,22 @@ class _Stage093ReportScheduleAuthoringState
         TextField(
           key: const ValueKey('stage093-first-occurrence'),
           controller: _firstOccurrence,
-          keyboardType: TextInputType.datetime,
+          readOnly: true,
+          onTap: _saving ? null : _pickFirstOccurrence,
           decoration: const InputDecoration(
             labelText: 'First local date and time',
-            hintText: '2026-12-07 09:30',
+            hintText: 'Choose date and time',
+            suffixIcon: Icon(Icons.calendar_month_outlined),
           ),
         ),
         TextField(
           key: const ValueKey('stage093-time-zone'),
           controller: _timeZone,
+          readOnly: true,
+          onTap: _saving ? null : _chooseTimeZone,
           decoration: const InputDecoration(
-            labelText: 'IANA time zone',
-            hintText: 'Europe/Beirut',
+            labelText: 'Time zone',
+            suffixIcon: Icon(Icons.public),
           ),
         ),
         SwitchListTile(
@@ -632,10 +696,10 @@ class _Stage093ReportScheduleAuthoringState
                     child: ListTile(
                       key: ValueKey('stage093-schedule-${schedule.scheduleId}'),
                       title: Text(
-                        '${schedule.state.name} · ${schedule.enqueuedOccurrences}/${schedule.maximumOccurrences} runs',
+                        '${schedule.state.name[0].toUpperCase()}${schedule.state.name.substring(1)} · ${schedule.enqueuedOccurrences}/${schedule.maximumOccurrences} runs',
                       ),
                       subtitle: Text(
-                        '${schedule.scheduleId} · next ${schedule.nextRunUtc.toUtc().toIso8601String()} · ${schedule.timeZoneId}'
+                        '${schedule.state == LocalScheduleState.active ? 'Next: ${_localScheduleTime(context, schedule.nextRunUtc)} (device time)' : 'Schedule ${schedule.state.name}'} · ${schedule.timeZoneId}'
                         '${schedule.lastErrorCode == null ? '' : ' · ${_safeExecutionError(schedule.lastErrorCode)}'}',
                       ),
                       trailing:
