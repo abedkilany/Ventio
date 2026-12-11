@@ -33,6 +33,7 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-019 | Records grid / search, filters, sort and grouping | UX / control clarity and removal | Open |
 | BETA-020 | Local workspace authentication | UX / repeated password entry | Open |
 | BETA-021 | Workspace navigation / leave-page warning | UX / dirty-state accuracy | Open |
+| BETA-022 | Record editing navigation | UX / excessive interaction cost | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -236,6 +237,16 @@ This register collects observations during actual use. Record feedback before ma
 - **Related observation:** Application details also displays a technical device-local extension / Host review / provisional command banner. Address its readability and relevance within existing BETA-001, BETA-007 and BETA-010 scope, preserving material synchronization or durability warnings.
 - **Status:** Open — owner-confirmed UX feedback; root cause unverified; no implementation authorized.
 
+## BETA-022 — Provide direct access to the record edit form
+
+- **Observed:** 2026-12-11, Windows Beta 0.1.27, Product Management / Product. Owner reached the Edit Product form after adding an optional relationship field to the existing Product DocType.
+- **Owner feedback:** Reaching a simple record edit requires approximately four or five clicks or more, making routine employee operations unnecessarily tedious. The count is an owner estimate, not a measured interaction trace.
+- **Suggested direction (pending owner review):** Provide a clearly discoverable direct Edit record action in the records grid for authorized users. Keep record details available separately, avoid unnecessary intermediate navigation and confirmations, and preserve an intuitive return to the same list context after saving or canceling. Distinguish full-form editing from direct cell editing and bulk editing.
+- **Acceptance:** From a populated records grid, an authorized user can open the complete edit form in one deliberate action, edit the desired field, save and return to the relevant list context. Preserve record/field permissions, validation, revision checks and genuine unsaved-change protection.
+- **Positive functional evidence:** Owner successfully created Category DocType and four category records (Drinks, Snacks, Dairy, Chocolate), then added optional category_link relationship to the existing active Product DocType. The Edit Product screenshot shows all four human-readable category choices and Not set, and existing product values remain visible. Relationship selection, saving, and persistence have not yet been verified. Owner expressed satisfaction with the relationship picker itself.
+- **Related:** BETA-011, BETA-016, BETA-017, BETA-018, BETA-021.
+- **Status:** Open — owner-confirmed UX feedback; no implementation authorized.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -255,3 +266,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded BETA-019 on confusing search/filter controls and removal of sort criteria.
 - 2026-12-11: Recorded BETA-020, repeated password-entry friction, and successful manual refresh, search and application restart persistence observations.
 - 2026-12-11: Recorded BETA-021 on alarming leave-page warnings during ordinary navigation.
+- 2026-12-11: Recorded BETA-022 on excessive record-edit navigation and successful relationship picker observation.
