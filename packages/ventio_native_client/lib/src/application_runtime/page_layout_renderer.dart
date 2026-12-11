@@ -739,10 +739,43 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
     final binding = node.binding!;
     final definition = _definitions[_key(binding.moduleId, binding.docType)];
     if (widget.previewOnly) {
+      final fields = definition?.formFields
+              .map((name) => definition!.fields
+                  .where((field) => field.name == name)
+                  .firstOrNull)
+              .whereType<FieldDefinition>()
+              .toList(growable: false) ??
+          const <FieldDefinition>[];
       return Card(
-        child: SizedBox(
-          height: 180,
-          child: Center(child: Text('Form preview · ${binding.docType}')),
+        key: ValueKey('s056-form-preview:${node.id}'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ListTile(
+              title: Text(definition?.label ??
+                  context.ventioText('native.ui.layout_component_form')),
+              subtitle: Text(context.ventioText('native.ui.layout_sample_data_only')),
+            ),
+            for (final field in fields)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: context.extensionMetadataText(
+                      field.labelKey, field.label,
+                    ),
+                    enabled: false,
+                    border: const OutlineInputBorder(),
+                  ),
+                  child: Text(_sampleCellText(field, 1)),
+                ),
+              ),
+            if (fields.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(context.ventioText('native.ui.layout_no_preview_columns')),
+              ),
+          ],
         ),
       );
     }
