@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/platform/applications/local_sample_report_service.dart';
 
+import '../application_manager/local_extension_store.dart' show RecordScope;
+import '../platform/applications/local_application_service.dart';
+import 'runtime_presentation_support.dart';
+
 const int stage086MaximumChartPoints = 100;
 const int _maximumChartIdLength = 64;
 
@@ -191,6 +195,69 @@ class Stage086ChartPoint {
   final Object sourceValue;
 }
 
+/// Per-result reference labels resolved through the normal authorized
+/// application service. No raw reference IDs are ever rendered as labels.
+class Stage086ReferenceLabels {
+  Stage086ReferenceLabels._(this.result, Map<String, String> labels)
+    : labels = Map.unmodifiable(labels);
+
+  final LocalSampleReportResult result;
+  final Map<String, String> labels;
+
+  static Future<Stage086ReferenceLabels?> load({
+    required LocalApplicationService applications,
+    required ExtensionBundle bundle,
+    required LocalSampleReportResult result,
+    required RecordScope scope,
+    required bool Function() isCurrent,
+  }) async {
+    if (!isCurrent() ||
+        result.moduleId != bundle.moduleId ||
+        result.packageVersion != bundle.version) {
+      throw const FormatException('The chart context changed.');
+    }
+    final reports = bundle.reports.where((item) => item.id == result.reportId);
+    if (reports.length != 1) return null;
+    final report = reports.single;
+    if (report.groupBy == null) return null;
+    final sources = bundle.docTypes.where((item) => item.name == report.docType);
+    if (sources.length != 1) return null;
+    final fields = sources.single.fields.where((item) => item.name == report.groupBy);
+    if (fields.length != 1) return null;
+    final field = fields.single;
+    if (field.type != 'reference') return null;
+    final target = field.referenceTo;
+    if (target == null || result.groups.length > stage086MaximumChartPoints) {
+      return null;
+    }
+    await applications.requireReadableReportFields(
+      moduleId: bundle.moduleId,
+      docTypeName: report.docType,
+      requiredFields: [field.name],
+    );
+    if (!isCurrent()) throw const FormatException('The chart context changed.');
+    final targetModule = field.referenceModuleId ?? bundle.moduleId;
+    final references = <RuntimeReferenceKey>{
+      for (final group in result.groups)
+        if (group.key case final String id)
+          if (id.isNotEmpty) (targetModule, target, id),
+    };
+    final resolved = await loadRuntimeReferenceLabels(
+      applications: applications,
+      moduleId: bundle.moduleId,
+      scope: scope,
+      fields: const [],
+      records: const [],
+      isCurrent: isCurrent,
+      additionalReferences: references,
+    );
+    if (!isCurrent()) throw const FormatException('The chart context changed.');
+    return Stage086ReferenceLabels._(result, {
+      for (final entry in resolved.entries) entry.key.$3: entry.value,
+    });
+  }
+}
+
 class Stage086ChartProjection {
   Stage086ChartProjection._({
     required this.status,
@@ -208,6 +275,7 @@ class Stage086ChartProjection {
     required ExtensionBundle bundle,
     required Stage086ReportChartDefinition definition,
     required LocalSampleReportResult result,
+    Stage086ReferenceLabels? referenceLabels,
   }) {
     final installedDefinition =
         Stage086ReportChartDefinition.fromInstalledMetadata(
@@ -231,15 +299,24 @@ class Stage086ChartProjection {
     final report = bundle.reports.singleWhere(
       (item) => item.id == definition.reportId,
     );
+    var referenceGroup = false;
     if (report.groupBy != null) {
       final source = bundle.docTypes.where(
         (item) => item.name == report.docType,
       );
-      if (source.length != 1 ||
-          source.single.fields.any(
-            (field) =>
-                field.name == report.groupBy && field.type == 'reference',
-          )) {
+      if (source.length != 1) {
+        return Stage086ChartProjection._(
+          status: Stage086ChartStatus.invalid,
+          points: const [],
+          message: 'Chart labels are unavailable under the current policy.',
+        );
+      }
+      referenceGroup = source.single.fields.any(
+        (field) => field.name == report.groupBy && field.type == 'reference',
+      );
+      if (referenceGroup &&
+          (referenceLabels == null ||
+              !identical(referenceLabels.result, result))) {
         return Stage086ChartProjection._(
           status: Stage086ChartStatus.invalid,
           points: const [],
@@ -265,7 +342,30 @@ class Stage086ChartProjection {
     final labels = <String>{};
     for (final group in result.groups) {
       final raw = group.aggregates[definition.aggregateId];
-      final label = _safeLabel(group.key);
+      String? label;
+      if (referenceGroup) {
+        final key = group.key;
+        if (key == null) {
+          label = '(empty)';
+        } else if (key is String) {
+          label = _safeLabel(referenceLabels!.labels[key] ?? 'Unavailable') ??
+              'Unavailable';
+        }
+        // Distinct IDs with identical readable names remain separate groups.
+        // Never append raw IDs to disambiguate display categories.
+        if (label != null) {
+          final original = label;
+          var suffix = 2;
+          while (labels.contains(label)) {
+            final prefix = original.length > 108
+                ? original.substring(0, 108)
+                : original;
+            label = '$prefix (${suffix++})';
+          }
+        }
+      } else {
+        label = _safeLabel(group.key);
+      }
       final value = _chartNumber(raw);
       if (raw == null || label == null || value == null || !labels.add(label)) {
         return Stage086ChartProjection._(
@@ -361,12 +461,14 @@ class Stage086ReportChart extends StatelessWidget {
     required this.bundle,
     required this.definition,
     required this.result,
+    this.referenceLabels,
     super.key,
   });
 
   final ExtensionBundle bundle;
   final Stage086ReportChartDefinition definition;
   final LocalSampleReportResult result;
+  final Stage086ReferenceLabels? referenceLabels;
 
   @override
   Widget build(BuildContext context) {
@@ -374,6 +476,7 @@ class Stage086ReportChart extends StatelessWidget {
       bundle: bundle,
       definition: definition,
       result: result,
+      referenceLabels: referenceLabels,
     );
     if (projection.status != Stage086ChartStatus.ready) {
       return Semantics(
