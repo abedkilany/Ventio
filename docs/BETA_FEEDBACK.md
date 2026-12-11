@@ -37,8 +37,9 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-023 | Relationship fields / records grid | UX / reference display resolution | Open |
 | BETA-024 | Calculated fields / schema upgrade | Functional blocker / migration usability | Open |
 | BETA-025 | DocType designer / back navigation | High priority / unsaved work loss | Open |
-| BETA-026 | Calculated fields / dependent expressions | Functional / incorrect calculation | Open |
-| BETA-027 | Calculated records / save on device | Functional / save blocker | Open |
+| BETA-026 | Calculated fields / dependent expressions | Corrected configuration / live calculation verified | Closed |
+| BETA-027 | Calculated records / save on device | Functional investigation / persistence unconfirmed | Open |
+| BETA-028 | Desktop workspace navigation | High priority / unexpected return to Home | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -291,7 +292,8 @@ This register collects observations during actual use. Record feedback before ma
 - **Required direction:** Evaluate supported dependent calculations consistently, using validated dependency order and configured precision/rounding. Refresh dependent values when input or intermediate results change. Detect invalid or cyclic dependencies and report understandable errors rather than silently substituting misleading zero values.
 - **Acceptance:** For the exact inputs above, live and persisted results are 0.30, 83.30 and 35.70. Changing quantity to 120 yields 0.30, 84.00 and 36.00. Changing selling price to 1.20 with quantity 120 yields 0.50, 84.00 and 60.00. Preserve read-only enforcement and numeric validation. Check dependency chains and invalid expressions.
 - **Positive evidence:** The newly created empty DocType was saved successfully and two independent calculated values appeared immediately in the entry form. This avoids, but does not resolve, BETA-024. Decimal presentation remains covered by BETA-016.
-- **Status:** Open — owner-observed incorrect live dependent calculation; no implementation authorized.
+- **Follow-up correction:** Owner reviewed the field settings, identified and corrected their own configuration error. Subsequent screenshot shows unit_profit = 0.3, stock_value = 83.3 and potential_profit = 35.7 with the same inputs. The exact configuration mistake was not specified. All three live calculations now match expected values. The earlier incorrect value is not evidence of an engine defect. Persistence and recalculation after later input changes remain separate checks.
+- **Status:** Closed — initial defect attribution withdrawn after corrected configuration and successful live result; no code changes needed for this observation.
 
 ## BETA-027 — Investigate failure to save a record containing calculated fields
 
@@ -301,7 +303,18 @@ This register collects observations during actual use. Record feedback before ma
 - **Required direction:** Valid records with computed fields must save atomically, with computed values validated by the persistence layer rather than trusting editable client values. On failure, retain input and display a prominent, actionable explanation. Never report success without persistence or create duplicates on retry.
 - **Acceptance:** A valid ProfitTest record saves and is visible after refresh with correct computed results; invalid input is rejected with clear feedback and no partial record. Verify the existing Product record is unaffected.
 - **Related:** BETA-024, BETA-026.
-- **Status:** Open — owner-reported save failure; precise error and root cause unverified; no implementation authorized.
+- **Follow-up:** After correcting the expression configuration, all three live results are correct. Owner still cannot determine whether the record was not saved or was saved but not displayed. Reclassify as persistence/display investigation, not confirmed write failure. Check the Profit Test list with cleared filters and refresh before another save attempt to avoid duplicates. Unexpected return to Home (BETA-028) may be relevant, but no causal relationship is established.
+- **Status:** Open — persistence unconfirmed; precise error and root cause unverified; no implementation authorized.
+
+## BETA-028 — Investigate unexpected navigation back to Home
+
+- **Observed:** 2026-12-11, Windows Beta 0.1.27, local workspace. Owner reports several unexpected returns to Home, previously attributed to accidental clicks. Most recently, the owner reports the transition occurred while not interacting with the application. Screenshot confirms the destination is the workspace Home page; it does not establish the trigger.
+- **Priority:** High — interrupted workflows and potential loss of unsaved work. Actual data loss in this scenario has not been established.
+- **Required investigation:** Reproduce during idle time, record entry, schema editing and save completion. Inspect navigation lifecycle, workspace/session state changes, asynchronous refreshes, route invalidation, error handling and any keyboard/mouse event paths. Capture the actual trigger and relevant diagnostics without exposing secrets. Do not assume an idle timeout, crash, user input or connection issue without evidence.
+- **Required direction:** Keep the current page and draft stable during ordinary idle time and background state updates. Deliberate security/session transitions must have appropriate, understandable feedback and preserve or safely protect unsaved work where supported. Successful save must return to the intended context. Preserve legitimate authentication and security safeguards.
+- **Acceptance:** No unexplained navigation to Home during normal use or idle periods; deliberate navigation and security-required transitions remain correct; unsaved work is protected and saved records remain accessible.
+- **Related:** BETA-021, BETA-025, BETA-027.
+- **Status:** Open — repeated owner-reported unexpected navigation; root cause unverified; no implementation authorized.
 
 ## Change log
 
@@ -329,3 +342,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded BETA-024, calculated-field addition blocked on a populated DocType.
 - 2026-12-11: Recorded BETA-025, silent loss of unsaved DocType changes on back navigation; high priority.
 - 2026-12-11: Recorded BETA-026 and BETA-027, incorrect dependent calculation and reported calculated-record save failure; high priority.
+- 2026-12-11: Corrected BETA-026 after owner fixed expression configuration; live calculations verified. Updated BETA-027 to reflect unconfirmed persistence versus display. Recorded BETA-028 on unexpected return to Home.
