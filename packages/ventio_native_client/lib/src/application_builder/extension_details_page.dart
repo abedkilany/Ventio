@@ -14,6 +14,7 @@ import '../applications/local_application_navigation_catalog.dart';
 import '../database/local_command_queue.dart';
 import '../host/host_credentials.dart';
 import '../platform/applications/local_application_service.dart';
+import '../platform/applications/local_sample_report_service.dart' show LocalSampleReportGroup;
 import '../platform/applications/stage089_report_csv_export_service.dart';
 import '../platform/applications/stage092_report_pdf_export.dart';
 import '../application_runtime/print_format_renderer.dart'
