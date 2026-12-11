@@ -304,6 +304,7 @@ This register collects observations during actual use. Record feedback before ma
 - **Acceptance:** A valid ProfitTest record saves and is visible after refresh with correct computed results; invalid input is rejected with clear feedback and no partial record. Verify the existing Product record is unaffected.
 - **Related:** BETA-024, BETA-026.
 - **Follow-up:** After correcting the expression configuration, all three live results are correct. Owner still cannot determine whether the record was not saved or was saved but not displayed. Reclassify as persistence/display investigation, not confirmed write failure. Check the Profit Test list with cleared filters and refresh before another save attempt to avoid duplicates. Unexpected return to Home (BETA-028) may be relevant, but no causal relationship is established.
+- **Additional evidence:** After the corrected calculation attempt and return to Profit Test, the owner supplied a screenshot showing an empty records grid (No records are available), with blank search/filter inputs and no selected filter field. The attempted record is not visible through the ordinary list route. Storage failure versus retrieval/visibility failure is still unverified; investigate before attributing cause.
 - **Status:** Open — persistence unconfirmed; precise error and root cause unverified; no implementation authorized.
 
 ## BETA-028 — Investigate unexpected navigation back to Home
@@ -343,3 +344,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded BETA-025, silent loss of unsaved DocType changes on back navigation; high priority.
 - 2026-12-11: Recorded BETA-026 and BETA-027, incorrect dependent calculation and reported calculated-record save failure; high priority.
 - 2026-12-11: Corrected BETA-026 after owner fixed expression configuration; live calculations verified. Updated BETA-027 to reflect unconfirmed persistence versus display. Recorded BETA-028 on unexpected return to Home.
+- 2026-12-11: Extended BETA-027 with screenshot evidence of the empty unfiltered Profit Test grid after the save attempt.
