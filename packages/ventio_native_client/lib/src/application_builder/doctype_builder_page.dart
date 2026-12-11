@@ -2489,6 +2489,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             ),
             DropdownButtonFormField<String>(
               key: const ValueKey('s055-action-placement'),
+              decoration: const InputDecoration(labelText: 'Placement'),
               initialValue: _actionPlacement,
               items: const [
                 DropdownMenuItem(
@@ -2510,18 +2511,30 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             ),
             DropdownButtonFormField<String>(
               key: const ValueKey('s055-action-kind'),
+              decoration: const InputDecoration(labelText: 'Action type'),
               initialValue: _allowedLocalActionKinds.contains(_actionKind)
                   ? _actionKind
                   : _allowedLocalActionKinds.first,
               items: [
                 for (final kind in _allowedLocalActionKinds)
-                  DropdownMenuItem(value: kind, child: Text(kind)),
+                  DropdownMenuItem(
+                    value: kind,
+                    child: Text(switch (kind) {
+                      'openList' => 'Open list',
+                      'createRecord' => 'Create record',
+                      'openRecord' => 'Open record',
+                      'editRecord' => 'Edit record',
+                      'deleteRecord' => 'Delete record',
+                      _ => kind,
+                    }),
+                  ),
               ],
               onChanged: (value) =>
                   setState(() => _actionKind = value ?? _actionKind),
             ),
             DropdownButtonFormField<String>(
               key: const ValueKey('s055-action-target-doctype'),
+              decoration: const InputDecoration(labelText: 'Target DocType'),
               initialValue:
                   _availableActionTargets.contains(_actionTargetDocType)
                   ? _actionTargetDocType
@@ -3158,7 +3171,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 920),
+          constraints: const BoxConstraints(maxWidth: double.infinity),
           child: Form(
             key: _formKey,
             child: ListView(

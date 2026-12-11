@@ -137,6 +137,10 @@ class VentioTheme {
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(radius)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius),
+          borderSide: BorderSide(color: scheme.outline),
+        ),
+        disabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(radius),
           borderSide: border,
         ),
         focusedBorder: OutlineInputBorder(

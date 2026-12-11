@@ -107,10 +107,8 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
   final _menuFocus = FocusNode(debugLabel: 'Open navigation');
   bool _pinned = false;
   bool _sidebarOpen = false;
-  bool _hoverReveal = false;
   bool _keepSidebar = false;
   int _preferenceGeneration = 0;
-  Timer? _hideTimer;
   Future<void> _preferenceWrites = Future<void>.value();
 
   @override
@@ -174,12 +172,10 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
   }
 
   void _setPinned(bool value) {
-    _hideTimer?.cancel();
     ++_preferenceGeneration;
     setState(() {
       _pinned = value;
       _sidebarOpen = false;
-      _hoverReveal = false;
       _keepSidebar = true;
     });
     if (!value && _navigationFocus.hasFocus) {
@@ -204,39 +200,24 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
     });
   }
 
-  void _openSidebar({bool hover = false}) {
-    _hideTimer?.cancel();
-    if (_sidebarOpen && hover) return;
+  void _openSidebar() {
     setState(() {
       _sidebarOpen = true;
-      _hoverReveal = hover;
       _keepSidebar = true;
     });
-    if (!hover) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _sidebarOpen) _navigationFocus.requestFocus();
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _sidebarOpen) _navigationFocus.requestFocus();
+    });
   }
 
   void _closeSidebar() {
-    _hideTimer?.cancel();
     if (!_sidebarOpen) return;
     setState(() {
       _sidebarOpen = false;
-      _hoverReveal = false;
     });
     if (_navigationFocus.hasFocus) {
       _menuFocus.requestFocus();
     }
-  }
-
-  void _scheduleHoverHide() {
-    _hideTimer?.cancel();
-    if (!_hoverReveal) return;
-    _hideTimer = Timer(const Duration(milliseconds: 250), () {
-      if (mounted && _hoverReveal) _closeSidebar();
-    });
   }
 
   void _toggleNavigation(bool drawer, bool pinned) {
@@ -258,7 +239,6 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
 
   @override
   void dispose() {
-    _hideTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _navigationFocus.dispose();
     _menuFocus.dispose();
@@ -362,10 +342,8 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
   void didUpdateWidget(covariant VentioWorkspaceShell oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.sidebarPreferenceScope != widget.sidebarPreferenceScope) {
-      _hideTimer?.cancel();
       _pinned = false;
       _sidebarOpen = false;
-      _hoverReveal = false;
       _keepSidebar = false;
       _loadSidebarPreference();
     }
@@ -778,27 +756,13 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
                       ),
                     ],
                   ),
-                  if (!drawer && !pinned && _sidebarOpen && !_hoverReveal)
+                  if (!drawer && !pinned && _sidebarOpen)
                     Positioned.fill(
                       child: ModalBarrier(
                         color: Colors.transparent,
                         dismissible: true,
                         semanticsLabel: 'Close navigation',
                         onDismiss: _closeSidebar,
-                      ),
-                    ),
-                  if (!drawer && !visible)
-                    Positioned(
-                      left: 0,
-                      top: _headerHeight + 1,
-                      bottom: 0,
-                      width: 8,
-                      child: MouseRegion(
-                        key: const ValueKey('workspace-navigation-edge'),
-                        opaque: false,
-                        hitTestBehavior: HitTestBehavior.translucent,
-                        onEnter: (_) => _openSidebar(hover: true),
-                        child: const SizedBox.expand(),
                       ),
                     ),
                   AnimatedPositioned(
@@ -823,26 +787,22 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
                             excluding: !visible,
                             child: Focus(
                               focusNode: _navigationFocus,
-                              child: MouseRegion(
-                                onEnter: (_) => _hideTimer?.cancel(),
-                                onExit: (_) => _scheduleHoverHide(),
-                                child: Material(
-                                  elevation: pinned ? 0 : 8,
-                                  color: colors.surface,
-                                  child: DecoratedBox(
-                                    position: DecorationPosition.foreground,
-                                    decoration: BoxDecoration(
-                                      border: Border(
-                                        right: BorderSide(
-                                          color: colors.outlineVariant,
-                                        ),
+                              child: Material(
+                                elevation: pinned ? 0 : 8,
+                                color: colors.surface,
+                                child: DecoratedBox(
+                                  position: DecorationPosition.foreground,
+                                  decoration: BoxDecoration(
+                                    border: Border(
+                                      right: BorderSide(
+                                        color: colors.outlineVariant,
                                       ),
                                     ),
-                                    child: _navigation(
-                                      context,
-                                      drawer: false,
-                                      canPin: canPin,
-                                    ),
+                                  ),
+                                  child: _navigation(
+                                    context,
+                                    drawer: false,
+                                    canPin: canPin,
                                   ),
                                 ),
                               ),

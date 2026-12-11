@@ -1312,7 +1312,7 @@ class _ExtensionFormDialogState extends State<BuilderExtensionFormDialog> {
   Widget build(BuildContext context) {
     final editing = widget.extension != null;
     return AlertDialog(
-      title: Text(editing ? 'Edit extension details' : 'Create extension'),
+      title: Text(editing ? 'Edit application details' : 'Create application'),
       content: SizedBox(
         width: 520,
         child: Form(
@@ -1497,7 +1497,13 @@ class BuilderExtensionCard extends StatelessWidget {
           spacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            BuilderStatusPill(label: extension.state.databaseValue),
+            BuilderStatusPill(
+              label: switch (extension.state) {
+                ExtensionState.draft => 'Draft',
+                ExtensionState.active => 'Active',
+                ExtensionState.disabled => 'Disabled',
+              },
+            ),
             const Icon(Icons.chevron_right),
           ],
         ),

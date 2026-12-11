@@ -702,7 +702,15 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     final record = _records
         .where((row) => row.recordId == recordId)
         .firstOrNull;
-    if (record == null || !_writableFields.contains(fieldName)) return;
+    if (record == null ||
+        _loading ||
+        _saving ||
+        _editingField != null ||
+        !_writableFields.contains(fieldName) ||
+        _field(fieldName).readOnly ||
+        _field(fieldName).calculation != null) {
+      return;
+    }
     final value = record.values[fieldName];
     setState(() {
       _selectedRecordId = recordId;
@@ -842,7 +850,11 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
               field.validate(parsed) == null;
           return AlertDialog(
             key: const ValueKey('s067-bulk-update-preview'),
-            title: Text('Bulk edit ${selected.length} records'),
+            title: Text(
+              selected.length == 1
+                  ? 'Bulk edit 1 record'
+                  : 'Bulk edit ${selected.length} records',
+            ),
             content: SizedBox(
               width: 420,
               child: Column(
@@ -856,7 +868,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                       for (final item in fields)
                         DropdownMenuItem(
                           value: item.name,
-                          child: Text(item.name),
+                          child: Text(item.label),
                         ),
                     ],
                     onChanged: (value) {
@@ -872,13 +884,13 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                     key: const ValueKey('s067-bulk-update-value'),
                     controller: controller,
                     decoration: InputDecoration(
-                      labelText: 'New ${field.name}',
+                      labelText: 'New ${field.label}',
                       errorText: valid ? null : 'Enter a valid value.',
                     ),
                     onChanged: (_) => setDialogState(() {}),
                   ),
                   const SizedBox(height: 12),
-                  const Text('Preview: authorized selected records'),
+                  const Text('Preview of selected records'),
                   for (final record in selected.take(12))
                     Text(
                       '${record.recordId}: ${_displayValue(record.values[field.name])} → ${_displayValue(parsed)}',
@@ -1238,6 +1250,13 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
             _handleCellKey(record.recordId, fieldName, event),
         child: InkWell(
           onTap: () => _select(record.recordId, fieldName),
+          onDoubleTap: writable &&
+                  !field.readOnly &&
+                  field.calculation == null &&
+                  !_saving &&
+                  _editingField == null
+              ? () => _beginEdit(record.recordId, fieldName)
+              : null,
           child: Container(
             constraints: const BoxConstraints(minHeight: 48),
             alignment: Alignment.centerLeft,
@@ -1421,7 +1440,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                       hint: const Text('Filter field'),
                       items: [
                         for (final name in _readableFields)
-                          DropdownMenuItem(value: name, child: Text(name)),
+                          DropdownMenuItem(value: name, child: Text(_field(name).label)),
                       ],
                       onChanged: (value) {
                         setState(() {
@@ -1435,14 +1454,32 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                     Expanded(
                       child: TextField(
                         controller: _filterController,
-                        decoration: const InputDecoration(
+                        enabled: _filterField != null,
+                        decoration: InputDecoration(
                           labelText: 'Filter contains',
+                          helperText: _filterField == null
+                              ? 'Choose a filter field first'
+                              : null,
                         ),
                         onChanged: (_) {
                           if (_pageIndex != 0) setState(() => _pageIndex = 0);
                         },
                         onSubmitted: (_) => _loadPage(reset: true),
                       ),
+                    ),
+                    IconButton(
+                      tooltip: 'Clear filter',
+                      onPressed: _filterField == null
+                          ? null
+                          : () {
+                              setState(() {
+                                _filterField = null;
+                                _filterController.clear();
+                                _pageIndex = 0;
+                              });
+                              _loadPage(reset: true);
+                            },
+                      icon: const Icon(Icons.clear),
                     ),
                   ],
                 ),
@@ -1452,6 +1489,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                   runSpacing: 8,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
+                    Text(context.ventioText('native.ui.sort_by')),
                     for (
                       var index = 0;
                       index <
@@ -1479,7 +1517,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                             ))
                               DropdownMenuItem<String?>(
                                 value: field.name,
-                                child: Text(field.name),
+                                child: Text(field.label),
                               ),
                         ],
                         onChanged: (value) => _setSortField(index, value),
@@ -1500,6 +1538,13 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                 : Icons.arrow_downward,
                           ),
                         ),
+                      if (index < _sortFieldSelections.length)
+                        IconButton(
+                          key: ValueKey('s053-sort-remove:$index'),
+                          tooltip: 'Remove sort criterion',
+                          onPressed: () => _setSortField(index, null),
+                          icon: const Icon(Icons.close),
+                        ),
                     ],
                     if (_sortFieldSelections.length < 3)
                       IconButton(
@@ -1508,6 +1553,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                         onPressed: _addSortField,
                         icon: const Icon(Icons.add),
                       ),
+                    Text(context.ventioText('native.ui.group_by_field')),
                     DropdownButton<String?>(
                       key: const ValueKey('s053-group-field'),
                       value: _groupBy,
@@ -1522,7 +1568,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                         for (final field in _readableScalarFields)
                           DropdownMenuItem<String?>(
                             value: field.name,
-                            child: Text(field.name),
+                            child: Text(field.label),
                           ),
                       ],
                       onChanged: (value) {
@@ -1599,7 +1645,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                                       children: [
                                                         Expanded(
                                                           child: Text(
-                                                            column.fieldName,
+                                                            _field(column.fieldName).label,
                                                             overflow:
                                                                 TextOverflow
                                                                     .ellipsis,

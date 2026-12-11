@@ -669,7 +669,7 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
               );
               return;
             case 'createRecord':
-              await Navigator.of(context).push<bool>(
+              final changed = await Navigator.of(context).push<bool>(
                 MaterialPageRoute<bool>(
                   builder: (context) => DynamicRecordFormPage(
                     store: widget.store,
@@ -680,6 +680,7 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
                   ),
                 ),
               );
+              if (changed == true && mounted) await _load();
               return;
             case 'openRecord':
               final record = invocation.record;
@@ -700,7 +701,7 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
             case 'editRecord':
               final record = invocation.record;
               if (record == null) throw LocalUiActionDispatcher.unavailable;
-              await Navigator.of(context).push<bool>(
+              final changed = await Navigator.of(context).push<bool>(
                 MaterialPageRoute<bool>(
                   builder: (context) => DynamicRecordFormPage(
                     store: widget.store,
@@ -712,6 +713,7 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
                   ),
                 ),
               );
+              if (changed == true && mounted) await _load();
               return;
             case 'deleteRecord':
               final record = invocation.record;

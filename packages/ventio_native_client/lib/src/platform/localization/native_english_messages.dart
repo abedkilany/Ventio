@@ -498,7 +498,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.create_requests_offline_a_local_save_is_provisional_and_is_not_host_appr':
       'Create requests offline. A local save is provisional and is not Host approval.',
   'native.ui.create_role': 'Create role',
-  'native.ui.create_your_first_extension': 'Create your first extension',
+  'native.ui.create_your_first_extension': 'Create your first application',
   'native.ui.customer_name': 'Customer name',
   'native.ui.data_migration': 'Data migration',
   'native.ui.data_type': 'Data type',
@@ -821,7 +821,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.editable_draft_version': 'Editable draft · version {version}',
   'native.ui.edit_field': 'Edit field',
   'native.ui.edit_record': 'Edit record',
-  'native.ui.edit_schema': 'Edit schema',
+  'native.ui.edit_schema': 'Edit DocType',
   'native.ui.enter_an_https_host_origin_or_http_for_a_same_device_loopback_host':
       'Enter an HTTPS Host origin, or HTTP for a same-device loopback Host.',
   'native.ui.existing_field_id': 'Existing field ID',
@@ -867,7 +867,7 @@ const ventioNativeEnglishMessages = <String, String>{
       'Host records were not refreshed',
   'native.ui.host_validates_this_exact_branch_scope_on_every_change':
       'Host validates this exact branch scope on every change',
-  'native.ui.install_extension_package': 'Install extension package',
+  'native.ui.install_extension_package': 'Import application',
   'native.ui.install_from_host': 'Install from Host',
   'native.ui.install_host_approved_extension':
       'Install Host-approved extension',
@@ -921,7 +921,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.module_id': 'Module ID',
   'native.ui.navigation_icon': 'Navigation icon',
   'native.ui.navigation_order': 'Navigation order',
-  'native.ui.new_extension': 'New extension',
+  'native.ui.new_extension': 'New application',
   'native.ui.new_record': 'New record',
   'native.ui.new_field_id': 'New field ID',
   'native.ui.new_request': 'New request',
@@ -1161,7 +1161,7 @@ const ventioNativeEnglishMessages = <String, String>{
       'Stable identifier. Start with an uppercase letter, then use letters, numbers and underscores.',
   'native.ui.stable_namespaced_id_it_cannot_be_changed_later':
       'Stable namespaced ID; it cannot be changed later.',
-  'native.ui.start_with_an_extension': 'Start with an extension',
+  'native.ui.start_with_an_extension': 'Start with an application',
   'native.ui.submit_candidate': 'Submit candidate',
   'native.ui.submit_extension_for_host_review':
       'Submit extension for Host review?',
