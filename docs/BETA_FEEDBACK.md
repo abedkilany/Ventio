@@ -37,6 +37,8 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-023 | Relationship fields / records grid | UX / reference display resolution | Open |
 | BETA-024 | Calculated fields / schema upgrade | Functional blocker / migration usability | Open |
 | BETA-025 | DocType designer / back navigation | High priority / unsaved work loss | Open |
+| BETA-026 | Calculated fields / dependent expressions | Functional / incorrect calculation | Open |
+| BETA-027 | Calculated records / save on device | Functional / save blocker | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -280,6 +282,27 @@ This register collects observations during actual use. Record feedback before ma
 - **Related:** BETA-006, BETA-021 (inverse dirty-state failure), BETA-024.
 - **Status:** Open — owner-observed unsaved work loss; root cause not yet verified; no implementation authorized.
 
+## BETA-026 — Correct dependent calculated-field evaluation
+
+- **Observed:** 2026-12-11, Windows Beta 0.1.27, newly created ProfitTest DocType. The owner entered cost_price = 0.70, selling_price = 1.00 and stock_quantity = 119. Live results displayed unit_profit = 0.3 and stock_value = 83.3, but potential_profit = 0.0 rather than the expected 35.70.
+- **Configured expressions (per guided manual scenario):** unit_profit = selling_price - cost_price; stock_value = stock_quantity * cost_price; potential_profit = stock_quantity * unit_profit. Verify the actual saved expression metadata during reproduction.
+- **Priority:** High — incorrect calculated business values.
+- **Investigation:** Verify the saved expressions, dependency ordering, propagation of calculated values, live preview evaluator and persistence evaluator. Root cause is not yet established. Do not assume that the displayed zero is a stored result.
+- **Required direction:** Evaluate supported dependent calculations consistently, using validated dependency order and configured precision/rounding. Refresh dependent values when input or intermediate results change. Detect invalid or cyclic dependencies and report understandable errors rather than silently substituting misleading zero values.
+- **Acceptance:** For the exact inputs above, live and persisted results are 0.30, 83.30 and 35.70. Changing quantity to 120 yields 0.30, 84.00 and 36.00. Changing selling price to 1.20 with quantity 120 yields 0.50, 84.00 and 60.00. Preserve read-only enforcement and numeric validation. Check dependency chains and invalid expressions.
+- **Positive evidence:** The newly created empty DocType was saved successfully and two independent calculated values appeared immediately in the entry form. This avoids, but does not resolve, BETA-024. Decimal presentation remains covered by BETA-016.
+- **Status:** Open — owner-observed incorrect live dependent calculation; no implementation authorized.
+
+## BETA-027 — Investigate failure to save a record containing calculated fields
+
+- **Observed:** 2026-12-11, same ProfitTest new-record scenario as BETA-026. Owner reports that pressing Save on device did not save the record. The provided screenshot shows the populated form before/around the save attempt, not an error message or persisted record list.
+- **Priority:** High — record creation blocked in the observed scenario.
+- **Investigation:** Reproduce with the exact three inputs and configured expressions. Capture validation messages, actual metadata, operation result and persisted record count. Determine whether this is caused by dependent-expression evaluation, calculated/read-only/required field handling, validation, or another independent issue. No causal link has yet been established.
+- **Required direction:** Valid records with computed fields must save atomically, with computed values validated by the persistence layer rather than trusting editable client values. On failure, retain input and display a prominent, actionable explanation. Never report success without persistence or create duplicates on retry.
+- **Acceptance:** A valid ProfitTest record saves and is visible after refresh with correct computed results; invalid input is rejected with clear feedback and no partial record. Verify the existing Product record is unaffected.
+- **Related:** BETA-024, BETA-026.
+- **Status:** Open — owner-reported save failure; precise error and root cause unverified; no implementation authorized.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -305,3 +328,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Updated BETA-023 with successful dynamic relationship rename verification in the edit form.
 - 2026-12-11: Recorded BETA-024, calculated-field addition blocked on a populated DocType.
 - 2026-12-11: Recorded BETA-025, silent loss of unsaved DocType changes on back navigation; high priority.
+- 2026-12-11: Recorded BETA-026 and BETA-027, incorrect dependent calculation and reported calculated-record save failure; high priority.
