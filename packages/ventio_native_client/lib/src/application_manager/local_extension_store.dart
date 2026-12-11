@@ -866,19 +866,15 @@ class LocalExtensionStore
   /// Current-actor-only execution status for the report scheduling surface.
   /// The query exposes bounded display metadata, never the serialized report
   /// request or report contents.
-  Future<Stage093ReportExecutionListing> listScheduledReportExecutionsPage({
+  Future<List<Stage093ReportExecutionSnapshot>> listScheduledReportExecutions({
     String? scheduleId,
-    String? moduleId,
-    String? reportId,
     int limit = 50,
-  }) => listScheduledReportExecutions(
+  }) async => (await listScheduledReportExecutionsPage(
     scheduleId: scheduleId,
-    moduleId: moduleId,
-    reportId: reportId,
     limit: limit,
-  );
+  )).executions;
 
-  Future<Stage093ReportExecutionListing> listScheduledReportExecutions({
+  Future<Stage093ReportExecutionListing> listScheduledReportExecutionsPage({
     String? scheduleId,
     String? moduleId,
     String? reportId,
