@@ -571,7 +571,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       final hasMore = loaded.length > _gridPageSize;
       final visible = loaded.take(_gridPageSize).toList(growable: false);
       final groupField = group == null ? null : _field(group);
-      final groupReferences = groupField?.type == 'reference'
+      final groupReferences = groupField != null &&
+              groupField.type == 'reference' && groupField.referenceTo != null
           ? <RuntimeReferenceKey>[
               for (final groupCount in result.groupCounts)
                 if (groupCount.value is String &&
