@@ -377,11 +377,46 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
     final key = _key(binding.moduleId, binding.docType);
     final definition = _definitions[key];
     if (widget.previewOnly) {
+      final columns = node.columns
+          .map((name) => definition?.fields
+              .where((field) => field.name == name && field.type != 'table')
+              .firstOrNull)
+          .whereType<FieldDefinition>()
+          .toList(growable: false);
       return Card(
         key: ValueKey('s058-table-preview:${node.id}'),
-        child: SizedBox(
-          height: 180,
-          child: Center(child: Text('Table preview · ${binding.docType}')),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ListTile(
+              title: Text(definition?.pageTitle ?? binding.docType),
+              subtitle: const Text('Table preview · Sample data only'),
+            ),
+            if (columns.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Text('No configured columns available for preview.'),
+              )
+            else
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: DataTable(
+                  columns: [
+                    for (final field in columns)
+                      DataColumn(label: Text(context.extensionMetadataText(
+                        field.labelKey, field.label,
+                      ))),
+                  ],
+                  rows: [
+                    for (var row = 1; row <= 2; row++)
+                      DataRow(cells: [
+                        for (final field in columns)
+                          DataCell(Text(_sampleCellText(field, row))),
+                      ]),
+                  ],
+                ),
+              ),
+          ],
         ),
       );
     }
@@ -456,14 +491,55 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
     );
   }
 
+  String _sampleCellText(FieldDefinition field, int row) {
+    return switch (field.type) {
+      'integer' => '${row * 10}',
+      'decimal' => (row * 10).toStringAsFixed(field.precision ?? 2),
+      'boolean' => row == 1 ? 'Yes' : 'No',
+      'date' => '2026-01-0$row',
+      'datetime' => '2026-01-0$row 09:00',
+      'enum' => field.enumValues.isEmpty
+          ? '—'
+          : field.enumLabels[field.enumValues.first] ?? field.enumValues.first,
+      'reference' => 'Example reference $row',
+      _ => 'Example $row',
+    };
+  }
+
   Widget _renderMetric(PageLayoutNode node) {
     final binding = node.binding!;
     final key = _key(binding.moduleId, binding.docType);
     final definition = _definitions[key];
     if (widget.previewOnly) {
+      final aggregation = node.metricAggregation!;
+      final field = definition?.fields
+          .where((candidate) => candidate.name == node.metricField)
+          .firstOrNull;
+      final label = aggregation == 'count'
+          ? 'Records'
+          : '${field?.label ?? 'Metric'} · ${aggregation[0].toUpperCase()}${aggregation.substring(1)}';
+      final sample = switch (aggregation) {
+        'count' => '2',
+        'sum' => '30',
+        'average' => '15',
+        'minimum' => '10',
+        'maximum' => '20',
+        _ => '—',
+      };
       return Card(
         key: ValueKey('s058-metric-preview:${node.id}'),
-        child: const ListTile(title: Text('Metric preview · 123')),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: 8),
+              Text(sample, style: Theme.of(context).textTheme.headlineMedium),
+              const Text('Sample value · Preview only'),
+            ],
+          ),
+        ),
       );
     }
     if (definition == null || !definition.operations.contains('read')) {

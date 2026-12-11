@@ -137,6 +137,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   final List<Map<String, dynamic>> _priorMigrations = [];
   bool _saving = false;
   String _docTypeKind = 'operational';
+  late final String _initialDraftFingerprint;
+  bool _leaveDialogOpen = false;
 
   @override
   void initState() {
@@ -315,6 +317,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       _operations.addAll(const ['read', 'create', 'update']);
     }
     _captureInitialBuilderLayout();
+    _initialDraftFingerprint = _draftFingerprint();
     _loadActionTargetDocTypes();
   }
 
@@ -354,7 +357,171 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     _seriesIdController.dispose();
     _seriesPrefixController.dispose();
     _seriesPaddingController.dispose();
+    _seriesDateFormatController.dispose();
     super.dispose();
+  }
+
+  // Compare the actual draft, not navigation depth or focus. Keep transient
+  // catalog loading and layout undo history out of the persisted fingerprint.
+  String _draftFingerprint() => canonicalJson({
+    'name': _nameController.text,
+    'label': _labelController.text,
+    'description': _descriptionController.text,
+    'pageTitle': _pageTitleController.text,
+    'pageOrder': _pageOrderController.text,
+    'pageIcon': _pageIcon,
+    'kind': _docTypeKind,
+    'fields': _fields,
+    'customFieldIds': _customFieldIds.toList()..sort(),
+    'rules': _crossFieldRules,
+    'relationships': _relationships,
+    'hierarchy': [_hierarchyParentField, _hierarchyMaxDepth],
+    'namingEnabled': _namingEnabled,
+    'naming': [
+      _seriesIdController.text, _seriesPrefixController.text,
+      _seriesPaddingController.text, _seriesDateFormatController.text,
+      _seriesField, _seriesResetPolicy, _seriesGapPolicy, _seriesScope,
+    ],
+    'governedLifecycle': _governedLifecycleEnabled,
+    'listColumns': _listColumns,
+    'formFields': _formFields,
+    'formSections': _formSections,
+    'conditions': _formFieldConditions,
+    'detailFields': _detailFields,
+    'actions': _localActions,
+    'pageLayoutEnabled': _pageLayoutEnabled,
+    'pageLayoutDirection': _pageLayoutDirection,
+    'pageLayoutChildren': _pageLayoutChildren,
+    'operations': _operations,
+    'migrationSteps': _migrationSteps,
+  });
+
+  Future<void> _requestLeave() async {
+    if (!mounted || _saving || _leaveDialogOpen) return;
+    if (_draftFingerprint() == _initialDraftFingerprint) {
+      Navigator.of(context).pop(false);
+      return;
+    }
+    _leaveDialogOpen = true;
+    String? choice;
+    try {
+      choice = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Unsaved DocType changes'),
+          content: const Text('Save your changes before leaving, or discard the draft edits.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, 'stay'),
+              child: const Text('Stay'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, 'discard'),
+              child: const Text('Discard changes'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, 'save'),
+              child: const Text('Save changes'),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      _leaveDialogOpen = false;
+    }
+    if (!mounted) return;
+    if (choice == 'discard') {
+      Navigator.of(context).pop(false);
+    } else if (choice == 'save') {
+      await _save();
+    }
+  }
+
+  // A conservative dependency check for advanced contracts that this editor
+  // cannot yet safely rewrite (e.g. nested calculation field scopes).
+  bool _containsExactFieldValue(Object? value, String name) {
+    if (value is List) {
+      return value.any((item) => _containsExactFieldValue(item, name));
+    }
+    if (value is Map) {
+      return value.values.any((item) => _containsExactFieldValue(item, name));
+    }
+    return value == name;
+  }
+
+  void _renameDraftFieldReferences(String oldName, String newName) {
+    void renameList(List<String> names) {
+      for (var i = 0; i < names.length; i++) {
+        if (names[i] == oldName) names[i] = newName;
+      }
+    }
+
+    void renameSections(List<Map<String, dynamic>> sections) {
+      for (final section in sections) {
+        renameList(section['fields'] as List<String>);
+      }
+    }
+
+    void renameCondition(Object? node) {
+      if (node is List) {
+        for (final item in node) {
+          renameCondition(item);
+        }
+      } else if (node is Map) {
+        if (node['field'] == oldName) node['field'] = newName;
+        for (final entry in node.entries) {
+          // A comparison literal is data, never a field reference.
+          if (entry.key != 'value' && entry.key != 'field') {
+            renameCondition(entry.value);
+          }
+        }
+      }
+    }
+
+    void renameLayout(Iterable<Map<String, dynamic>> nodes) {
+      for (final node in nodes) {
+        final binding = node['binding'];
+        if (binding is Map &&
+            binding['moduleId'] == widget.moduleId &&
+            binding['docType'] == _nameController.text.trim()) {
+          if (node['columns'] is List) {
+            final columns = List<String>.of(
+              (node['columns'] as List).cast<String>(),
+            );
+            renameList(columns);
+            node['columns'] = columns;
+          }
+          if (node['field'] == oldName) node['field'] = newName;
+        }
+        final children = node['children'];
+        if (children is List) {
+          renameLayout(children.cast<Map<String, dynamic>>());
+        }
+      }
+    }
+
+    renameList(_listColumns);
+    renameList(_formFields);
+    renameList(_detailFields);
+    renameSections(_formSections);
+    for (final rule in _crossFieldRules) {
+      if (rule['field'] == oldName) rule['field'] = newName;
+      if (rule['otherField'] == oldName) rule['otherField'] = newName;
+    }
+    renameCondition(_formFieldConditions);
+    if (_conditionTarget == oldName) _conditionTarget = newName;
+    if (_conditionSource == oldName) _conditionSource = newName;
+    if (_hierarchyParentField == oldName) _hierarchyParentField = newName;
+    if (_seriesField == oldName) _seriesField = newName;
+    renameLayout(_pageLayoutChildren);
+    // Undo must not resurrect references to the former draft identity.
+    for (final snapshot in _layoutUndoStack) {
+      renameList(snapshot.listColumns);
+      renameList(snapshot.formFields);
+      renameList(snapshot.detailFields);
+      renameSections(snapshot.formSections);
+      renameLayout(snapshot.pageChildren);
+    }
   }
 
   Future<void> _addField({
@@ -391,7 +558,24 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         existing: existing,
       ),
     );
-    if (field == null) return;
+    if (field == null || !mounted) return;
+    final nextName = field['name']! as String;
+    if (_fields.any((item) =>
+        !identical(item, existing) && item['name'] == nextName)) {
+      _message('Field IDs must be unique in this DocType.');
+      return;
+    }
+    final previousName = existing?['name'] as String?;
+    final draftRename = widget.existing == null &&
+        previousName != null && previousName != nextName;
+    if (draftRename && previousName != null &&
+        ([..._fields, field].any((item) =>
+            _containsExactFieldValue(item['calculation'], previousName) ||
+            _containsExactFieldValue(item['childDocType'], previousName)) ||
+         _containsExactFieldValue(_relationships, previousName))) {
+      _message('This field has advanced dependencies. Remove or update those dependencies before renaming it.');
+      return;
+    }
     setState(() {
       if (existing == null) {
         _fields.add(field);
@@ -404,6 +588,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         final index = _fields.indexOf(existing);
         if (index >= 0) {
           final previousName = existing['name']! as String;
+          if (draftRename) {
+            _renameDraftFieldReferences(previousName, nextName);
+          }
           _fields[index] = field;
           if (_customFieldIds.remove(previousName)) {
             _customFieldIds.add(field['name']! as String);
@@ -2852,7 +3039,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_saving || !_formKey.currentState!.validate()) return;
     if (_fields.isEmpty) {
       _message('Add at least one field to the DocType.');
       return;
@@ -3123,7 +3310,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     try {
       DocTypeDefinition.fromJson(metadata);
       final preview = await _applications.previewDocTypeUpgrade(metadata);
-      if (!await _reviewSchemaChange(preview)) return;
+      if (!mounted || !await _reviewSchemaChange(preview) || !mounted) return;
       await _applications.saveDocType(metadata);
       if (mounted) Navigator.pop(context, true);
     } catch (error) {
@@ -3147,7 +3334,12 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   @override
   Widget build(BuildContext context) {
     final editing = widget.existing != null;
-    return Scaffold(
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _requestLeave();
+      },
+      child: Scaffold(
       appBar: AppBar(
         title: Text(editing ? 'Edit DocType' : 'New DocType'),
         actions: MediaQuery.sizeOf(context).width < 600
@@ -3911,6 +4103,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             ),
           ),
         ),
+      ),
       ),
     );
   }
