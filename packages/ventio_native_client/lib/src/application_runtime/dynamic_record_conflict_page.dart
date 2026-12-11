@@ -5,6 +5,7 @@ import '../application_manager/host_extension_packages.dart';
 import '../application_manager/local_extension_store.dart';
 import '../database/local_command_queue.dart';
 import '../host/host_credentials.dart';
+import '../platform/applications/local_application_service.dart';
 import '../platform/localization/app_localization.dart';
 import 'dynamic_record_form_page.dart';
 import 'runtime_presentation_support.dart';
