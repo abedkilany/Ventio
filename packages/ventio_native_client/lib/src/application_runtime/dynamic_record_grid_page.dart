@@ -23,7 +23,6 @@ import '../records/local_csv_import_dialog.dart';
 
 const _gridPageSize = 50;
 const _gridMaximumRecords = 1000;
-const _gridMaximumExportReferenceLabels = 200;
 
 /// Internal standalone-local spreadsheet-like record surface. Authorization is
 /// re-evaluated through LocalApplicationService at every read/write boundary.
@@ -52,7 +51,7 @@ class DynamicRecordGridPage extends StatefulWidget {
 class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   LocalApplicationService get _applications =>
       widget.applicationService ?? LocalApplicationService(widget.store);
-  late final LocalGridPreferencesService _preferences =
+  LocalGridPreferencesService get _preferences =>
       LocalGridPreferencesService(widget.store);
   final _searchController = TextEditingController();
   final _filterController = TextEditingController();
@@ -88,8 +87,24 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   Map<String, String> _actionLabels = const {};
   Map<RuntimeReferenceKey, String> _referenceLabels = const {};
   late final LocalAuthenticatedSessionListener _sessionListener = (_) {
-    if (mounted) _loadPage(reset: true);
+    if (!mounted) return;
+    _invalidateGridProjection();
+    _loadPage(reset: true);
   };
+
+  void _invalidateGridProjection() {
+    _generation++;
+    _records = const [];
+    _columns = const [];
+    _readableFields = const {};
+    _writableFields = const {};
+    _groupCounts = const [];
+    _referenceLabels = const {};
+    _bulkSelectedRevisions.clear();
+    _selectedRecordId = null;
+    _selectedField = null;
+    _clearEditor();
+  }
 
   List<LocalGridColumnPreference> get _visibleColumns => [
     for (final column in _columns)
@@ -158,8 +173,11 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     }
     if (oldWidget.store != widget.store ||
         oldWidget.moduleId != widget.moduleId ||
-        oldWidget.definition.name != widget.definition.name ||
+        !identical(oldWidget.applicationService, widget.applicationService) ||
+        canonicalJson(oldWidget.definition.toJson()) !=
+            canonicalJson(widget.definition.toJson()) ||
         oldWidget.scope != widget.scope) {
+      _invalidateGridProjection();
       _pageIndex = 0;
       _bulkSelectedRevisions.clear();
       _sortFieldSelections = const [];
@@ -435,13 +453,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
 
   Future<void> _loadPage({bool reset = false}) async {
     if (!widget.definition.operations.contains('read')) {
-      _referenceLabels = const {};
-      _records = const [];
-      _columns = const [];
-      _readableFields = const {};
-      _writableFields = const {};
-      _groupCounts = const [];
-      _loading = false;
+      if (mounted) setState(() {
+        _invalidateGridProjection();
+        _loading = false;
+      });
       return;
     }
     if (reset) {
@@ -545,7 +560,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         limit: _gridPageSize + 1,
       );
       final loaded = result.records;
-      if (!mounted || generation != _generation) return;
+      if (!isCurrent()) return;
       if (loaded.isEmpty && _pageIndex > 0) {
         _pageIndex--;
         await _loadPage();
@@ -603,7 +618,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       _pruneFocusNodes();
       _reconcileSelection();
     } on Object {
-      if (!mounted || generation != _generation) return;
+      if (!isCurrent()) return;
       setState(() {
         _records = const [];
         _referenceLabels = const {};
@@ -1457,6 +1472,33 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
 
   Future<void> _exportCsv() async {
     if (_exporting || _loading) return;
+    final exportStore = widget.store;
+    final exportService = _applications;
+    final exportDefinition = widget.definition;
+    final exportScope = widget.scope;
+    final exportModule = widget.moduleId;
+    final exportGeneration = _generation;
+    final exportSession = exportStore.authenticatedLocalSession;
+    final exportSearch = _searchController.text;
+    final exportFilterField = _filterField;
+    final exportFilterContains = _filterController.text;
+    final exportSortTerms = [
+      for (var index = 0; index < _sortFieldSelections.length; index++)
+        if (_sortFieldSelections[index] case final fieldName?)
+          LocalRecordSortTerm(
+            fieldName: fieldName,
+            ascending: index < _sortAscending.length
+                ? _sortAscending[index]
+                : true,
+          ),
+    ];
+    bool isCurrent() => mounted &&
+        identical(exportStore, widget.store) &&
+        identical(exportDefinition, widget.definition) &&
+        exportScope == widget.scope &&
+        exportModule == widget.moduleId &&
+        exportGeneration == _generation &&
+        identical(exportSession, exportStore.authenticatedLocalSession);
     final selectedFields = _visibleColumns
         .map((column) => column.fieldName)
         .toList(growable: false);
@@ -1482,92 +1524,26 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       return;
     }
     final selectedDestination = destination;
-    if (selectedDestination == null || !mounted) return;
-    final exportSession = widget.store.authenticatedLocalSession;
-    final unavailableLabel = context.ventioText(
-      'native.ui.report_value_unavailable',
-    );
-    final referenceLabels = <RuntimeReferenceKey, Future<String>>{};
-    Future<Object?> formatCsvCell(String fieldName, Object? value) async {
-      final field = widget.definition.fields
-          .where((item) => item.name == fieldName)
-          .firstOrNull;
-      if (field == null ||
-          field.type != 'reference' ||
-          value == null ||
-          value == '') {
-        return value;
-      }
-      if (value is! String || field.referenceTo == null) {
-        return unavailableLabel;
-      }
-      final key = (
-        field.referenceModuleId ?? widget.moduleId,
-        field.referenceTo!,
-        value,
-      );
-      if (!referenceLabels.containsKey(key) &&
-          referenceLabels.length >= _gridMaximumExportReferenceLabels) {
-        return unavailableLabel;
-      }
-      return referenceLabels.putIfAbsent(key, () async {
-        if (exportSession == null ||
-            !identical(exportSession, widget.store.authenticatedLocalSession)) {
-          return unavailableLabel;
-        }
-        try {
-          final target = await _applications.getRecord(
-            moduleId: key.$1,
-            docTypeName: key.$2,
-            recordId: key.$3,
-            scope: widget.scope,
-          );
-          if (!identical(
-            exportSession,
-            widget.store.authenticatedLocalSession,
-          )) {
-            return unavailableLabel;
-          }
-          if (target == null || target.recordId != key.$3) {
-            return unavailableLabel;
-          }
-          return runtimeRecordTitle(target) ?? unavailableLabel;
-        } on Object {
-          return unavailableLabel;
-        }
-      });
-    }
+    if (selectedDestination == null || !isCurrent()) return;
+    // The existing CSV import contract uses stable reference IDs. Keep that
+    // machine-readable format until a separate display-label export is
+    // explicitly selected and authorized; never silently substitute titles.
     setState(() => _exporting = true);
     try {
       final result =
           await LocalCsvExportService(
-            LocalApplicationCsvExportSource(_applications),
+            LocalApplicationCsvExportSource(exportService),
           ).export(
             destination: selectedDestination,
-            moduleId: widget.moduleId,
-            docTypeName: widget.definition.name,
-            scope: widget.scope,
+            moduleId: exportModule,
+            docTypeName: exportDefinition.name,
+            scope: exportScope,
             selectedFields: selectedFields,
-            search: _searchController.text,
-            filterField: _filterField,
-            filterContains: _filterController.text,
-            sortTerms: [
-              for (var index = 0; index < _sortFieldSelections.length; index++)
-                if (_sortFieldSelections[index] case final fieldName?)
-                  LocalRecordSortTerm(
-                    fieldName: fieldName,
-                    ascending: index < _sortAscending.length
-                        ? _sortAscending[index]
-                        : true,
-                  ),
-            ],
-            formatCell: formatCsvCell,
-            isCancelled: () =>
-                !mounted ||
-                !identical(
-                  exportSession,
-                  widget.store.authenticatedLocalSession,
-                ),
+            search: exportSearch,
+            filterField: exportFilterField,
+            filterContains: exportFilterContains,
+            sortTerms: exportSortTerms,
+            isCancelled: () => !isCurrent(),
           );
       if (mounted) {
         ScaffoldMessenger.of(context)

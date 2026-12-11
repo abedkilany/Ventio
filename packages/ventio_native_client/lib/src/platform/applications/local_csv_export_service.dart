@@ -249,7 +249,20 @@ class LocalCsvExportService {
             (Platform.isWindows
                 ? const WindowsNoReplaceReportCsvPublisher().publish
                 : const PosixNoReplaceReportCsvPublisher().publish);
+        // Recheck field admission after the potentially long export and all
+        // destination I/O. Cancellation must also be checked after staging
+        // validation, immediately before the no-replace publisher is called.
+        final currentReadable = await _source.listReadableFields(
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+        );
+        if (!currentReadable.containsAll(selectedFields) ||
+            (filterField != null && !currentReadable.contains(filterField)) ||
+            sortTerms.any((term) => !currentReadable.contains(term.fieldName))) {
+          throw const LocalCsvExportCancelled();
+        }
         await staging.validateForPublish();
+        if (isCancelled?.call() ?? false) throw const LocalCsvExportCancelled();
         await publish(staging.file, File(targetPath));
       } on LocalReportCsvDestinationAlreadyExists {
         throw FileSystemException(

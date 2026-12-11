@@ -125,6 +125,25 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
   LocalWorkspacePreferencesService? _localWorkspacePreferencesService;
   LocalWorkspacePreferences? _localWorkspacePreferences;
   String _applicationNavigationRevision = '[]';
+  int _catalogSecurityRevision = 0;
+
+  // Removing or changing an existing route/version must invalidate even
+  // direct routes opened from Home or Studio. Additions and cosmetic changes
+  // alone do not revoke an existing route.
+  void _recordCatalogSecurityChange(
+    List<LocalApplicationNavigationTarget> next,
+  ) {
+    final nextIdentities = {
+      for (final entry in next)
+        (entry.moduleId, entry.routeId, entry.moduleVersion),
+    };
+    if (_applicationNavigationEntries.any((entry) =>
+        !nextIdentities.contains(
+          (entry.moduleId, entry.routeId, entry.moduleVersion),
+        ))) {
+      _catalogSecurityRevision++;
+    }
+  }
   HostConnectionProfile? _hostProfile;
   HostSessionIdentity? _hostIdentity;
   String _localAuthorizationRevision = 'uninitialized';
@@ -186,6 +205,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
     if (revision == _applicationNavigationRevision) return;
     if (!mounted) return;
     setState(() {
+      _recordCatalogSecurityChange(entries);
       _applicationNavigationEntries = entries;
       _applicationNavigationRevision = revision;
     });
@@ -639,6 +659,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         final navigationEntries = await _loadNavigationEntriesForDisplay();
         await _loadLocalWorkspacePreferences(navigationEntries);
         if (!mounted) return;
+        _recordCatalogSecurityChange(navigationEntries);
         _applicationNavigationEntries = navigationEntries;
         _applicationNavigationRevision = _navigationRevisionFor(
           navigationEntries,
@@ -750,6 +771,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
     );
     if (mounted) {
       setState(() {
+        _recordCatalogSecurityChange(currentTargets);
         _applicationNavigationEntries = currentTargets;
         _localWorkspacePreferences = saved;
         _applicationNavigationRevision = _navigationRevisionFor(currentTargets);
@@ -2787,6 +2809,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
       authorizationRevision: jsonEncode([
         _identityFingerprint(_hostIdentity),
         _localAuthorizationRevision,
+        _catalogSecurityRevision,
       ]),
       navigationRevision: jsonEncode([
         _applicationNavigationRevision,

@@ -1946,7 +1946,9 @@ class LocalExtensionStore
         .map((field) => field.name)
         .toSet();
     final aggregateTotals = <String, LocalReportPdfAggregateTotal>{};
-    if (report.reportType == 'summary' && report.groupBy != null) {
+    // Never append base-summary totals to an advanced analytics projection.
+    if (report.analytics == null &&
+        report.reportType == 'summary' && report.groupBy != null) {
       for (final aggregate in report.aggregates) {
         if (aggregate.operation == 'count') {
           aggregateTotals[aggregate.id] =
@@ -1959,10 +1961,18 @@ class LocalExtensionStore
           final sourceField = docTypes.single.fields.singleWhere(
             (field) => field.name == aggregate.field,
           );
+          final scale = switch (sourceField.type) {
+            'integer' => 0,
+            'decimal' => sourceField.precision,
+            _ => null,
+          };
+          if (scale == null || scale < 0 || scale > 9) {
+            throw const LocalJobHandlerFailure('SCHEDULE_REPORT_UNAVAILABLE');
+          }
           aggregateTotals[aggregate.id] = LocalReportPdfAggregateTotal(
             operation: 'sum',
             valueType: sourceField.type,
-            scale: sourceField.type == 'integer' ? 0 : sourceField.precision!,
+            scale: scale,
           );
         }
       }

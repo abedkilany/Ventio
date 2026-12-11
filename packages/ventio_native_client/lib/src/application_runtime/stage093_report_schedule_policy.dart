@@ -20,12 +20,16 @@ final class Stage093ReportScheduleRequest {
     required this.outputFormat,
     this.pdfContentMode = 'data',
     this.pdfChartId,
+    bool preserveExplicitPdfDataMode = false,
     required this.destinationProfileId,
     required this.scope,
     required Map<String, Object?> filters,
     required this.retentionDays,
-  }) : filters = Map<String, Object?>.unmodifiable(filters) {
-    if (!_identifier.hasMatch(moduleId) ||
+  }) : _preserveExplicitPdfDataMode = preserveExplicitPdfDataMode,
+       filters = Map<String, Object?>.unmodifiable(filters) {
+    if ((preserveExplicitPdfDataMode &&
+            (outputFormat != 'pdf' || pdfContentMode != 'data')) ||
+        !_identifier.hasMatch(moduleId) ||
         !_identifier.hasMatch(reportId) ||
         !_version.hasMatch(reportVersion) ||
         !{'csv', 'pdf'}.contains(outputFormat) ||
@@ -75,6 +79,9 @@ final class Stage093ReportScheduleRequest {
   /// or query. Rendering revalidates the ID against the installed report.
   final String pdfContentMode;
   final String? pdfChartId;
+  // Preserve the exact legacy/explicit data-mode shape when parsing a durable
+  // request; do not silently change previously persisted payload identities.
+  final bool _preserveExplicitPdfDataMode;
 
   /// A trusted, user-owned destination profile key. Raw paths never enter the
   /// durable job payload; the file publisher resolves it under an approved
@@ -89,7 +96,8 @@ final class Stage093ReportScheduleRequest {
     'reportId': reportId,
     'reportVersion': reportVersion,
     'outputFormat': outputFormat,
-    if (outputFormat == 'pdf') ...{
+    if (outputFormat == 'pdf' &&
+        (pdfContentMode == 'chart' || _preserveExplicitPdfDataMode)) ...{
       'pdfContentMode': pdfContentMode,
       if (pdfChartId != null) 'pdfChartId': pdfChartId,
     },
@@ -167,6 +175,7 @@ final class Stage093ReportScheduleRequest {
       outputFormat: payload['outputFormat']! as String,
       pdfContentMode: payload['pdfContentMode'] as String? ?? 'data',
       pdfChartId: payload['pdfChartId'] as String?,
+      preserveExplicitPdfDataMode: payload['pdfContentMode'] == 'data',
       destinationProfileId: payload['destinationProfileId']! as String,
       scope: RecordScope(
         organizationId: rawScope['organizationId']! as String,

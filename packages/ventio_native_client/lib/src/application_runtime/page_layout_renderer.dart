@@ -480,8 +480,8 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
               subtitle: Text(context.ventioText('native.ui.layout_sample_data_only')),
             ),
             if (columns.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(16),
+              Padding(
+                padding: const EdgeInsets.all(16),
                 child: Text(context.ventioText('native.ui.layout_no_preview_columns')),
               )
             else

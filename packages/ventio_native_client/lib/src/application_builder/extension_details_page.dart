@@ -2002,7 +2002,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       );
       }
       final pdfAggregateTotals = <String, LocalReportPdfAggregateTotal>{};
-      if (report.reportType == 'summary' && report.groupBy != null) {
+      // Advanced analytics has its own authorized projection and totals.
+      if (report.analytics == null &&
+          report.reportType == 'summary' && report.groupBy != null) {
         for (final aggregate in report.aggregates) {
           if (aggregate.operation == 'count') {
             pdfAggregateTotals[aggregate.id] =
