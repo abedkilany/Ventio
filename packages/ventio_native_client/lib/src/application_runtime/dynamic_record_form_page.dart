@@ -10,6 +10,7 @@ import '../synchronization/command_id.dart';
 import '../host/host_credentials.dart';
 import '../platform/applications/local_application_service.dart';
 import '../platform/localization/app_localization.dart';
+import '../platform/navigation/unified_workspace_shell.dart';
 import '../records/local_form_child_identity.dart';
 import 'dynamic_record_command_support.dart';
 import 'runtime_presentation_support.dart';
@@ -95,6 +96,9 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
   int _activeDataMappingGeneration = 0;
   String? _selectedMappingReferenceField;
   bool _saving = false;
+  bool _leaveDialogOpen = false;
+  String _initialDraftFingerprint = '';
+  ModalRoute<dynamic>? _leaveRoute;
   bool _authorizationInvalidated = false;
   bool _conditionAuthorizationLoading = false;
   bool _conditionAuthorizationFailed = false;
@@ -617,6 +621,95 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
       ),
       'initial controls',
     );
+    _initialDraftFingerprint = _draftFingerprint();
+  }
+
+  // Compare raw inputs so even invalid or incomplete edits are protected.
+  // Derived values and allocated document-number previews are not user edits.
+  String _draftFingerprint() {
+    final input = <String, Object?>{};
+    for (final field in _formFields) {
+      if (field.readOnly || field.calculation != null ||
+          widget.definition.namingSeries?.field == field.name) continue;
+      if (field.childDocType != null) {
+        final derived = field.childDocType!.fields
+            .where((child) => child.calculation != null)
+            .map((child) => child.name).toSet();
+        input[field.name] = [
+          for (final row in _childRows[field.name] ?? const [])
+            Map<String, dynamic>.of(row)
+              ..removeWhere((name, _) => derived.contains(name)),
+        ];
+      } else if (field.type == 'boolean') {
+        input[field.name] = _booleans[field.name];
+      } else if (field.type == 'reference' || field.type == 'enum') {
+        input[field.name] = _selections[field.name];
+      } else {
+        input[field.name] = _controllers[field.name]?.text;
+      }
+    }
+    return canonicalJson({
+      'values': input,
+      'replaceProtected': _replaceProtected.toList()..sort(),
+    });
+  }
+
+  bool get _hasDraftChanges => !_authorizationInvalidated &&
+      !widget.previewOnly &&
+      (widget.initialChangedFields.isNotEmpty ||
+          _draftFingerprint() != _initialDraftFingerprint);
+
+  Future<bool> _requestLeave() async {
+    if (!mounted || _saving || _leaveDialogOpen) return false;
+    final route = ModalRoute.of(context);
+    final generation = _projectionGeneration;
+    if (!_hasDraftChanges) {
+      Navigator.of(context).pop(false);
+      return true;
+    }
+    _leaveDialogOpen = true;
+    String? choice;
+    try {
+      choice = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Unsaved record changes'),
+          content: const Text('Save or discard your changes before leaving.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, 'stay'),
+              child: const Text('Stay')),
+            TextButton(onPressed: () => Navigator.pop(dialogContext, 'discard'),
+              child: const Text('Discard changes')),
+            if (_canSaveOperation)
+              FilledButton(onPressed: () => Navigator.pop(dialogContext, 'save'),
+                child: const Text('Save changes')),
+          ],
+        ),
+      );
+    } finally {
+      _leaveDialogOpen = false;
+    }
+    if (!mounted || generation != _projectionGeneration ||
+        route?.isCurrent != true) return false;
+    if (choice == 'discard') {
+      Navigator.of(context).pop(false);
+      return true;
+    }
+    if (choice == 'save') {
+      await _save();
+      return route?.isCurrent == false;
+    }
+    return false;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (identical(route, _leaveRoute)) return;
+    if (_leaveRoute != null) WorkspaceRouteLeaveGuard.unregister(_leaveRoute!);
+    _leaveRoute = route;
+    if (route != null) WorkspaceRouteLeaveGuard.register(route, _requestLeave);
   }
 
   void _resetProjectionState() {
@@ -1147,6 +1240,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
 
   @override
   void dispose() {
+    if (_leaveRoute != null) WorkspaceRouteLeaveGuard.unregister(_leaveRoute!);
     WidgetsBinding.instance.removeObserver(this);
     _conditionAuthorizationGeneration++;
     for (final controller in _controllers.values) {
@@ -1485,7 +1579,12 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     }
     final editing = widget.record != null;
     final canSave = _canSaveOperation;
-    return Scaffold(
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _requestLeave();
+      },
+      child: Scaffold(
       appBar: AppBar(
         title: Text(
           editing
@@ -1607,6 +1706,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
             ),
           ),
         ),
+      ),
       ),
     );
   }

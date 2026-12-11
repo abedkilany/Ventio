@@ -256,8 +256,20 @@ class BuilderReportBuilderDialog extends StatefulWidget {
       _ReportBuilderDialogState();
 }
 
+// Creation-only suggestions. Manual IDs and existing identifiers remain intact.
+String _suggestBuilderId(String label, {String separator = '_'}) {
+  final words = RegExp(r'[a-z0-9]+').allMatches(label.toLowerCase())
+      .map((word) => word.group(0)!).toList();
+  if (words.isEmpty) return '';
+  var result = words.join(separator);
+  if (!RegExp(r'^[a-z]').hasMatch(result)) result = 'item$separator$result';
+  if (result.length > 64) result = result.substring(0, 64);
+  return result.replaceFirst(RegExp(r'[_.-]+$'), '');
+}
+
 class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
   final _formKey = GlobalKey<FormState>();
+  bool _idCustomized = false;
   final _id = TextEditingController();
   final _label = TextEditingController();
   String? _docType;
@@ -395,6 +407,7 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
             children: [
               TextFormField(
                 controller: _id,
+                onChanged: (_) => _idCustomized = true,
                 decoration: InputDecoration(
                   labelText: context.ventioText('native.ui.report_id'),
                 ),
@@ -407,6 +420,9 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
               ),
               TextFormField(
                 controller: _label,
+                onChanged: (value) {
+                  if (!_idCustomized) _id.text = _suggestBuilderId(value);
+                },
                 decoration: InputDecoration(
                   labelText: context.ventioText('native.ui.report_label'),
                 ),
@@ -944,6 +960,7 @@ class BuilderPrintFormatBuilderDialog extends StatefulWidget {
 class _PrintFormatBuilderDialogState
     extends State<BuilderPrintFormatBuilderDialog> {
   final _formKey = GlobalKey<FormState>();
+  bool _idCustomized = false;
   final _id = TextEditingController();
   final _label = TextEditingController();
   late String _docType;
@@ -1040,6 +1057,7 @@ class _PrintFormatBuilderDialogState
             children: [
               TextFormField(
                 controller: _id,
+                onChanged: (_) => _idCustomized = true,
                 decoration: InputDecoration(
                   labelText: context.ventioText('native.ui.print_format_id'),
                 ),
@@ -1054,6 +1072,9 @@ class _PrintFormatBuilderDialogState
               ),
               TextFormField(
                 controller: _label,
+                onChanged: (value) {
+                  if (!_idCustomized) _id.text = _suggestBuilderId(value);
+                },
                 decoration: InputDecoration(
                   labelText: context.ventioText('native.ui.print_format_label'),
                 ),
@@ -1267,6 +1288,7 @@ class BuilderExtensionFormDialog extends StatefulWidget {
 class _ExtensionFormDialogState extends State<BuilderExtensionFormDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _moduleId;
+  bool _moduleIdCustomized = false;
   late final TextEditingController _name;
   late final TextEditingController _description;
   late final TextEditingController _version;
@@ -1277,7 +1299,7 @@ class _ExtensionFormDialogState extends State<BuilderExtensionFormDialog> {
     super.initState();
     final extension = widget.extension;
     _moduleId = TextEditingController(
-      text: extension?.moduleId ?? 'com.example.new_extension',
+      text: extension?.moduleId ?? '',
     );
     _name = TextEditingController(text: extension?.displayName ?? '');
     _description = TextEditingController(text: extension?.description ?? '');
@@ -1324,6 +1346,7 @@ class _ExtensionFormDialogState extends State<BuilderExtensionFormDialog> {
                 TextFormField(
                   controller: _moduleId,
                   readOnly: editing,
+                  onChanged: (_) => _moduleIdCustomized = true,
                   decoration: InputDecoration(
                     labelText: context.ventioText('native.ui.module_id'),
                     hintText: context.ventioText(
@@ -1342,6 +1365,12 @@ class _ExtensionFormDialogState extends State<BuilderExtensionFormDialog> {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _name,
+                  onChanged: (value) {
+                    if (!editing && !_moduleIdCustomized) {
+                      final suggestion = _suggestBuilderId(value, separator: '.');
+                      _moduleId.text = suggestion.isEmpty ? '' : 'com.example.$suggestion';
+                    }
+                  },
                   decoration: InputDecoration(
                     labelText: context.ventioText('native.ui.display_name'),
                   ),
