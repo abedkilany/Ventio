@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
@@ -7,6 +8,7 @@ import '../localization/app_localization.dart';
 import '../../administration/diagnostics_center_page.dart';
 import '../../application_manager/local_extension_store.dart';
 import '../../diagnostics/local_diagnostics.dart';
+import '../../identity/local_password_policy.dart';
 import '../workspaces/local_workspace_service.dart';
 
 /// First-run setup and subsequent local-owner sign-in for standalone mode.
@@ -37,11 +39,28 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
   bool _loading = true;
   bool _submitting = false;
   bool _reauthenticationRequired = false;
+  LocalPasswordPolicy? _passwordPolicy;
   String? _error;
 
   bool get _isSetup => _workspace == null && !_reauthenticationRequired;
   bool get _isReauthentication =>
       _workspace == null && _reauthenticationRequired;
+
+  String? _passwordInputError(String? value, {required bool newPassword}) {
+    if (value == null || value.isEmpty) {
+      return context.ventioText('native.ui.password_policy_enter_password');
+    }
+    if (utf8.encode(value).length > 1024) {
+      return context.ventioText('native.ui.password_policy_input_too_long');
+    }
+    if (newPassword &&
+        !(_passwordPolicy ?? LocalPasswordPolicy.defaults).accepts(value)) {
+      return context.ventioText(
+        'native.ui.password_policy_password_invalid',
+      );
+    }
+    return null;
+  }
 
   @override
   void initState() {
@@ -55,10 +74,16 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
       final reauthentication = workspace == null
           ? await widget.service.requiresOwnerReauthentication()
           : false;
+      final passwordPolicy = workspace == null && !reauthentication
+          ? LocalPasswordPolicy.defaults
+          : reauthentication
+          ? await widget.service.readPasswordPolicyForCredentialSetup()
+          : null;
       if (!mounted) return;
       setState(() {
         _workspace = workspace;
         _reauthenticationRequired = reauthentication;
+        _passwordPolicy = passwordPolicy;
         if (workspace != null) {
           _username.text = workspace.ownerUsername;
           _ownerName.text = workspace.ownerDisplayName;
@@ -87,6 +112,33 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
       _error = null;
     });
     try {
+      if (_isReauthentication) {
+        late LocalPasswordPolicy currentPolicy;
+        try {
+          currentPolicy = await widget.service
+              .readPasswordPolicyForCredentialSetup();
+        } catch (_) {
+          if (!mounted) return;
+          setState(() {
+            _error = context.ventioText(
+              'native.ui.password_policy_check_failed',
+            );
+          });
+          return;
+        }
+        if (!mounted) return;
+        if (!currentPolicy.accepts(_password.text)) {
+          setState(() {
+            _passwordPolicy = currentPolicy;
+            _error = context.ventioText(
+              'native.ui.password_policy_password_invalid',
+            );
+          });
+          _formKey.currentState!.validate();
+          return;
+        }
+        _passwordPolicy = currentPolicy;
+      }
       final session = _isSetup
           ? (await widget.service.createWorkspaceWithRecovery(
               workspaceName: _workspaceName.text,
@@ -156,6 +208,31 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
   );
 
   Future<void> _recoverOwner() async {
+    if (_submitting) return;
+    setState(() => _submitting = true);
+    try {
+      await _recoverOwnerDialog();
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  Future<void> _recoverOwnerDialog() async {
+    late LocalPasswordPolicy recoveryPolicy;
+    try {
+      recoveryPolicy = await widget.service
+          .readPasswordPolicyForCredentialSetup();
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _error = context.ventioText(
+            'native.ui.password_policy_check_failed',
+          );
+        });
+      }
+      return;
+    }
+    if (!mounted) return;
     final recoveryController = TextEditingController();
     final passwordController = TextEditingController();
     final confirmController = TextEditingController();
@@ -179,6 +256,7 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                   ),
                   TextFormField(
                     controller: recoveryController,
+                    enabled: !submitting,
                     decoration: const InputDecoration(
                       labelText: 'Recovery code',
                     ),
@@ -188,17 +266,24 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                   ),
                   TextFormField(
                     controller: passwordController,
+                    enabled: !submitting,
                     obscureText: true,
                     decoration: const InputDecoration(
                       labelText: 'New password',
                     ),
-                    validator: (value) =>
-                        value == null || value.runes.length < 15
-                        ? 'Use at least 15 characters.'
+                    validator: (value) => value == null || value.isEmpty
+                        ? context.ventioText(
+                            'native.ui.password_policy_enter_password',
+                          )
+                        : !recoveryPolicy.accepts(value)
+                        ? context.ventioText(
+                            'native.ui.password_policy_password_invalid',
+                          )
                         : null,
                   ),
                   TextFormField(
                     controller: confirmController,
+                    enabled: !submitting,
                     obscureText: true,
                     decoration: const InputDecoration(
                       labelText: 'Confirm new password',
@@ -231,6 +316,18 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                           failed = false;
                         });
                         try {
+                          final currentPolicy = await widget.service
+                              .readPasswordPolicyForCredentialSetup();
+                          if (!dialogContext.mounted) return;
+                          recoveryPolicy = currentPolicy;
+                          if (!currentPolicy.accepts(passwordController.text)) {
+                            setDialogState(() {
+                              submitting = false;
+                              failed = true;
+                            });
+                            formKey.currentState!.validate();
+                            return;
+                          }
                           result = await widget.service.recoverOwner(
                             username: _username.text,
                             recoveryCode: recoveryController.text,
@@ -247,6 +344,7 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                             Navigator.of(dialogContext).pop();
                           }
                         } catch (_) {
+                          if (!dialogContext.mounted) return;
                           setDialogState(() {
                             submitting = false;
                             failed = true;
@@ -325,6 +423,7 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                               if (_isSetup) ...[
                                 TextFormField(
                                   controller: _workspaceName,
+                                  enabled: !_submitting,
                                   decoration: InputDecoration(
                                     labelText: context.ventioText(
                                       'native.ui.local_workspace_name',
@@ -336,6 +435,7 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                                 const SizedBox(height: 12),
                                 TextFormField(
                                   controller: _ownerName,
+                                  enabled: !_submitting,
                                   decoration: InputDecoration(
                                     labelText: context.ventioText(
                                       'native.ui.local_owner_name',
@@ -349,6 +449,7 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                               if (_isReauthentication) ...[
                                 TextFormField(
                                   controller: _ownerName,
+                                  enabled: !_submitting,
                                   decoration: InputDecoration(
                                     labelText: context.ventioText(
                                       'native.ui.local_owner_name',
@@ -361,6 +462,7 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                               ],
                               TextFormField(
                                 controller: _username,
+                                enabled: !_submitting,
                                 decoration: InputDecoration(
                                   labelText: context.ventioText(
                                     'native.ui.account_username',
@@ -376,6 +478,7 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                               const SizedBox(height: 12),
                               TextFormField(
                                 controller: _password,
+                                enabled: !_submitting,
                                 decoration: InputDecoration(
                                   labelText: context.ventioText(
                                     'native.ui.account_password',
@@ -389,10 +492,11 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                                 autofillHints: (_isSetup || _isReauthentication)
                                     ? const [AutofillHints.newPassword]
                                     : const [AutofillHints.password],
-                                validator: (value) =>
-                                    value == null || value.runes.length < 15
-                                    ? 'Use at least 15 characters.'
-                                    : null,
+                                validator: (value) => _passwordInputError(
+                                  value,
+                                  newPassword: _isSetup ||
+                                      _isReauthentication,
+                                ),
                                 onFieldSubmitted: (_) =>
                                     _isSetup ? null : _submit(),
                               ),
@@ -400,6 +504,7 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                                 const SizedBox(height: 12),
                                 TextFormField(
                                   controller: _confirmPassword,
+                                  enabled: !_submitting,
                                   decoration: InputDecoration(
                                     labelText: context.ventioText(
                                       'native.ui.account_confirm_password',

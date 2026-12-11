@@ -105,6 +105,7 @@ class VentioWorkspaceShell extends StatefulWidget {
     this.accountLabel,
     this.authorizationRevision,
     this.navigationRevision,
+    this.shouldResetAfterAuthorizationFailure,
     this.sidebarPreferenceScope,
     this.sidebarPreferences = const _FileSidebarPreferences(),
     super.key,
@@ -120,6 +121,7 @@ class VentioWorkspaceShell extends StatefulWidget {
   final String? accountLabel;
   final String? authorizationRevision;
   final String? navigationRevision;
+  final bool Function(Object error)? shouldResetAfterAuthorizationFailure;
   final String? sidebarPreferenceScope;
   final VentioSidebarPreferences sidebarPreferences;
 
@@ -147,6 +149,10 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
   bool _keepSidebar = false;
   int _preferenceGeneration = 0;
   Future<void> _preferenceWrites = Future<void>.value();
+  bool _appExitRequestInProgress = false;
+  bool _authorizationBlocked = false;
+  bool _authorizationCheckRunning = false;
+  int _authorizationCheckGeneration = 0;
 
   @override
   void initState() {
@@ -173,37 +179,192 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
   Future<void> _recheckCurrentSection() async {
     final sectionId = _authorizationTarget;
     final generation = _navigationGeneration;
+    final checkGeneration = ++_authorizationCheckGeneration;
+    _scaffoldKey.currentState?.closeDrawer();
+    if (mounted) {
+      setState(() {
+        _authorizationBlocked = true;
+        _authorizationCheckRunning = true;
+      });
+    }
     try {
       await widget.authorizeSection(sectionId);
-    } on Object {
-      if (mounted && generation == _navigationGeneration &&
-          sectionId == _authorizationTarget) {
-        _clearNavigationState();
+    } on Object catch (error) {
+      if (!mounted || checkGeneration != _authorizationCheckGeneration) return;
+      if (generation != _navigationGeneration) return;
+      if (sectionId != _authorizationTarget) {
+        setState(() {
+          _authorizationBlocked = false;
+          _authorizationCheckRunning = false;
+        });
+        unawaited(_recheckCurrentSection());
+        return;
       }
+      if (_shouldResetAfterAuthorizationFailure(error)) {
+        _clearNavigationState();
+      } else {
+        setState(() {
+          _authorizationBlocked = true;
+          _authorizationCheckRunning = false;
+        });
+      }
+      return;
+    }
+    if (!mounted || checkGeneration != _authorizationCheckGeneration ||
+        generation != _navigationGeneration) {
+      return;
+    }
+    if (sectionId != _authorizationTarget) {
+      setState(() {
+        _authorizationBlocked = false;
+        _authorizationCheckRunning = false;
+      });
+      unawaited(_recheckCurrentSection());
+      return;
+    }
+    if (mounted) {
+      setState(() {
+        _authorizationBlocked = false;
+        _authorizationCheckRunning = false;
+      });
     }
   }
 
   Future<void> _refreshWorkspace() async {
     final sectionId = _authorizationTarget;
     final generation = _navigationGeneration;
+    final checkGeneration = ++_authorizationCheckGeneration;
+    _scaffoldKey.currentState?.closeDrawer();
+    if (mounted) {
+      setState(() {
+        _authorizationBlocked = true;
+        _authorizationCheckRunning = true;
+      });
+    }
     try {
       await widget.authorizeSection(sectionId);
-    } on Object {
-      if (mounted && generation == _navigationGeneration &&
-          sectionId == _authorizationTarget) {
+    } on Object catch (error) {
+      if (!mounted || checkGeneration != _authorizationCheckGeneration) return;
+      if (generation != _navigationGeneration) return;
+      if (sectionId != _authorizationTarget) {
+        setState(() {
+          _authorizationBlocked = false;
+          _authorizationCheckRunning = false;
+        });
+        unawaited(_recheckCurrentSection());
+        return;
+      }
+      if (_shouldResetAfterAuthorizationFailure(error)) {
         _clearNavigationState();
+      } else {
+        setState(() {
+          _authorizationBlocked = true;
+          _authorizationCheckRunning = false;
+        });
       }
       return;
     }
-    if (mounted && generation == _navigationGeneration) widget.onRefresh();
+    if (!mounted || generation != _navigationGeneration ||
+        checkGeneration != _authorizationCheckGeneration) {
+      return;
+    }
+    if (sectionId != _authorizationTarget) {
+      setState(() {
+        _authorizationBlocked = false;
+        _authorizationCheckRunning = false;
+      });
+      unawaited(_recheckCurrentSection());
+      return;
+    }
+    if (mounted) {
+      setState(() {
+        _authorizationBlocked = false;
+        _authorizationCheckRunning = false;
+      });
+      widget.onRefresh();
+    }
+  }
+
+  bool _shouldResetAfterAuthorizationFailure(Object error) =>
+      widget.shouldResetAfterAuthorizationFailure?.call(error) ?? true;
+
+  @override
+  Future<AppExitResponse> didRequestAppExit() async {
+    if (!Platform.isWindows) return AppExitResponse.exit;
+    if (!mounted) return AppExitResponse.exit;
+    if (_appExitRequestInProgress || _switching) {
+      return AppExitResponse.cancel;
+    }
+    _appExitRequestInProgress = true;
+    final generation = _navigationGeneration;
+    try {
+      final navigator = _navigatorKey.currentState;
+      final rootNavigator = Navigator.of(context, rootNavigator: true);
+      if (!identical(rootNavigator, navigator) && rootNavigator.canPop()) {
+        final rootRoute = _currentRoute(rootNavigator);
+        if (rootRoute is PopupRoute<dynamic>) {
+          // Root dialogs are outside the workspace Navigator. Keep the OS
+          // close request cancelable until the user explicitly dismisses one.
+          return AppExitResponse.cancel;
+        }
+      }
+      while (navigator != null && mounted) {
+        while (navigator.canPop() && mounted) {
+          final route = _currentRoute(navigator);
+          if (route == null) break;
+          final guard = WorkspaceRouteLeaveGuard.forRoute(route);
+          if (guard == null && route is PopupRoute<dynamic>) {
+            return AppExitResponse.cancel;
+          }
+          final leave = guard == null ? true : await guard();
+          if (!mounted || generation != _navigationGeneration) {
+            // A security-required navigation reset must never be held open by
+            // a user-facing confirmation.
+            return AppExitResponse.exit;
+          }
+          if (!leave) return AppExitResponse.cancel;
+          if (identical(_currentRoute(navigator), route) && navigator.canPop()) {
+            navigator.pop();
+          }
+        }
+        final rootRoute = _currentRoute(navigator);
+        final sectionGuard = rootRoute == null
+            ? null
+            : WorkspaceSectionLeaveGuard.forRoute(rootRoute);
+        if (sectionGuard == null) break;
+        final leave = await sectionGuard();
+        if (!mounted || generation != _navigationGeneration) {
+          return AppExitResponse.exit;
+        }
+        if (!leave) return AppExitResponse.cancel;
+        if (identical(_currentRoute(navigator), rootRoute) &&
+            !navigator.canPop()) {
+          break;
+        }
+        // A section policy may remove its route. Re-run the stack walk so no
+        // newly exposed draft bypasses its own route policy.
+      }
+      return AppExitResponse.exit;
+    } on Object {
+      // A failed prompt or save must keep Windows from discarding a draft.
+      // A generation change indicates an immediate security/navigation reset.
+      return generation == _navigationGeneration
+          ? AppExitResponse.cancel
+          : AppExitResponse.exit;
+    } finally {
+      _appExitRequestInProgress = false;
+    }
   }
 
   void _clearNavigationState() {
     if (!mounted) return;
     final generation = ++_navigationGeneration;
+    _authorizationCheckGeneration++;
     setState(() {
       _openedSectionId = null;
       _selected = widget.sections.first.id;
+      _authorizationBlocked = false;
+      _authorizationCheckRunning = false;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || generation != _navigationGeneration) return;
@@ -277,6 +438,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
   }
 
   void _toggleNavigation(bool drawer, bool pinned) {
+    if (_authorizationBlocked) return;
     if (drawer) {
       final scaffold = _scaffoldKey.currentState;
       if (scaffold?.isDrawerOpen == true) {
@@ -327,7 +489,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
   }
 
   Future<void> _select(String id, {bool drawer = false}) async {
-    if (_switching) return;
+    if (_switching || _authorizationBlocked) return;
     if (drawer) _scaffoldKey.currentState?.closeDrawer();
     final requested = _section(id);
     if (requested == null) return;
@@ -441,10 +603,13 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
               !identical(_currentRoute(navigator), rootRouteAfterUnwind))) {
         return;
       }
+      _authorizationCheckGeneration++;
       _navigationGeneration++;
       setState(() {
         _selected = destination;
         _openedSectionId = currentRequest.onOpen == null ? null : currentRequest.id;
+        _authorizationBlocked = false;
+        _authorizationCheckRunning = false;
         if (currentRequest.parentId != null) {
           _expanded.add(currentRequest.parentId!);
         }
@@ -476,8 +641,11 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
         oldWidget.authorizationRevision != widget.authorizationRevision;
     if (removed || authorizationChanged) {
       final generation = ++_navigationGeneration;
+      _authorizationCheckGeneration++;
       _selected = widget.sections.first.id;
       _openedSectionId = null;
+      _authorizationBlocked = false;
+      _authorizationCheckRunning = false;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || generation != _navigationGeneration) return;
         _navigatorKey.currentState?.popUntil((route) => route.isFirst);
@@ -843,53 +1011,75 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
           child: Scaffold(
             key: _scaffoldKey,
             drawer: drawer
-                ? Drawer(
-                    child: SafeArea(
-                      child: _navigation(context, drawer: true, canPin: false),
+                ? ExcludeFocus(
+                    excluding: _authorizationBlocked,
+                    child: IgnorePointer(
+                      ignoring: _authorizationBlocked,
+                      child: ExcludeSemantics(
+                        excluding: _authorizationBlocked,
+                        child: Drawer(
+                          child: SafeArea(
+                            child: _navigation(
+                              context,
+                              drawer: true,
+                              canPin: false,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   )
                 : null,
             body: SafeArea(
               child: Stack(
                 children: [
-                  Row(
-                    children: [
-                      AnimatedContainer(
-                        duration: _slideDuration,
-                        curve: Curves.easeOutCubic,
-                        width: pinned ? _sidebarWidth : 0,
-                      ),
-                      Expanded(
-                        key: const ValueKey('ventio-workspace-main'),
-                        child: Column(
+                  ExcludeFocus(
+                    excluding: _authorizationBlocked,
+                    child: IgnorePointer(
+                      ignoring: _authorizationBlocked,
+                      child: ExcludeSemantics(
+                        excluding: _authorizationBlocked,
+                        child: Row(
                           children: [
-                            _header(
-                              context,
-                              drawer: drawer,
-                              pinned: pinned,
-                              showStatus:
-                                  constraints.maxWidth -
-                                      (pinned ? _sidebarWidth : 0) >=
-                                  740,
+                            AnimatedContainer(
+                              duration: _slideDuration,
+                              curve: Curves.easeOutCubic,
+                              width: pinned ? _sidebarWidth : 0,
                             ),
-                            const Divider(height: 1, thickness: 1),
                             Expanded(
-                              child: _WorkspaceSectionScope(
-                                section: _current,
-                                child: Navigator(
-                                  key: _navigatorKey,
-                                  onGenerateRoute: (settings) =>
-                                      MaterialPageRoute<void>(
-                                        settings: settings,
-                                        builder: (_) => const _WorkspaceRoot(),
+                              key: const ValueKey('ventio-workspace-main'),
+                              child: Column(
+                                children: [
+                                  _header(
+                                    context,
+                                    drawer: drawer,
+                                    pinned: pinned,
+                                    showStatus:
+                                        constraints.maxWidth -
+                                            (pinned ? _sidebarWidth : 0) >=
+                                        740,
+                                  ),
+                                  const Divider(height: 1, thickness: 1),
+                                  Expanded(
+                                    child: _WorkspaceSectionScope(
+                                      section: _current,
+                                      child: Navigator(
+                                        key: _navigatorKey,
+                                        onGenerateRoute: (settings) =>
+                                            MaterialPageRoute<void>(
+                                              settings: settings,
+                                              builder: (_) =>
+                                                  const _WorkspaceRoot(),
+                                            ),
                                       ),
-                                ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
                         ),
-                      ),
-                    ],
+                    ),
                   ),
                   if (!drawer && !pinned && _sidebarOpen)
                     Positioned.fill(
@@ -947,6 +1137,44 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
                       ),
                     ),
                   ),
+                  if (_authorizationBlocked)
+                    Positioned.fill(
+                      child: ColoredBox(
+                        color: colors.surface,
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const VentioText(
+                                  'native.ui.navigation_recheck_failed',
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 16),
+                                FilledButton.icon(
+                                  key: const ValueKey(
+                                    'workspace-retry-authorization',
+                                  ),
+                                  onPressed: _authorizationCheckRunning
+                                      ? null
+                                      : _refreshWorkspace,
+                                  icon: _authorizationCheckRunning
+                                      ? const SizedBox.square(
+                                          dimension: 18,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : const Icon(Icons.refresh),
+                                  label: const VentioText('native.ui.retry'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),

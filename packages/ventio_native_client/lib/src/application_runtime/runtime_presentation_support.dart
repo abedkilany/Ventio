@@ -102,9 +102,40 @@ Future<Map<RuntimeReferenceKey, String>> loadRuntimeReferenceLabels({
     references.add(reference);
   }
   final labels = <RuntimeReferenceKey, String>{};
+  final titleFieldsByType = <(String, String), String?>{};
+  final schemaVersionsByType = <(String, String), int>{};
+  final metadataAvailableTypes = <(String, String)>{};
+  final explicitTitleTypes = <(String, String)>{};
+  final resolvedTitleTypes = <(String, String)>{};
   for (final key in references) {
     if (!isCurrent()) return const {};
     try {
+      final targetType = (key.$1, key.$2);
+      if (resolvedTitleTypes.add(targetType)) {
+        try {
+          final rawDefinition = await applications.getDocType(
+            key.$1,
+            key.$2,
+          );
+          if (!isCurrent()) return const {};
+          if (rawDefinition != null) {
+            final rawUi = rawDefinition['ui'];
+            if (rawUi is Map && rawUi['titleField'] != null) {
+              explicitTitleTypes.add(targetType);
+            }
+            final definition = DocTypeDefinition.fromJson(rawDefinition);
+            if (definition.moduleId == key.$1 &&
+                definition.name == key.$2) {
+              titleFieldsByType[targetType] = definition.titleField;
+              schemaVersionsByType[targetType] = definition.schemaVersion;
+              metadataAvailableTypes.add(targetType);
+            }
+          }
+        } on Object {
+          // Metadata may be unavailable while the authorized record still is.
+          // Keep the established readable-field fallback in that case.
+        }
+      }
       final target = await applications.getRecord(
         moduleId: key.$1,
         docTypeName: key.$2,
@@ -113,7 +144,23 @@ Future<Map<RuntimeReferenceKey, String>> loadRuntimeReferenceLabels({
       );
       if (!isCurrent()) return const {};
       if (target != null) {
-        final label = runtimeRecordTitle(target);
+        if (target.moduleId != key.$1 ||
+            target.docTypeName != key.$2 ||
+            target.recordId != key.$3) {
+          continue;
+        }
+        final titleMetadataMatchesRecord =
+            metadataAvailableTypes.contains(targetType) &&
+            schemaVersionsByType[targetType] == target.schemaVersion;
+        final label = runtimeRecordTitle(
+          target,
+          preferredField: titleMetadataMatchesRecord
+              ? titleFieldsByType[targetType]
+              : null,
+          requirePreferredField:
+              explicitTitleTypes.contains(targetType) ||
+              !titleMetadataMatchesRecord,
+        );
         if (label != null) labels[key] = label;
       }
     } on Object {
@@ -168,7 +215,28 @@ String runtimeDisplayValue(
   return value.toString();
 }
 
-String? runtimeRecordTitle(LocalExtensionRecord record) {
+String? runtimeRecordTitle(
+  LocalExtensionRecord record, {
+  String? preferredField,
+  bool requirePreferredField = false,
+}) {
+  if (requirePreferredField && preferredField == null) return null;
+  if (preferredField != null) {
+    if (record.readableFields != null &&
+        !record.readableFields!.contains(preferredField)) {
+      return null;
+    }
+    final value = record.values[preferredField];
+    if (value is String &&
+        value.trim().isNotEmpty &&
+        value != record.recordId &&
+        !RegExp(
+          r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+        ).hasMatch(value.trim())) {
+      return value.trim();
+    }
+    if (requirePreferredField) return null;
+  }
   const preferredFields = [
     'display_name',
     'name',

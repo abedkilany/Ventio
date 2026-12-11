@@ -14,15 +14,18 @@ class AccountPassword {
   static bool validUsername(String value) =>
       RegExp(r'^[A-Za-z0-9][A-Za-z0-9_.@-]{2,63}$').hasMatch(value);
 
-  static bool validPassword(String value) =>
-      value.runes.length >= 15 && utf8.encode(value).length <= 1024;
+  static bool validPassword(String value, {int minimumLength = 15}) =>
+      minimumLength >= 1 &&
+      minimumLength <= 1024 &&
+      value.runes.length >= minimumLength &&
+      utf8.encode(value).length <= 1024;
 
   static bool validVerifier(String value) => _shape.hasMatch(value);
 
-  static Future<String> hash(String password) async {
-    if (!validPassword(password)) {
+  static Future<String> hash(String password, {int minimumLength = 15}) async {
+    if (!validPassword(password, minimumLength: minimumLength)) {
       throw ArgumentError(
-        'Use a password of at least 15 characters (1024 bytes maximum).',
+        'Use a password of at least $minimumLength characters (1024 bytes maximum).',
       );
     }
     final random = Random.secure();

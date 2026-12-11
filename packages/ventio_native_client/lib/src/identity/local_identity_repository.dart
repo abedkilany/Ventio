@@ -7,6 +7,7 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../audit/local_audit_event_repository.dart';
 import '../local_data/local_store_contracts.dart';
+import 'local_password_policy.dart';
 
 const localWorkspaceTableName = 'local_workspace';
 const localUsersTableName = 'local_users';
@@ -46,6 +47,7 @@ const localOperationPermissionKeys = <String>{
 };
 const localAuthAttemptsTableName = 'local_auth_attempts';
 const localOwnerRecoveryTableName = 'local_owner_recovery';
+const localPasswordPolicyTableName = 'local_password_policy';
 
 class LocalWorkspaceInfo {
   const LocalWorkspaceInfo({
@@ -254,6 +256,19 @@ abstract interface class LocalIdentityStorePort {
   Future<void> requireLocalPermission(String permission);
 }
 
+abstract interface class LocalPasswordPolicyPort {
+  Future<LocalPasswordPolicy> readLocalPasswordPolicy();
+  Future<LocalPasswordPolicy> readPasswordPolicyForCredentialSetup();
+  Future<LocalPasswordPolicy> updateLocalPasswordPolicy({
+    required int expectedRevision,
+    required int minimumLength,
+    required bool requireUppercase,
+    required bool requireLowercase,
+    required bool requireNumber,
+    required bool requireSpecialCharacter,
+  });
+}
+
 abstract interface class LocalOperationAuthorizationPort
     implements LocalIdentityStorePort {
   Future<void> requireLocalPermissionWithin(
@@ -330,6 +345,168 @@ class LocalIdentityRepository
 
   void attachAuditEventPort(LocalAuditEventPort events) {
     _auditEvents = events;
+  }
+
+  Future<LocalPasswordPolicy> readLocalPasswordPolicy() async {
+    _transactions.ensureOpen();
+    return _transactions.withDatabaseExecutor((database) async {
+      final owner = await _requireCurrentOwner(database);
+      return _readPasswordPolicyWithin(
+        database,
+        owner['workspace_id']! as String,
+      );
+    });
+  }
+
+  Future<LocalPasswordPolicy> readPasswordPolicyForCredentialSetup() async {
+    _transactions.ensureOpen();
+    return _transactions.withDatabaseExecutor((database) async {
+      final workspace = await database.query(
+        localWorkspaceTableName,
+        columns: const ['workspace_id'],
+        where: 'singleton = 1',
+        limit: 1,
+      );
+      if (workspace.isEmpty) return LocalPasswordPolicy.defaults;
+      return _readPasswordPolicyWithin(
+        database,
+        workspace.single['workspace_id']! as String,
+      );
+    });
+  }
+
+  Future<LocalPasswordPolicy> updateLocalPasswordPolicy({
+    required int expectedRevision,
+    required int minimumLength,
+    required bool requireUppercase,
+    required bool requireLowercase,
+    required bool requireNumber,
+    required bool requireSpecialCharacter,
+  }) async {
+    _transactions.ensureOpen();
+    if (!LocalPasswordPolicy.isValidMinimumLength(minimumLength)) {
+      throw ArgumentError('Minimum password length must be between 1 and 1024.');
+    }
+    final session = authenticatedLocalSession;
+    final correlationId = generateLocalIdentityId();
+    return _recordDeniedAuthorization(
+      () => _transactions.runRetryingWrite((transaction) async {
+        final owner = await _requireCurrentOwner(transaction);
+        final workspaceId = owner['workspace_id']! as String;
+        final current = await _readPasswordPolicyWithin(
+          transaction,
+          workspaceId,
+        );
+        if (current.revision != expectedRevision) {
+          throw const ExtensionStoreException(
+            'PASSWORD_POLICY_REVISION_CONFLICT',
+            'The password policy changed elsewhere. Reload before saving.',
+          );
+        }
+        final next = LocalPasswordPolicy(
+          minimumLength: minimumLength,
+          requireUppercase: requireUppercase,
+          requireLowercase: requireLowercase,
+          requireNumber: requireNumber,
+          requireSpecialCharacter: requireSpecialCharacter,
+          revision: current.revision + 1,
+        );
+        final now = _clock().toUtc().toIso8601String();
+        await transaction.insert(
+          localPasswordPolicyTableName,
+          _passwordPolicyValues(workspaceId, next, now),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+        await _auditEvents?.appendSuccess(
+          transaction,
+          action: 'password_policy.update',
+          targetKind: 'workspace',
+          targetId: workspaceId,
+          correlationId: correlationId,
+        );
+        final currentOwner = await _requireCurrentOwner(transaction);
+        if (session == null ||
+            !identical(session, authenticatedLocalSession) ||
+            currentOwner['workspace_id'] != workspaceId ||
+            currentOwner['owner_user_id'] != session.userId) {
+          throw const ExtensionStoreException(
+            'LOCAL_AUTH_REQUIRED',
+            'The authenticated owner changed while saving the password policy.',
+          );
+        }
+        return next;
+      }),
+      targetKind: 'workspace',
+      correlationId: correlationId,
+    );
+  }
+
+  Future<LocalPasswordPolicy> _readPasswordPolicyWithin(
+    DatabaseExecutor executor,
+    String workspaceId,
+  ) async {
+    final rows = await executor.query(
+      localPasswordPolicyTableName,
+      where: 'workspace_id = ?',
+      whereArgs: [workspaceId],
+      limit: 1,
+    );
+    if (rows.isEmpty) return LocalPasswordPolicy.defaults;
+    final row = rows.single;
+    final minimum = row['minimum_length'];
+    final revision = row['revision'];
+    final upper = row['require_uppercase'];
+    final lower = row['require_lowercase'];
+    final number = row['require_number'];
+    final special = row['require_special_character'];
+    if (minimum is! int || revision is! int || revision < 1 ||
+        !LocalPasswordPolicy.isValidMinimumLength(minimum) ||
+        upper is! int || !{0, 1}.contains(upper) ||
+        lower is! int || !{0, 1}.contains(lower) ||
+        number is! int || !{0, 1}.contains(number) ||
+        special is! int || !{0, 1}.contains(special)) {
+      throw const ExtensionStoreException(
+        'PASSWORD_POLICY_UNAVAILABLE',
+        'The local workspace password policy is unavailable.',
+      );
+    }
+    return LocalPasswordPolicy(
+      minimumLength: minimum,
+      requireUppercase: upper == 1,
+      requireLowercase: lower == 1,
+      requireNumber: number == 1,
+      requireSpecialCharacter: special == 1,
+      revision: revision,
+    );
+  }
+
+  Map<String, Object?> _passwordPolicyValues(
+    String workspaceId,
+    LocalPasswordPolicy policy,
+    String now,
+  ) => {
+    'workspace_id': workspaceId,
+    'minimum_length': policy.minimumLength,
+    'require_uppercase': policy.requireUppercase ? 1 : 0,
+    'require_lowercase': policy.requireLowercase ? 1 : 0,
+    'require_number': policy.requireNumber ? 1 : 0,
+    'require_special_character': policy.requireSpecialCharacter ? 1 : 0,
+    'revision': policy.revision,
+    'updated_at_utc': now,
+  };
+
+  Future<void> _requireUnchangedPasswordPolicy(
+    DatabaseExecutor executor,
+    String workspaceId,
+    LocalPasswordPolicy captured,
+  ) async {
+    final current = await _readPasswordPolicyWithin(executor, workspaceId);
+    if (current.revision != captured.revision) {
+      throw const ExtensionStoreException(
+        'PASSWORD_POLICY_REVISION_CONFLICT',
+        'The password policy changed while the credential was being saved.',
+      );
+    }
   }
 
   void addAuthenticatedSessionListener(
@@ -477,9 +654,10 @@ class LocalIdentityRepository
         'Username must contain 3 to 64 supported letters, numbers or symbols.',
       );
     }
-    if (!AccountPassword.validPassword(password)) {
+    final passwordPolicy = LocalPasswordPolicy.defaults;
+    if (!passwordPolicy.accepts(password)) {
       throw ArgumentError(
-        'Password must contain at least 15 characters and no more than 1,024 UTF-8 bytes.',
+        'Password does not meet the local workspace password policy.',
       );
     }
     final workspaceRows = await _transactions.withDatabaseExecutor(
@@ -488,7 +666,10 @@ class LocalIdentityRepository
     if (workspaceRows.isNotEmpty) {
       throw StateError('A local workspace has already been created.');
     }
-    final verifier = await AccountPassword.hash(password);
+    final verifier = await AccountPassword.hash(
+      password,
+      minimumLength: passwordPolicy.minimumLength,
+    );
     final recoveryCode = _newRecoveryCode();
     final recoveryVerifier = await AccountPassword.hash(recoveryCode);
     final workspaceId = generateLocalIdentityId();
@@ -503,6 +684,11 @@ class LocalIdentityRepository
         )).isNotEmpty) {
           throw StateError('A local workspace has already been created.');
         }
+        await _requireUnchangedPasswordPolicy(
+          transaction,
+          workspaceId,
+          passwordPolicy,
+        );
         await transaction.insert(localWorkspaceTableName, {
           'singleton': 1,
           'workspace_id': workspaceId,
@@ -527,6 +713,10 @@ class LocalIdentityRepository
           'recovery_verifier': recoveryVerifier,
           'updated_at_utc': now,
         });
+        await transaction.insert(
+          localPasswordPolicyTableName,
+          _passwordPolicyValues(workspaceId, passwordPolicy, now),
+        );
         final builtIns = await _ensureBuiltInRoles(
           transaction,
           workspaceId: workspaceId,
@@ -620,11 +810,6 @@ class LocalIdentityRepository
         'Username must contain 3 to 64 supported letters, numbers or symbols.',
       );
     }
-    if (!AccountPassword.validPassword(password)) {
-      throw ArgumentError(
-        'Password must contain at least 15 characters and no more than 1,024 UTF-8 bytes.',
-      );
-    }
     final workspaces = await _transactions.withDatabaseExecutor(
       (database) => database.query(
         localWorkspaceTableName,
@@ -641,11 +826,27 @@ class LocalIdentityRepository
     final workspace = workspaces.single;
     final workspaceId = workspace['workspace_id']! as String;
     final userId = workspace['owner_user_id']! as String;
-    final verifier = await AccountPassword.hash(password);
+    final passwordPolicy = await _transactions.withDatabaseExecutor(
+      (database) => _readPasswordPolicyWithin(database, workspaceId),
+    );
+    if (!passwordPolicy.accepts(password)) {
+      throw ArgumentError(
+        'Password does not meet the local workspace password policy.',
+      );
+    }
+    final verifier = await AccountPassword.hash(
+      password,
+      minimumLength: passwordPolicy.minimumLength,
+    );
     final recoveryCode = _newRecoveryCode();
     final recoveryVerifier = await AccountPassword.hash(recoveryCode);
     final now = _clock().toUtc().toIso8601String();
     await _transactions.runRetryingWrite((transaction) async {
+      await _requireUnchangedPasswordPolicy(
+        transaction,
+        workspaceId,
+        passwordPolicy,
+      );
       await transaction.insert(localUsersTableName, {
         'user_id': userId,
         'workspace_id': workspaceId,
@@ -814,11 +1015,6 @@ class LocalIdentityRepository
     required String newPassword,
   }) async {
     _transactions.ensureOpen();
-    if (!AccountPassword.validPassword(newPassword)) {
-      throw ArgumentError(
-        'Password must contain at least 15 characters and no more than 1,024 UTF-8 bytes.',
-      );
-    }
     final session = authenticatedLocalSession;
     if (session == null) {
       throw const ExtensionStoreException(
@@ -846,7 +1042,18 @@ class LocalIdentityRepository
       );
     }
     final priorVerifier = rows.single['password_verifier']! as String;
-    final newVerifier = await AccountPassword.hash(newPassword);
+    final passwordPolicy = await _transactions.withDatabaseExecutor(
+      (database) => _readPasswordPolicyWithin(database, session.workspaceId),
+    );
+    if (!passwordPolicy.accepts(newPassword)) {
+      throw ArgumentError(
+        'Password does not meet the local workspace password policy.',
+      );
+    }
+    final newVerifier = await AccountPassword.hash(
+      newPassword,
+      minimumLength: passwordPolicy.minimumLength,
+    );
     final timestamp = _clock().toUtc().toIso8601String();
     await _transactions.runRetryingWrite((transaction) async {
       final owner = await _requireCurrentOwner(transaction);
@@ -858,6 +1065,11 @@ class LocalIdentityRepository
           'Sign in again before changing the owner password.',
         );
       }
+      await _requireUnchangedPasswordPolicy(
+        transaction,
+        session.workspaceId,
+        passwordPolicy,
+      );
       final affected = await transaction.update(
         localUsersTableName,
         {'password_verifier': newVerifier, 'updated_at_utc': timestamp},
@@ -942,17 +1154,20 @@ class LocalIdentityRepository
     required String newPassword,
   }) async {
     _transactions.ensureOpen();
-    if (!AccountPassword.validPassword(newPassword)) {
-      throw ArgumentError(
-        'Password must contain at least 15 characters and no more than 1,024 UTF-8 bytes.',
-      );
-    }
     final workspaceRows = await _transactions.withDatabaseExecutor(
       (database) => database.query(localWorkspaceTableName, limit: 1),
     );
     if (workspaceRows.isEmpty) return null;
     final workspace = workspaceRows.single;
     final workspaceId = workspace['workspace_id']! as String;
+    final passwordPolicy = await _transactions.withDatabaseExecutor(
+      (database) => _readPasswordPolicyWithin(database, workspaceId),
+    );
+    if (!passwordPolicy.accepts(newPassword)) {
+      throw ArgumentError(
+        'Password does not meet the local workspace password policy.',
+      );
+    }
     if (await _isAuthenticationLocked(workspaceId)) return null;
     final ownerId = workspace['owner_user_id']! as String;
     final rows = await _transactions.withDatabaseExecutor((database) async {
@@ -979,11 +1194,19 @@ class LocalIdentityRepository
     }
     if (await _isAuthenticationLocked(workspaceId)) return null;
     final oldRecoveryVerifier = rows.single['recovery_verifier']! as String;
-    final newVerifier = await AccountPassword.hash(newPassword);
+    final newVerifier = await AccountPassword.hash(
+      newPassword,
+      minimumLength: passwordPolicy.minimumLength,
+    );
     final rotatedCode = _newRecoveryCode();
     final rotatedVerifier = await AccountPassword.hash(rotatedCode);
     final timestamp = _clock().toUtc().toIso8601String();
     await _transactions.runRetryingWrite((transaction) async {
+      await _requireUnchangedPasswordPolicy(
+        transaction,
+        workspaceId,
+        passwordPolicy,
+      );
       final recoveryUpdate = await transaction.update(
         localOwnerRecoveryTableName,
         {'recovery_verifier': rotatedVerifier, 'updated_at_utc': timestamp},
@@ -1128,18 +1351,33 @@ class LocalIdentityRepository
     if (normalizedDisplayName.isEmpty || normalizedDisplayName.length > 120) {
       throw ArgumentError('User name must contain 1 to 120 characters.');
     }
-    if (!AccountPassword.validPassword(password)) {
+    final ownerBeforeHash = await _transactions.withDatabaseExecutor(
+      _requireCurrentOwner,
+    );
+    final workspaceIdBeforeHash = ownerBeforeHash['workspace_id']! as String;
+    final passwordPolicy = await _transactions.withDatabaseExecutor(
+      (database) => _readPasswordPolicyWithin(database, workspaceIdBeforeHash),
+    );
+    if (!passwordPolicy.accepts(password)) {
       throw ArgumentError(
-        'Password must contain at least 15 characters and no more than 1,024 UTF-8 bytes.',
+        'Password does not meet the local workspace password policy.',
       );
     }
-    final verifier = await AccountPassword.hash(password);
+    final verifier = await AccountPassword.hash(
+      password,
+      minimumLength: passwordPolicy.minimumLength,
+    );
     final userId = generateLocalIdentityId();
     final now = _clock().toUtc().toIso8601String();
     try {
       return await _recordDeniedAuthorization(
         () => _transactions.runRetryingWrite((transaction) async {
           final owner = await _requireCurrentOwner(transaction);
+          await _requireUnchangedPasswordPolicy(
+            transaction,
+            owner['workspace_id']! as String,
+            passwordPolicy,
+          );
           await transaction.insert(localUsersTableName, {
             'user_id': userId,
             'workspace_id': owner['workspace_id'],

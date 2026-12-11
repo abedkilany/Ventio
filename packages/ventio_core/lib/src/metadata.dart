@@ -2238,6 +2238,7 @@ class DocTypeDefinition {
   final List<FormSectionDefinition> formSections;
   final List<FormFieldConditionDefinition> formFieldConditions;
   final List<String> detailFields;
+  final String? titleField;
   final String pageTitle;
   final String pageTitleKey;
   final String pageIcon;
@@ -2268,6 +2269,7 @@ class DocTypeDefinition {
     this.formSections = const [],
     this.formFieldConditions = const [],
     required this.detailFields,
+    this.titleField,
     String? pageTitle,
     String? pageTitleKey,
     this.pageIcon = 'list',
@@ -2663,6 +2665,19 @@ class DocTypeDefinition {
     final detailFields = ui == null || ui['detailFields'] == null
         ? fields.map((field) => field.name).toList()
         : strings(requireList(ui, 'detailFields'), 'ui.detailFields');
+    final titleField = ui?['titleField'];
+    if (titleField != null &&
+        (titleField is! String ||
+            !fields.any(
+              (field) =>
+                  field.name == titleField &&
+                  const {'text', 'long_text'}.contains(field.type),
+            ))) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.titleField must select a text field in this DocType.',
+      );
+    }
     final pageTitle = ui == null || ui['pageTitle'] == null
         ? requireString(json, 'label')
         : requireString(ui, 'pageTitle');
@@ -2801,6 +2816,7 @@ class DocTypeDefinition {
       formSections: List.unmodifiable(formSections),
       formFieldConditions: formFieldConditions,
       detailFields: List.unmodifiable(detailFields),
+      titleField: titleField as String?,
       pageTitle: pageTitle,
       pageTitleKey: pageTitleKey,
       pageIcon: pageIcon,

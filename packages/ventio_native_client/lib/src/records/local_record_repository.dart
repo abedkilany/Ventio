@@ -5724,31 +5724,44 @@ class LocalRecordRepository
           );
         }
         final now = _clock().toUtc().toIso8601String();
-        await transaction.insert(_recordsTable, {
-          'record_id': recordId,
-          'module_id': moduleId,
-          'doctype_name': docTypeName,
-          'organization_id': scope.organizationId,
-          'company_id': scope.companyId,
-          'branch_id': scope.branchId,
-          'data_json': canonicalJson(storedValues),
-          'schema_version': definition.schemaVersion,
-          'revision': 1,
-          'document_status': 0,
-          'is_deleted': 0,
-          'sync_state': 'LOCAL_ONLY',
-          'readable_fields_json': readMask == null
-              ? null
-              : canonicalJson(readMask.toList()..sort()),
-          'writable_fields_json': writeMask == null
-              ? null
-              : canonicalJson(writeMask.toList()..sort()),
-          'creatable_fields_json': createMask == null
-              ? null
-              : canonicalJson(createMask.toList()..sort()),
-          'created_at_utc': now,
-          'updated_at_utc': now,
-        }, conflictAlgorithm: ConflictAlgorithm.abort);
+        try {
+          await transaction.insert(_recordsTable, {
+            'record_id': recordId,
+            'module_id': moduleId,
+            'doctype_name': docTypeName,
+            'organization_id': scope.organizationId,
+            'company_id': scope.companyId,
+            'branch_id': scope.branchId,
+            'data_json': canonicalJson(storedValues),
+            'schema_version': definition.schemaVersion,
+            'revision': 1,
+            'document_status': 0,
+            'is_deleted': 0,
+            'sync_state': 'LOCAL_ONLY',
+            'readable_fields_json': readMask == null
+                ? null
+                : canonicalJson(readMask.toList()..sort()),
+            'writable_fields_json': writeMask == null
+                ? null
+                : canonicalJson(writeMask.toList()..sort()),
+            'creatable_fields_json': createMask == null
+                ? null
+                : canonicalJson(createMask.toList()..sort()),
+            'created_at_utc': now,
+            'updated_at_utc': now,
+          }, conflictAlgorithm: ConflictAlgorithm.abort);
+        } on DatabaseException catch (error) {
+          // SQLite reports both record-ID and unique-field collisions as
+          // unique failures here. Keep the safe distinction generic; never
+          // silently treat an uncertain retry as a successful insert.
+          if (error.isUniqueConstraintError()) {
+            throw const ExtensionStoreException(
+              'UNIQUE_CONSTRAINT_VIOLATION',
+              'A unique record value is already in use.',
+            );
+          }
+          rethrow;
+        }
         await auditEvents?.appendSuccess(
           transaction,
           action: 'record.create',

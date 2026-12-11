@@ -256,6 +256,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   bool _seriesIdCustomized = false;
   bool _governedLifecycleEnabled = false;
   String _pageIcon = 'list';
+  String? _titleField;
   bool _pageTitleCustomized = false;
   bool _docTypeIdCustomized = false;
   final Set<String> _existingDocTypeIds = {};
@@ -447,6 +448,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
           ? ui['formFieldConditions']
           : null;
       final rawDetailFields = ui is Map ? ui['detailFields'] : null;
+      final rawTitleField = ui is Map ? ui['titleField'] : null;
       _listColumns.addAll(
         rawListColumns is List
             ? rawListColumns.whereType<String>().where(names.contains)
@@ -483,6 +485,14 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             ? rawDetailFields.whereType<String>().where(names.contains)
             : names,
       );
+      if (rawTitleField is String &&
+          _fields.any(
+            (field) =>
+                field['name'] == rawTitleField &&
+                const {'text', 'long_text'}.contains(field['type']),
+          )) {
+        _titleField = rawTitleField;
+      }
       for (final field in _fields.where((item) => item['required'] == true)) {
         final name = field['name']! as String;
         if (!_formFields.contains(name)) _formFields.add(name);
@@ -576,6 +586,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     'pageTitle': _pageTitleController.text,
     'pageOrder': _pageOrderController.text,
     'pageIcon': _pageIcon,
+    'titleField': _titleField,
     'kind': _docTypeKind,
     'fields': _fields,
     'customFieldIds': _customFieldIds.toList()..sort(),
@@ -757,6 +768,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     if (_conditionTarget == oldName) _conditionTarget = newName;
     if (_conditionSource == oldName) _conditionSource = newName;
     if (_hierarchyParentField == oldName) _hierarchyParentField = newName;
+    if (_titleField == oldName) _titleField = newName;
     if (_seriesField == oldName) _seriesField = newName;
     renameLayout(_pageLayoutChildren);
     // Cancel must restore the renamed draft layout, not the stale pre-rename
@@ -857,6 +869,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             );
           }
           _fields[index] = field;
+          if (_titleField == previousName || _titleField == nextName) {
+            _titleField = const {'text', 'long_text'}.contains(field['type'])
+                ? nextName
+                : null;
+          }
           if (_customFieldIds.remove(previousName)) {
             _customFieldIds.add(field['name']! as String);
           }
@@ -1117,6 +1134,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         _listColumns.remove(name);
         _formFields.remove(name);
         _detailFields.remove(name);
+        if (_titleField == name) _titleField = null;
         _formFieldConditions.removeWhere(
           (condition) =>
               condition['field'] == name ||
@@ -2990,6 +3008,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         listColumns: List<String>.of(_listColumns),
         formFields: List<String>.of(_formFields),
         detailFields: List<String>.of(_detailFields),
+        titleField: _titleField,
         pageTitle: _pageTitleController.text.trim().isEmpty
             ? label
             : _pageTitleController.text.trim(),
@@ -3862,6 +3881,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
               .map((condition) => Map<String, dynamic>.from(condition))
               .toList(growable: false),
         'detailFields': List<String>.of(_detailFields),
+        if (_titleField != null) 'titleField': _titleField,
         'pageTitle': pageTitle,
         'pageTitleKey': pageTitleKey,
         'pageIcon': _pageIcon,
@@ -4155,6 +4175,41 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                             }
                             return null;
                           },
+                        ),
+                        const SizedBox(height: 8),
+                        DropdownButtonFormField<String?>(
+                          key: const ValueKey('doctype-reference-title-field'),
+                          initialValue: _titleField,
+                          decoration: InputDecoration(
+                            labelText: context.ventioText(
+                              'native.ui.reference_title_field',
+                            ),
+                            helperText: context.ventioText(
+                              'native.ui.reference_title_field_help',
+                            ),
+                          ),
+                          items: [
+                            DropdownMenuItem<String?>(
+                              value: null,
+                              child: Text(
+                                context.ventioText(
+                                  'native.ui.reference_title_field_auto',
+                                ),
+                              ),
+                            ),
+                            for (final field in _fields.where(
+                              (field) =>
+                                  const {'text', 'long_text'}.contains(
+                                    field['type'],
+                                  ),
+                            ))
+                              DropdownMenuItem<String?>(
+                                value: field['name'] as String,
+                                child: Text(field['label'] as String),
+                              ),
+                          ],
+                          onChanged: (value) =>
+                              setState(() => _titleField = value),
                         ),
                         const SizedBox(height: 8),
                         TextFormField(

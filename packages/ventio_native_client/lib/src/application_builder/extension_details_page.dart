@@ -18,6 +18,8 @@ import '../platform/applications/stage089_report_csv_export_service.dart';
 import '../platform/applications/stage092_report_pdf_export.dart';
 import '../application_runtime/print_format_renderer.dart'
     show LocalReportPdfAggregateTotal;
+import '../application_runtime/runtime_presentation_support.dart'
+    show RuntimeReferenceKey, loadRuntimeReferenceLabels, runtimeReferenceDisplayValue;
 import '../platform/localization/app_localization.dart';
 import '../platform/navigation/unified_workspace_shell.dart';
 import 'builder_reports_and_widgets.dart'
@@ -284,6 +286,8 @@ Widget _buildReportSummaryTable({
   required ReportDefinition report,
   required DocTypeDefinition source,
   required List<LocalSampleReportGroup> groups,
+  required Map<RuntimeReferenceKey, String> referenceLabels,
+  required String moduleId,
 }) {
   final aggregateLabels = <String, String>{
     for (final item in report.aggregates)
@@ -317,14 +321,14 @@ Widget _buildReportSummaryTable({
             cells: [
               DataCell(
                 Text(
-                  showGroup
-                      ? _reportValueForField(
-                          context,
-                          source,
-                          report.groupBy!,
-                          group.key,
-                        )
-                      : _formatReportValue(group.key),
+                  _reportGroupValue(
+                    context: context,
+                    report: report,
+                    source: source,
+                    value: group.key,
+                    referenceLabels: referenceLabels,
+                    moduleId: moduleId,
+                  ),
                 ),
               ),
               for (final id in aggregateLabels.keys)
@@ -346,6 +350,31 @@ Widget _buildReportSummaryTable({
       ],
     ),
   );
+}
+
+String _reportGroupValue({
+  required BuildContext context,
+  required ReportDefinition report,
+  required DocTypeDefinition source,
+  required Object? value,
+  required Map<RuntimeReferenceKey, String> referenceLabels,
+  required String moduleId,
+}) {
+  final groupFieldName = report.groupBy;
+  if (groupFieldName == null) return _formatReportValue(value);
+  final field = source.fields
+      .where((candidate) => candidate.name == groupFieldName)
+      .firstOrNull;
+  if (field?.type == 'reference') {
+    return runtimeReferenceDisplayValue(
+      context,
+      field!,
+      value,
+      moduleId: moduleId,
+      labels: referenceLabels,
+    );
+  }
+  return _reportValueForField(context, source, groupFieldName, value);
 }
 
 Object? _reportAggregateTotal({
@@ -415,6 +444,9 @@ void _validateReportProjectionForDisplay(
       if (row.values.containsKey(field)) {
         _formatReportValue(row.values[field]);
       }
+    }
+    for (final column in report.calculatedColumns) {
+      _formatReportValue(row.values[column.id]);
     }
   }
   for (final group in projection.groups) {
@@ -1112,6 +1144,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
 
   Future<void> _openWorkflowBuilder() async {
     if (_busy) return;
+    final workflowNameController = TextEditingController();
+    var workflowIdCustomized = false;
     final moduleSlug = widget.moduleId
         .toLowerCase()
         .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
@@ -1119,9 +1153,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     final boundedModuleSlug = moduleSlug
         .substring(0, moduleSlug.length > 50 ? 50 : moduleSlug.length)
         .replaceAll(RegExp(r'_+$'), '');
+    final fallbackWorkflowId =
+        'workflow_${boundedModuleSlug.isEmpty ? 'extension' : boundedModuleSlug}';
     final idController = TextEditingController(
-      text:
-          'workflow_${boundedModuleSlug.isEmpty ? 'extension' : boundedModuleSlug}',
+      text: fallbackWorkflowId,
     );
     final versionController = TextEditingController(text: '1');
     final identityFormKey = GlobalKey<FormState>();
@@ -1138,10 +1173,29 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextFormField(
+                  controller: workflowNameController,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText(
+                      'native.ui.workflow_name_for_id_suggestion',
+                    ),
+                    helperText: context.ventioText(
+                      'native.ui.workflow_name_for_id_suggestion_help',
+                    ),
+                  ),
+                  onChanged: (value) {
+                    if (workflowIdCustomized) return;
+                    idController.text = _suggestWorkflowId(
+                      value,
+                      fallback: fallbackWorkflowId,
+                    );
+                  },
+                ),
+                TextFormField(
                   controller: idController,
                   decoration: InputDecoration(
                     labelText: context.ventioText('native.ui.workflow_id'),
                   ),
+                  onChanged: (_) => workflowIdCustomized = true,
                   validator: (value) => RegExp(
                     r'^[a-z][a-z0-9_-]{0,63}$',
                   ).hasMatch(value?.trim() ?? '')
@@ -1202,9 +1256,25 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     } on Object catch (error) {
       if (mounted) _message(error.toString());
     } finally {
+      workflowNameController.dispose();
       idController.dispose();
       versionController.dispose();
     }
+  }
+
+  String _suggestWorkflowId(String displayName, {required String fallback}) {
+    final words = RegExp(r'[a-z0-9]+').allMatches(displayName.toLowerCase())
+        .map((match) => match.group(0)!)
+        .toList(growable: false);
+    if (words.isEmpty) return fallback;
+    final candidate = 'workflow_${words.join('_')}';
+    if (candidate.length <= 64) return candidate;
+    final truncated = candidate
+        .substring(0, 64)
+        .replaceFirst(RegExp(r'[_-]+$'), '');
+    return RegExp(r'^[a-z][a-z0-9_-]{0,63}$').hasMatch(truncated)
+        ? truncated
+        : fallback;
   }
 
   Future<void> _runLocalReport(Map<String, dynamic> metadata) async {
@@ -1218,6 +1288,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     final entryScopeIdentity = _reportScopeIdentity(widget.scope);
     setState(() => _busy = true);
     var failureStage = 'definition';
+    var reportIsDetail = false;
     try {
       final docTypes = _docTypes
           .map((item) => DocTypeDefinition.fromJson(item))
@@ -1227,6 +1298,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         moduleId: widget.moduleId,
         docTypes: docTypes,
       );
+      reportIsDetail = report.reportType == 'detail';
       final source = docTypes.singleWhere(
         (item) => item.name == report.docType,
       );
@@ -1328,6 +1400,106 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         permittedFields: readableFields,
       );
       _validateReportProjectionForDisplay(projection, report);
+      final referenceFields = source.fields
+          .where(
+            (field) =>
+                field.type == 'reference' &&
+                report.detailFields.contains(field.name) &&
+                readableFields.contains(field.name) &&
+                field.referenceTo != null,
+          )
+          .toList(growable: false);
+      final referenceFieldByName = {
+        for (final field in referenceFields) field.name: field,
+      };
+      final additionalReferences = <RuntimeReferenceKey>{};
+      for (final row in projection.rows) {
+        for (final field in referenceFields) {
+          final recordId = row.values[field.name];
+          if (recordId is String && recordId.isNotEmpty) {
+            additionalReferences.add((
+              field.referenceModuleId ?? widget.moduleId,
+              field.referenceTo!,
+              recordId,
+            ));
+            if (additionalReferences.length >= 200) break;
+          }
+        }
+        if (additionalReferences.length >= 200) break;
+      }
+      final groupFieldName = report.groupBy;
+      if (groupFieldName != null &&
+          readableFields.contains(groupFieldName)) {
+        final groupField = source.fields
+            .where((field) => field.name == groupFieldName)
+            .firstOrNull;
+        if (groupField != null &&
+            groupField.type == 'reference' &&
+            groupField.referenceTo != null) {
+          for (final group in projection.groups) {
+            if (additionalReferences.length >= 200) break;
+            final recordId = group.key;
+            if (recordId is String && recordId.isNotEmpty) {
+              additionalReferences.add((
+                groupField.referenceModuleId ?? widget.moduleId,
+                groupField.referenceTo!,
+                recordId,
+              ));
+            }
+          }
+        }
+      }
+      failureStage = 'reference display resolution';
+      final reportReferenceLabels = await loadRuntimeReferenceLabels(
+        applications: _applications,
+        moduleId: widget.moduleId,
+        scope: widget.scope,
+        fields: source.fields,
+        records: const [],
+        additionalReferences: additionalReferences,
+        isCurrent: () => _reportContextIsCurrent(
+          entrySession,
+          entryModuleId,
+          entryScopeIdentity,
+        ),
+      );
+      if (!_reportContextIsCurrent(
+        entrySession,
+        entryModuleId,
+        entryScopeIdentity,
+      )) {
+        throw const LocalReportCsvExportContextChanged();
+      }
+      await _applications.requireReadableReportFields(
+        moduleId: entryModuleId,
+        docTypeName: report.docType,
+        requiredFields: requiredReportCsvSourceFields(report),
+      );
+      if (!_reportContextIsCurrent(
+        entrySession,
+        entryModuleId,
+        entryScopeIdentity,
+      )) {
+        throw const LocalReportCsvExportContextChanged();
+      }
+      failureStage = 'final report context check';
+      final currentBundle = await widget.store.readInstalledBundle(
+        entryModuleId,
+      );
+      final currentReports = currentBundle.reports
+          .where((item) => item.id == report.id)
+          .toList(growable: false);
+      if (!_reportContextIsCurrent(
+            entrySession,
+            entryModuleId,
+            entryScopeIdentity,
+          ) ||
+          currentBundle.version != result.packageVersion ||
+          currentReports.length != 1 ||
+          canonicalJson(currentReports.single.toJson()) !=
+              canonicalJson(report.toJson())) {
+        throw const LocalReportCsvExportContextChanged();
+      }
       if (!mounted) return;
       failureStage = 'presentation';
       _reportDialogOpen = true;
@@ -1336,6 +1508,20 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         useRootNavigator: false,
         builder: (context) {
           final screen = MediaQuery.sizeOf(context);
+          String detailCellText(String fieldName, Object? value) {
+            final referenceField = referenceFieldByName[fieldName];
+            if (referenceField != null) {
+              return runtimeReferenceDisplayValue(
+                context,
+                referenceField,
+                value,
+                moduleId: widget.moduleId,
+                labels: reportReferenceLabels,
+              );
+            }
+            return _reportValueForField(context, source, fieldName, value);
+          }
+
           final narrow = screen.width < 720;
           final inset = narrow ? 8.0 : 24.0;
           final availableWidth =
@@ -1449,6 +1635,14 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                                         _reportFieldLabel(context, source, field),
                                       ),
                                     ),
+                                  for (final calculated
+                                      in report.calculatedColumns)
+                                    DataColumn(
+                                      label: Text(context.extensionMetadataText(
+                                        calculated.labelKey,
+                                        calculated.label,
+                                      )),
+                                    ),
                                 ],
                                 rows: [
                                   for (final row in projection.rows)
@@ -1456,12 +1650,17 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                                       cells: [
                                         for (final field in report.detailFields)
                                           DataCell(
+                                            Text(detailCellText(
+                                              field,
+                                              row.values[field],
+                                            )),
+                                          ),
+                                        for (final calculated
+                                            in report.calculatedColumns)
+                                          DataCell(
                                             Text(
-                                              _reportValueForField(
-                                                context,
-                                                source,
-                                                field,
-                                                row.values[field],
+                                              _formatReportValue(
+                                                row.values[calculated.id],
                                               ),
                                             ),
                                           ),
@@ -1494,6 +1693,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                               report: report,
                               source: source,
                               groups: projection.groups,
+                              referenceLabels: reportReferenceLabels,
+                              moduleId: widget.moduleId,
                             ),
                         ],
                       ),
@@ -1580,7 +1781,17 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       if (mounted) {
         // Only a fixed execution-stage label is surfaced; never expose raw
         // exception text, row identifiers, or inaccessible field names.
-        _message('The local report could not be completed. Stage: $failureStage.');
+        final message = reportIsDetail &&
+                const {
+                  'field access',
+                  'detail query execution',
+                  'result projection',
+                }.contains(failureStage)
+            ? context.ventioText(
+                'native.ui.report_detail_fields_unavailable',
+              )
+            : 'The local report could not be completed. Stage: $failureStage.';
+        _message(message);
       }
     } finally {
       if (mounted) setState(() => _busy = false);

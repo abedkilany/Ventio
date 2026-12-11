@@ -61,6 +61,7 @@ import 'builder_reports_and_widgets.dart'
         BuilderStateCard,
         suggestApplicationModuleId;
 import 'extension_details_page.dart' show ExtensionDetailsPage;
+import 'local_password_policy_page.dart';
 
 part 'parts/host_dialogs.part.dart';
 part 'parts/local_sandbox.part.dart';
@@ -127,6 +128,9 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
   LocalWorkspacePreferences? _localWorkspacePreferences;
   String _applicationNavigationRevision = '[]';
   int _catalogSecurityRevision = 0;
+  int _workspaceLoadGeneration = 0;
+  Future<void> _workspacePreferencesLoad = Future<void>.value();
+  final Map<String, DateTime> _navigationFailuresLogged = {};
 
   // Removing or changing an existing route/version must invalidate even
   // direct routes opened from Home or Studio. Additions and cosmetic changes
@@ -635,10 +639,13 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
   }
 
   Future<void> _load() async {
+    final generation = ++_workspaceLoadGeneration;
+    bool isCurrent() => mounted && generation == _workspaceLoadGeneration;
     _hostSetupCapability = null;
     try {
       final localSession = widget.store.authenticatedLocalSession;
-      _localAuthorizationRevision = _localSessionFingerprint(localSession);
+      final localSessionRevision = _localSessionFingerprint(localSession);
+      _localAuthorizationRevision = localSessionRevision;
       if (widget.standaloneMode && localSession != null) {
         _scheduleDispatchWarning = null;
         _startForegroundScheduleDispatch();
@@ -656,10 +663,26 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
                 'Some deleted-record attachments still need cleanup. Retry below.';
           }
         }
+        if (!isCurrent()) return;
         final extensions = await _applications.listExtensions();
+        if (!isCurrent()) return;
         final navigationEntries = await _loadNavigationEntriesForDisplay();
-        await _loadLocalWorkspacePreferences(navigationEntries);
-        if (!mounted) return;
+        if (!isCurrent()) return;
+        _workspacePreferencesLoad = _workspacePreferencesLoad.then((_) async {
+          if (isCurrent()) {
+            await _loadLocalWorkspacePreferences(
+              navigationEntries,
+              isCurrent: isCurrent,
+            );
+          }
+        });
+        await _workspacePreferencesLoad;
+        if (!isCurrent()) return;
+        if (_localSessionFingerprint(widget.store.authenticatedLocalSession) !=
+            localSessionRevision) {
+          unawaited(_load());
+          return;
+        }
         _recordCatalogSecurityChange(navigationEntries);
         _applicationNavigationEntries = navigationEntries;
         _applicationNavigationRevision = _navigationRevisionFor(
@@ -682,7 +705,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         widget.store.listExtensions(),
         widget.store.getHostProfile(),
       ]);
-      if (!mounted) return;
+      if (!isCurrent()) return;
       setState(() {
         _extensions = values[0] as List<LocalExtension>;
         final nextProfile = values[1] as HostConnectionProfile?;
@@ -706,8 +729,11 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         unawaited(_refreshWorkspaceQueue());
         unawaited(_readAccountLabel(_hostProfile));
       }
-    } catch (error) {
-      if (!mounted) return;
+    } on Object catch (error, stackTrace) {
+      if (!isCurrent()) return;
+      if (widget.standaloneMode) {
+        _recordNavigationFailure(error, stackTrace);
+      }
       setState(() {
         _loading = false;
         _loadError = error.toString();
@@ -716,30 +742,49 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
   }
 
   Future<void> _loadLocalWorkspacePreferences(
-    List<LocalApplicationNavigationTarget> targets,
-  ) async {
+    List<LocalApplicationNavigationTarget> targets, {
+    required bool Function() isCurrent,
+  }) async {
     try {
       final session = widget.store.authenticatedLocalSession;
+      final sessionRevision = _localSessionFingerprint(session);
+      bool isCurrentSession() =>
+          isCurrent() &&
+          _localSessionFingerprint(widget.store.authenticatedLocalSession) ==
+              sessionRevision;
+      if (!isCurrentSession()) return;
       if (session == null ||
           !session.permissions.contains('platform.extensions.read') ||
           !session.permissions.contains('platform.records.read')) {
         _localWorkspacePreferencesService = null;
         _localWorkspacePreferences = null;
-        await _localWorkspaceStore?.close();
+        final oldStore = _localWorkspaceStore;
         _localWorkspaceStore = null;
         _localWorkspaceOwnerKey = null;
+        await oldStore?.close();
         return;
       }
       final ownerKey = jsonEncode([session.workspaceId, session.userId]);
       if (_localWorkspaceOwnerKey != ownerKey || _localWorkspaceStore == null) {
-        await _localWorkspaceStore?.close();
+        final oldStore = _localWorkspaceStore;
+        _localWorkspacePreferencesService = null;
+        _localWorkspacePreferences = null;
+        _localWorkspaceStore = null;
+        _localWorkspaceOwnerKey = null;
+        await oldStore?.close();
+        if (!isCurrentSession()) return;
         final directory = await ventioApplicationSupportDirectory();
+        if (!isCurrentSession()) return;
         final store = await WorkspaceStore.openLocal(
           factory: databaseFactoryForCurrentPlatform(),
           path: p.join(directory.path, 'ventio_workspace.sqlite3'),
           workspaceId: session.workspaceId,
           userId: session.userId,
         );
+        if (!isCurrentSession()) {
+          await store.close();
+          return;
+        }
         _localWorkspaceStore = store;
         _localWorkspaceOwnerKey = ownerKey;
         _localWorkspacePreferencesService = LocalWorkspacePreferencesService(
@@ -748,15 +793,38 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         );
       }
       final service = _localWorkspacePreferencesService;
-      _localWorkspacePreferences = service == null
+      final preferences = service == null
           ? null
           : await service.read(targets: targets);
-    } on Object {
+      if (!isCurrentSession()) return;
+      _localWorkspacePreferences = preferences;
+    } on Object catch (error, stackTrace) {
+      if (!isCurrent()) return;
+      final session = widget.store.authenticatedLocalSession;
+      final accessChanged =
+          session == null ||
+          (error is ExtensionStoreException &&
+              const {
+                'LOCAL_AUTH_REQUIRED',
+                'LOCAL_PERMISSION_DENIED',
+                'LOCAL_SESSION_CHANGED',
+              }.contains(error.code));
+      if (!accessChanged) {
+        _recordNavigationFailure(
+          error,
+          stackTrace,
+          operation: LocalDiagnosticOperation.workspaceRead,
+        );
+        // Keep the last authorized configuration snapshot and its editor
+        // mounted so a transient local read failure cannot discard its draft.
+        return;
+      }
       _localWorkspacePreferencesService = null;
       _localWorkspacePreferences = null;
-      await _localWorkspaceStore?.close();
+      final oldStore = _localWorkspaceStore;
       _localWorkspaceStore = null;
       _localWorkspaceOwnerKey = null;
+      await oldStore?.close();
     }
   }
 
@@ -785,6 +853,54 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
     if (session == null) return 'no-current-local-session';
     final permissions = session.permissions.toList()..sort();
     return jsonEncode([session.workspaceId, session.userId, permissions]);
+  }
+
+  bool _isNavigationSecurityFailure(Object error) => switch (error) {
+    ExtensionStoreException(:final code) => const {
+      'LOCAL_AUTH_REQUIRED',
+      'LOCAL_PERMISSION_DENIED',
+      'LOCAL_SESSION_CHANGED',
+      'LOCAL_NAVIGATION_TARGET_UNAVAILABLE',
+      'LOCAL_PACKAGE_INTEGRITY_FAILED',
+    }.contains(code),
+    _ => false,
+  };
+
+  void _recordNavigationFailure(
+    Object error,
+    StackTrace stackTrace, {
+    LocalDiagnosticOperation operation =
+        LocalDiagnosticOperation.applicationRead,
+  }) {
+    if (!widget.standaloneMode) return;
+    final rawCode = switch (error) {
+      ExtensionStoreException(:final code) => code,
+      ContractError(:final code) => code,
+      _ => 'LOCAL_NAVIGATION_RECHECK_FAILED',
+    };
+    final code = RegExp(r'^[A-Z][A-Z0-9_]{0,79}$').hasMatch(rawCode)
+        ? rawCode
+        : 'LOCAL_NAVIGATION_RECHECK_FAILED';
+    final now = DateTime.now().toUtc();
+    final last = _navigationFailuresLogged[code];
+    if (last != null && now.difference(last) < const Duration(minutes: 1)) {
+      return;
+    }
+    if (_navigationFailuresLogged.length >= 16) {
+      final oldest = _navigationFailuresLogged.entries.reduce(
+        (left, right) => left.value.isBefore(right.value) ? left : right,
+      );
+      _navigationFailuresLogged.remove(oldest.key);
+    }
+    _navigationFailuresLogged[code] = now;
+    unawaited(
+      recordLocalDiagnosticFailure(
+        source: widget.diagnosticEventSource,
+        operation: operation,
+        failure: error,
+        stackTrace: stackTrace,
+      ),
+    );
   }
 
   Future<void> _authorizeSection(String sectionId) async {
@@ -830,6 +946,11 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
           widget.standaloneMode &&
           !widget.sandboxMode) {
         await widget.store.requireLocalPermission('platform.records.update');
+      } else if ((sectionId == 'security' ||
+              sectionId == 'password-policy') &&
+          widget.standaloneMode &&
+          !widget.sandboxMode) {
+        await widget.store.requireLocalOwnerAuthority();
       } else if (sectionId.startsWith('workspace-shortcut:') &&
           widget.standaloneMode) {
         final routeId = sectionId.substring('workspace-shortcut:'.length);
@@ -862,9 +983,11 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
           await _loadNavigationEntriesForDisplay(),
         );
       }
-    } on Object catch (error) {
-      if (error is! ExtensionStoreException ||
-          error.code != 'LOCAL_NAVIGATION_TARGET_UNAVAILABLE') {
+    } on Object catch (error, stackTrace) {
+      _recordNavigationFailure(error, stackTrace);
+      if (_isNavigationSecurityFailure(error) &&
+          (error is! ExtensionStoreException ||
+              error.code != 'LOCAL_NAVIGATION_TARGET_UNAVAILABLE')) {
         _setApplicationNavigationEntries(const []);
       }
       rethrow;
@@ -2847,6 +2970,24 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
     ],
   );
 
+  Widget _workspaceSecurity(BuildContext context) => _workspaceContent(
+    context,
+    id: 'security',
+    title: 'Security',
+    description:
+        'Local credential rules apply when an owner password is created or changed.',
+    children: [
+      VentioWorkspaceAction(
+        label: context.ventioText('native.ui.password_policy_title'),
+        icon: Icons.password_outlined,
+        onPressed: () => VentioWorkspaceShell.selectSection(
+          context,
+          'password-policy',
+        ),
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final canAdminister =
@@ -2875,6 +3016,8 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         _applicationNavigationRevision,
         _localWorkspacePreferences?.toJson(),
       ]),
+      shouldResetAfterAuthorizationFailure:
+          widget.standaloneMode ? _isNavigationSecurityFailure : null,
       connectionLabel: connectionLabel,
       connectionIcon: _hostProfile == null
           ? Icons.devices_outlined
@@ -3030,6 +3173,28 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
             onOpen: _openAccountSettings,
           ),
         if (!widget.sandboxMode) ...[
+          if (widget.standaloneMode &&
+              !widget.sandboxMode &&
+              widget.store.authenticatedLocalSession?.permissions.contains(
+                    '*',
+                  ) ==
+                  true)
+            ...[
+              VentioWorkspaceSection(
+                id: 'security',
+                label: 'Security',
+                icon: Icons.security_outlined,
+                parentId: 'settings',
+                builder: _workspaceSecurity,
+              ),
+              VentioWorkspaceSection(
+                id: 'password-policy',
+                label: context.ventioText('native.ui.password_policy_title'),
+                icon: Icons.password_outlined,
+                parentId: 'security',
+                builder: (_) => LocalPasswordPolicyPage(store: widget.store),
+              ),
+            ],
           VentioWorkspaceSection(
             id: 'connection',
             label: 'Host settings',

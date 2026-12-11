@@ -77,6 +77,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
 
   GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   int _projectionGeneration = 0;
+  int _referenceLoadGeneration = 0;
   String? _newRecordId;
   final Map<String, TextEditingController> _controllers = {};
   // A missing protected value is unknown, never an empty value. Replacement
@@ -86,6 +87,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
   final Map<String, bool?> _booleans = {};
   final Map<String, String?> _selections = {};
   final Map<String, List<LocalExtensionRecord>> _references = {};
+  final Map<(String, String), _ReferenceTitleMetadata>
+  _referenceTitleMetadata = {};
   final Map<String, List<Map<String, dynamic>>> _childRows = {};
   final Map<String, List<Object>> _childRowKeys = {};
   final Set<String> _changedConditionInputs = {};
@@ -99,6 +102,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
   bool _leaveDialogOpen = false;
   String _initialDraftFingerprint = '';
   ModalRoute<dynamic>? _leaveRoute;
+  bool _leaveRouteWasCurrent = false;
   bool _authorizationInvalidated = false;
   bool _conditionAuthorizationLoading = false;
   bool _conditionAuthorizationFailed = false;
@@ -524,6 +528,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
     _loadActiveDataMappings();
+    _reloadReferencePresentation();
     if (_hasLocalFieldConditions) _refreshConditionAuthorization();
     if (mounted) setState(() {});
   }
@@ -706,14 +711,29 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final route = ModalRoute.of(context);
-    if (identical(route, _leaveRoute)) return;
+    if (identical(route, _leaveRoute)) {
+      final isCurrent = route?.isCurrent == true;
+      if (isCurrent && !_leaveRouteWasCurrent) {
+        _reloadReferencePresentation();
+      }
+      _leaveRouteWasCurrent = isCurrent;
+      return;
+    }
     if (_leaveRoute != null) WorkspaceRouteLeaveGuard.unregister(_leaveRoute!);
     _leaveRoute = route;
+    _leaveRouteWasCurrent = route?.isCurrent == true;
     if (route != null) WorkspaceRouteLeaveGuard.register(route, _requestLeave);
+  }
+
+  void _reloadReferencePresentation() {
+    _references.clear();
+    _referenceTitleMetadata.clear();
+    unawaited(_loadReferences());
   }
 
   void _resetProjectionState() {
     _projectionGeneration++;
+    _referenceLoadGeneration++;
     _authorizationInvalidated = false;
     _authorizedConditionRecordValues = const {};
     for (final controller in _controllers.values) {
@@ -723,6 +743,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     _booleans.clear();
     _selections.clear();
     _references.clear();
+    _referenceTitleMetadata.clear();
     _childRows.clear();
     _childRowKeys.clear();
     _replaceProtected.clear();
@@ -749,6 +770,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
 
   void _clearAuthorizationProjection() {
     _projectionGeneration++;
+    _referenceLoadGeneration++;
     _authorizationInvalidated = true;
     for (final controller in _controllers.values) {
       controller.dispose();
@@ -757,6 +779,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     _booleans.clear();
     _selections.clear();
     _references.clear();
+    _referenceTitleMetadata.clear();
     _childRows.clear();
     _childRowKeys.clear();
     _replaceProtected.clear();
@@ -1174,6 +1197,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     'name': definition.name,
     'moduleId': definition.moduleId,
     'schemaVersion': definition.schemaVersion,
+    'titleField': definition.titleField,
     'operations': definition.operations,
     'formFields': definition.formFields,
     'formFieldConditions': [
@@ -1251,6 +1275,11 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
 
   Future<void> _loadReferences() async {
     final generation = _projectionGeneration;
+    final referenceGeneration = ++_referenceLoadGeneration;
+    bool isCurrent() =>
+        mounted &&
+        generation == _projectionGeneration &&
+        referenceGeneration == _referenceLoadGeneration;
     final references = <({String key, String moduleId, String docType})>[];
     for (final field in _formFields) {
       if (field.type == 'reference') {
@@ -1277,16 +1306,24 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     setState(() => _loadingReferences = true);
     try {
       for (final reference in references) {
+        if (!widget.previewOnly) {
+          await _loadReferenceTitleMetadata(
+            reference,
+            generation,
+            referenceGeneration,
+          );
+          if (!isCurrent()) return;
+        }
         if (widget.previewOnly) {
           final loader = widget.referenceLoader;
           final records = loader == null
               ? const <LocalExtensionRecord>[]
               : await loader(reference.docType);
-          if (!mounted || generation != _projectionGeneration) return;
+          if (!isCurrent()) return;
           _references[reference.key] = records;
         } else if (widget.referenceLoader != null) {
           final records = await widget.referenceLoader!(reference.docType);
-          if (!mounted || generation != _projectionGeneration) return;
+          if (!isCurrent()) return;
           _references[reference.key] = records;
         } else if (widget.definition.hierarchy?.parentField == reference.key &&
             reference.moduleId == widget.moduleId) {
@@ -1296,7 +1333,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
             scope: widget.scope,
             currentRecordId: widget.record?.recordId ?? _newRecordId,
           );
-          if (!mounted || generation != _projectionGeneration) return;
+          if (!isCurrent()) return;
           _references[reference.key] = records;
         } else {
           final records = await _applications.listRecords(
@@ -1305,7 +1342,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
             scope: widget.scope,
             limit: 500,
           );
-          if (!mounted || generation != _projectionGeneration) return;
+          if (!isCurrent()) return;
           final selectedId = _selections[reference.key];
           if (selectedId != null &&
               !records.any((record) => record.recordId == selectedId)) {
@@ -1316,13 +1353,13 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
                 recordId: selectedId,
                 scope: widget.scope,
               );
-              if (!mounted || generation != _projectionGeneration) return;
+              if (!isCurrent()) return;
               _references[reference.key] = [
                 ...records,
                 if (selectedRecord != null) selectedRecord,
               ];
             } on Object {
-              if (!mounted || generation != _projectionGeneration) return;
+              if (!isCurrent()) return;
               _references[reference.key] = records;
             }
           } else {
@@ -1333,10 +1370,76 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     } catch (_) {
       // A reference list can be empty in a preview; saving still validates it.
     } finally {
-      if (mounted && generation == _projectionGeneration) {
+      if (isCurrent()) {
         setState(() => _loadingReferences = false);
       }
     }
+  }
+
+  Future<void> _loadReferenceTitleMetadata(
+    ({String key, String moduleId, String docType}) reference,
+    int generation,
+    int referenceGeneration,
+  ) async {
+    bool isCurrent() =>
+        mounted &&
+        generation == _projectionGeneration &&
+        referenceGeneration == _referenceLoadGeneration;
+    final typeKey = (reference.moduleId, reference.docType);
+    if (_referenceTitleMetadata.containsKey(typeKey)) return;
+    try {
+      final raw = await _applications.getDocType(
+        reference.moduleId,
+        reference.docType,
+      );
+      if (!isCurrent()) return;
+      if (raw == null) {
+        _referenceTitleMetadata[typeKey] =
+            const _ReferenceTitleMetadata.unavailable();
+        return;
+      }
+      final rawUi = raw['ui'];
+      final explicitTitleField =
+          rawUi is Map && rawUi['titleField'] != null;
+      final definition = DocTypeDefinition.fromJson(raw);
+      if (definition.moduleId != reference.moduleId ||
+          definition.name != reference.docType) {
+        _referenceTitleMetadata[typeKey] =
+            const _ReferenceTitleMetadata.unavailable();
+        return;
+      }
+      _referenceTitleMetadata[typeKey] = _ReferenceTitleMetadata(
+        schemaVersion: definition.schemaVersion,
+        titleField: definition.titleField,
+        explicitTitleField: explicitTitleField,
+      );
+    } on Object {
+      if (!isCurrent()) return;
+      // Without current authorized metadata, do not guess which readable field
+      // the target owner selected as its display title.
+      _referenceTitleMetadata[typeKey] =
+          const _ReferenceTitleMetadata.unavailable();
+    }
+  }
+
+  String? _referenceTitle(LocalExtensionRecord record) {
+    if (widget.previewOnly) return runtimeRecordTitle(record);
+    final metadata = _referenceTitleMetadata[(
+      record.moduleId,
+      record.docTypeName,
+    )];
+    if (metadata == null || !metadata.available) return null;
+    if (record.schemaVersion != metadata.schemaVersion &&
+        metadata.explicitTitleField) {
+      return null;
+    }
+    return runtimeRecordTitle(
+      record,
+      preferredField: record.schemaVersion == metadata.schemaVersion
+          ? metadata.titleField
+          : null,
+      requirePreferredField: metadata.explicitTitleField,
+    );
   }
 
   Map<String, dynamic> _values({
@@ -1450,13 +1553,26 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
       return;
     }
     if (!_formKey.currentState!.validate()) return;
+    final localStandaloneWrite =
+        widget.submitGovernedDraft == null &&
+        widget.hostProfile == null &&
+        widget.store.enforceLocalIdentity;
     // A governed patch may omit protected dependencies. Only the Host can
     // calculate against their stored values; the client never guesses them.
     Map<String, dynamic> values;
     try {
-      values = widget.submitGovernedDraft != null
-          ? _values()
-          : widget.definition.calculateValues(_values(), applyDefaults: false);
+      if (widget.submitGovernedDraft != null || localStandaloneWrite) {
+        // Local storage merges existing values and applies defaults and
+        // calculations authoritatively. CalculateValues on this sparse UI
+        // input would reject readable read-only dependencies omitted from
+        // the writable payload before that trusted merge can occur.
+        values = _values();
+      } else {
+        values = widget.definition.calculateValues(
+          _values(),
+          applyDefaults: false,
+        );
+      }
     } on ContractError {
       _message('native.ui.correct_form_errors_before_saving');
       return;
@@ -1467,10 +1583,12 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
       _message('native.ui.no_record_changes');
       return;
     }
-    final issues = widget.definition.validatePayload(
-      values,
-      partial: widget.record != null || widget.submitGovernedDraft != null,
-    );
+    final issues = localStandaloneWrite
+        ? const <String>[]
+        : widget.definition.validatePayload(
+            values,
+            partial: widget.record != null || widget.submitGovernedDraft != null,
+          );
     final conditionValues = _conditionValues()..addAll(values);
     final missingConditionallyRequired = _formFields.any((field) {
       final state = _conditionState(field);
@@ -1480,7 +1598,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
           (value is String && value.trim().isEmpty) ||
           (value is List && value.isEmpty);
     });
-    if (issues.isNotEmpty || missingConditionallyRequired) {
+    if (!localStandaloneWrite &&
+        (issues.isNotEmpty || missingConditionallyRequired)) {
       _message('native.ui.correct_form_errors_before_saving');
       return;
     }
@@ -1500,7 +1619,9 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
           : values;
       late final LocalExtensionRecord saved;
       if (widget.record == null) {
-        final recordId = _newRecordId ?? createCommandId();
+        final recordId = localStandaloneWrite
+            ? (_newRecordId ??= createCommandId())
+            : _newRecordId ?? createCommandId();
         saved = await _applications.createRecord(
           moduleId: widget.moduleId,
           docTypeName: widget.definition.name,
@@ -1559,7 +1680,23 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
         }
         return;
       }
-      _message('native.ui.form_save_failed');
+      final errorCode = switch (error) {
+        ExtensionStoreException(:final code) => code,
+        ContractError(:final code) => code,
+        _ => null,
+      };
+      final messageKey = localStandaloneWrite
+          ? switch (errorCode) {
+              'INVALID_CALCULATION' =>
+                'native.ui.record_save_calculation_unavailable',
+              'INVALID_RECORD' => 'native.ui.record_save_validation_failed',
+              'REVISION_CONFLICT' => 'native.ui.record_save_revision_conflict',
+              'UNIQUE_CONSTRAINT_VIOLATION' =>
+                'native.ui.record_save_duplicate',
+              _ => 'native.ui.form_save_failed',
+            }
+          : 'native.ui.form_save_failed';
+      _message(messageKey);
     } finally {
       if (mounted && generation == _projectionGeneration) {
         setState(() => _saving = false);
@@ -2115,7 +2252,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
               child: Text(
                 field.type == 'enum'
                     ? runtimeEnumLabel(context, field, option)
-                    : runtimeRecordTitle(
+                    : _referenceTitle(
                           records.firstWhere(
                             (record) => record.recordId == option,
                           ),
@@ -2364,7 +2501,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
             DropdownMenuItem<String?>(
               value: record.recordId,
               child: Text(
-                runtimeRecordTitle(record) ??
+                _referenceTitle(record) ??
                     context.ventioText('native.ui.report_value_unavailable'),
               ),
             ),
@@ -2601,4 +2738,23 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     }
     return null;
   }
+}
+
+class _ReferenceTitleMetadata {
+  const _ReferenceTitleMetadata({
+    required this.schemaVersion,
+    required this.titleField,
+    required this.explicitTitleField,
+  }) : available = true;
+
+  const _ReferenceTitleMetadata.unavailable()
+    : schemaVersion = null,
+      titleField = null,
+      explicitTitleField = true,
+      available = false;
+
+  final int? schemaVersion;
+  final String? titleField;
+  final bool explicitTitleField;
+  final bool available;
 }

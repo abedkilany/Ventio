@@ -130,6 +130,14 @@ class BuilderReportResultProjection {
       final allowedFields = detailFields
           .where(permittedFields.contains)
           .toSet();
+      final calculatedColumnsById = {
+        for (final column in report.calculatedColumns) column.id: column,
+      };
+      if (calculatedColumnsById.length != report.calculatedColumns.length) {
+        throw const FormatException(
+          'The detail report calculated columns are invalid.',
+        );
+      }
       final recordIds = <String>{};
       final projectedRows = <BuilderReportDetailRow>[];
       for (final row in result.rows) {
@@ -138,12 +146,19 @@ class BuilderReportResultProjection {
             'The detail report row identity is invalid.',
           );
         }
-        if (row.values.keys.any((field) => !allowedFields.contains(field))) {
+        if (row.values.keys.any(
+          (field) =>
+              !allowedFields.contains(field) &&
+              !calculatedColumnsById.containsKey(field),
+        )) {
           throw const FormatException(
             'The detail result contains an undeclared or restricted field.',
           );
         }
-        if (detailFields.any((field) => !row.values.containsKey(field))) {
+        if (detailFields.any((field) => !row.values.containsKey(field)) ||
+            calculatedColumnsById.keys.any(
+              (field) => !row.values.containsKey(field),
+            )) {
           throw const FormatException(
             'The detail result is missing a declared field.',
           );
@@ -151,6 +166,21 @@ class BuilderReportResultProjection {
         for (final value in row.values.values) {
           if (!_isSupportedResultValue(value)) {
             throw const FormatException('The detail report value is invalid.');
+          }
+        }
+        for (final column in calculatedColumnsById.values) {
+          final value = row.values[column.id];
+          if (value is! num || !value.isFinite) {
+            throw const FormatException(
+              'A calculated detail value is invalid.',
+            );
+          }
+          try {
+            ExactDecimal.toScaledInteger(value, column.resultScale);
+          } on FormatException {
+            throw const FormatException(
+              'A calculated detail value has invalid precision.',
+            );
           }
         }
         projectedRows.add(

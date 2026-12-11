@@ -1,5 +1,6 @@
 import '../diagnostics/local_diagnostics.dart';
 import 'local_identity_repository.dart';
+import 'local_password_policy.dart';
 
 /// Application boundary for local workspace setup and owner identity.
 /// Persistence details remain in LocalIdentityRepository.
@@ -11,6 +12,19 @@ class LocalWorkspaceService {
 
   LocalOwnerSecurityPort get _ownerSecurity =>
       _repository as LocalOwnerSecurityPort;
+  LocalPasswordPolicyPort get _passwordPolicy =>
+      _repository as LocalPasswordPolicyPort;
+
+  Future<LocalPasswordPolicy> readPasswordPolicy() => _observe(
+    LocalDiagnosticOperation.workspaceRead,
+    _passwordPolicy.readLocalPasswordPolicy,
+  );
+
+  Future<LocalPasswordPolicy> readPasswordPolicyForCredentialSetup() =>
+      _observe(
+        LocalDiagnosticOperation.workspaceRead,
+        _passwordPolicy.readPasswordPolicyForCredentialSetup,
+      );
 
   Future<T> _observe<T>(
     LocalDiagnosticOperation operation,

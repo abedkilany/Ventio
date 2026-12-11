@@ -17,6 +17,7 @@ import '../records/local_data_aggregation_service.dart';
 import '../records/local_multiple_currency_service.dart';
 import '../local_data/local_store_contracts.dart';
 import '../identity/local_identity_repository.dart';
+import '../identity/local_password_policy.dart';
 import '../applications/local_extension.dart';
 import '../applications/application_catalog_repository.dart';
 import '../applications/application_lifecycle_repository.dart';
@@ -96,8 +97,10 @@ export '../identity/local_identity_repository.dart'
         LocalPermissionResolution,
         LocalRoleAdministrationPort,
         LocalOwnerSecurityPort,
+        LocalPasswordPolicyPort,
         LocalWorkspaceSetupResult,
         LocalOwnerRecoveryResult;
+export '../identity/local_password_policy.dart' show LocalPasswordPolicy;
 export '../applications/local_extension.dart'
     show ExtensionState, LocalExtension;
 export '../schema/schema_models.dart'
@@ -153,6 +156,7 @@ const _localUsersTable = localUsersTableName;
 const _localRolesTable = localRolesTableName;
 const _localRoleAssignmentsTable = localRoleAssignmentsTableName;
 const _localRolePermissionsTable = localRolePermissionsTableName;
+const _localPasswordPolicyTable = 'local_password_policy';
 const _localNumberingTable = localNumberingCountersTableName;
 const _schemaMigrationHistoryTable = localSchemaMigrationHistoryTableName;
 const _extensionVersionsTable = 'local_extension_versions';
@@ -321,6 +325,7 @@ class LocalExtensionStore
         LocalUserAdministrationPort,
         LocalRoleAdministrationPort,
         LocalOwnerSecurityPort,
+        LocalPasswordPolicyPort,
         LocalJobAuthorizationPort,
         LocalScheduleAuthorizationPort {
   LocalExtensionStore._(
@@ -2351,6 +2356,28 @@ class LocalExtensionStore
     password: password,
   );
 
+  Future<LocalPasswordPolicy> readLocalPasswordPolicy() =>
+      _identity.readLocalPasswordPolicy();
+
+  Future<LocalPasswordPolicy> readPasswordPolicyForCredentialSetup() =>
+      _identity.readPasswordPolicyForCredentialSetup();
+
+  Future<LocalPasswordPolicy> updateLocalPasswordPolicy({
+    required int expectedRevision,
+    required int minimumLength,
+    required bool requireUppercase,
+    required bool requireLowercase,
+    required bool requireNumber,
+    required bool requireSpecialCharacter,
+  }) => _identity.updateLocalPasswordPolicy(
+    expectedRevision: expectedRevision,
+    minimumLength: minimumLength,
+    requireUppercase: requireUppercase,
+    requireLowercase: requireLowercase,
+    requireNumber: requireNumber,
+    requireSpecialCharacter: requireSpecialCharacter,
+  );
+
   @override
   Future<LocalWorkspaceSetupResult> createLocalWorkspaceWithRecovery({
     required String workspaceName,
@@ -3972,6 +3999,7 @@ class LocalExtensionStore
           await _createLocalIdentityTables(database);
           await _createLocalRoleTables(database);
           await _createLocalPasswordProtectionTables(database);
+          await _createLocalPasswordPolicyTable(database);
           await _createLocalNumberingTable(database);
           await _createSchemaMigrationHistoryTable(database);
           await database.execute('''
@@ -4367,6 +4395,7 @@ class LocalExtensionStore
       await _createLocalRecordPoliciesTable(transaction);
       await _createLocalRecordFieldPoliciesTable(transaction);
       await LocalAuditEventRepository.createTable(transaction);
+      await _createLocalPasswordPolicyTable(transaction);
       await LocalRecordRevisionHistoryRepository.createTable(transaction);
       await LocalGridPreferencesRepository.createTable(transaction);
       await LocalCalendarPreferencesRepository.createTable(transaction);
@@ -4579,6 +4608,21 @@ class LocalExtensionStore
       )
     ''');
   }
+
+  static Future<void> _createLocalPasswordPolicyTable(
+    DatabaseExecutor database,
+  ) => database.execute('''
+    CREATE TABLE IF NOT EXISTS $_localPasswordPolicyTable (
+      workspace_id TEXT PRIMARY KEY NOT NULL,
+      minimum_length INTEGER NOT NULL CHECK (minimum_length BETWEEN 1 AND 1024),
+      require_uppercase INTEGER NOT NULL CHECK (require_uppercase IN (0, 1)),
+      require_lowercase INTEGER NOT NULL CHECK (require_lowercase IN (0, 1)),
+      require_number INTEGER NOT NULL CHECK (require_number IN (0, 1)),
+      require_special_character INTEGER NOT NULL CHECK (require_special_character IN (0, 1)),
+      revision INTEGER NOT NULL CHECK (revision >= 1),
+      updated_at_utc TEXT NOT NULL
+    )
+  ''');
 
   static Future<void> _ensureLocalIdentityTables(
     DatabaseExecutor database,

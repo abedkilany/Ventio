@@ -61,54 +61,86 @@ class LocalApplicationNavigationCatalog {
   final LocalExtensionStore _store;
 
   Future<List<LocalApplicationNavigationTarget>> loadEntries() async {
-    await _authorizePageNavigation();
-    final extensions = await _store.listExtensions();
-    final targets = <LocalApplicationNavigationTarget>[];
-    for (final extension in extensions) {
-      if (!extension.isInstalled || extension.state != ExtensionState.active) {
-        continue;
-      }
-      final bundle = await _store.readInstalledBundle(extension.moduleId);
-      if (bundle.moduleId != extension.moduleId ||
-          bundle.version != extension.version) {
-        // The store validates this identity too; keep the navigation boundary
-        // explicit so a package/version mismatch never produces a target.
-        continue;
-      }
-      final docTypes = {
-        for (final docType in bundle.docTypes) docType.name: docType,
-      };
-      for (final entryPoint in bundle.manifest.entryPoints) {
-        final docType = docTypes[entryPoint];
-        if (docType == null || docType.moduleId != extension.moduleId) {
+    for (var attempt = 0; attempt < 2; attempt++) {
+      await _authorizePageNavigation();
+      final extensions = await _store.listExtensions();
+      final targets = <LocalApplicationNavigationTarget>[];
+      var changedDuringRead = false;
+      for (final extension in extensions) {
+        if (!extension.isInstalled ||
+            extension.state != ExtensionState.active) {
           continue;
         }
-        targets.add(
-          LocalApplicationNavigationTarget(
-            moduleId: extension.moduleId,
-            moduleVersion: bundle.version,
-            moduleName: extension.displayName,
-            docTypeName: docType.name,
-            pageTitle: docType.pageTitle,
-            pageTitleKey: docType.pageTitleKey,
-            pageOrder: docType.pageOrder,
-            pageIcon: docType.pageIcon,
-          ),
-        );
+        late final ExtensionBundle bundle;
+        try {
+          bundle = await _store.readInstalledBundle(extension.moduleId);
+        } on ExtensionStoreException catch (error) {
+          if (error.code != 'UNKNOWN_MODULE' &&
+              error.code != 'LOCAL_NAVIGATION_TARGET_UNAVAILABLE') {
+            rethrow;
+          }
+          final currentExtensions = await _store.listExtensions();
+          final current = currentExtensions
+              .where((item) => item.moduleId == extension.moduleId)
+              .firstOrNull;
+          if (current == null ||
+              !current.isInstalled ||
+              current.state != ExtensionState.active ||
+              current.version != extension.version ||
+              current.displayName != extension.displayName) {
+            changedDuringRead = true;
+            break;
+          }
+          rethrow;
+        }
+        if (bundle.moduleId != extension.moduleId ||
+            bundle.version != extension.version) {
+          // Retry the whole catalog once when the extension list and package
+          // changed between reads. Publishing this partial snapshot would
+          // spuriously revoke an otherwise current route.
+          changedDuringRead = true;
+          break;
+        }
+        final docTypes = {
+          for (final docType in bundle.docTypes) docType.name: docType,
+        };
+        for (final entryPoint in bundle.manifest.entryPoints) {
+          final docType = docTypes[entryPoint];
+          if (docType == null || docType.moduleId != extension.moduleId) {
+            continue;
+          }
+          targets.add(
+            LocalApplicationNavigationTarget(
+              moduleId: extension.moduleId,
+              moduleVersion: bundle.version,
+              moduleName: extension.displayName,
+              docTypeName: docType.name,
+              pageTitle: docType.pageTitle,
+              pageTitleKey: docType.pageTitleKey,
+              pageOrder: docType.pageOrder,
+              pageIcon: docType.pageIcon,
+            ),
+          );
+        }
       }
+      if (changedDuringRead) continue;
+      targets.sort((left, right) {
+        final byName = left.moduleName.toLowerCase().compareTo(
+          right.moduleName.toLowerCase(),
+        );
+        if (byName != 0) return byName;
+        final byModule = left.moduleId.compareTo(right.moduleId);
+        if (byModule != 0) return byModule;
+        final byOrder = left.pageOrder.compareTo(right.pageOrder);
+        if (byOrder != 0) return byOrder;
+        return left.docTypeName.compareTo(right.docTypeName);
+      });
+      return List.unmodifiable(targets);
     }
-    targets.sort((left, right) {
-      final byName = left.moduleName.toLowerCase().compareTo(
-        right.moduleName.toLowerCase(),
-      );
-      if (byName != 0) return byName;
-      final byModule = left.moduleId.compareTo(right.moduleId);
-      if (byModule != 0) return byModule;
-      final byOrder = left.pageOrder.compareTo(right.pageOrder);
-      if (byOrder != 0) return byOrder;
-      return left.docTypeName.compareTo(right.docTypeName);
-    });
-    return List.unmodifiable(targets);
+    throw const ExtensionStoreException(
+      'LOCAL_NAVIGATION_CATALOG_CHANGED',
+      'The application catalog changed while it was being read.',
+    );
   }
 
   Future<LocalApplicationNavigationTarget?> resolveTarget(

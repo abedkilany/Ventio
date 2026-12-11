@@ -897,6 +897,9 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.layout_sample_data_only': 'Sample data only · Preview',
   'native.ui.layout_sample_value_preview_only':
       'Sample value · Preview only',
+  'native.ui.layout_preview_reference': 'Example reference {value1}',
+  'native.ui.layout_preview_reference_title':
+      'Example {value1} {value2}',
   'native.ui.layout_no_preview_columns':
       'Add fields and select columns to preview sample rows.',
   'native.ui.layout_action_unavailable': 'Action unavailable',
@@ -998,11 +1001,15 @@ const ventioNativeEnglishMessages = <String, String>{
       'Use a lowercase workflow ID of up to 64 letters, numbers, underscores, or hyphens.',
   'native.ui.create_workflow_version': 'Create workflow version',
   'native.ui.workflow_id': 'Workflow ID',
+  'native.ui.workflow_name_for_id_suggestion':
+      'Name for workflow ID suggestion',
+  'native.ui.workflow_name_for_id_suggestion_help':
+      'Used only to suggest the saved workflow ID; the workflow keeps its ID as its name. If no ID can be generated, the valid application-based ID remains.',
   'native.ui.workflow_version': 'Version',
   'native.ui.enter_valid_workflow_version':
       'Enter a whole workflow version greater than zero.',
   'native.ui.workflow_version_conflict':
-      'That workflow version already exists or is older than the latest version. Choose a higher version.',
+      'That workflow ID and version already exist, or the version is older. Choose a different ID for a new workflow or a higher version for this workflow.',
   'native.ui.workflow_version_published': 'Workflow version published.',
   'native.ui.workflow_publish_failed':
       'The workflow version could not be published.',
@@ -1030,6 +1037,11 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.action_id_in_use': 'That action ID is already in use.',
   'native.ui.relationship_id_in_use':
       'That relationship ID is already in use.',
+  'native.ui.reference_title_field': 'Relationship display field',
+  'native.ui.reference_title_field_auto':
+      'Automatic (choose a readable text field)',
+  'native.ui.reference_title_field_help':
+      'Choose the field shown when another record links here. Only readable values are displayed.',
   'native.ui.action_configuration_invalid':
       'Enter a valid action ID, English label, placement, kind, and same-app target.',
   'native.ui.preview_application': 'Preview application',
@@ -1340,7 +1352,17 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.report_chart_line': 'Line',
   'native.ui.report_chart_pie': 'Pie',
   'native.ui.report_value_unavailable': 'Unavailable',
+  'native.ui.record_save_calculation_unavailable':
+      'The calculated values could not be checked. Review the input values and try again.',
+  'native.ui.record_save_validation_failed':
+      'A required or valid value is missing. Review the fields and calculated inputs before saving.',
+  'native.ui.record_save_revision_conflict':
+      'This record changed while you were editing it. Reload the latest version before trying again.',
+  'native.ui.record_save_duplicate':
+      'This record could not be saved because its identifier or a value that must be unique is already in use. Check the records list and change any duplicate values before retrying.',
   'native.ui.reports': 'Reports',
+  'native.ui.report_detail_fields_unavailable':
+      'The selected report fields may no longer be available or supported. Review the report fields or access and try again.',
   'native.ui.reports_are_saved_as_bounded_package_metadata_and_host_permissions_are_rechecked':
       'Reports are saved as bounded package metadata. Host permissions are checked again for each query.',
   'native.ui.save_report': 'Save report',
@@ -2016,6 +2038,45 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.account_save_login': 'Save login',
   'native.ui.account_set_username_and_password': 'Set username and password',
   'native.ui.account_sign_in_offline': 'Sign in offline',
+  'native.ui.password_policy_title': 'Password policy',
+  'native.ui.password_policy_minimum_length':
+      'Minimum password length (characters)',
+  'native.ui.password_policy_require_uppercase':
+      'Require an uppercase letter',
+  'native.ui.password_policy_require_lowercase':
+      'Require a lowercase letter',
+  'native.ui.password_policy_require_number': 'Require a number',
+  'native.ui.password_policy_require_special':
+      'Require an ASCII punctuation or symbol character',
+  'native.ui.password_policy_weak_warning':
+      'A minimum password length below 15 characters is weaker than recommended.',
+  'native.ui.password_policy_future_passwords_only':
+      'Policy changes apply to new or changed passwords. Existing passwords are not invalidated.',
+  'native.ui.password_policy_saved': 'Password policy saved.',
+  'native.ui.password_policy_stale':
+      'The password policy changed elsewhere. Reload before saving.',
+  'native.ui.password_policy_load_failed':
+      'The current password policy could not be loaded. Try reloading.',
+  'native.ui.password_policy_invalid_length':
+      'Enter a whole number from 1 to 1,024.',
+  'native.ui.password_policy_expiry_history_deferred':
+      'Password expiry and password history are not available.',
+  'native.ui.password_policy_location':
+      'Settings  >  Security  >  Password Policy',
+  'native.ui.password_policy_unsaved_body':
+      'Unsaved policy edits will be lost unless you discard them.',
+  'native.ui.password_policy_unsaved_title':
+      'Password policy has unsaved changes.',
+  'native.ui.password_policy_enter_password': 'Enter a password.',
+  'native.ui.password_policy_input_too_long':
+      'Password must be 1,024 bytes or fewer.',
+  'native.ui.password_policy_password_invalid':
+      'Password does not meet the current password policy.',
+  'native.ui.password_policy_check_failed':
+      'The current password policy could not be checked.',
+  'native.ui.password_policy_save_failed':
+      'The password policy could not be saved.',
+  'native.ui.password_policy_reload': 'Reload policy',
   'native.ui.account_sign_in_through_host': 'Sign in',
   'native.ui.account_use_at_least_15_characters_password_changes_revoke_online_sessions_offline_clients_may_ret':
       'Use at least 15 characters. Password changes revoke online sessions; offline clients may retain access until their eight-hour lease expires.',
@@ -2043,6 +2104,8 @@ const ventioNativeEnglishMessages = <String, String>{
       'Unsaved changes on this page may be lost.',
   'native.ui.navigation_stay': 'Stay',
   'native.ui.navigation_leave_page': 'Leave page',
+  'native.ui.navigation_recheck_failed':
+      'Could not verify this page. It has been hidden. Try again.',
   'native.ui.workspace_section_title': 'WORKSPACE',
   'native.ui.account_and_sign_in': 'Account and sign-in',
   'native.ui.sign_out': 'Sign out',

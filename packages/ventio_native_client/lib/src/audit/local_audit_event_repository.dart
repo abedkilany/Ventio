@@ -116,6 +116,7 @@ const _localAuditActions = <String>{
   'package.disable',
   'package.remove',
   'authorization.denied',
+  'password_policy.update',
 };
 
 const _localAuditTargetKinds = <String>{
@@ -179,7 +180,9 @@ class LocalAuditEventRepository implements LocalAuditEventPort {
     );
     final sql = existing.isEmpty ? null : existing.single['sql'] as String?;
     const legacyTable = 'local_audit_events_pre_share_actions';
-    final migrate = sql != null && !sql.contains("'record.share.expire'");
+    final migrate = sql != null &&
+        (!sql.contains("'record.share.expire'") ||
+            !sql.contains("'password_policy.update'"));
     int? previousSequence;
     if (migrate) {
       final sequences = await executor.query(
@@ -210,7 +213,7 @@ class LocalAuditEventRepository implements LocalAuditEventPort {
           'role.revoke', 'permission.grant', 'permission.deny',
           'permission.remove', 'package.install', 'package.update',
           'package.activate', 'package.disable', 'package.remove',
-          'authorization.denied'
+          'authorization.denied', 'password_policy.update'
         )),
         target_kind TEXT NOT NULL CHECK (target_kind IN (
           'record', 'user', 'role', 'role_assignment', 'permission',

@@ -146,7 +146,13 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
         final definitions = <String, DocTypeDefinition>{
           _key(widget.moduleId, widget.definition.name): widget.definition,
         };
-        final readableFields = <String, Set<String>>{};
+        final rootKey = _key(widget.moduleId, widget.definition.name);
+        final readableFields = <String, Set<String>>{
+          rootKey: widget.definition.fields
+              .where((field) => field.type != 'table')
+              .map((field) => field.name)
+              .toSet(),
+        };
         final attemptedBindings = <String>{};
         for (final node in _nodes(layout.root)) {
           final binding = node.binding;
@@ -160,30 +166,79 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
           try {
             final extension = await widget.store.getExtension(binding.moduleId);
             if (!isCurrent()) return;
-            if (extension == null ||
-                !extension.isInstalled ||
-                extension.state != ExtensionState.active) {
-              continue;
+            DocTypeDefinition? definition;
+            final activeInstalled = extension != null &&
+                extension.isInstalled &&
+                extension.state == ExtensionState.active;
+            var canUseAuthoringMetadata =
+                extension != null && !activeInstalled;
+            if (activeInstalled) {
+              ExtensionBundle bundle;
+              try {
+                bundle = await widget.store.readInstalledBundle(
+                  binding.moduleId,
+                );
+              } on Object {
+                // An installed bundle failure is an authorization/integrity
+                // failure. Do not use local draft metadata to hide it.
+                continue;
+              }
+              if (!isCurrent()) return;
+              if (bundle.moduleId != binding.moduleId) continue;
+              definition = bundle.docTypes
+                  .where((item) => item.name == binding.docType)
+                  .firstOrNull;
+              // The verified package can omit a newer sibling draft type;
+              // that metadata is still safe for synthetic-only preview.
+              canUseAuthoringMetadata = definition == null;
             }
-            final bundle = await widget.store.readInstalledBundle(
-              binding.moduleId,
-            );
-            if (!isCurrent()) return;
-            if (bundle.moduleId != binding.moduleId) continue;
-            final definition = bundle.docTypes
-                .where((item) => item.name == binding.docType)
-                .firstOrNull;
-            if (definition == null || !definition.operations.contains('read')) {
+            // A preview can use authoring metadata for a local inactive/draft
+            // binding. The service checks extension-read permission; no rows
+            // or live values are read on this path.
+            var usingAuthoringDefinition = false;
+            if (definition == null &&
+                canUseAuthoringMetadata &&
+                binding.moduleId == widget.moduleId) {
+              usingAuthoringDefinition = true;
+              final metadata = await widget.applicationService.listDocTypes(
+                binding.moduleId,
+              );
+              if (!isCurrent()) return;
+              final raw = metadata
+                  .where((item) => item['name'] == binding.docType)
+                  .firstOrNull;
+              if (raw != null) {
+                try {
+                  definition = DocTypeDefinition.fromJson(raw);
+                } on Object {
+                  definition = null;
+                }
+              }
+            }
+            if (definition == null ||
+                definition.moduleId != binding.moduleId ||
+                !definition.operations.contains('read')) {
               continue;
             }
             final key = _key(binding.moduleId, binding.docType);
-            final fields = await widget.applicationService.listReadableLocalFields(
-              moduleId: binding.moduleId,
-              docTypeName: binding.docType,
-            );
-            if (!isCurrent()) return;
+            Set<String> permittedPreviewFields;
+            if (activeInstalled && !usingAuthoringDefinition) {
+              permittedPreviewFields = await widget.applicationService
+                  .listReadableLocalFields(
+                    moduleId: binding.moduleId,
+                    docTypeName: binding.docType,
+                  );
+              if (!isCurrent()) return;
+            } else {
+              // Only schema-backed synthetic values are rendered. This is an
+              // authoring preview, not permission to read any record data.
+              permittedPreviewFields = definition.fields
+                  .where((field) => field.type != 'table')
+                  .map((field) => field.name)
+                  .toSet();
+            }
             definitions[key] = definition;
-            readableFields[key] = fields;
+            readableFields[key] = permittedPreviewFields;
           } on Object {
             // Keep the preview available while omitting unavailable bindings.
           }
@@ -458,7 +513,11 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
                     for (var row = 1; row <= 2; row++)
                       DataRow(cells: [
                         for (final field in fields)
-                          DataCell(Text(_sampleCellText(field, row))),
+                          DataCell(Text(_sampleCellText(
+                            field,
+                            row,
+                            moduleId: binding.moduleId,
+                          ))),
                       ]),
                   ],
                 ),
@@ -582,7 +641,11 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
                     for (var row = 1; row <= 2; row++)
                       DataRow(cells: [
                         for (final field in columns)
-                          DataCell(Text(_sampleCellText(field, row))),
+                          DataCell(Text(_sampleCellText(
+                            field,
+                            row,
+                            moduleId: binding.moduleId,
+                          ))),
                       ]),
                   ],
                 ),
@@ -662,7 +725,11 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
     );
   }
 
-  String _sampleCellText(FieldDefinition field, int row) {
+  String _sampleCellText(
+    FieldDefinition field,
+    int row, {
+    required String moduleId,
+  }) {
     return switch (field.type) {
       'integer' => '${row * 10}',
       'decimal' => (row * 10).toStringAsFixed(field.precision ?? 2),
@@ -672,9 +739,77 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
       'enum' => field.enumValues.isEmpty
           ? '—'
           : field.enumLabels[field.enumValues.first] ?? field.enumValues.first,
-      'reference' => 'Example reference $row',
+      'reference' => _sampleReferenceCellText(
+        field,
+        row,
+        moduleId: moduleId,
+      ),
       _ => 'Example $row',
     };
+  }
+
+  String _sampleReferenceCellText(
+    FieldDefinition field,
+    int row, {
+    required String moduleId,
+  }) {
+    final targetModuleId = field.referenceModuleId ?? moduleId;
+    final targetName = field.referenceTo;
+    final target = targetName == null
+        ? null
+        : _definitions[_key(targetModuleId, targetName)];
+    final configuredTitleField = target?.titleField;
+    final titleField = configuredTitleField == null
+        ? _automaticPreviewTitleField(target)
+        : target?.fields
+              .where((candidate) => candidate.name == configuredTitleField)
+              .firstOrNull;
+    final readableTitleField = titleField != null &&
+            (_readableFields[_key(targetModuleId, targetName ?? '')]
+                    ?.contains(titleField.name) ==
+                true)
+        ? titleField
+        : null;
+    final titleLabel = readableTitleField == null
+        ? null
+        : context.extensionMetadataText(
+            readableTitleField.labelKey,
+            readableTitleField.label,
+          );
+    if (titleLabel == null || titleLabel.trim().isEmpty) {
+      return context.ventioText(
+        'native.ui.layout_preview_reference',
+        params: {'value1': row},
+      );
+    }
+    return context.ventioText(
+      'native.ui.layout_preview_reference_title',
+      params: {'value1': titleLabel, 'value2': row},
+    );
+  }
+
+  FieldDefinition? _automaticPreviewTitleField(DocTypeDefinition? target) {
+    if (target == null) return null;
+    final textFields = target.fields
+        .where((field) => field.type == 'text' || field.type == 'long_text')
+        .toList(growable: false);
+    const preferredNames = [
+      'display_name',
+      'name',
+      'title',
+      'label',
+      'product_name',
+      'customer_name',
+      'category_name',
+      'employee_name',
+      'code',
+      'barcode',
+    ];
+    for (final name in preferredNames) {
+      final field = textFields.where((item) => item.name == name).firstOrNull;
+      if (field != null) return field;
+    }
+    return textFields.firstOrNull;
   }
 
   Widget _renderMetric(PageLayoutNode node) {
@@ -867,7 +1002,13 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
                     enabled: false,
                     border: const OutlineInputBorder(),
                   ),
-                  child: Text(_sampleCellText(field, 1)),
+                  child: Text(
+                    _sampleCellText(
+                      field,
+                      1,
+                      moduleId: binding.moduleId,
+                    ),
+                  ),
                 ),
               ),
             if (fields.isEmpty)
