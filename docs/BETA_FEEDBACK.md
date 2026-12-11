@@ -44,6 +44,7 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-030 | Custom local actions / field labels | UX / unlabeled controls | Open |
 | BETA-031 | Custom page runtime / action completion | Functional / stale data after save | Open |
 | BETA-032 | Page layout designer / component properties | Enhancement / visual customization | Open |
+| BETA-033 | Report results / charts | UX / professional report presentation | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -366,6 +367,16 @@ This register collects observations during actual use. Record feedback before ma
 - **Related:** BETA-003, BETA-005, BETA-029, BETA-030.
 - **Status:** Open — source-confirmed customization limitation and screenshot evidence; proposed enhancement pending owner review; no implementation authorized.
 
+## BETA-033 — Redesign report results and charts for business users
+
+- **Observed:** 2026-12-11, Windows Beta 0.1.27, Inventory Summary report, Product source, grouped by original Category text field, sum of stock_quantity, bar chart. The result opens in a modal dialog, displays two blue bars without visible numeric axis ticks or bar values, repeats the report title, exposes internal identifiers row_count and sum_1, and renders grouped results as unstructured text rather than a readable table. The footer contains Export CSV, Export PDF, Schedule report and Close.
+- **Owner feedback:** The report presentation looks terrible and is unsuitable as a professional business interface.
+- **Positive functional evidence:** Two groups are displayed: Drink count 1 / sum 119 and test count 1 / sum 100. These match the existing records. The expected combined count is 2 and quantity 219; no explicit grand total is visible in the screenshot. Export and scheduling behavior have not yet been tested.
+- **Suggested direction (pending owner review):** Provide a dedicated, responsive desktop report page with clear title, relevant filters, readable summary metrics, appropriately formatted data table with totals where semantically applicable, chart axes/units and value labels or accessible tooltips, meaningful aggregate names, and coherent export/schedule actions. Avoid raw implementation identifiers and unexplained version metadata in the ordinary results view. Preserve existing report definitions, permissions, scope, aggregation accuracy and export semantics.
+- **Acceptance:** The Inventory Summary report presents Drink 119 and test 100 with clear human-readable count and stock quantity labels, accurately labeled chart values, and meaningful totals where supported. A business user can interpret the report without technical knowledge. Large result sets and desktop resizing remain usable.
+- **Related:** BETA-001, BETA-014, BETA-016, BETA-029, BETA-032.
+- **Status:** Open — owner-confirmed presentation feedback; no implementation authorized.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -401,3 +412,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded BETA-031 on missing automatic refresh after custom create action; second record and correct sum 219 verified after manual refresh.
 - 2026-12-11: Recorded BETA-032 on limited component properties and proposed visual customization.
 - 2026-12-11: Updated BETA-028 with the owner's estimated five-minute recurrence of automatic Home navigation; added horizontal layout preview evidence to BETA-029.
+- 2026-12-11: Recorded BETA-033 on report and chart presentation; grouped count and sum values matched the two existing product records.
