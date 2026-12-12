@@ -819,6 +819,7 @@ class LocalReportCsvExportWorkflow {
       stage = LocalReportCsvExportFailureStage.context;
       await _requireCurrentContext(initialContext, readCurrentContext);
 
+      stage = LocalReportCsvExportFailureStage.publish;
       staging = await LocalReportStaging.create(targetPath);
       final temporary = staging.file;
       final handle = await staging.openForWrite();
@@ -843,6 +844,7 @@ class LocalReportCsvExportWorkflow {
           _resultIdentity(latestResult) != _resultIdentity(result)) {
         throw const LocalReportCsvExportContextChanged();
       }
+      await staging.validateForPublish();
       // Windows uses MoveFileW; POSIX uses an atomic hard link followed by
       // removal of the temporary name. Both operations preserve an existing
       // destination and publish only the fully flushed report.
