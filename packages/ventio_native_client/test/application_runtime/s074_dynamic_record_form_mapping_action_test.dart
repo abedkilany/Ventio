@@ -193,14 +193,6 @@ class _Applications extends LocalApplicationService {
   Object? refreshError;
 
   @override
-  Future<Map<String, dynamic>?> getDocType(
-    String moduleId,
-    String docTypeName,
-  ) async {
-    return super.getDocType(moduleId, docTypeName);
-  }
-
-  @override
   Future<List<DataMappingDefinition>> listActiveLocalDataMappings({
     required String moduleId,
     required String docTypeName,
