@@ -519,8 +519,16 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     }
     final generation = ++_generation;
     final store = widget.store;
-    bool isCurrent() => mounted && !_sessionInvalidated &&
-        generation == _generation && identical(store, widget.store);
+    final session = store.authenticatedLocalSession;
+    bool isCurrent() {
+      if (!mounted || _sessionInvalidated || generation != _generation ||
+          !identical(store, widget.store)) {
+        return false;
+      }
+      return identical(session, store.authenticatedLocalSession) &&
+          !_sessionInvalidated && generation == _generation;
+    }
+    if (!isCurrent()) return;
     setState(() {
       _referenceLabels = const {};
       _loading = true;
@@ -763,7 +771,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         return;
       }
       final node = _focusNodes[_cellKey(recordId, fieldName)];
-      if (node?.context != null && node!.canRequestFocus) node.requestFocus();
+      if (node != null && node.context != null && node.canRequestFocus) {
+        node.requestFocus();
+      }
     });
   }
 
@@ -874,6 +884,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     final controller = _editController;
     _editController = null;
     if (controller != null) {
+      _saving = false;
       _retiredEditors.add(controller);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (_retiredEditors.remove(controller)) controller.dispose();
@@ -981,6 +992,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   void _cancelEdit() {
+    if (_saving || _sessionInvalidated) return;
     setState(_clearEditor);
     _focusSelected();
   }
@@ -1485,6 +1497,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     }
     if (patch == null || !mounted) return;
     if (!dialogContextIsCurrent()) return;
+    final epoch = _projectionEpoch;
+    bool isCurrent() => mounted && !_sessionInvalidated && epoch == _projectionEpoch;
     setState(() => _saving = true);
     LocalBulkRecordUpdateReport report;
     try {
@@ -1504,7 +1518,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         ),
       );
     } on Object {
-      if (!mounted) return;
+      if (!isCurrent()) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -1514,7 +1528,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       );
       return;
     }
-    if (!mounted) return;
+    if (!isCurrent()) return;
     setState(() {
       _saving = false;
       if (report.committed) _bulkSelectedRevisions.clear();
@@ -1600,6 +1614,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   Future<void> _openRecord(LocalExtensionRecord record) async {
+    if (_sessionInvalidated || _loading) return;
+    final epoch = _projectionEpoch;
     final changed = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (context) => DynamicRecordDetailsPage(
@@ -1613,17 +1629,15 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         ),
       ),
     );
-    if (changed == true) {
+    if (changed == true && mounted && !_sessionInvalidated &&
+        epoch == _projectionEpoch) {
       await _loadPage();
-      while (_records.isEmpty && _pageIndex > 0) {
-        _pageIndex--;
-        await _loadPage();
-      }
     }
   }
 
   Future<void> _editRecordDirect(LocalExtensionRecord record) async {
-    if (_loading || _saving || _editingField != null) return;
+    if (_sessionInvalidated || _loading || _saving || _editingField != null) return;
+    final epoch = _projectionEpoch;
     final session = widget.store.authenticatedLocalSession;
     final generation = _generation;
     try {
@@ -1633,7 +1647,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         recordId: record.recordId,
         scope: widget.scope,
       );
-      if (!mounted || generation != _generation ||
+      if (!mounted || _sessionInvalidated || epoch != _projectionEpoch ||
+          generation != _generation ||
           !identical(session, widget.store.authenticatedLocalSession)) {
         return;
       }
@@ -1657,12 +1672,13 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
           ),
         ),
       );
-      if (changed == true && mounted &&
+      if (changed == true && mounted && !_sessionInvalidated &&
+          epoch == _projectionEpoch &&
           identical(session, widget.store.authenticatedLocalSession)) {
         await _loadPage();
       }
     } on Object {
-      if (mounted) {
+      if (mounted && !_sessionInvalidated && epoch == _projectionEpoch) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Record edit is unavailable.')),
         );
@@ -1671,6 +1687,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   Future<void> _createRecord() async {
+    if (_sessionInvalidated) return;
+    final epoch = _projectionEpoch;
     final changed = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (context) => DynamicRecordFormPage(
@@ -1682,10 +1700,15 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         ),
       ),
     );
-    if (changed == true) await _loadPage(reset: true);
+    if (changed == true && mounted && !_sessionInvalidated &&
+        epoch == _projectionEpoch) {
+      await _loadPage(reset: true);
+    }
   }
 
   Future<void> _importCsv() async {
+    if (_sessionInvalidated) return;
+    final epoch = _projectionEpoch;
     final committed = await showDialog<bool>(
       context: context,
       builder: (context) => LocalCsvImportDialog(
@@ -1696,7 +1719,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         writableFields: Set.unmodifiable(_writableFields),
       ),
     );
-    if (committed == true && mounted) await _loadPage(reset: true);
+    if (committed == true && mounted && !_sessionInvalidated &&
+        epoch == _projectionEpoch) {
+      await _loadPage(reset: true);
+    }
   }
 
   Future<File?> _chooseCsvDestination() async {
