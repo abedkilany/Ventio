@@ -142,7 +142,11 @@ void main() {
   }) async {
     await tester.tap(find.byKey(ValueKey(key)));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(field).last);
+    final option = find.byWidgetPredicate(
+      (widget) => widget is DropdownMenuItem<String?> && widget.value == field,
+    ).hitTestable().last;
+    expect(option, findsOneWidget);
+    await tester.tap(option);
     await tester.pumpAndSettle();
   }
 
