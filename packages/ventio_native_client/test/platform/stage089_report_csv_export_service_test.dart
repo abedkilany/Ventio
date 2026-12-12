@@ -564,9 +564,10 @@ void main() {
         expect(outcome.isSuccess, isTrue);
         expect(outcome.file?.path, destination.absolute.path);
         expect(outcome.exportedRows, 1);
-        expect(loadCalls, 1);
+        expect(loadCalls, 2);
         expect(order, [
           'destination',
+          'authorized-result',
           'authorized-result',
           'publish-complete-temp',
         ]);
@@ -1046,7 +1047,7 @@ void main() {
           ),
         );
 
-        expect(loadCalls, 1);
+        expect(loadCalls, 2);
         expect(await destination.readAsString(), original);
         expect(directory.listSync().whereType<File>(), hasLength(1));
       },
