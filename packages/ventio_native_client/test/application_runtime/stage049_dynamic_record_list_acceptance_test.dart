@@ -371,6 +371,14 @@ void main() {
     fail('Timed out waiting for the local record details projection.');
   }
 
+  List<String> dropdownFieldIds(WidgetTester tester, Finder dropdown) {
+    final widget = tester.widget<DropdownButton<dynamic>>(dropdown);
+    return (widget.items ?? const <DropdownMenuItem<dynamic>>[])
+        .map((item) => item.value)
+        .whereType<String>()
+        .toList(growable: false);
+  }
+
   List<String> dropdownFieldLabels(WidgetTester tester, Finder dropdown) {
     final widget = tester.widget<DropdownButton<dynamic>>(dropdown);
     return (widget.items ?? const <DropdownMenuItem<dynamic>>[])
@@ -508,8 +516,10 @@ void main() {
       final sortDropdown = dropdowns.at(1);
       for (final dropdown in [filterDropdown, sortDropdown]) {
         final labels = dropdownFieldLabels(tester, dropdown);
-        expect(labels, contains('name'));
-        expect(labels, isNot(contains('secret')));
+        expect(labels, contains('Name'));
+        expect(labels, isNot(contains('Secret')));
+        expect(dropdownFieldIds(tester, dropdown), contains('name'));
+        expect(dropdownFieldIds(tester, dropdown), isNot(contains('secret')));
       }
       await tester.runAsync(
         () => expectLater(
@@ -534,7 +544,8 @@ void main() {
       await tester.tap(find.byIcon(Icons.refresh).first);
       await tester.pumpAndSettle();
       for (final dropdown in [filterDropdown, sortDropdown]) {
-        expect(dropdownFieldLabels(tester, dropdown), contains('secret'));
+        expect(dropdownFieldLabels(tester, dropdown), contains('Secret'));
+        expect(dropdownFieldIds(tester, dropdown), contains('secret'));
       }
       expect(find.textContaining(_protectedFieldSentinel), findsOneWidget);
 
@@ -544,8 +555,9 @@ void main() {
       for (final dropdown in [filterDropdown, sortDropdown]) {
         expect(
           dropdownFieldLabels(tester, dropdown),
-          isNot(contains('secret')),
+          isNot(contains('Secret')),
         );
+        expect(dropdownFieldIds(tester, dropdown), isNot(contains('secret')));
       }
       expect(find.textContaining(_protectedFieldSentinel), findsNothing);
       await tester.runAsync(
@@ -579,7 +591,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'no matching item');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
-    expect(find.text('No records are available.'), findsOneWidget);
+    expect(find.text('No matching records'), findsOneWidget);
     expect(find.textContaining('S049-SECRET'), findsNothing);
 
     await store.close();
