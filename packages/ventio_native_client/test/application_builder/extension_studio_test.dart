@@ -444,7 +444,7 @@ void main() {
 
       await tester.tap(find.byTooltip('Export declarative package'));
       await tester.pumpAndSettle();
-      expect(find.text('Declarative extension package'), findsOneWidget);
+      expect(find.text('Application package'), findsOneWidget);
       final exported = tester
           .widget<SelectableText>(
             find.descendant(
@@ -591,7 +591,25 @@ void main() {
     }
     expect(addReport, findsOneWidget);
     expect(tester.widget<FilledButton>(addReport).onPressed, isNotNull);
+    final extensionDetailsScroll = find.descendant(
+      of: find.byType(ExtensionDetailsPage),
+      matching: find.byType(Scrollable),
+    ).first;
+    await tester.scrollUntilVisible(
+      addReport,
+      240,
+      scrollable: extensionDetailsScroll,
+    );
     await tester.ensureVisible(addReport);
+    for (var attempt = 0; attempt < 8; attempt++) {
+      final bounds = tester.getRect(addReport);
+      if (bounds.top >= 0 && bounds.bottom <= tester.view.physicalSize.height) {
+        break;
+      }
+      await tester.drag(extensionDetailsScroll, const Offset(0, -180));
+      await tester.pumpAndSettle();
+    }
+    expect(addReport.hitTestable(), findsOneWidget);
     await tester.tap(addReport);
     await tester.pumpAndSettle();
     final fields = find.descendant(
@@ -2985,7 +3003,7 @@ void main() {
       await tester.tap(find.text('Add field'));
       await tester.pumpAndSettle();
       expect(
-        find.text('Enter a valid DocType ID before adding fields.'),
+        find.text('Enter a record type ID before adding fields.'),
         findsOneWidget,
       );
       expect(find.text('Save field'), findsNothing);
@@ -3000,7 +3018,7 @@ void main() {
       await tester.tap(find.text('Add field'));
       await tester.pumpAndSettle();
       expect(
-        find.text('Enter a valid DocType ID before adding fields.'),
+        find.text('Enter a record type ID before adding fields.'),
         findsOneWidget,
       );
       expect(find.text('Save field'), findsNothing);
@@ -3100,6 +3118,8 @@ void main() {
       await tester.tap(find.text('Save field'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.text('Advanced configuration'));
+      await tester.pumpAndSettle();
       final addCrossFieldRule = find.byTooltip('Add a cross-field rule');
       await tester.ensureVisible(addCrossFieldRule);
       await tester.tap(addCrossFieldRule);
@@ -3215,7 +3235,7 @@ void main() {
         },
       ]);
 
-      expect(find.text('Asset · operational DocType'), findsOneWidget);
+      expect(find.text('Asset · operational record type'), findsOneWidget);
       await tester.tap(find.text('Preview'));
       await tester.pumpAndSettle();
       expect(find.text('Generated list view'), findsOneWidget);
@@ -3247,12 +3267,12 @@ void main() {
         ExtensionState.active,
       );
       await tester.scrollUntilVisible(
-        find.text('ACTIVE_LOCAL'),
+        find.text('Active'),
         -250,
         scrollable: detailsScroll,
       );
       await tester.pumpAndSettle();
-      expect(find.text('ACTIVE_LOCAL'), findsOneWidget);
+      expect(find.text('Active'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('Open records'),
         250,
@@ -3261,7 +3281,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Open records').hitTestable());
       await tester.pumpAndSettle();
-      await tester.tap(find.text('New record'));
+      await tester.tap(find.byKey(const ValueKey('s050-grid-new-record')));
       await tester.pumpAndSettle();
       final recordFields = find.byType(TextFormField);
       await tester.enterText(recordFields.at(0), 'AB');
@@ -3632,10 +3652,19 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    final builderScroll = find.descendant(
+      of: find.byKey(const ValueKey('doctype-builder-scroll')),
+      matching: find.byType(Scrollable),
+    ).first;
+    final advancedConfiguration = find.text('Advanced configuration');
+    await tester.ensureVisible(advancedConfiguration);
+    await tester.pumpAndSettle();
+    await tester.tap(advancedConfiguration.hitTestable());
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Enable document numbering'),
       300,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: builderScroll,
     );
     expect(find.text('Enable document numbering'), findsOneWidget);
     final lifecycleSwitch = find.ancestor(
@@ -3656,11 +3685,7 @@ void main() {
     );
     expect(prefix.controller!.text, 'AST-');
     final save = find.byKey(const ValueKey('s055-action-save'));
-    await tester.scrollUntilVisible(
-      save,
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.scrollUntilVisible(save, 300, scrollable: builderScroll);
     await tester.pumpAndSettle();
     await tester.tap(save);
     await tester.pumpAndSettle();
@@ -5520,24 +5545,24 @@ void main() {
     );
     await tester.ensureVisible(pageOrderField);
     await tester.enterText(pageOrderField, '20');
-    final pageIconField = find.byWidgetPredicate(
-      (widget) =>
-          widget is DropdownButtonFormField<String> &&
-          widget.decoration.labelText == 'Navigation icon',
+    final chooseIcon = find.text('Choose icon');
+    await tester.ensureVisible(chooseIcon);
+    await tester.tap(chooseIcon);
+    await tester.pumpAndSettle();
+    final iconSearch = find.descendant(
+      of: find.byType(AlertDialog).last,
+      matching: find.byType(TextField),
+    ).first;
+    await tester.enterText(iconSearch, 'grid');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Grid').hitTestable());
+    await tester.pumpAndSettle();
+    final saveDocType = find.byKey(
+      const ValueKey('doctype-builder-toolbar-save'),
     );
-    await tester.ensureVisible(pageIconField);
-    await tester.tap(pageIconField);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('grid').last);
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('s055-action-save')),
-      200,
-      scrollable: builderScroll,
-    );
-    await tester.ensureVisible(find.byKey(const ValueKey('s055-action-save')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('s055-action-save')));
+    expect(saveDocType.hitTestable(), findsOneWidget);
+    await tester.tap(saveDocType);
     await tester.pumpAndSettle();
 
     final definition = (await store.listDocTypes(

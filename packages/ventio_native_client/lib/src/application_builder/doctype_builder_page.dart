@@ -4026,6 +4026,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                            child: Text(item.$1),
                          ),
                        FilledButton.icon(
+                         key: const ValueKey('doctype-builder-toolbar-save'),
                          onPressed: _saving ? null : _save,
                          icon: const Icon(Icons.save_outlined),
                          label: const Text('Save'),

@@ -145,20 +145,11 @@ void main() {
         'Edited while retaining classification.',
       );
 
-      final save = find.byKey(const ValueKey('s055-action-save'));
-      final builderScroll = find.descendant(
-        of: find.byKey(const ValueKey('doctype-builder-scroll')),
-        matching: find.byType(Scrollable),
-      ).first;
-      await tester.scrollUntilVisible(
-        save,
-        260,
-        scrollable: builderScroll,
+      final save = find.byKey(
+        const ValueKey('doctype-builder-toolbar-save'),
       );
-      await Scrollable.ensureVisible(tester.element(save), alignment: 0.5);
-      await tester.pumpAndSettle();
       expect(save.hitTestable(), findsOneWidget);
-      await tester.runAsync(() => tester.tap(save.hitTestable()));
+      await tester.tap(save);
       final deadline = Stopwatch()..start();
       while (!saveResult.isCompleted &&
           deadline.elapsed < const Duration(seconds: 8)) {
