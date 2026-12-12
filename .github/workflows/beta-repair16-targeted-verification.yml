@@ -1,0 +1,88 @@
+name: Beta repair 16 Windows Builder verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      authorization:
+        description: Enter AUTHORIZE_PRODUCT_TESTS
+        required: true
+        type: string
+      revision:
+        description: Full main SHA to verify
+        required: true
+        type: string
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beta-repair16-windows-builder-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  builder-integration:
+    if: >-
+      ${{ github.repository == 'abedkilany/Ventio' && github.ref_name == 'main' && github.run_attempt == 1 &&
+          ((github.event_name == 'workflow_dispatch' && github.actor == 'abedkilany' &&
+            inputs.authorization == 'AUTHORIZE_PRODUCT_TESTS' && inputs.revision == github.sha) ||
+           (github.event_name == 'issue_comment' && github.event.issue.number == 51 &&
+            github.event.issue.state == 'open' && !github.event.issue.pull_request &&
+            github.event.comment.user.id == 153457997 && github.actor == 'abedkilany' &&
+            github.event.comment.body == format('/beta-repair16-run {0} AUTHORIZE_PRODUCT_TESTS', github.sha))) }}
+    runs-on: windows-latest
+    timeout-minutes: 55
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: subosito/flutter-action@v2.15.0
+        with:
+          flutter-version: '3.44.1'
+          channel: stable
+          cache: true
+      - name: Confirm pinned SDK and exact source
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'beta-repair16-builder-evidence'
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+          $flutter = (Get-Command flutter -ErrorAction Stop).Source
+          $sdk = & $flutter --version --machine
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $sdk | Set-Content (Join-Path $root 'sdk.json') -Encoding utf8
+          $versions = $sdk | ConvertFrom-Json
+          if ($versions.frameworkVersion -ne '3.44.1' -or $versions.dartSdkVersion -ne '3.12.1') {
+            throw 'Wrong pinned SDK'
+          }
+          if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) { throw 'Wrong revision' }
+          "commit=$env:GITHUB_SHA" | Set-Content (Join-Path $root 'revision.txt')
+      - name: Prepare Windows runner
+        run: ./scripts/prepare_native_client_platforms.ps1
+      - name: Resolve locked dependencies
+        working-directory: packages/ventio_native_client
+        run: |
+          flutter pub get --enforce-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run only the failed Windows Builder integration case
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'beta-repair16-builder-evidence'
+          ./tools/verification/Invoke-LocalWindowsVerification.ps1 `
+            -Operation single-test `
+            -TestPath 'integration_test/application_builder/extension_builder_app_test.dart' `
+            -TestName 'Native Builder creates, configures, activates, runs and persists extensions' `
+            -EvidenceRoot $root
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: beta-repair16-${{ github.run_id }}-${{ github.run_attempt }}-builder-integration
+          path: ${{ runner.temp }}/beta-repair16-builder-evidence/
+          if-no-files-found: error
+          retention-days: 90
