@@ -701,10 +701,11 @@ void main() {
       );
       await pumpUntilReady(tester, find.byIcon(Icons.edit_outlined));
       await tester.pump(const Duration(milliseconds: 350));
-      await tester.tap(find.byIcon(Icons.edit_outlined));
+      await tester.tap(find.byIcon(Icons.edit_outlined).hitTestable());
       await tester.pumpAndSettle();
 
       final moveUp = find.byIcon(Icons.arrow_upward);
+      await pumpUntilReady(tester, moveUp);
       expect(moveUp, findsNWidgets(2));
       final reorderButton =
           find
@@ -943,8 +944,9 @@ void main() {
         findsNothing,
       );
       final limitState = find.byKey(const ValueKey('s050-grid-limit-reached'));
-      await reveal(tester, limitState);
       expect(limitState, findsOneWidget);
+      await tester.ensureVisible(limitState);
+      await tester.pumpAndSettle();
       final limitLabel = tester.getSemantics(limitState).label;
       expect(limitLabel, isNot(contains('1000')));
       expect(limitLabel, isNot(contains('1001')));
