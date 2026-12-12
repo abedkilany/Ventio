@@ -405,15 +405,17 @@ void main() {
       if (refresh.hitTestable().evaluate().length != 1) return false;
       final action = tester.widget(refresh.hitTestable());
       return switch (action) {
-        PopupMenuItem<String>() => action.enabled,
-        IconButton() => action.onPressed != null,
+        PopupMenuItem<String>(:final enabled) => enabled,
+        IconButton(:final onPressed) => onPressed != null,
         _ => false,
       };
     }, 'refresh action is visible and enabled');
     await tester.runAsync(() => tester.tap(refresh.hitTestable()));
-    await tester.pumpAndSettle();
     await waitFor(
-      () => loading.evaluate().isEmpty && ready(),
+      () =>
+          (menu.evaluate().isEmpty || refresh.evaluate().isEmpty) &&
+          loading.evaluate().isEmpty &&
+          ready(),
       'refresh finishes the expected authorized projection',
     );
   }
