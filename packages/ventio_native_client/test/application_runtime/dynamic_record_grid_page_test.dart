@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui' show Tristate;
+import 'dart:ui' show PointerDeviceKind, Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -344,7 +344,9 @@ void main() {
       final nameCell = find.byKey(
         const ValueKey('s050-grid-cell:asset-edit-001:name'),
       );
-      await tester.tap(nameCell);
+      await tester.tap(nameCell, kind: PointerDeviceKind.mouse);
+      await tester.pump();
+      expect(tester.widget<Focus>(nameCell).focusNode!.hasFocus, isTrue);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       final nameEditor = find.byKey(
@@ -365,8 +367,10 @@ void main() {
       final quantityCell = find.byKey(
         const ValueKey('s050-grid-cell:asset-edit-001:quantity'),
       );
-      await tester.tap(quantityCell);
+      await pumpUntilReady(tester, find.text('Updated from grid'));
+      await tester.tap(quantityCell, kind: PointerDeviceKind.mouse);
       await tester.pump();
+      expect(tester.widget<Focus>(quantityCell).focusNode!.hasFocus, isTrue);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       final quantityEditor = find.byKey(
