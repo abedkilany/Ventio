@@ -256,6 +256,17 @@ Future<void> _waitFor(WidgetTester tester, Finder finder) async {
   expect(finder, findsOneWidget);
 }
 
+Future<void> _tapRunLocalReport(WidgetTester tester) async {
+  final runButton = find.byTooltip('Run local report');
+  await _waitFor(tester, runButton);
+  await tester.ensureVisible(runButton);
+  await tester.pumpAndSettle();
+  final visibleRunButton = runButton.hitTestable();
+  await _waitFor(tester, visibleRunButton);
+  await tester.tap(visibleRunButton);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _openDetailReportAndSubmitFilters(
   WidgetTester tester,
   _Fixture fixture,
@@ -271,9 +282,7 @@ Future<void> _openDetailReportAndSubmitFilters(
       ),
     ),
   );
-  await _waitFor(tester, find.byTooltip('Run local report'));
-  await tester.tap(find.byTooltip('Run local report'));
-  await tester.pumpAndSettle();
+  await _tapRunLocalReport(tester);
   for (final field in ['customer', 'unitPrice', 'active']) {
     await _waitFor(
       tester,
@@ -349,9 +358,7 @@ void main() {
           ),
         ),
       );
-      await _waitFor(tester, find.byTooltip('Run local report'));
-      await tester.tap(find.byTooltip('Run local report'));
-      await tester.pumpAndSettle();
+      await _tapRunLocalReport(tester);
       await tester.enterText(
         find.byKey(const ValueKey('report.filter.customer')),
         'Acme',
@@ -416,9 +423,7 @@ void main() {
         ),
       ),
     );
-    await _waitFor(tester, find.byTooltip('Run local report'));
-    await tester.tap(find.byTooltip('Run local report'));
-    await tester.pumpAndSettle();
+    await _tapRunLocalReport(tester);
 
     expect(service.lastFilters, isEmpty);
     expect(find.text('Group: Acme'), findsOneWidget);
@@ -470,9 +475,7 @@ void main() {
           ),
         ),
       );
-      await _waitFor(tester, find.byTooltip('Run local report'));
-      await tester.tap(find.byTooltip('Run local report'));
-      await tester.pumpAndSettle();
+      await _tapRunLocalReport(tester);
       await tester.enterText(
         find.byKey(const ValueKey('report.filter.customer')),
         'Acme',
@@ -531,9 +534,7 @@ void main() {
           ),
         ),
       );
-      await _waitFor(tester, find.byTooltip('Run local report'));
-      await tester.tap(find.byTooltip('Run local report'));
-      await tester.pumpAndSettle();
+      await _tapRunLocalReport(tester);
       await tester.enterText(
         find.byKey(const ValueKey('report.filter.unitPrice')),
         '12.345',
@@ -595,9 +596,7 @@ void main() {
         ),
       ),
     );
-    await _waitFor(tester, find.byTooltip('Run local report'));
-    await tester.tap(find.byTooltip('Run local report'));
-    await tester.pumpAndSettle();
+    await _tapRunLocalReport(tester);
 
     expect(
       find.text('The local report is unavailable under the current policy.'),
