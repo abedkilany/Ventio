@@ -1,0 +1,205 @@
+name: VITO Run 52 failed-case verification
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vito-standalone-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native:
+    if: >-
+      ${{ github.repository == 'abedkilany/Ventio' && github.ref_name == 'main' && github.event.issue.number == 50 && github.event.issue.state == 'open' && !github.event.issue.pull_request && github.event.comment.user.id == 153457997 && github.actor == 'abedkilany' && github.event.comment.body == '/vito run52-failed 579216a AUTHORIZE_PRODUCT_TESTS' && github.run_attempt == 1 }}
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    runs-on: windows-latest
+    timeout-minutes: 100
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Require explicit authorization on main
+        env:
+          AUTHORIZATION: AUTHORIZE_PRODUCT_TESTS
+        run: |
+          if ($env:GITHUB_REF_NAME -cne 'main' -or $env:AUTHORIZATION -cne 'AUTHORIZE_PRODUCT_TESTS') {
+            throw 'Only explicitly authorized Beta targeted verification on main is allowed.'
+          }
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: subosito/flutter-action@v2.15.0
+        with:
+          flutter-version: '3.44.1'
+          channel: stable
+          cache: true
+      - name: Prepare evidence and confirm pinned SDK
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'run52-evidence'
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+          $flutter = (Get-Command flutter -ErrorAction Stop).Source
+          $sdk = & $flutter --version --machine
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $sdk | Set-Content (Join-Path $root 'sdk.json') -Encoding utf8
+          $versions = $sdk | ConvertFrom-Json
+          if ($versions.frameworkVersion -ne '3.44.1' -or $versions.dartSdkVersion -ne '3.12.1') {
+            throw 'Wrong pinned SDK'
+          }
+          if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) { throw 'Wrong revision' }
+          "commit=$env:GITHUB_SHA" | Set-Content (Join-Path $root 'revision.txt')
+      - name: Prepare Windows runner
+        run: ./scripts/prepare_native_client_platforms.ps1
+      - name: Resolve locked dependencies
+        working-directory: packages/ventio_native_client
+        run: |
+          flutter pub get --enforce-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run only the exact assigned failed cases once
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'run52-evidence'
+          $flutter = (Get-Command flutter -ErrorAction Stop).Source
+          python -u tools/verification/run52_failed_cases.py $flutter $root ${{ matrix.shard }}
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run52-native-${{ github.run_id }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/run52-evidence/
+          if-no-files-found: error
+          retention-days: 90
+
+  windows-gates:
+    if: >-
+      ${{ github.repository == 'abedkilany/Ventio' && github.ref_name == 'main' && github.event.issue.number == 50 && github.event.issue.state == 'open' && !github.event.issue.pull_request && github.event.comment.user.id == 153457997 && github.actor == 'abedkilany' && github.event.comment.body == '/vito run52-failed 579216a AUTHORIZE_PRODUCT_TESTS' && github.run_attempt == 1 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [analyze, builder, numbering]
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Require explicit authorization on main
+        env:
+          AUTHORIZATION: AUTHORIZE_PRODUCT_TESTS
+        run: |
+          if ($env:GITHUB_REF_NAME -cne 'main' -or $env:AUTHORIZATION -cne 'AUTHORIZE_PRODUCT_TESTS') {
+            throw 'Only explicitly authorized Beta targeted verification on main is allowed.'
+          }
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: subosito/flutter-action@v2.15.0
+        with:
+          flutter-version: '3.44.1'
+          channel: stable
+          cache: true
+      - name: Prepare evidence and confirm pinned SDK
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'run52-evidence'
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+          $flutter = (Get-Command flutter -ErrorAction Stop).Source
+          $sdk = & $flutter --version --machine
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $sdk | Set-Content (Join-Path $root 'sdk.json') -Encoding utf8
+          $versions = $sdk | ConvertFrom-Json
+          if ($versions.frameworkVersion -ne '3.44.1' -or $versions.dartSdkVersion -ne '3.12.1') {
+            throw 'Wrong pinned SDK'
+          }
+          if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) { throw 'Wrong revision' }
+          "commit=$env:GITHUB_SHA" | Set-Content (Join-Path $root 'revision.txt')
+      - name: Prepare Windows runner
+        run: ./scripts/prepare_native_client_platforms.ps1
+      - name: Resolve locked dependencies
+        working-directory: packages/ventio_native_client
+        run: |
+          flutter pub get --enforce-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Execute only the failed gate or single-case integration file
+        env:
+          LANE: ${{ matrix.lane }}
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'run52-evidence'
+          switch ($env:LANE) {
+            'analyze' { ./tools/verification/Invoke-LocalWindowsVerification.ps1 -Operation analyze -EvidenceRoot $root }
+            'builder' { ./tools/verification/Invoke-LocalWindowsVerification.ps1 -Operation test-file -TestPath 'integration_test/application_builder/extension_builder_app_test.dart' -EvidenceRoot $root }
+            'numbering' { ./tools/verification/Invoke-LocalWindowsVerification.ps1 -Operation test-file -TestPath 'integration_test/application_builder/s010_s014_authenticated_numbering_windows_test.dart' -EvidenceRoot $root }
+            default { throw 'Unexpected lane' }
+          }
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run52-gate-${{ github.run_id }}-${{ matrix.lane }}
+          path: ${{ runner.temp }}/run52-evidence/
+          if-no-files-found: error
+          retention-days: 90
+
+  posix-failed:
+    if: >-
+      ${{ github.repository == 'abedkilany/Ventio' && github.ref_name == 'main' && github.event.issue.number == 50 && github.event.issue.state == 'open' && !github.event.issue.pull_request && github.event.comment.user.id == 153457997 && github.actor == 'abedkilany' && github.event.comment.body == '/vito run52-failed 579216a AUTHORIZE_PRODUCT_TESTS' && github.run_attempt == 1 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: subosito/flutter-action@v2.15.0
+        with:
+          flutter-version: '3.44.1'
+          channel: stable
+          cache: true
+      - name: Confirm pinned SDK and resolve locked dependencies
+        working-directory: packages/ventio_native_client
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/run52-posix"
+          mkdir -p "$root"
+          flutter --version --machine > "$root/sdk.json"
+          python -c 'import json,os; s=json.load(open(os.path.join(os.environ["RUNNER_TEMP"],"run52-posix","sdk.json"))); assert s["frameworkVersion"]=="3.44.1" and s["dartSdkVersion"]=="3.12.1"'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          flutter pub get --enforce-lockfile
+      - name: Verify only the failed POSIX publication case
+        working-directory: packages/ventio_native_client
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/run52-posix"
+          timeout 480 flutter test --no-pub --reporter=json --concurrency=1 test/platform/stage089_report_csv_export_service_test.dart --plain-name 'S089 POSIX no-replace publication S089-POSIX-PUBLISH preserves a destination created during publication and cleans temp' > "$root/flutter-test.jsonl" 2>&1
+          PYTHONPATH=../../tools/verification python - "$root" <<'PY'
+          import json, os, pathlib, sys, vito
+          root = pathlib.Path(sys.argv[1])
+          name = "S089 POSIX no-replace publication S089-POSIX-PUBLISH preserves a destination created during publication and cleans temp"
+          cases, _ = vito.parse_log(root / "flutter-test.jsonl", [vito.POSIX_PATH])
+          if cases != {(vito.POSIX_PATH, name): "PASS"}:
+              raise SystemExit("Expected exactly one passing failed POSIX case")
+          (root / "result.json").write_text(json.dumps({"commit": os.environ["GITHUB_SHA"], "case": name, "status": "PASS"}) + "\n", encoding="utf-8")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run52-posix-${{ github.run_id }}
+          path: ${{ runner.temp }}/run52-posix/
+          if-no-files-found: error
+          retention-days: 90
