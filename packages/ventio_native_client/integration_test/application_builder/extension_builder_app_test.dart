@@ -383,8 +383,10 @@ void main() {
         tester,
         find.text('Asset · operational record type'),
       );
-      await _scrollTo(tester, find.text('Preview'));
-      await tester.tap(find.text('Preview'));
+      final previewAction = find.widgetWithText(OutlinedButton, 'Preview');
+      expect(previewAction, findsOneWidget);
+      await _scrollTo(tester, previewAction);
+      await tester.tap(previewAction);
       await tester.pumpAndSettle();
       expect(find.text('Generated list view'), findsOneWidget);
       await tester.tap(find.text('Open generated form'));
