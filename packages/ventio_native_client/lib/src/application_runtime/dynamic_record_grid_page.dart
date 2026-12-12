@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/gestures.dart' show kPrimaryMouseButton, PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
@@ -1910,75 +1911,89 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         canRequestFocus: writable,
         onKeyEvent: (node, event) =>
             _handleCellKey(record.recordId, fieldName, event),
-        child: InkWell(
-          // Keep recognizers installed throughout editing. Removing the
-          // double-tap recognizer during a rebuild can release a pending
-          // single tap into an InkResponse that is still building.
-          onTap: () {
-            if (generation == _generation) _select(record.recordId, fieldName);
+        child: Listener(
+          // Mouse selection must not wait for the double-tap gesture arena:
+          // the next physical key belongs to the cell the user just clicked.
+          // Touch retains normal tap/scroll gesture arbitration.
+          onPointerDown: (event) {
+            if (event.kind == PointerDeviceKind.mouse &&
+                event.buttons == kPrimaryMouseButton &&
+                generation == _generation) {
+              _select(record.recordId, fieldName);
+            }
           },
-          onDoubleTap: () {
-            if (generation == _generation) _beginEdit(record.recordId, fieldName);
-          },
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 48),
-            alignment: numeric ? Alignment.centerRight : Alignment.centerLeft,
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            decoration: BoxDecoration(
-              border: Border(
-                right: BorderSide(color: Theme.of(context).dividerColor),
-                bottom: BorderSide(
-                  color: selected
-                      ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).dividerColor,
+          child: InkWell(
+            canRequestFocus: false,
+            // Keep recognizers installed throughout editing. Removing the
+            // double-tap recognizer during a rebuild can release a pending
+            // single tap into an InkResponse that is still building.
+            onTap: () {
+              if (generation == _generation) _select(record.recordId, fieldName);
+            },
+            onDoubleTap: () {
+              if (generation == _generation) _beginEdit(record.recordId, fieldName);
+            },
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 48),
+              alignment: numeric ? Alignment.centerRight : Alignment.centerLeft,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              decoration: BoxDecoration(
+                border: Border(
+                  right: BorderSide(color: Theme.of(context).dividerColor),
+                  bottom: BorderSide(
+                    color: selected
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).dividerColor,
+                  ),
                 ),
               ),
+              child: isEditing
+                  ? Focus(
+                      onKeyEvent: (node, event) {
+                        if (event is KeyDownEvent &&
+                            event.logicalKey == LogicalKeyboardKey.escape) {
+                          _cancelEdit();
+                          return KeyEventResult.handled;
+                        }
+                        if (event is KeyDownEvent &&
+                            event.logicalKey == LogicalKeyboardKey.enter) {
+                          _commitEdit();
+                          return KeyEventResult.handled;
+                        }
+                        return KeyEventResult.ignored;
+                      },
+                      child: TextField(
+                        key: ValueKey<String>(
+                          's050-grid-editor:${record.recordId}:$fieldName',
+                        ),
+                        controller: _editController,
+                        autofocus: true,
+                        enabled: !_saving,
+                        keyboardType:
+                            field.type == 'integer' || field.type == 'decimal'
+                            ? const TextInputType.numberWithOptions(decimal: true)
+                            : TextInputType.text,
+                        textInputAction: TextInputAction.done,
+                        onEditingComplete: () {},
+                        onSubmitted: (_) => _commitEdit(),
+                        decoration: InputDecoration(
+                          isDense: true,
+                          errorText: _editError,
+                          border: InputBorder.none,
+                        ),
+                      ),
+                    )
+                  : Tooltip(
+                      message: displayValue,
+                      child: Text(
+                        displayValue,
+                        textAlign: numeric ? TextAlign.right : TextAlign.left,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
             ),
-            child: isEditing
-                ? Focus(
-                    onKeyEvent: (node, event) {
-                      if (event is KeyDownEvent &&
-                          event.logicalKey == LogicalKeyboardKey.escape) {
-                        _cancelEdit();
-                        return KeyEventResult.handled;
-                      }
-                      if (event is KeyDownEvent &&
-                          event.logicalKey == LogicalKeyboardKey.enter) {
-                        _commitEdit();
-                        return KeyEventResult.handled;
-                      }
-                      return KeyEventResult.ignored;
-                    },
-                    child: TextField(
-                      key: ValueKey<String>(
-                        's050-grid-editor:${record.recordId}:$fieldName',
-                      ),
-                      controller: _editController,
-                      autofocus: true,
-                      enabled: !_saving,
-                      keyboardType:
-                          field.type == 'integer' || field.type == 'decimal'
-                          ? const TextInputType.numberWithOptions(decimal: true)
-                          : TextInputType.text,
-                      textInputAction: TextInputAction.done,
-                      onEditingComplete: () {},
-                      onSubmitted: (_) => _commitEdit(),
-                      decoration: InputDecoration(
-                        isDense: true,
-                        errorText: _editError,
-                        border: InputBorder.none,
-                      ),
-                    ),
-                  )
-                : Tooltip(
-                    message: displayValue,
-                    child: Text(
-                      displayValue,
-                      textAlign: numeric ? TextAlign.right : TextAlign.left,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
+  
           ),
         ),
       ),
@@ -2261,6 +2276,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                   child: Text(context.ventioText('native.ui.grid_export_csv')),
                 ),
                 PopupMenuItem<String>(
+                  key: const ValueKey('s050-grid-refresh'),
                   value: 'refresh',
                   enabled: !_loading,
                   child: Text(context.ventioText('native.ui.refresh_records')),
@@ -2294,6 +2310,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
               icon: const Icon(Icons.file_download_outlined),
             ),
             IconButton(
+              key: const ValueKey('s050-grid-refresh'),
               tooltip: context.ventioText('native.ui.refresh_records'),
               onPressed: _loading ? null : _loadPage,
               icon: const Icon(Icons.refresh),
@@ -2533,7 +2550,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                 Text(_error!, key: const ValueKey('s050-grid-error')),
               Expanded(
                 child: _loading
-                    ? const Center(child: CircularProgressIndicator())
+                    ? const Center(
+                        key: ValueKey('s050-grid-loading'),
+                        child: CircularProgressIndicator(),
+                      )
                     : _error != null
                     ? const SizedBox.shrink()
                     : _records.isEmpty
