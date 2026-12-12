@@ -8,11 +8,12 @@ permissions: {}
 
 jobs:
   build:
-    if: ${{ github.repository == 'abedkilany/Ventio' && github.event.issue.number == 45 && !github.event.issue.pull_request && github.event.issue.state == 'open' && github.event.comment.user.id == 153457997 && github.actor == 'abedkilany' && github.event.comment.body == '/ventio build windows' && github.run_attempt == 1 }}
+    if: ${{ github.repository == 'abedkilany/Ventio' && github.event.issue.number == 45 && !github.event.issue.pull_request && github.event.issue.state == 'open' && github.event.comment.user.id == 153457997 && github.actor == 'abedkilany' && github.event.comment.body == '/ventio build windows 0.1.28 e7db8dcbc12cdc57d188d34f274370663c70c6b9' && github.run_attempt == 1 }}
     runs-on: windows-latest
     timeout-minutes: 90
     permissions:
       contents: read
+      actions: read
     concurrency:
       group: ventio-windows-beta-installer
       cancel-in-progress: false
@@ -20,13 +21,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: '722c85951ccb6b518b5e23d7c0561b810b252000'
+          ref: 'e7db8dcbc12cdc57d188d34f274370663c70c6b9'
       - name: Verify accepted source revision
         shell: pwsh
         run: |
           $head = (git rev-parse HEAD).Trim()
-          if ($head -cne '722c85951ccb6b518b5e23d7c0561b810b252000') { throw 'Unexpected source revision.' }
-          Write-Output "Accepted source: $head (VITO Run 51)"
+          if ($head -cne 'e7db8dcbc12cdc57d188d34f274370663c70c6b9') { throw 'Unexpected source revision.' }
+          Write-Output "Accepted source: $head (VITO Run 55)"
+      - name: Verify successful full-regression acceptance gate
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $gate = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/48984470590" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $gate.conclusion -cne 'success' -or $gate.status -cne 'completed' -or $gate.head_sha -cne 'e7db8dcbc12cdc57d188d34f274370663c70c6b9' -or $gate.run_number -ne 55 -or $gate.workflow_id -ne 440899131 -or $gate.head_branch -cne 'main') { throw 'Accepted VITO gate does not match the source.' }
+          Write-Output 'Verified VITO #55, run 48984470590, on exact accepted source.'
       - name: Set up pinned Dart SDK
         uses: dart-lang/setup-dart@v1
         with:
@@ -60,6 +70,21 @@ jobs:
           channel: stable
           cache: true
           pub-cache: true
+      - name: Apply packaging-only Beta version metadata
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $path = 'packages/ventio_native_client/pubspec.yaml'
+          if (@(git status --porcelain --untracked-files=no).Count -ne 0) { throw 'Unexpected tracked changes before version metadata' }
+          $content = [IO.File]::ReadAllText((Resolve-Path -LiteralPath $path))
+          $pattern = '(?m)^version: 0\.1\.27\+28(?=\r?$)'
+          if ([regex]::Matches($content, $pattern).Count -ne 1) { throw 'Expected original version metadata missing' }
+          [IO.File]::WriteAllText((Resolve-Path -LiteralPath $path), [regex]::Replace($content, $pattern, 'version: 0.1.28+29'), [Text.UTF8Encoding]::new($false))
+          $changed = @(git diff --name-only)
+          if ($LASTEXITCODE -ne 0 -or $changed.Count -ne 1 -or $changed[0] -cne $path) { throw 'Unexpected version metadata changes' }
+          git diff --check -- $path
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid version metadata patch' }
+          git diff -- $path
       - name: Generate native Windows runner scaffolding
         shell: pwsh
         run: ./scripts/prepare_native_client_platforms.ps1
@@ -101,7 +126,7 @@ jobs:
           if (Test-Path -LiteralPath $output) { throw 'Isolated package output already exists.' }
           ./scripts/windows/build-windows-installer.ps1 -SkipFlutterBuild -InstallerOutputDirectory $output -VCRedistPath $env:VENTIO_VC_REDIST_PATH
           $installer = Get-ChildItem -LiteralPath $output -Filter 'Ventio-Setup-*.exe' -File | Select-Object -First 1
-          if ($null -eq $installer) { throw 'Unified Windows installer was not generated.' }
+          if ($null -eq $installer -or $installer.Name -cne 'Ventio-Setup-0.1.28.exe') { throw 'Expected Beta installer was not generated.' }
           $runtime = Get-Content installer/windows/prerequisites/vc-runtime-prerequisite.json -Raw | ConvertFrom-Json
           $hostManifest = Get-Content packages/ventio_host_api/build/windows/host-payload/payload-manifest.json -Raw | ConvertFrom-Json
           if ($hostManifest.sourceCommit -ne (git rev-parse HEAD) -or
@@ -111,6 +136,10 @@ jobs:
           }
           $evidence = @(
             "testedCommit=$(git rev-parse HEAD)",
+            "acceptedVitoRun=48984470590",
+            "acceptedVitoRunNumber=55",
+            "candidateVersion=0.1.28+29",
+            "versionOverride=pubspec.yaml metadata only; accepted source is otherwise unchanged",
             "hostSourceCommit=$($hostManifest.sourceCommit)",
             "hostDart=$($hostManifest.hostCompilerVersion)",
             "hostLockfileSha256=$($hostManifest.hostLockfileSha256)",
@@ -131,7 +160,7 @@ jobs:
       - name: Retain candidate installer and build evidence
         uses: actions/upload-artifact@v4
         with:
-          name: Ventio-Windows-Beta-0.1.27-${{ github.run_id }}
+          name: Ventio-Windows-Beta-0.1.28-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/ventio-wave2-package-${{ github.run_id }}/Ventio-Setup-*.exe
             ${{ runner.temp }}/ventio-wave2-package-${{ github.run_id }}/Ventio-Setup-SHA256SUMS.txt
