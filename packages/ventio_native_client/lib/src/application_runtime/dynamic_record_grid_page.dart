@@ -1928,10 +1928,14 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
             // double-tap recognizer during a rebuild can release a pending
             // single tap into an InkResponse that is still building.
             onTap: () {
-              if (generation == _generation) _select(record.recordId, fieldName);
+              if (generation == _generation) {
+                _select(record.recordId, fieldName);
+              }
             },
             onDoubleTap: () {
-              if (generation == _generation) _beginEdit(record.recordId, fieldName);
+              if (generation == _generation) {
+                _beginEdit(record.recordId, fieldName);
+              }
             },
             child: Container(
               constraints: const BoxConstraints(minHeight: 48),
@@ -1993,7 +1997,6 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                       ),
                     ),
             ),
-  
           ),
         ),
       ),
