@@ -156,7 +156,7 @@ void _renameCalculationReferences(
 
   for (final field in [
     ...fields,
-    if (candidateField != null) candidateField,
+    ?candidateField,
   ]) {
     final calculation = field['calculation'];
     if (calculation is! Map) continue;
@@ -904,7 +904,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         existing: index == null ? null : _relationships[index],
       ),
     );
-    if (result == null) return;
+    if (!mounted || result == null) return;
     if (_relationships.asMap().entries.any(
       (entry) => entry.key != index &&
           (entry.value['id'] as String).toLowerCase() ==
@@ -3646,9 +3646,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     try {
       existingTypes = await _applications.listDocTypes(widget.moduleId);
     } on Object {
+      if (!mounted) return;
       _message(context.ventioText('native.ui.doctype_id_check_unavailable'));
       return;
     }
+    if (!mounted) return;
     final nameConflict = existingTypes.any((item) {
       final existingName = item['name'];
       return existingName is String &&
