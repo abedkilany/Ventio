@@ -1158,12 +1158,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
+    final saveDocType = find.byKey(const ValueKey('s055-action-save'));
     await tester.scrollUntilVisible(
-      find.text('Save DocType'),
+      saveDocType,
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text('Save DocType'));
+    await tester.tap(saveDocType);
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 50)),
     );
