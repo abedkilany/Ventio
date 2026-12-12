@@ -1036,7 +1036,13 @@ void main() {
         _type('Tag'),
         _type('Group', relationships: [_relation('tags', 'Tag')]),
       ]);
-      await makeRecord('Tag', 'tag-one');
+      await store.createRecord(
+        moduleId: _module,
+        docTypeName: 'Tag',
+        scope: _scope,
+        recordId: 'tag-id-001',
+        values: {'title': 'Tag One'},
+      );
       source = await store.createRecord(
         moduleId: _module,
         docTypeName: 'Group',
@@ -1081,13 +1087,13 @@ void main() {
     expect(find.text('tags'), findsOneWidget);
     await tester.tap(find.text('Add related record'));
     await tester.pumpAndSettle();
-    expect(find.text('tag-one'), findsOneWidget);
-    await tester.tap(find.text('tag-one'));
+    expect(find.text('Tag One'), findsOneWidget);
+    await tester.tap(find.text('Tag One'));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 20)),
     );
     await tester.pumpAndSettle();
-    expect(find.text('tag-one'), findsNWidgets(2));
+    expect(find.text('Tag One'), findsNWidgets(2));
     final targets = await tester.runAsync(
       () => store.getRelationshipTargets(
         moduleId: _module,
@@ -1097,7 +1103,7 @@ void main() {
         scope: _scope,
       ),
     );
-    expect(targets!.map((record) => record.recordId), ['tag-one']);
+    expect(targets!.map((record) => record.recordId), ['tag-id-001']);
   });
 
   testWidgets('DocType Builder authors and persists a named relationship', (

@@ -483,6 +483,7 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
                 )
                 .toList(growable: false);
       return Card(
+        key: ValueKey('s058-list-preview:${node.id}'),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

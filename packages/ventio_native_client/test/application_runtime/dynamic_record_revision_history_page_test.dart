@@ -187,7 +187,9 @@ void main() {
       expect(changeText, findsOneWidget);
       expect(tester.takeException(), isNull);
 
-      await tester.runAsync(() => tester.pageBack());
+      await tester.tap(
+        find.byKey(const ValueKey('record-revision-history-back')),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(DynamicRecordRevisionHistoryPage), findsNothing);
       expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);

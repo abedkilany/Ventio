@@ -87,10 +87,29 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   Map<String, String> _actionLabels = const {};
   Map<RuntimeReferenceKey, String> _referenceLabels = const {};
   VoidCallback? _invalidateBulkReferencePreview;
-  late final LocalAuthenticatedSessionListener _sessionListener = (_) {
+  late final LocalAuthenticatedSessionListener _sessionListener = (session) {
     if (!mounted) return;
-    _invalidateBulkReferencePreview?.call();
     _invalidateGridProjection();
+    if (session == null) {
+      // Sign-out and store shutdown notify listeners before the database is
+      // closed. Invalidate in-flight reads, clear the cached projection, and
+      // do not start another read without an authenticated session. A pending
+      // read will observe the generation change before consulting the store
+      // again, so teardown cannot turn into an unhandled closed-store error.
+      setState(() {
+        _sortFieldSelections = const [];
+        _sortAscending = const [];
+        _groupBy = null;
+        _groupCounts = const [];
+        _filterField = null;
+        _actionLabels = const {};
+        _loading = false;
+        _error = context.ventioText(
+          'native.ui.records_could_not_be_loaded',
+        );
+      });
+      return;
+    }
     _loadPage(reset: true);
   };
 
@@ -636,7 +655,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         _selectedField = null;
         _selectedRecordId = null;
         _loading = false;
-        _error = 'Records are unavailable for the current session.';
+        _error = context.ventioText(
+          'native.ui.records_could_not_be_loaded',
+        );
       });
       _clearEditor();
     }
@@ -2101,6 +2122,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
             ),
           if (compactAppBar)
             PopupMenuButton<String>(
+              key: const ValueKey('s055-actions-menu'),
               tooltip: context.ventioText('native.ui.grid_more_actions'),
               onSelected: (value) {
                 if (value == 'import') {
@@ -2123,6 +2145,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                 for (final action in listToolbarActions)
                   if (_actionLabels[action.labelKey] case final label?)
                     PopupMenuItem<String>(
+                      key: ValueKey('s055-action:${action.id}'),
                       value: 'action:${action.id}',
                       enabled: !_loading,
                       child: Text(

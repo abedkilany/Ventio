@@ -115,6 +115,32 @@ class _Applications extends LocalApplicationService {
   Object? refreshError;
 
   @override
+  Future<Map<String, dynamic>?> getDocType(
+    String moduleId,
+    String docTypeName,
+  ) async {
+    if (moduleId != _moduleId || docTypeName != 'Supplier') return null;
+    return {
+      'name': 'Supplier',
+      'moduleId': _moduleId,
+      'schemaVersion': 1,
+      'kind': 'operational',
+      'operations': ['read'],
+      'fields': [
+        {
+          'name': 'displayName',
+          'type': 'text',
+          'required': false,
+          'maxLength': 80,
+          'label': 'Display name',
+          'labelKey': 's074.form.supplier.display_name',
+        },
+      ],
+      'ui': {'titleField': 'displayName'},
+    };
+  }
+
+  @override
   Future<List<DataMappingDefinition>> listActiveLocalDataMappings({
     required String moduleId,
     required String docTypeName,

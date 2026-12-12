@@ -678,10 +678,12 @@ void main() {
         expect(rowSelector, findsOneWidget);
         expect(tester.widget<Checkbox>(rowSelector).onChanged, isNotNull);
         final bulkButton = find.byKey(const ValueKey('s067-bulk-update-open'));
-        expect(tester.widget<TextButton>(bulkButton).onPressed, isNull);
+        // The current grid keeps bulk actions out of the toolbar until a row
+        // is selected; the action is then exposed for the selected records.
+        expect(bulkButton, findsNothing);
         await tester.tap(rowSelector);
         await tester.pump();
-        expect(tester.widget<TextButton>(bulkButton).onPressed, isNotNull);
+        expect(tester.widget<FilledButton>(bulkButton).onPressed, isNotNull);
         await tester.runAsync(() => tester.tap(bulkButton));
         final preview = find.byKey(const ValueKey('s067-bulk-update-preview'));
         for (

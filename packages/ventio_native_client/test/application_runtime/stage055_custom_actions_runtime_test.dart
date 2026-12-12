@@ -159,12 +159,16 @@ void main() {
             .englishCatalog['extension.com_example_s055_actions_runtime.order.actions.label_4f70656e20696e766f69636573'],
         'Open invoices',
       );
+      await tester.tap(find.byKey(const ValueKey('s055-actions-menu')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('s055-action:open-invoices')));
       await tester.pumpAndSettle();
       expect(find.text('Invoice'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
       await tester.runAsync(() => fixture.store.disable(_moduleId));
+      await tester.tap(find.byKey(const ValueKey('s055-actions-menu')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('s055-action:open-invoices')));
       await tester.pumpAndSettle();
       expect(find.text('Action unavailable.'), findsOneWidget);

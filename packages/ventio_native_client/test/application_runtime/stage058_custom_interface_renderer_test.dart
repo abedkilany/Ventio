@@ -328,9 +328,30 @@ void main() {
         ),
       );
       await _pumpUntilFound(tester, find.text('Asset overview'));
-      expect(find.text('List preview · Asset'), findsOneWidget);
-      expect(find.text('Form preview · Asset'), findsOneWidget);
       expect(find.text('Asset overview'), findsOneWidget);
+      final listPreview = find.byKey(
+        const ValueKey('s058-list-preview:asset-list'),
+      );
+      expect(listPreview, findsOneWidget);
+      expect(
+        find.descendant(of: listPreview, matching: find.text('Asset')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: listPreview,
+          matching: find.text('Sample data only'),
+        ),
+        findsOneWidget,
+      );
+      final formPreview = find.byKey(
+        const ValueKey('s056-form-preview:asset-form'),
+      );
+      expect(formPreview, findsOneWidget);
+      expect(
+        find.descendant(of: formPreview, matching: find.text('Asset')),
+        findsOneWidget,
+      );
 
       await tester.pumpWidget(
         MaterialApp(
@@ -345,9 +366,42 @@ void main() {
         ),
       );
       await _pumpUntilFound(tester, find.text('Asset summary'));
-      expect(find.text('Table preview · Asset'), findsOneWidget);
-      expect(find.text('Metric preview · 123'), findsWidgets);
       expect(find.text('Authorized assets'), findsOneWidget);
+      final tablePreview = find.byKey(
+        const ValueKey('s058-table-preview:asset-table'),
+      );
+      expect(tablePreview, findsOneWidget);
+      expect(
+        find.descendant(of: tablePreview, matching: find.text('Asset')),
+        findsOneWidget,
+      );
+      final countPreview = find.byKey(
+        const ValueKey('s058-metric-preview:asset-count'),
+      );
+      expect(countPreview, findsOneWidget);
+      expect(
+        find.descendant(of: countPreview, matching: find.text('Records')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: countPreview, matching: find.text('2')),
+        findsOneWidget,
+      );
+      final amountPreview = find.byKey(
+        const ValueKey('s058-metric-preview:amount-total'),
+      );
+      expect(amountPreview, findsOneWidget);
+      expect(
+        find.descendant(
+          of: amountPreview,
+          matching: find.text('Amount · Sum'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: amountPreview, matching: find.text('30')),
+        findsOneWidget,
+      );
     },
   );
 
