@@ -578,6 +578,18 @@ Future<void> _createIdentitySchema(Database database) async {
     )
   ''');
   await database.execute('''
+    CREATE TABLE local_password_policy (
+      workspace_id TEXT PRIMARY KEY NOT NULL,
+      minimum_length INTEGER NOT NULL CHECK (minimum_length BETWEEN 1 AND 1024),
+      require_uppercase INTEGER NOT NULL CHECK (require_uppercase IN (0, 1)),
+      require_lowercase INTEGER NOT NULL CHECK (require_lowercase IN (0, 1)),
+      require_number INTEGER NOT NULL CHECK (require_number IN (0, 1)),
+      require_special_character INTEGER NOT NULL CHECK (require_special_character IN (0, 1)),
+      revision INTEGER NOT NULL CHECK (revision >= 1),
+      updated_at_utc TEXT NOT NULL
+    )
+  ''');
+  await database.execute('''
     CREATE TABLE local_roles (
       role_id TEXT PRIMARY KEY,
       workspace_id TEXT NOT NULL,
