@@ -1,0 +1,92 @@
+name: Beta final Analyzer and format check
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beta-final-analyzer-check
+  cancel-in-progress: false
+
+jobs:
+  analyze-and-format:
+    if: >-
+      ${{ github.repository == 'abedkilany/Ventio' && github.ref_name == 'main' &&
+          github.run_attempt == 1 && github.event.issue.number == 51 &&
+          github.event.issue.state == 'open' && !github.event.issue.pull_request &&
+          github.event.comment.user.id == 153457997 && github.actor == 'abedkilany' &&
+          github.event.comment.body == format('/beta-final-analyzer {0} AUTHORIZE_PRODUCT_TESTS', github.sha) }}
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: subosito/flutter-action@v2.15.0
+        with:
+          flutter-version: '3.44.1'
+          channel: stable
+          cache: true
+      - name: Confirm exact repair revision and SDK
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'beta-final-analyzer-evidence'
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+          if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) { throw 'Wrong revision' }
+          if ((git rev-parse HEAD^) -cne 'c7fccd46f12321f647eff1044b130ddb31e12aaf') { throw 'Wrong repair baseline' }
+          $allowed = @(
+            'packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart',
+            'packages/ventio_native_client/lib/src/application_runtime/dynamic_record_grid_page.dart',
+            'packages/ventio_native_client/lib/src/application_runtime/print_format_renderer.dart',
+            '.github/workflows/beta-final-analyzer-check.yml'
+          )
+          $changed = @(git diff --name-only HEAD^ HEAD)
+          if ($LASTEXITCODE -ne 0 -or $changed.Count -ne 4 -or @(Compare-Object ($allowed | Sort-Object) ($changed | Sort-Object)).Count -ne 0) { throw 'Unexpected repair paths' }
+          git diff --check HEAD^ HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid patch' }
+          $sdk = flutter --version --machine
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $sdk | Set-Content (Join-Path $root 'sdk.json') -Encoding utf8
+          $v = $sdk | ConvertFrom-Json
+          if ($v.frameworkVersion -cne '3.44.1' -or $v.dartSdkVersion -cne '3.12.1') { throw 'Wrong SDK' }
+          "source=$env:GITHUB_SHA" | Set-Content (Join-Path $root 'revision.txt')
+      - name: Prepare Windows runner
+        run: ./scripts/prepare_native_client_platforms.ps1
+      - name: Resolve locked Native dependencies
+        working-directory: packages/ventio_native_client
+        run: |
+          flutter pub get --enforce-lockfile
+          exit $LASTEXITCODE
+      - name: Format verification for the three repaired Dart files
+        id: format
+        working-directory: packages/ventio_native_client
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'beta-final-analyzer-evidence'
+          $paths = @(
+            'lib/src/application_builder/extension_details_page.dart',
+            'lib/src/application_runtime/dynamic_record_grid_page.dart',
+            'lib/src/application_runtime/print_format_renderer.dart'
+          )
+          dart format --output=none --set-exit-if-changed @paths 2>&1 | Tee-Object (Join-Path $root 'format-check.log')
+          exit $LASTEXITCODE
+      - name: Run only Native static analysis
+        if: ${{ !cancelled() && steps.format.outcome != 'skipped' }}
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'beta-final-analyzer-evidence'
+          ./tools/verification/Invoke-LocalWindowsVerification.ps1 -Operation analyze -EvidenceRoot $root
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: beta-final-analyzer-evidence
+          path: ${{ runner.temp }}/beta-final-analyzer-evidence/
+          if-no-files-found: error
+          retention-days: 90

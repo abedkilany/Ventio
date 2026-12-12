@@ -440,8 +440,9 @@ Object? _reportAggregateTotal({
           if (value is num && value.isFinite) {
             return ExactDecimal.toScaledInteger(value, scale);
           }
-          if (value is String)
+          if (value is String) {
             return ExactDecimal.toScaledInteger(num.parse(value), scale);
+          }
         } on FormatException {
           return null;
         }

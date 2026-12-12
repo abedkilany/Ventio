@@ -1662,8 +1662,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   Future<void> _editRecordDirect(LocalExtensionRecord record) async {
-    if (_sessionInvalidated || _loading || _saving || _editingField != null)
+    if (_sessionInvalidated || _loading || _saving || _editingField != null) {
       return;
+    }
     final epoch = _projectionEpoch;
     final session = widget.store.authenticatedLocalSession;
     final generation = _generation;

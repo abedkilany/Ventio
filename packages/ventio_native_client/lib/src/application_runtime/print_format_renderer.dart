@@ -317,8 +317,9 @@ Future<List<int>> buildAuthorizedReportPdf({
                       (value == 'All rows' || value == 'All columns'))) {
                 return unavailableValue;
               }
-              if (value is AggregateDecimal)
+              if (value is AggregateDecimal) {
                 return exactReportDecimalText(value);
+              }
               return _reportPdfCell(value);
             })
             .toList(growable: false),
