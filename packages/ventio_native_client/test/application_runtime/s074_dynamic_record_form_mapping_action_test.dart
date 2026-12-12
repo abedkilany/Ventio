@@ -191,6 +191,8 @@ class _Applications extends LocalApplicationService {
   int refreshCalls = 0;
   final List<Object?> refreshArguments = [];
   Object? refreshError;
+  bool denySourceRead = false;
+  int sourceReads = 0;
 
   @override
   Future<List<DataMappingDefinition>> listActiveLocalDataMappings({
@@ -209,6 +211,8 @@ class _Applications extends LocalApplicationService {
     if (moduleId == source.moduleId &&
         docTypeName == source.docTypeName &&
         recordId == source.recordId) {
+      sourceReads++;
+      if (denySourceRead) return null;
       return super.getRecord(
         moduleId: moduleId,
         docTypeName: docTypeName,
@@ -623,9 +627,11 @@ void main() {
       );
       expect(action, findsOneWidget);
       expect(applications.refreshCalls, 0);
+      final readsBeforeRefresh = applications.sourceReads;
       await tester.tap(action);
       await tester.pumpAndSettle();
 
+      expect(applications.sourceReads, readsBeforeRefresh + 1);
       expect(applications.refreshCalls, 1);
       expect(applications.refreshArguments, [
         _moduleId,
@@ -635,7 +641,7 @@ void main() {
         'order-1',
         _scope,
         4,
-        9,
+        source.revision,
         'supplier-1',
       ]);
       expect(find.byType(DynamicRecordFormPage), findsNothing);
@@ -768,6 +774,39 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(applications.refreshCalls, 0);
+      expect(find.byType(DynamicRecordFormPage), findsOneWidget);
+      expect(
+        find.text('No active data mapping is available for this record.'),
+        findsOneWidget,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+
+      final deniedSourceApplications = _Applications(
+        store: store,
+        target: target,
+        source: source,
+        mappings: [
+          _mapping(
+            semantics: DataMappingSemantics.live,
+            refresh: DataMappingRefresh.manual,
+          ),
+        ],
+      );
+      await tester.pumpWidget(_host(store, deniedSourceApplications, target));
+      await tester.tap(find.text('Open form'));
+      await tester.pumpAndSettle();
+      final refreshAction = find.byKey(
+        const ValueKey('s074-refresh-mapping-supplier'),
+      );
+      expect(refreshAction, findsOneWidget);
+      final readsBeforeDenial = deniedSourceApplications.sourceReads;
+      // Simulate access being withdrawn after the authorized option list
+      // was loaded, but before the fresh source lookup at action time.
+      deniedSourceApplications.denySourceRead = true;
+      await tester.tap(refreshAction);
+      await tester.pumpAndSettle();
+      expect(deniedSourceApplications.sourceReads, readsBeforeDenial + 1);
+      expect(deniedSourceApplications.refreshCalls, 0);
       expect(find.byType(DynamicRecordFormPage), findsOneWidget);
       expect(
         find.text('No active data mapping is available for this record.'),
