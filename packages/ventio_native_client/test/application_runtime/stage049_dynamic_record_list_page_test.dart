@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_native_client/src/application_builder/doctype_builder_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/application_runtime/dynamic_record_details_page.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 
 // S049 local standalone widget assertions. These use an owner fixture and the
@@ -228,7 +229,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'No matching item');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
-    expect(find.text('No records are available.'), findsOneWidget);
+    expect(find.text('No matching records'), findsOneWidget);
     expect(
       tester
           .widget<IconButton>(find.byKey(const ValueKey('s050-grid-page-next')))
@@ -255,9 +256,13 @@ void main() {
     );
     await pumpUntilReady(tester, find.byIcon(Icons.edit_outlined));
     await tester.pump(const Duration(milliseconds: 350));
-    expect(find.byType(SelectableText), findsWidgets);
+    final details = find.byType(DynamicRecordDetailsPage);
+    expect(details, findsOneWidget);
+    final value = find.descendant(of: details, matching: find.text('Item 050'));
+    await pumpUntilReady(tester, value);
+    expect(value, findsOneWidget);
     await tester.pageBack();
-    await pumpUntilGone(tester, find.byType(SelectableText));
+    await pumpUntilGone(tester, details);
     final pageTwoLabel = await pagePosition(tester);
     expect(pageTwoLabel, isNotEmpty);
     expect(find.text('Item 050'), findsOneWidget);
