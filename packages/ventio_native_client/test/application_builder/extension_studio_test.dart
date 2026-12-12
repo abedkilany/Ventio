@@ -422,7 +422,7 @@ void main() {
       await tester.tap(find.text('Validate package'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Review extension package'), findsOneWidget);
+      expect(find.text('Review application package'), findsOneWidget);
       expect(find.text('$moduleId · 0.1.0'), findsOneWidget);
       expect(find.textContaining('Item'), findsWidgets);
       await tester.tap(find.text('Install on this device'));
