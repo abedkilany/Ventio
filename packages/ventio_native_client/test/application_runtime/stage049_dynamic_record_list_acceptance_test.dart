@@ -375,21 +375,47 @@ void main() {
     WidgetTester tester, {
     required bool Function() ready,
   }) async {
-    await tester.tap(find.byKey(const ValueKey('s055-actions-menu')));
-    final refreshAction = find.text('Refresh records').hitTestable();
-    for (
-      var attempt = 0;
-      refreshAction.evaluate().isEmpty && attempt < 100;
-      attempt++
-    ) {
-      await tester.pump(const Duration(milliseconds: 20));
+    final loading = find.byKey(const ValueKey('s050-grid-loading'));
+    final menu = find.byKey(const ValueKey('s055-actions-menu'));
+    final refresh = find.byKey(const ValueKey('s050-grid-refresh'));
+
+    Future<void> waitFor(bool Function() condition, String reason) async {
+      final deadline = Stopwatch()..start();
+      while (deadline.elapsed < const Duration(seconds: 10)) {
+        await tester.pump();
+        if (condition()) return;
+        // The policy fixture reauthenticates using real SQLite work. Yield
+        // real event-loop time as well as advancing the widget test clock.
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(condition(), isTrue, reason: reason);
     }
-    expect(refreshAction, findsOneWidget);
-    await tester.tap(refreshAction);
-    for (var attempt = 0; !ready() && attempt < 250; attempt++) {
-      await tester.pump(const Duration(milliseconds: 20));
+
+    await waitFor(
+      () => loading.evaluate().isEmpty,
+      'session-triggered projection settles before manual refresh',
+    );
+    if (menu.evaluate().isNotEmpty) {
+      await tester.tap(menu);
     }
-    expect(ready(), isTrue, reason: 'refresh finishes the expected projection');
+    await waitFor(() {
+      if (refresh.hitTestable().evaluate().length != 1) return false;
+      final action = tester.widget(refresh.hitTestable());
+      return switch (action) {
+        PopupMenuItem<String>() => action.enabled,
+        IconButton() => action.onPressed != null,
+        _ => false,
+      };
+    }, 'refresh action is visible and enabled');
+    await tester.runAsync(() => tester.tap(refresh.hitTestable()));
+    await tester.pumpAndSettle();
+    await waitFor(
+      () => loading.evaluate().isEmpty && ready(),
+      'refresh finishes the expected authorized projection',
+    );
   }
 
   List<String> dropdownFieldIds(WidgetTester tester, Finder dropdown) {
