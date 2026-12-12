@@ -1,0 +1,187 @@
+name: Beta format-only repair and verification
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beta-format-only-repair
+  cancel-in-progress: false
+
+jobs:
+  format:
+    if: >-
+      ${{ github.repository == 'abedkilany/Ventio' && github.ref_name == 'main' &&
+          github.run_attempt == 1 && github.event.issue.number == 51 &&
+          github.event.issue.state == 'open' && !github.event.issue.pull_request &&
+          github.event.comment.user.id == 153457997 && github.actor == 'abedkilany' &&
+          github.event.comment.body == format('/beta-format-only {0} AUTHORIZE_PRODUCT_TESTS', github.sha) }}
+    permissions:
+      contents: write
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: subosito/flutter-action@v2.15.0
+        with:
+          flutter-version: '3.44.1'
+          channel: stable
+          cache: true
+      - name: Verify revision, SDK and prepare evidence
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'format-evidence'
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+          if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) { throw 'Wrong revision' }
+          if ((git rev-parse HEAD^) -cne '060d3053aa3100d4563b9b7507f7e1553a64ad25') { throw 'Wrong product baseline' }
+          $sdk = flutter --version --machine
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $sdk | Set-Content (Join-Path $root 'sdk.json') -Encoding utf8
+          $v = $sdk | ConvertFrom-Json
+          if ($v.frameworkVersion -cne '3.44.1' -or $v.dartSdkVersion -cne '3.12.1') { throw 'Wrong SDK' }
+          "source=$env:GITHUB_SHA" | Set-Content (Join-Path $root 'revision.txt')
+      - name: Resolve Native locked dependencies
+        working-directory: packages/ventio_native_client
+        run: |
+          flutter pub get --enforce-lockfile
+          exit $LASTEXITCODE
+      - name: Resolve Core formatter metadata
+        working-directory: packages/ventio_core
+        run: |
+          dart pub get
+          exit $LASTEXITCODE
+      - name: Format only the exact 49 reported files
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'format-evidence'
+          $native = @(
+            'lib/src/application_builder/builder_reports_and_widgets.dart',
+            'lib/src/application_builder/builder_studio_shell.dart',
+            'lib/src/application_builder/condition_action_graph_editor_page.dart',
+            'lib/src/application_builder/data_mapping_editor_page.dart',
+            'lib/src/application_builder/doctype_builder_page.dart',
+            'lib/src/application_builder/extension_details_page.dart',
+            'lib/src/application_builder/local_password_policy_page.dart',
+            'lib/src/application_builder/stage090_print_layout_editor.dart',
+            'lib/src/application_manager/local_extension_store.dart',
+            'lib/src/application_runtime/dynamic_record_calendar_page.dart',
+            'lib/src/application_runtime/dynamic_record_details_page.dart',
+            'lib/src/application_runtime/dynamic_record_form_page.dart',
+            'lib/src/application_runtime/dynamic_record_gantt_page.dart',
+            'lib/src/application_runtime/dynamic_record_grid_page.dart',
+            'lib/src/application_runtime/dynamic_record_revision_history_page.dart',
+            'lib/src/application_runtime/dynamic_record_tree_page.dart',
+            'lib/src/application_runtime/page_layout_renderer.dart',
+            'lib/src/application_runtime/print_format_renderer.dart',
+            'lib/src/application_runtime/runtime_presentation_support.dart',
+            'lib/src/application_runtime/stage086_report_chart.dart',
+            'lib/src/application_runtime/stage093_report_schedule_authoring.dart',
+            'lib/src/application_runtime/stage093_report_schedule_policy.dart',
+            'lib/src/application_runtime/stage094_analytics_runtime.dart',
+            'lib/src/application_runtime/stage096_internal_notes_panel.dart',
+            'lib/src/audit/local_audit_event_repository.dart',
+            'lib/src/identity/local_identity_repository.dart',
+            'lib/src/identity/local_password_policy.dart',
+            'lib/src/jobs/stage079_local_schedule.dart',
+            'lib/src/platform/applications/local_csv_export_service.dart',
+            'lib/src/platform/applications/stage089_report_csv_export_service.dart',
+            'lib/src/platform/applications/stage092_report_pdf_export.dart',
+            'lib/src/platform/applications/stage093_scheduled_report_opener.dart',
+            'lib/src/platform/localization/native_english_messages.dart',
+            'lib/src/platform/navigation/unified_workspace_shell.dart',
+            'lib/src/platform/onboarding/local_workspace_gate_page.dart',
+            'lib/src/platform/workspaces/local_workspace_preferences.dart',
+            'lib/src/records/local_record_repository.dart',
+            'lib/src/schema/local_schema_repository.dart',
+            'lib/src/workflows/local_workflow_builder_page.dart',
+            'test/application_builder/extension_studio_test.dart',
+            'test/application_builder/stage026_application_preview_test.dart',
+            'test/application_builder/stage045_sensitive_classification_builder_test.dart',
+            'test/application_builder/stage083_report_detail_preview_test.dart',
+            'test/application_runtime/stage058_custom_interface_renderer_test.dart',
+            'test/identity/local_password_protection_test.dart',
+            'test/platform/unified_workspace_shell_test.dart',
+            'integration_test/application_builder/extension_builder_app_test.dart',
+            'integration_test/application_builder/s010_s014_authenticated_numbering_windows_test.dart'
+          )
+          $core = 'lib/src/metadata.dart'
+          $allowed = @($native | ForEach-Object { "packages/ventio_native_client/$_" }) + @("packages/ventio_core/$core")
+          if (@(git status --porcelain --untracked-files=no).Count -ne 0) { throw 'Dependency preparation modified tracked files' }
+          foreach ($p in $allowed) {
+            git ls-files --error-unmatch -- $p | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "Not tracked: $p" }
+          }
+          Push-Location packages/ventio_native_client
+          try {
+            dart format @native 2>&1 | Tee-Object (Join-Path $root 'native-format.log')
+            if ($LASTEXITCODE -ne 0) { throw 'Native formatter failed' }
+          } finally { Pop-Location }
+          Push-Location packages/ventio_core
+          try {
+            dart format $core 2>&1 | Tee-Object (Join-Path $root 'core-format.log')
+            if ($LASTEXITCODE -ne 0) { throw 'Core formatter failed' }
+          } finally { Pop-Location }
+          $changed = @(git diff --name-only)
+          if ($changed.Count -ne 49 -or @(Compare-Object ($allowed | Sort-Object) ($changed | Sort-Object)).Count -ne 0) {
+            throw 'Changed files do not exactly match the 49 reported failures'
+          }
+          git diff --check
+          if ($LASTEXITCODE -ne 0) { throw 'Patch whitespace check failed' }
+          git diff --stat | Tee-Object (Join-Path $root 'diff-stat.txt')
+          git diff --binary --output="$(Join-Path $root 'format.patch')"
+          if ($LASTEXITCODE -ne 0) { throw 'Patch export failed' }
+      - name: Verify only the two failed format gates
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'format-evidence'
+          Push-Location packages/ventio_native_client
+          try {
+            dart format --output=none --set-exit-if-changed lib test integration_test 2>&1 | Tee-Object (Join-Path $root 'native-format-check.log')
+            $nativeCode = $LASTEXITCODE
+          } finally { Pop-Location }
+          Push-Location packages/ventio_core
+          try {
+            dart format --output=none --set-exit-if-changed lib bin test 2>&1 | Tee-Object (Join-Path $root 'core-format-check.log')
+            $coreCode = $LASTEXITCODE
+          } finally { Pop-Location }
+          @{source=$env:GITHUB_SHA; nativeFormatExit=$nativeCode; coreFormatExit=$coreCode; changedFiles=49} | ConvertTo-Json | Set-Content (Join-Path $root 'format-result.json')
+          if ($nativeCode -ne 0 -or $coreCode -ne 0) { throw 'Format gates failed' }
+      - name: Publish formatter-only commit with normal fast-forward
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'format-evidence'
+          $remote = @(git ls-remote origin refs/heads/main)
+          if ($LASTEXITCODE -ne 0 -or $remote.Count -ne 1 -or ($remote[0] -split '\s+')[0] -cne $env:GITHUB_SHA) { throw 'main moved; refusing to publish' }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u -- packages/ventio_native_client packages/ventio_core
+          if ($LASTEXITCODE -ne 0 -or @(git diff --cached --name-only).Count -ne 49) { throw 'Unexpected staged paths' }
+          git commit -m '[skip ci] Apply pinned Dart formatting to 49 reported files'
+          if ($LASTEXITCODE -ne 0) { throw 'Commit failed' }
+          $newSha = (git rev-parse HEAD).Trim()
+          gh auth setup-git
+          if ($LASTEXITCODE -ne 0) { throw 'Git authentication setup failed' }
+          git push origin HEAD:refs/heads/main
+          if ($LASTEXITCODE -ne 0) { throw 'Normal push failed; formatter patch remains available in artifact' }
+          $newRemote = @(git ls-remote origin refs/heads/main)
+          if ($LASTEXITCODE -ne 0 -or $newRemote.Count -ne 1 -or ($newRemote[0] -split '\s+')[0] -cne $newSha) { throw 'Published SHA not verified' }
+          "published=$newSha" | Tee-Object (Join-Path $root 'published.txt')
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: beta-format-only-evidence
+          path: ${{ runner.temp }}/format-evidence/
+          if-no-files-found: error
+          retention-days: 90
