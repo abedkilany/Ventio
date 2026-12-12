@@ -450,7 +450,7 @@ void main() {
       await waitFor(() => result.evaluate().length == 1);
       await tester.pumpAndSettle();
 
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(Dialog), findsOneWidget);
       expect(result, findsOneWidget);
 
       // The same store-owned identity authenticates a real member session with
@@ -607,7 +607,7 @@ void main() {
             1,
         'Authorized report result readiness',
       );
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(Dialog), findsOneWidget);
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsOneWidget);
 
       // A second real store verifies the owner credentials and removes the
@@ -654,6 +654,7 @@ void main() {
       );
 
       expect(store.authenticatedLocalSession?.userId, memberUserId);
+      expect(find.byType(Dialog), findsNothing);
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.byType(ExtensionDetailsPage), findsNothing);
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
@@ -698,7 +699,7 @@ void main() {
       expect(find.text('Protected studio section'), findsOneWidget);
 
       await openProtectedReport(tester);
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(Dialog), findsOneWidget);
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsOneWidget);
 
       // The selected section now disappears from the live shell catalog. The
@@ -708,6 +709,7 @@ void main() {
 
       expect(find.text('Safe workspace home'), findsOneWidget);
       expect(find.text('Protected studio section'), findsNothing);
+      expect(find.byType(Dialog), findsNothing);
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.byType(ExtensionDetailsPage), findsNothing);
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
@@ -730,6 +732,7 @@ void main() {
       await waitForProtectedRouteClear(tester);
 
       expect(find.text('Safe workspace home'), findsOneWidget);
+      expect(find.byType(Dialog), findsNothing);
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.byType(ExtensionDetailsPage), findsNothing);
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
@@ -756,6 +759,7 @@ void main() {
 
       expect(store.authenticatedLocalSession, isNull);
       expect(find.text('Safe workspace home'), findsOneWidget);
+      expect(find.byType(Dialog), findsNothing);
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.byType(ExtensionDetailsPage), findsNothing);
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
@@ -787,6 +791,7 @@ void main() {
 
       expect(store.authenticatedLocalSession, isNull);
       expect(find.text('Safe workspace home'), findsOneWidget);
+      expect(find.byType(Dialog), findsNothing);
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.byType(ExtensionDetailsPage), findsNothing);
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
@@ -832,6 +837,7 @@ void main() {
       await waitForProtectedRouteClear(tester);
 
       expect(find.text('Safe workspace home'), findsOneWidget);
+      expect(find.byType(Dialog), findsNothing);
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.byType(ExtensionDetailsPage), findsNothing);
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
