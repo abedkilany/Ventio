@@ -274,6 +274,12 @@ Future<void> _openDetailReportAndSubmitFilters(
   await _waitFor(tester, find.byTooltip('Run local report'));
   await tester.tap(find.byTooltip('Run local report'));
   await tester.pumpAndSettle();
+  for (final field in ['customer', 'unitPrice', 'active']) {
+    await _waitFor(
+      tester,
+      find.byKey(ValueKey('report.filter.$field')),
+    );
+  }
   await tester.enterText(
     find.byKey(const ValueKey('report.filter.customer')),
     'Acme',
@@ -487,7 +493,9 @@ void main() {
       expect(find.text('total: USD 12.34'), findsNothing);
       expect(find.text('customer: Acme'), findsNothing);
       expect(
-        find.text('The local report is unavailable under the current policy.'),
+        find.text(
+          'The selected report fields may no longer be available or supported. Review the report fields or access and try again.',
+        ),
         findsOneWidget,
       );
     },
@@ -720,7 +728,9 @@ void main() {
       expect(service.readableFieldCalls, 2);
       expect(service.lastReportId, isNull);
       expect(
-        find.text('The local report is unavailable under the current policy.'),
+        find.text(
+          'The selected report fields may no longer be available or supported. Review the report fields or access and try again.',
+        ),
         findsOneWidget,
       );
     },

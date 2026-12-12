@@ -251,7 +251,7 @@ void main() {
     await waitForGap044(
       tester,
       () =>
-          find.byType(AlertDialog).evaluate().length == 1 &&
+          find.byType(Dialog).evaluate().length == 1 &&
           find.textContaining('S044-PRIVATE-REPORT-RESULT').evaluate().length ==
               1,
       'Authorized report result readiness',
@@ -265,6 +265,7 @@ void main() {
           find.text('Safe workspace home').evaluate().length == 1 &&
           !navigatorKey.currentState!.canPop() &&
           find.byType(AlertDialog, skipOffstage: false).evaluate().isEmpty &&
+          find.byType(Dialog, skipOffstage: false).evaluate().isEmpty &&
           find
               .byType(ExtensionDetailsPage, skipOffstage: false)
               .evaluate()

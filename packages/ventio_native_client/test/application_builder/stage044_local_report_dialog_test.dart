@@ -198,9 +198,9 @@ void main() {
       tester,
       denied
           ? find.text(
-              'The local report is unavailable under the current policy.',
+              'The local report could not be completed. Stage: summary query execution.',
             )
-          : find.byType(AlertDialog),
+          : find.byType(Dialog),
     );
     await tester.pumpAndSettle();
     if (!denied) {
@@ -209,7 +209,7 @@ void main() {
           : 'Asset counts by name';
       expect(
         find.descendant(
-          of: find.byType(AlertDialog),
+          of: find.byType(Dialog),
           matching: find.text(label),
         ),
         findsOneWidget,
@@ -347,15 +347,42 @@ void main() {
     await tester.runAsync(authenticateOwner);
     await openReport(tester, 'department_totals');
 
-    final extension = await tester.runAsync(
-      () => store.getExtension(_moduleId),
+    expect(find.text('2 records'), findsOneWidget);
+    final summaryTable = find.descendant(
+      of: find.byType(Dialog),
+      matching: find.byType(DataTable),
     );
-    expect(extension, isNotNull);
-    expect(find.text('2 rows · ${extension!.version}'), findsOneWidget);
-    expect(find.textContaining(_privateDepartmentOne), findsOneWidget);
-    expect(find.textContaining(_privateDepartmentTwo), findsOneWidget);
-    expect(find.text('total: 311'), findsOneWidget);
-    expect(find.text('total: 719'), findsOneWidget);
+    expect(summaryTable, findsOneWidget);
+    expect(
+      find.descendant(of: summaryTable, matching: find.text('Department')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: summaryTable, matching: find.text('Total')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: summaryTable,
+        matching: find.text(_privateDepartmentOne),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: summaryTable,
+        matching: find.text(_privateDepartmentTwo),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: summaryTable, matching: find.text('311')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: summaryTable, matching: find.text('719')),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -378,7 +405,7 @@ void main() {
     await openReport(tester, 'asset_counts_by_name');
 
     final dialog = find.descendant(
-      of: find.byType(AlertDialog),
+      of: find.byType(Dialog),
       matching: find.byType(Scrollable),
     );
     expect(dialog, findsOneWidget);
@@ -386,10 +413,26 @@ void main() {
       () => store.getExtension(_moduleId),
     );
     expect(extension, isNotNull);
-    expect(find.text('2 rows · ${extension!.version}'), findsOneWidget);
+    expect(find.text('2 records'), findsOneWidget);
     expect(find.textContaining('Asset One'), findsOneWidget);
     expect(find.textContaining('Asset Two'), findsOneWidget);
-    expect(find.text('count: 1'), findsNWidgets(2));
+    final summaryTable = find.descendant(
+      of: find.byType(Dialog),
+      matching: find.byType(DataTable),
+    );
+    expect(summaryTable, findsOneWidget);
+    expect(
+      find.descendant(of: summaryTable, matching: find.text('Name')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: summaryTable, matching: find.text('Count')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: summaryTable, matching: find.text('1')),
+      findsNWidgets(2),
+    );
     expect(find.textContaining(_privateDepartmentOne), findsNothing);
     expect(find.textContaining(_privateDepartmentTwo), findsNothing);
     expect(find.textContaining('$_privateAmountOne'), findsNothing);
@@ -415,10 +458,12 @@ void main() {
     await openReport(tester, 'department_totals', denied: true);
 
     expect(
-      find.text('The local report is unavailable under the current policy.'),
+      find.text(
+        'The local report could not be completed. Stage: summary query execution.',
+      ),
       findsOneWidget,
     );
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
     expect(find.textContaining(_privateDepartmentOne), findsNothing);
     expect(find.textContaining(_privateDepartmentTwo), findsNothing);
     expect(find.textContaining('$_privateAmountOne'), findsNothing);

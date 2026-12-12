@@ -578,7 +578,9 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
               ),
             );
             if (leave != true || !mounted ||
-                generation != _navigationGeneration) return;
+                generation != _navigationGeneration) {
+              return;
+            }
             if (!identical(_currentRoute(navigator), current)) continue;
           }
           // Recheck destination access before each route is removed.
@@ -1116,6 +1118,19 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
                         onDismiss: _closeSidebar,
                       ),
                     ),
+                  if (!drawer && !pinned && !_sidebarOpen)
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: 8,
+                      child: MouseRegion(
+                        onEnter: (_) {
+                          if (!_authorizationBlocked) _openSidebar();
+                        },
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
                   AnimatedPositioned(
                     duration: _slideDuration,
                     curve: Curves.easeOutCubic,
@@ -1141,19 +1156,22 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
                               child: Material(
                                 elevation: pinned ? 0 : 8,
                                 color: colors.surface,
-                                child: DecoratedBox(
-                                  position: DecorationPosition.foreground,
-                                  decoration: BoxDecoration(
-                                    border: Border(
-                                      right: BorderSide(
-                                        color: colors.outlineVariant,
+                                child: MouseRegion(
+                                  onExit: (_) => _closeSidebar(),
+                                  child: DecoratedBox(
+                                    position: DecorationPosition.foreground,
+                                    decoration: BoxDecoration(
+                                      border: Border(
+                                        right: BorderSide(
+                                          color: colors.outlineVariant,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  child: _navigation(
-                                    context,
-                                    drawer: false,
-                                    canPin: canPin,
+                                    child: _navigation(
+                                      context,
+                                      drawer: false,
+                                      canPin: canPin,
+                                    ),
                                   ),
                                 ),
                               ),

@@ -164,8 +164,25 @@ void main() {
     await _waitFor(tester, runButton.hitTestable());
     await tester.runAsync(() => tester.tap(runButton.hitTestable()));
     await tester.pump();
-    await _waitFor(tester, find.text('count: 1'));
+    await _waitFor(tester, find.byType(Dialog));
+    await _waitFor(tester, find.byType(DataTable));
     await tester.pumpAndSettle();
+  }
+
+  void expectAuthorizedCountResult() {
+    final resultTable = find.descendant(
+      of: find.byType(Dialog),
+      matching: find.byType(DataTable),
+    );
+    expect(resultTable, findsOneWidget);
+    expect(
+      find.descendant(of: resultTable, matching: find.text('Count')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: resultTable, matching: find.text('1')),
+      findsOneWidget,
+    );
   }
 
   Future<void> openMatrixStudio(
@@ -332,8 +349,8 @@ void main() {
       expect(find.text('Matrix saved report'), findsOneWidget);
       await runSavedReport(tester);
 
-      expect(find.textContaining('1 rows'), findsOneWidget);
-      expect(find.text('count: 1'), findsOneWidget);
+      expect(find.textContaining('1 records'), findsOneWidget);
+      expectAuthorizedCountResult();
       expect(tester.takeException(), isNull);
     },
   );
@@ -364,8 +381,8 @@ void main() {
       expect(find.text('Matrix saved report'), findsOneWidget);
       await runSavedReport(tester);
 
-      expect(find.textContaining('1 rows'), findsOneWidget);
-      expect(find.text('count: 1'), findsOneWidget);
+      expect(find.textContaining('1 records'), findsOneWidget);
+      expectAuthorizedCountResult();
       expect(tester.takeException(), isNull);
     },
   );

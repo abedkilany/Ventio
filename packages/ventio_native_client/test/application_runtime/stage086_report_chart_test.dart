@@ -373,7 +373,7 @@ void main() {
             .width,
         360,
       );
-      expect(find.text('Category · revenue'), findsOneWidget);
+      expect(find.text('Category · Revenue'), findsOneWidget);
 
       await tester.pumpWidget(
         MaterialApp(

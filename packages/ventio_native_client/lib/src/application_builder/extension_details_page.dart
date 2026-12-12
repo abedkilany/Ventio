@@ -2102,6 +2102,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     required LocalReportCsvExportContext initialContext,
     required Map<String, Object?> resolvedFilters,
   }) async {
+    final grandTotalLabel = context.ventioText('native.ui.report_grand_total');
+    final unavailableValue = context.ventioText(
+      'native.ui.report_value_unavailable',
+    );
     try {
       String? selectedChartId;
       ExtensionBundle? chartBundle;
@@ -2118,13 +2122,11 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         }
         final chartOptions = [
           for (final item in report.charts)
-            if (Stage086ReportChartDefinition.fromInstalledMetadata(
+            ?Stage086ReportChartDefinition.fromInstalledMetadata(
                   bundle: chartBundle,
                   reportId: report.id,
                   chartId: item.id,
-                )
-                case final definition?)
-              definition,
+                ),
         ];
         final selection = await showDialog<String>(
           context: context,
@@ -2404,13 +2406,12 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         },
         columns: columns,
         aggregateTotals: pdfAggregateTotals,
-        grandTotalLabel: context.ventioText('native.ui.report_grand_total'),
+        grandTotalLabel: grandTotalLabel,
         filterLabels: filterLabels,
         referenceFieldNames: referenceFieldNames,
         groupKeyIsReference: report.groupBy != null &&
             referenceFieldNames.contains(report.groupBy),
-        unavailableValue:
-            context.ventioText('native.ui.report_value_unavailable'),
+        unavailableValue: unavailableValue,
         chartBundle: chartBundle,
         loadReferenceLabels: (result) async {
           final bundle = await widget.store.readInstalledBundle(

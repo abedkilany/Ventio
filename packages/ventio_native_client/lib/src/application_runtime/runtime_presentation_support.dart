@@ -86,7 +86,9 @@ Future<Map<RuntimeReferenceKey, String>> loadRuntimeReferenceLabels({
     if (field.type != 'reference' || field.referenceTo == null) continue;
     for (final record in records) {
       if (record.readableFields != null &&
-          !record.readableFields!.contains(field.name)) continue;
+          !record.readableFields!.contains(field.name)) {
+        continue;
+      }
       final value = record.values[field.name];
       if (value is String && value.isNotEmpty && references.length < 200) {
         references.add((

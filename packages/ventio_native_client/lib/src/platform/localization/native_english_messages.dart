@@ -1337,6 +1337,7 @@ const ventioNativeEnglishMessages = <String, String>{
       'Execution status is unavailable under the current sign-in or access policy.',
   'native.ui.report_schedule_no_executions': 'No report executions yet.',
   'native.ui.report_schedule_updated': 'Updated {time}',
+  'native.ui.report_schedule_attempt_count': 'attempt {count}',
   'native.ui.report_schedule_retry_at': 'Retry at {time}',
   'native.ui.report_schedule_once': 'Once',
   'native.ui.report_schedule_every_days': 'Every {count} days',

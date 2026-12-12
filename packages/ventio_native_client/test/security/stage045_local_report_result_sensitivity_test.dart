@@ -188,7 +188,7 @@ void main() {
     while (deadline.elapsed < const Duration(seconds: 8)) {
       if (runButton.evaluate().length == 1 &&
           tester.widget<IconButton>(runButton).onPressed != null &&
-          find.byType(AlertDialog).evaluate().isEmpty) {
+          find.byType(Dialog).evaluate().isEmpty) {
         break;
       }
       await tester.runAsync(
@@ -207,7 +207,7 @@ void main() {
       tester,
       denied
           ? find.text(
-              'The local report is unavailable under the current policy.',
+              'The local report could not be completed. Stage: field access.',
             )
           : find.byKey(const ValueKey('report.filters.apply')),
     );
@@ -447,26 +447,58 @@ void main() {
       }
       expect(find.byType(CircularProgressIndicator), findsNothing);
       await tapReport(tester, 'allowed_summary');
-      expect(find.text('Group: North'), findsOneWidget);
-      expect(find.text('Group: South'), findsOneWidget);
-      expect(find.text('count: 1'), findsNWidgets(2));
-      expect(find.text('total: 31'), findsOneWidget);
-      expect(find.text('total: 71'), findsOneWidget);
+      final summaryTable = find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byType(DataTable),
+      );
+      expect(summaryTable, findsOneWidget);
+      expect(
+        find.descendant(of: summaryTable, matching: find.text('Category')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: summaryTable, matching: find.text('Count')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: summaryTable, matching: find.text('Total')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: summaryTable, matching: find.text('North')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: summaryTable, matching: find.text('South')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: summaryTable, matching: find.text('1')),
+        findsNWidgets(2),
+      );
+      expect(
+        find.descendant(of: summaryTable, matching: find.text('31')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: summaryTable, matching: find.text('71')),
+        findsOneWidget,
+      );
       expect(find.textContaining(_sentinelOne), findsNothing);
       expect(find.textContaining(_sentinelTwo), findsNothing);
       expect(tester.takeException(), isNull);
 
       final closeButton = find.descendant(
-        of: find.byType(AlertDialog),
+        of: find.byType(Dialog),
         matching: find.widgetWithText(TextButton, 'Close'),
       );
       expect(closeButton.hitTestable(), findsOneWidget);
       await tester.runAsync(() => tester.tap(closeButton.hitTestable()));
       await tester.pumpAndSettle();
       await tapReport(tester, 'secret_breakdown', denied: true);
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(Dialog), findsNothing);
       expect(
-        find.text('The local report is unavailable under the current policy.'),
+        find.text('The local report could not be completed. Stage: field access.'),
         findsOneWidget,
       );
       expect(find.textContaining(_sentinelOne), findsNothing);

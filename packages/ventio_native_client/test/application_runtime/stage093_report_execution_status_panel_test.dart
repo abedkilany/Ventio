@@ -71,10 +71,15 @@ void main() {
 
       expect(find.textContaining('Retry scheduled · CSV'), findsOneWidget);
       expect(find.textContaining('attempt 2'), findsOneWidget);
-      expect(
-        find.textContaining('retry at 2026-12-07T09:05:00.000Z'),
-        findsOneWidget,
+      expect(find.textContaining('Retry at'), findsOneWidget);
+      final retryAt = now.add(const Duration(minutes: 5)).toLocal();
+      final localizations = MaterialLocalizations.of(
+        tester.element(find.byType(ListTile)),
       );
+      final expectedRetryTime =
+          '${localizations.formatMediumDate(retryAt)} · '
+          '${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(retryAt))}';
+      expect(find.textContaining('Retry at $expectedRetryTime'), findsOneWidget);
       expect(find.textContaining('SCHEDULE_REPORT_RETRY'), findsOneWidget);
 
       final otherStates = [

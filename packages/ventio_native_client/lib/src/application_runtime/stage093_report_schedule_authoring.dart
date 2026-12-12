@@ -100,6 +100,7 @@ final class Stage093ReportExecutionStatusPanel extends StatelessWidget {
               ),
               subtitle: Text(
                 '${execution.state == Stage093ReportExecutionState.completed ? context.ventioText('native.ui.report_schedule_last_run', params: {'time': _localScheduleTime(context, execution.updatedAtUtc)}) : context.ventioText('native.ui.report_schedule_updated', params: {'time': _localScheduleTime(context, execution.updatedAtUtc)})}'
+                '${execution.state == Stage093ReportExecutionState.retry && execution.attemptCount > 0 ? ' · ${context.ventioText('native.ui.report_schedule_attempt_count', params: {'count': execution.attemptCount})}' : ''}'
                 '${execution.state == Stage093ReportExecutionState.retry && execution.nextAttemptAtUtc != null ? ' · ${context.ventioText('native.ui.report_schedule_retry_at', params: {'time': _localScheduleTime(context, execution.nextAttemptAtUtc!)})}' : ''}'
                 '${execution.lastErrorCode == null ? '' : ' · ${_safeExecutionError(context)}'}',
               ),
