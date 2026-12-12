@@ -57,6 +57,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   final _filterController = TextEditingController();
   final _gridVerticalController = ScrollController();
   final Map<String, FocusNode> _focusNodes = {};
+  final Set<FocusNode> _retiredFocusNodes = {};
+  final Set<TextEditingController> _retiredEditors = {};
+  int _projectionEpoch = 0;
+  bool _sessionInvalidated = false;
   List<LocalExtensionRecord> _records = const [];
   List<LocalGridColumnPreference> _columns = const [];
   Set<String> _readableFields = const {};
@@ -92,7 +96,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
 
   void _handleAuthenticatedSessionChanged(LocalWorkspaceSession? session) {
     if (!mounted) return;
+    _sessionInvalidated = session == null;
     _invalidateGridProjection();
+    _actionLabels = const {};
     if (session == null) {
       // Sign-out and store shutdown notify listeners before the database is
       // closed. Invalidate in-flight reads, clear the cached projection, and
@@ -113,12 +119,17 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       });
       return;
     }
+    _loadActionLabels();
     _loadPage(reset: true);
   }
 
   void _invalidateGridProjection() {
     _invalidateBulkReferencePreview?.call();
     _generation++;
+    _projectionEpoch++;
+    _saving = false;
+    _hasNextPage = false;
+    _limitReached = false;
     _records = const [];
     _columns = const [];
     _readableFields = const {};
@@ -129,6 +140,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     _selectedRecordId = null;
     _selectedField = null;
     _clearEditor();
+    _pruneFocusNodes();
   }
 
   List<LocalGridColumnPreference> get _visibleColumns => [
@@ -195,6 +207,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     if (oldWidget.store != widget.store) {
       oldWidget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
       widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
+      _sessionInvalidated = false;
     }
     if (oldWidget.store != widget.store ||
         oldWidget.moduleId != widget.moduleId ||
@@ -224,10 +237,17 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     _searchController.dispose();
     _filterController.dispose();
     _gridVerticalController.dispose();
-    _clearEditor();
-    for (final node in _focusNodes.values) {
+    _editController?.dispose();
+    _editController = null;
+    for (final controller in _retiredEditors) {
+      controller.dispose();
+    }
+    _retiredEditors.clear();
+    for (final node in [..._focusNodes.values, ..._retiredFocusNodes]) {
       node.dispose();
     }
+    _focusNodes.clear();
+    _retiredFocusNodes.clear();
     super.dispose();
   }
 
@@ -235,13 +255,17 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       widget.definition.fields.firstWhere((field) => field.name == name);
 
   Future<void> _loadActionLabels() async {
-    if (widget.definition.actions.isEmpty) return;
+    if (_sessionInvalidated || widget.definition.actions.isEmpty) return;
+    final epoch = _projectionEpoch;
+    final store = widget.store;
+    bool isCurrent() => mounted && !_sessionInvalidated &&
+        epoch == _projectionEpoch && identical(store, widget.store);
     try {
-      final bundle = await widget.store.readInstalledBundle(widget.moduleId);
-      if (!mounted) return;
+      final bundle = await store.readInstalledBundle(widget.moduleId);
+      if (!isCurrent()) return;
       setState(() => _actionLabels = Map.unmodifiable(bundle.englishCatalog));
     } on Object {
-      if (mounted) setState(() => _actionLabels = const {});
+      if (isCurrent()) setState(() => _actionLabels = const {});
     }
   }
 
@@ -476,6 +500,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   Future<void> _loadPage({bool reset = false}) async {
+    if (!mounted || _sessionInvalidated) return;
     if (!widget.definition.operations.contains('read')) {
       if (mounted) {
         setState(() {
@@ -492,11 +517,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     if (_pageIndex >= _gridMaximumRecords ~/ _gridPageSize) {
       _pageIndex = (_gridMaximumRecords ~/ _gridPageSize) - 1;
     }
-    _clearFocusNodes();
     final generation = ++_generation;
-    final session = widget.store.authenticatedLocalSession;
-    bool isCurrent() => mounted && generation == _generation &&
-        identical(session, widget.store.authenticatedLocalSession);
+    final store = widget.store;
+    bool isCurrent() => mounted && !_sessionInvalidated &&
+        generation == _generation && identical(store, widget.store);
     setState(() {
       _referenceLabels = const {};
       _loading = true;
@@ -509,14 +533,17 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         moduleId: widget.moduleId,
         docTypeName: widget.definition.name,
       );
-      final writable = await widget.store.writableLocalGridFieldNames(
+      if (!isCurrent()) return;
+      final writable = await store.writableLocalGridFieldNames(
         moduleId: widget.moduleId,
         docTypeName: widget.definition.name,
       );
+      if (!isCurrent()) return;
       final preferences = await _preferences.read(
         moduleId: widget.moduleId,
         docTypeName: widget.definition.name,
       );
+      if (!isCurrent()) return;
       final scalarFieldNames = widget.definition.fields
           .where(
             (field) =>
@@ -665,6 +692,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         );
       });
       _clearEditor();
+      _pruneFocusNodes();
     }
   }
 
@@ -705,15 +733,14 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         .where((key) => !allowed.contains(key))
         .toList(growable: false);
     for (final key in stale) {
-      _focusNodes.remove(key)?.dispose();
+      final node = _focusNodes.remove(key);
+      if (node == null) continue;
+      _retiredFocusNodes.add(node);
+      // The old cell may remain mounted until this frame has rebuilt.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_retiredFocusNodes.remove(node)) node.dispose();
+      });
     }
-  }
-
-  void _clearFocusNodes() {
-    for (final node in _focusNodes.values) {
-      node.dispose();
-    }
-    _focusNodes.clear();
   }
 
   String _cellKey(String recordId, String fieldName) => '$recordId:$fieldName';
@@ -728,13 +755,24 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     final recordId = _selectedRecordId;
     final fieldName = _selectedField;
     if (recordId == null || fieldName == null) return;
+    final generation = _generation;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _editingField != null) return;
-      _focusNode(recordId, fieldName).requestFocus();
+      if (!mounted || _sessionInvalidated || _loading ||
+          generation != _generation || _editingField != null ||
+          _selectedRecordId != recordId || _selectedField != fieldName) {
+        return;
+      }
+      final node = _focusNodes[_cellKey(recordId, fieldName)];
+      if (node?.context != null && node!.canRequestFocus) node.requestFocus();
     });
   }
 
   void _select(String recordId, String fieldName) {
+    if (!mounted || _sessionInvalidated || _loading || _saving ||
+        _editingField != null || !_readableFields.contains(fieldName) ||
+        !_records.any((row) => row.recordId == recordId)) {
+      return;
+    }
     setState(() {
       _selectedRecordId = recordId;
       _selectedField = fieldName;
@@ -807,6 +845,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   void _beginEdit(String recordId, String fieldName) {
+    if (!mounted || _sessionInvalidated) return;
     final record = _records
         .where((row) => row.recordId == recordId)
         .firstOrNull;
@@ -832,8 +871,14 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   void _clearEditor() {
-    _editController?.dispose();
+    final controller = _editController;
     _editController = null;
+    if (controller != null) {
+      _retiredEditors.add(controller);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_retiredEditors.remove(controller)) controller.dispose();
+      });
+    }
     _editingRecordId = null;
     _editingField = null;
     _editingInitialText = null;
@@ -853,6 +898,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       return true;
     }
 
+    final epoch = _projectionEpoch;
     _leaveDialogOpen = true;
     String? choice;
     try {
@@ -880,7 +926,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     } finally {
       _leaveDialogOpen = false;
     }
-    if (!mounted) return false;
+    if (!mounted || _sessionInvalidated || epoch != _projectionEpoch ||
+        !identical(controller, _editController)) {
+      return false;
+    }
     if (choice == 'discard') {
       setState(_clearEditor);
       return true;
@@ -1005,7 +1054,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     final recordId = _editingRecordId;
     final fieldName = _editingField;
     final controller = _editController;
-    if (recordId == null ||
+    if (_sessionInvalidated || recordId == null ||
         fieldName == null ||
         controller == null ||
         _saving) {
@@ -1014,7 +1063,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     final record = _records
         .where((row) => row.recordId == recordId)
         .firstOrNull;
-    if (record == null || !_readableFields.contains(fieldName)) {
+    if (record == null || !_readableFields.contains(fieldName) ||
+        !_writableFields.contains(fieldName)) {
       _cancelEdit();
       return;
     }
@@ -1025,6 +1075,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       setState(() => _editError = 'Enter a valid value.');
       return;
     }
+    final epoch = _projectionEpoch;
+    bool isCurrent() => mounted && !_sessionInvalidated &&
+        epoch == _projectionEpoch && identical(controller, _editController);
     setState(() {
       _saving = true;
       _editError = null;
@@ -1038,13 +1091,14 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         expectedRevision: record.revision,
         values: {fieldName: value},
       );
-      if (!mounted) return;
-      _clearEditor();
-      setState(() => _saving = false);
+      if (!isCurrent()) return;
+      setState(() {
+        _clearEditor();
+        _saving = false;
+      });
       await _loadPage();
-      _focusSelected();
     } on Object {
-      if (!mounted) return;
+      if (!isCurrent()) return;
       setState(() {
         _saving = false;
         _editError = 'The value could not be saved.';
@@ -1818,6 +1872,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     final selected =
         _selectedRecordId == record.recordId && _selectedField == fieldName;
     final writable = _writableFields.contains(fieldName);
+    final generation = _generation;
     final key = ValueKey<String>(
       's050-grid-cell:${record.recordId}:$fieldName',
     );
@@ -1830,14 +1885,15 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         onKeyEvent: (node, event) =>
             _handleCellKey(record.recordId, fieldName, event),
         child: InkWell(
-          onTap: () => _select(record.recordId, fieldName),
-          onDoubleTap: writable &&
-                  !field.readOnly &&
-                  field.calculation == null &&
-                  !_saving &&
-                  _editingField == null
-              ? () => _beginEdit(record.recordId, fieldName)
-              : null,
+          // Keep recognizers installed throughout editing. Removing the
+          // double-tap recognizer during a rebuild can release a pending
+          // single tap into an InkResponse that is still building.
+          onTap: () {
+            if (generation == _generation) _select(record.recordId, fieldName);
+          },
+          onDoubleTap: () {
+            if (generation == _generation) _beginEdit(record.recordId, fieldName);
+          },
           child: Container(
             constraints: const BoxConstraints(minHeight: 48),
             alignment: numeric ? Alignment.centerRight : Alignment.centerLeft,
