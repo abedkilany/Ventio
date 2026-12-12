@@ -987,13 +987,16 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
         scope: widget.scope,
       );
       if (!mounted || generation != _projectionGeneration) return;
-      if (selectedSource == null ||
+      final currentSession = widget.store.authenticatedLocalSession;
+      if (currentSession == null ||
+          !identical(currentTarget.localFormPermissionSession, currentSession) ||
+          selectedSource == null ||
           selectedSource.recordId != selectedReferenceId ||
           selectedSource.isDeleted ||
           selectedSource.authorityState != 'LOCAL_ONLY' ||
           !identical(
             selectedSource.localFormPermissionSession,
-            widget.store.authenticatedLocalSession,
+            currentSession,
           ) ||
           selectedSource.moduleId !=
               (field.referenceModuleId ?? widget.moduleId) ||
@@ -1050,22 +1053,13 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
       _message('native.ui.s074_mapping_unavailable');
       return;
     }
-    final selectedSource = source.single;
-    final currentSession = widget.store.authenticatedLocalSession;
-    if (selectedSource.isDeleted ||
-        selectedSource.authorityState != 'LOCAL_ONLY' ||
-        !identical(selectedSource.localFormPermissionSession, currentSession) ||
-        selectedSource.moduleId !=
+    final listedSource = source.single;
+    if (listedSource.isDeleted ||
+        listedSource.authorityState != 'LOCAL_ONLY' ||
+        listedSource.moduleId !=
             (field.referenceModuleId ?? widget.moduleId) ||
-        selectedSource.docTypeName != field.referenceTo ||
-        !mapping.rules.every(
-          (rule) =>
-              selectedSource.localFormPermissions?.readableFields.contains(
-                rule.source.fieldName,
-              ) ??
-              false,
-        ) ||
-        !_sameScope(selectedSource.scope, widget.scope)) {
+        listedSource.docTypeName != field.referenceTo ||
+        !_sameScope(listedSource.scope, widget.scope)) {
       _message('native.ui.s074_mapping_unavailable');
       return;
     }
@@ -1097,6 +1091,37 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
           !_sameScope(currentTarget.scope, widget.scope) ||
           currentTarget.revision != record.revision ||
           currentTarget.values[field.name] != selectedReferenceId) {
+        _message('native.ui.s074_mapping_unavailable');
+        return;
+      }
+      // Reference list rows are presentation projections, not current
+      // form-permission tokens. Reauthorize the exact source at action time.
+      final selectedSource = await _applications.getRecord(
+        moduleId: field.referenceModuleId ?? widget.moduleId,
+        docTypeName: field.referenceTo!,
+        recordId: selectedReferenceId,
+        scope: widget.scope,
+      );
+      if (!mounted || generation != _projectionGeneration) return;
+      final currentSession = widget.store.authenticatedLocalSession;
+      if (currentSession == null ||
+          !identical(currentTarget.localFormPermissionSession, currentSession) ||
+          selectedSource == null ||
+          selectedSource.recordId != selectedReferenceId ||
+          selectedSource.isDeleted ||
+          selectedSource.authorityState != 'LOCAL_ONLY' ||
+          !identical(selectedSource.localFormPermissionSession, currentSession) ||
+          selectedSource.moduleId !=
+              (field.referenceModuleId ?? widget.moduleId) ||
+          selectedSource.docTypeName != field.referenceTo ||
+          !_sameScope(selectedSource.scope, widget.scope) ||
+          !mapping.rules.every(
+            (rule) =>
+                selectedSource.localFormPermissions?.readableFields.contains(
+                  rule.source.fieldName,
+                ) ??
+                false,
+          )) {
         _message('native.ui.s074_mapping_unavailable');
         return;
       }
@@ -1874,6 +1899,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
                 Align(
                   alignment: Alignment.centerRight,
                   child: FilledButton.icon(
+                    key: const ValueKey('dynamic-record-form-save'),
                     onPressed: _saving || widget.previewOnly || !canSave
                         ? null
                         : _save,
