@@ -165,7 +165,7 @@ void main() {
       await tester.tap(find.text('Validate package'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Review extension package'), findsOneWidget);
+      expect(find.text('Review application package'), findsOneWidget);
       expect(find.textContaining('MISSING_DEPENDENCY:'), findsWidgets);
       final install = tester.widget<FilledButton>(
         find.ancestor(
@@ -220,7 +220,7 @@ void main() {
       await tester.tap(find.text('Validate package'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Review extension package'), findsOneWidget);
+      expect(find.text('Review application package'), findsOneWidget);
       expect(
         find.text(
           'Required platform API: 99.0.0. Detected platform API: $currentPlatformApiVersion.',
