@@ -148,6 +148,32 @@ void main() {
     fail('Timed out waiting for the local record details route to close.');
   }
 
+  Future<void> refreshGrid(
+    WidgetTester tester, {
+    required String staleValue,
+  }) async {
+    await tester.tap(find.byKey(const ValueKey('s055-actions-menu')));
+    final refresh = find.text('Refresh records').hitTestable();
+    for (
+      var attempt = 0;
+      refresh.evaluate().isEmpty && attempt < 100;
+      attempt++
+    ) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(refresh, findsOneWidget);
+    await tester.tap(refresh);
+    final staleText = find.text(staleValue);
+    for (
+      var attempt = 0;
+      staleText.evaluate().isNotEmpty && attempt < 250;
+      attempt++
+    ) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(staleText, findsNothing);
+  }
+
   testWidgets('S049 local pages are bounded, deterministic and accessible', (
     tester,
   ) async {
@@ -254,14 +280,18 @@ void main() {
     await tester.tap(
       find.byKey(const ValueKey('s050-grid-open-record:item-050')),
     );
-    await pumpUntilReady(tester, find.byIcon(Icons.edit_outlined));
-    await tester.pump(const Duration(milliseconds: 350));
+    final detailsRoute = find.byKey(
+      const ValueKey('dynamic-record-details:item-050'),
+    );
+    await pumpUntilReady(tester, detailsRoute);
     final details = find.byType(DynamicRecordDetailsPage);
     expect(details, findsOneWidget);
     final value = find.descendant(of: details, matching: find.text('Item 050'));
     await pumpUntilReady(tester, value);
     expect(value, findsOneWidget);
-    await tester.pageBack();
+    await tester.tap(
+      find.descendant(of: details, matching: find.byType(BackButton)),
+    );
     await pumpUntilGone(tester, details);
     final pageTwoLabel = await pagePosition(tester);
     expect(pageTwoLabel, isNotEmpty);
@@ -281,8 +311,7 @@ void main() {
       expectedRevision: updated.revision,
       values: {'name': 'ZZZ updated item'},
     );
-    await tester.tap(find.byIcon(Icons.refresh).first);
-    await tester.pumpAndSettle();
+    await refreshGrid(tester, staleValue: 'Item 050');
     await tester.ensureVisible(
       find.byKey(const ValueKey('s050-grid-open-record:item-051')),
     );
@@ -300,8 +329,7 @@ void main() {
       recordId: 'item-050',
       scope: _scope,
     );
-    await tester.tap(find.byIcon(Icons.refresh).first);
-    await tester.pumpAndSettle();
+    await refreshGrid(tester, staleValue: 'ZZZ updated item');
     expect(find.text('ZZZ updated item'), findsNothing);
     expect(find.text('Item 100'), findsOneWidget);
     final fallbackPageLabel = await pagePosition(tester);

@@ -366,11 +366,13 @@ void main() {
         const ValueKey('s050-grid-cell:asset-edit-001:quantity'),
       );
       await tester.tap(quantityCell);
+      await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       final quantityEditor = find.byKey(
         const ValueKey('s050-grid-editor:asset-edit-001:quantity'),
       );
+      expect(quantityEditor, findsOneWidget);
       await tester.enterText(quantityEditor, 'not-an-integer');
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
@@ -699,9 +701,16 @@ void main() {
       await tester.tap(
         find.byKey(const ValueKey('s050-grid-open-record:asset-child-001')),
       );
-      await pumpUntilReady(tester, find.byIcon(Icons.edit_outlined));
-      await tester.pump(const Duration(milliseconds: 350));
-      await tester.tap(find.byIcon(Icons.edit_outlined).hitTestable());
+      final detailsRoute = find.byKey(
+        const ValueKey('dynamic-record-details:asset-child-001'),
+      );
+      await pumpUntilReady(tester, detailsRoute);
+      final editAction = find.descendant(
+        of: detailsRoute,
+        matching: find.byIcon(Icons.edit_outlined),
+      );
+      await pumpUntilReady(tester, editAction);
+      await tester.tap(editAction.hitTestable().last);
       await tester.pumpAndSettle();
 
       final moveUp = find.byIcon(Icons.arrow_upward);
@@ -943,11 +952,11 @@ void main() {
         find.byKey(const ValueKey('s050-grid-open-record:asset-1000')),
         findsNothing,
       );
-      final limitState = find.byKey(const ValueKey('s050-grid-limit-reached'));
-      expect(limitState, findsOneWidget);
-      await tester.ensureVisible(limitState);
+      final limitMessage = find.textContaining('Further records are not shown');
+      expect(limitMessage, findsOneWidget);
+      await tester.ensureVisible(limitMessage);
       await tester.pumpAndSettle();
-      final limitLabel = tester.getSemantics(limitState).label;
+      final limitLabel = tester.getSemantics(limitMessage).label;
       expect(limitLabel, isNot(contains('1000')));
       expect(limitLabel, isNot(contains('1001')));
       await reveal(tester, nextPage);

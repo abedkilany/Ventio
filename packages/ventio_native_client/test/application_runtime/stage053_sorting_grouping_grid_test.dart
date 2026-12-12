@@ -142,9 +142,16 @@ void main() {
   }) async {
     await tester.tap(find.byKey(ValueKey(key)));
     await tester.pumpAndSettle();
-    final option = find.byWidgetPredicate(
-      (widget) => widget is DropdownMenuItem<String?> && widget.value == field,
-    ).hitTestable().last;
+    final option = find
+        .byKey(
+          ValueKey(
+            key == 's053-group-field'
+                ? 's053-group-option-label:$field'
+                : 's053-sort-option-label:${key.split(':').last}:$field',
+          ),
+        )
+        .hitTestable()
+        .last;
     expect(option, findsOneWidget);
     await tester.tap(option);
     await tester.pumpAndSettle();
@@ -231,6 +238,8 @@ void main() {
       await selectField(tester, key: 's053-group-field', field: 'bucket');
 
       final cell = find.byKey(const ValueKey('s050-grid-cell:row-a:name'));
+      await tester.ensureVisible(cell);
+      await tester.pumpAndSettle();
       await tester.tap(cell);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();

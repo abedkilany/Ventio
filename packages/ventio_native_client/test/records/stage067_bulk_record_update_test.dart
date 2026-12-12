@@ -700,7 +700,8 @@ void main() {
           find.byKey(const ValueKey('s067-bulk-update-preview')),
           findsOneWidget,
         );
-        expect(find.textContaining('asset-ui: Visible'), findsOneWidget);
+        expect(find.text('Amount: 3'), findsOneWidget);
+        expect(find.textContaining('Name: Visible → Visible'), findsOneWidget);
         expect(
           find.byKey(const ValueKey('s067-bulk-update-apply')),
           findsOneWidget,

@@ -2394,9 +2394,15 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                         entry.value == field.name,
                                   ))
                                     DropdownMenuItem<String?>(
+                                      key: ValueKey(
+                                        's053-sort-option:$index:${field.name}',
+                                      ),
                                       value: field.name,
                                       child: Text(
                                         _queryFieldLabel(context, field),
+                                        key: ValueKey(
+                                          's053-sort-option-label:$index:${field.name}',
+                                        ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -2460,11 +2466,17 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                             items: [
                               for (final field in _readableScalarFields)
                                 DropdownMenuItem<String?>(
+                                  key: ValueKey(
+                                    's053-group-option:${field.name}',
+                                  ),
                                   value: field.name,
                                   child: Text(
                                     context.extensionMetadataText(
                                       field.labelKey,
                                       field.label,
+                                    ),
+                                    key: ValueKey(
+                                      's053-group-option-label:${field.name}',
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,

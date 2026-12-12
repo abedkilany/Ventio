@@ -2633,6 +2633,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         if (!didPop) unawaited(_handleSystemBack());
       },
       child: Scaffold(
+      key: ValueKey('dynamic-record-details:${record.recordId}'),
       appBar: AppBar(
         leading: Navigator.of(context).canPop()
             ? BackButton(onPressed: () => unawaited(_handleSystemBack()))

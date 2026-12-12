@@ -371,6 +371,27 @@ void main() {
     fail('Timed out waiting for the local record details projection.');
   }
 
+  Future<void> refreshGrid(
+    WidgetTester tester, {
+    required bool Function() ready,
+  }) async {
+    await tester.tap(find.byKey(const ValueKey('s055-actions-menu')));
+    final refreshAction = find.text('Refresh records').hitTestable();
+    for (
+      var attempt = 0;
+      refreshAction.evaluate().isEmpty && attempt < 100;
+      attempt++
+    ) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(refreshAction, findsOneWidget);
+    await tester.tap(refreshAction);
+    for (var attempt = 0; !ready() && attempt < 250; attempt++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(ready(), isTrue, reason: 'refresh finishes the expected projection');
+  }
+
   List<String> dropdownFieldIds(WidgetTester tester, Finder dropdown) {
     final widget = tester.widget<DropdownButton<dynamic>>(dropdown);
     return (widget.items ?? const <DropdownMenuItem<dynamic>>[])
@@ -541,8 +562,12 @@ void main() {
       );
 
       await tester.runAsync(() => setMemberSecretReadPolicy('ALLOW'));
-      await tester.tap(find.byIcon(Icons.refresh).first);
-      await tester.pumpAndSettle();
+      await refreshGrid(
+        tester,
+        ready: () =>
+            dropdowns.evaluate().length >= 2 &&
+            dropdownFieldIds(tester, filterDropdown).contains('secret'),
+      );
       for (final dropdown in [filterDropdown, sortDropdown]) {
         expect(dropdownFieldLabels(tester, dropdown), contains('Secret'));
         expect(dropdownFieldIds(tester, dropdown), contains('secret'));
@@ -550,8 +575,12 @@ void main() {
       expect(find.textContaining(_protectedFieldSentinel), findsOneWidget);
 
       await tester.runAsync(() => setMemberSecretReadPolicy(null));
-      await tester.tap(find.byIcon(Icons.refresh).first);
-      await tester.pumpAndSettle();
+      await refreshGrid(
+        tester,
+        ready: () =>
+            dropdowns.evaluate().length >= 2 &&
+            !dropdownFieldIds(tester, filterDropdown).contains('secret'),
+      );
       for (final dropdown in [filterDropdown, sortDropdown]) {
         expect(
           dropdownFieldLabels(tester, dropdown),
@@ -596,8 +625,11 @@ void main() {
 
     await store.close();
     storeOpen = false;
-    await tester.tap(find.byIcon(Icons.refresh).first);
-    await tester.pumpAndSettle();
+    await refreshGrid(
+      tester,
+      ready: () =>
+          find.byKey(const ValueKey('s050-grid-error')).evaluate().isNotEmpty,
+    );
     expect(find.byKey(const ValueKey('s050-grid-error')), findsOneWidget);
     expect(find.textContaining('DatabaseException'), findsNothing);
     expect(find.textContaining('S049-SECRET'), findsNothing);
@@ -672,15 +704,25 @@ void main() {
       await tester.tap(
         find.byKey(const ValueKey('s050-grid-open-record:item-050')),
       );
-      await pumpUntilReady(tester, find.byIcon(Icons.edit_outlined));
-      await tester.pump(const Duration(milliseconds: 350));
+      final detailsRoute = find.byKey(
+        const ValueKey('dynamic-record-details:item-050'),
+      );
+      await pumpUntilReady(tester, detailsRoute);
       expect(
         find.byWidgetPredicate(
           (widget) => widget is Text && widget.data == 'Allowed item 050',
         ),
         findsOneWidget,
       );
-      await tester.tap(find.byIcon(Icons.edit_outlined));
+      await tester.tap(
+        find
+            .descendant(
+              of: detailsRoute,
+              matching: find.byIcon(Icons.edit_outlined),
+            )
+            .hitTestable()
+            .last,
+      );
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byType(TextField).first,
