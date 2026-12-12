@@ -2528,6 +2528,9 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
               label: const VentioText('native.ui.local_start_from_template'),
             ),
             OutlinedButton.icon(
+              key: const ValueKey(
+                'application-studio-create-first-application',
+              ),
               onPressed: _createExtension,
               icon: const Icon(Icons.add),
               label: const VentioText(
@@ -2790,6 +2793,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         runSpacing: 10,
         children: [
           FilledButton.icon(
+            key: const ValueKey('application-studio-new-application'),
             onPressed: _createExtension,
             icon: const Icon(Icons.add),
             label: const VentioText('native.ui.new_extension'),
@@ -2800,6 +2804,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
             label: const VentioText('native.ui.local_start_from_template'),
           ),
           OutlinedButton.icon(
+            key: const ValueKey('application-studio-import-application'),
             onPressed: _installBundle,
             icon: const Icon(Icons.file_download_outlined),
             label: const VentioText('native.ui.install_extension_package'),

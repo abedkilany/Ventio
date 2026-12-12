@@ -2289,8 +2289,7 @@ class LocalExtensionStore
         .map((group) => {'key': group.key, 'aggregates': group.aggregates})
         .toList(growable: false),
     'filters': result.appliedFilters,
-    if (authorizedAnalyticsExportIdentity(result) case final analytics?)
-      'analytics': analytics,
+    'analytics': ?authorizedAnalyticsExportIdentity(result),
   });
 
   static String _scheduledReportSourceHash(
@@ -2373,12 +2372,15 @@ class LocalExtensionStore
     password: password,
   );
 
+  @override
   Future<LocalPasswordPolicy> readLocalPasswordPolicy() =>
       _identity.readLocalPasswordPolicy();
 
+  @override
   Future<LocalPasswordPolicy> readPasswordPolicyForCredentialSetup() =>
       _identity.readPasswordPolicyForCredentialSetup();
 
+  @override
   Future<LocalPasswordPolicy> updateLocalPasswordPolicy({
     required int expectedRevision,
     required int minimumLength,

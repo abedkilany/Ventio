@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../application_manager/local_extension_store.dart';
-import '../identity/local_password_policy.dart';
-import '../local_data/local_store_contracts.dart';
 import '../platform/localization/app_localization.dart';
 import '../platform/navigation/unified_workspace_shell.dart'
     show WorkspaceRouteLeaveGuard;

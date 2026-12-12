@@ -407,12 +407,14 @@ void main() {
       );
       await tester.pumpAndSettle();
       await _openWorkspaceSection(tester, 'studio', parent: 'applications');
-      await tester.tap(find.text('Install extension package'));
+      await tester.tap(
+        find.byKey(const ValueKey('application-studio-import-application')),
+      );
       await tester.pumpAndSettle();
       expect(
         find.descendant(
           of: find.byType(AlertDialog),
-          matching: find.text('Install extension package'),
+          matching: find.text('Import application'),
         ),
         findsOneWidget,
       );
@@ -573,7 +575,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Add report'));
+    final addReport = find.text('Add report');
+    await tester.ensureVisible(addReport);
+    await tester.tap(addReport.hitTestable());
     await tester.pumpAndSettle();
     final fields = find.descendant(
       of: find.byType(AlertDialog),
@@ -1833,7 +1837,7 @@ void main() {
       expect(find.text('2024-02-29'), findsOneWidget);
       expect(find.text('2026-11-28T12:15:00-04:00'), findsOneWidget);
       expect(find.text('Active'), findsWidgets);
-      expect(find.text('directory-main'), findsOneWidget);
+      expect(find.text('Main office'), findsOneWidget);
       expect(find.text('—'), findsNWidgets(2));
 
       final extensionsPath =
@@ -1928,7 +1932,8 @@ void main() {
     await tester.enterText(builderInputs.at(0), 'Invoice');
     await tester.enterText(builderInputs.at(1), 'Invoice');
     await tester.enterText(builderInputs.at(2), 'Scale validation fixture.');
-    await tester.tap(find.text('Add field'));
+    await tester.ensureVisible(find.text('Add field'));
+    await tester.tap(find.text('Add field').hitTestable());
     await tester.pumpAndSettle();
 
     final dialog = find.byType(AlertDialog).last;
@@ -1981,7 +1986,7 @@ void main() {
     await tester.ensureVisible(find.text('Save field'));
     await tester.tap(find.text('Save field'));
     await tester.pumpAndSettle();
-    final saveDocType = find.text('Save DocType');
+    final saveDocType = find.byKey(const ValueKey('s055-action-save'));
     await tester.scrollUntilVisible(
       saveDocType,
       240,
@@ -2122,7 +2127,7 @@ void main() {
       expect(moveUp, findsNWidgets(2));
       await tester.tap(moveUp.last);
       await tester.pumpAndSettle();
-      final save = find.text('Save DocType');
+      final save = find.byKey(const ValueKey('s055-action-save'));
       await tester.scrollUntilVisible(
         save,
         260,
@@ -2944,7 +2949,11 @@ void main() {
       await tester.pumpAndSettle();
 
       await _openWorkspaceSection(tester, 'studio', parent: 'applications');
-      await tester.tap(find.text('Create your first extension'));
+      await tester.tap(
+        find.byKey(
+          const ValueKey('application-studio-create-first-application'),
+        ),
+      );
       await tester.pumpAndSettle();
       var fields = find.byType(TextFormField);
       await tester.enterText(fields.at(0), 'com.example.asset_register');
@@ -3155,7 +3164,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final saveDocTypeButton = find.text('Save DocType');
+      final saveDocTypeButton = find.byKey(const ValueKey('s055-action-save'));
       await tester.scrollUntilVisible(
         saveDocTypeButton,
         240,
@@ -3327,7 +3336,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     await _openWorkspaceSection(tester, 'studio', parent: 'applications');
-    await tester.tap(find.text('Create your first extension'));
+    await tester.tap(
+      find.byKey(
+        const ValueKey('application-studio-create-first-application'),
+      ),
+    );
     await tester.pumpAndSettle();
     var fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'com.example.field_acl_builder');
@@ -3393,7 +3406,7 @@ void main() {
     await tester.tap(find.text('Save field'));
     await tester.pumpAndSettle();
 
-    final saveDocType = find.text('Save DocType');
+    final saveDocType = find.byKey(const ValueKey('s055-action-save'));
     for (
       var attempt = 0;
       attempt < 12 && saveDocType.evaluate().isEmpty;
@@ -3512,12 +3525,12 @@ void main() {
     expect(find.text('Default name to "Unspecified"'), findsOneWidget);
 
     await tester.scrollUntilVisible(
-      find.text('Save DocType'),
+      find.byKey(const ValueKey('s055-action-save')),
       240,
       scrollable: find.byType(Scrollable).first,
     );
-    await reveal(find.text('Save DocType'));
-    await tester.tap(find.text('Save DocType'));
+    await reveal(find.byKey(const ValueKey('s055-action-save')));
+    await tester.tap(find.byKey(const ValueKey('s055-action-save')));
     await tester.pumpAndSettle();
     final saved = await store.getDocType(moduleId, 'Asset');
     expect(saved?['schemaVersion'], 2);
@@ -3629,7 +3642,7 @@ void main() {
       ),
     );
     expect(prefix.controller!.text, 'AST-');
-    final save = find.text('Save DocType');
+    final save = find.byKey(const ValueKey('s055-action-save'));
     await tester.scrollUntilVisible(
       save,
       300,
@@ -3768,9 +3781,14 @@ void main() {
       ),
     );
     Future<void> invokeDialogAction(String label) async {
-      final action = find
-          .ancestor(of: find.text(label), matching: find.byType(FilledButton))
-          .last;
+      final action = label == 'Save DocType'
+          ? find.byKey(const ValueKey('s055-action-save'))
+          : find
+                .ancestor(
+                  of: find.text(label),
+                  matching: find.byType(FilledButton),
+                )
+                .last;
       tester.widget<FilledButton>(action).onPressed!.call();
       await tester.pumpAndSettle();
     }
@@ -3882,7 +3900,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Child table').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Configure child DocType'));
+    await tester.tap(
+      find.byKey(
+        const ValueKey('doctype-builder-configure-child-record-type'),
+      ),
+    );
     await tester.pumpAndSettle();
 
     inputs = find.descendant(
@@ -4029,7 +4051,7 @@ void main() {
     await selectExpressionField('root.value', 'lineTotal');
     await invokeDialogAction('Save field');
 
-    final saveDocType = find.text('Save DocType');
+    final saveDocType = find.byKey(const ValueKey('s055-action-save'));
     await tester.scrollUntilVisible(
       saveDocType,
       240,
@@ -4145,7 +4167,7 @@ void main() {
       'sum',
     );
     await invokeDialogAction('Save field');
-    final saveReopenedDocType = find.text('Save DocType');
+    final saveReopenedDocType = find.byKey(const ValueKey('s055-action-save'));
     final reopenedBuilderScroll = find
         .descendant(
           of: find.byKey(const ValueKey('doctype-builder-scroll')),
@@ -4244,9 +4266,14 @@ void main() {
     }
 
     Future<void> invokeDialogAction(String label) async {
-      final action = find
-          .ancestor(of: find.text(label), matching: find.byType(FilledButton))
-          .last;
+      final action = label == 'Save DocType'
+          ? find.byKey(const ValueKey('s055-action-save'))
+          : find
+                .ancestor(
+                  of: find.text(label),
+                  matching: find.byType(FilledButton),
+                )
+                .last;
       tester.widget<FilledButton>(action).onPressed!.call();
       await tester.pumpAndSettle();
     }
@@ -4267,7 +4294,7 @@ void main() {
     await tester.tap(find.text('Typed expression').last);
     await tester.pumpAndSettle();
     await invokeDialogAction('Save field');
-    final saveDocType = find.text('Save DocType');
+    final saveDocType = find.byKey(const ValueKey('s055-action-save'));
     await tester.scrollUntilVisible(
       saveDocType,
       240,
@@ -5317,7 +5344,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     await _openWorkspaceSection(tester, 'studio', parent: 'applications');
-    await tester.tap(find.text('New extension'));
+    await tester.tap(
+      find.byKey(const ValueKey('application-studio-new-application')),
+    );
     await tester.pumpAndSettle();
 
     final fields = find.byType(TextFormField);
@@ -5349,7 +5378,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     await _openWorkspaceSection(tester, 'studio', parent: 'applications');
-    await tester.tap(find.text('Create your first extension'));
+    await tester.tap(
+      find.byKey(
+        const ValueKey('application-studio-create-first-application'),
+      ),
+    );
     await tester.pumpAndSettle();
     var fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'com.example.configured_layout');
@@ -5485,13 +5518,13 @@ void main() {
     await tester.tap(find.text('grid').last);
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('Save DocType'),
+      find.byKey(const ValueKey('s055-action-save')),
       200,
       scrollable: builderScroll,
     );
-    await tester.ensureVisible(find.text('Save DocType'));
+    await tester.ensureVisible(find.byKey(const ValueKey('s055-action-save')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save DocType'));
+    await tester.tap(find.byKey(const ValueKey('s055-action-save')));
     await tester.pumpAndSettle();
 
     final definition = (await store.listDocTypes(
@@ -6099,7 +6132,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     await _openWorkspaceSection(tester, 'studio', parent: 'applications');
-    await tester.tap(find.text('New extension'));
+    await tester.tap(
+      find.byKey(const ValueKey('application-studio-new-application')),
+    );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
@@ -6168,13 +6203,13 @@ void main() {
     await tester.tap(find.text('Save field'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('Save DocType'),
+      find.byKey(const ValueKey('s055-action-save')),
       160,
       scrollable: builderScrollable,
     );
-    await tester.ensureVisible(find.text('Save DocType'));
+    await tester.ensureVisible(find.byKey(const ValueKey('s055-action-save')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save DocType'));
+    await tester.tap(find.byKey(const ValueKey('s055-action-save')));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
@@ -6244,7 +6279,7 @@ void main() {
       ),
     );
     await tester.pump();
-    final emptyState = find.text('No records are available.');
+    final emptyState = find.text('No records available yet.');
     final gridDeadline = Stopwatch()..start();
     while (emptyState.evaluate().isEmpty &&
         find.byKey(const ValueKey('s050-grid-error')).evaluate().isEmpty &&
@@ -6448,7 +6483,11 @@ void main() {
         parent: 'applications',
         boundedTransition: true,
       );
-      await tester.tap(find.text('Create your first extension'));
+      await tester.tap(
+        find.byKey(
+          const ValueKey('application-studio-create-first-application'),
+        ),
+      );
       await tester.pumpAndSettle();
       var fields = find.byType(TextFormField);
       await tester.enterText(fields.at(0), 'com.example.standalone_ui');
@@ -6492,7 +6531,7 @@ void main() {
       await tester.tap(deleteOperation);
       await tester.pumpAndSettle();
       expect(tester.widget<CheckboxListTile>(deleteOperation).value, isTrue);
-      final saveDocType = find.text('Save DocType');
+      final saveDocType = find.byKey(const ValueKey('s055-action-save'));
       await tester.scrollUntilVisible(
         saveDocType,
         240,

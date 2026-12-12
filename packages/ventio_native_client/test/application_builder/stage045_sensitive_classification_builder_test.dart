@@ -145,7 +145,7 @@ void main() {
         'Edited while retaining classification.',
       );
 
-      final save = find.text('Save DocType');
+      final save = find.byKey(const ValueKey('s055-action-save'));
       await tester.scrollUntilVisible(
         save,
         260,

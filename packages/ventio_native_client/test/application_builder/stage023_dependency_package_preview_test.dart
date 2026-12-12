@@ -157,7 +157,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       await _openStudio(tester);
-      await tester.tap(find.text('Install extension package'));
+      await tester.tap(
+        find.byKey(const ValueKey('application-studio-import-application')),
+      );
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, source);
       await tester.tap(find.text('Validate package'));
@@ -210,7 +212,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       await _openStudio(tester);
-      await tester.tap(find.text('Install extension package'));
+      await tester.tap(
+        find.byKey(const ValueKey('application-studio-import-application')),
+      );
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, source);
       await tester.tap(find.text('Validate package'));

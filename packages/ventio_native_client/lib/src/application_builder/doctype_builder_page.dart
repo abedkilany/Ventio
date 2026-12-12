@@ -2952,6 +2952,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                     width: 220,
                     child: DropdownButtonFormField<String>(
                       key: ValueKey('s056-action-icon:$id:${node['iconId']}'),
+                      isExpanded: true,
                       initialValue: node['iconId'] as String?,
                       decoration: InputDecoration(
                         labelText: context.ventioText('native.ui.layout_action_icon'),
@@ -4186,6 +4187,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                         const SizedBox(height: 8),
                         DropdownButtonFormField<String?>(
                           key: const ValueKey('doctype-reference-title-field'),
+                          isExpanded: true,
                           initialValue: _titleField,
                           decoration: InputDecoration(
                             labelText: context.ventioText(
@@ -5923,6 +5925,9 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                 if (_type == 'table') ...[
                   const SizedBox(height: 10),
                   OutlinedButton.icon(
+                    key: const ValueKey(
+                      'doctype-builder-configure-child-record-type',
+                    ),
                     onPressed: _configureChildDocType,
                     icon: const Icon(Icons.table_rows_outlined),
                     label: Text(
@@ -8014,6 +8019,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     BuilderStateCard(
+                      key: const ValueKey('generated-list-view-preview'),
                       icon: Icons.view_list_outlined,
                       title: context.ventioText(
                         'native.ui.generated_list_view',

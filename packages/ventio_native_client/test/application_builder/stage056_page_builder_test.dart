@@ -170,8 +170,11 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('s056-preview-layout')));
       await tester.pumpAndSettle();
       expect(find.text('Orders for review'), findsOneWidget);
-      expect(find.text('List preview · Order'), findsOneWidget);
-      expect(find.text('Form preview · Order'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('generated-list-view-preview')),
+        findsOneWidget,
+      );
+      expect(find.text('Preview form'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('s056-action:s056-action-4')),
         findsOneWidget,

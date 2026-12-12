@@ -304,7 +304,7 @@ String _suggestBuilderId(
   var candidate = result;
   var suffix = 2;
   while (used.any((id) => id.toLowerCase() == candidate.toLowerCase())) {
-    final tail = '${separator}$suffix';
+    final tail = '$separator$suffix';
     final head = result
         .substring(0, (64 - tail.length).clamp(1, result.length).toInt())
         .replaceFirst(RegExp('${RegExp.escape(separator)}+\$'), '');

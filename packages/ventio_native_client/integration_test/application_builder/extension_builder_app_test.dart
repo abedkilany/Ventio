@@ -169,7 +169,10 @@ Future<void> _openExtensionStudio(WidgetTester tester) async {
   await tester.ensureVisible(studio);
   await tester.tap(studio.hitTestable());
   await tester.pumpAndSettle();
-  await _waitForWidget(tester, find.text('New extension'));
+  await _waitForWidget(
+    tester,
+    find.byKey(const ValueKey('application-studio-new-application')),
+  );
 }
 
 Future<void> _scrollToTop(WidgetTester tester) async {
@@ -266,13 +269,16 @@ void main() {
       expect(await store.listExtensions(), isEmpty);
 
       await _openExtensionStudio(tester);
-      await _waitForWidget(tester, find.text('Create your first extension'));
-      await _scrollTo(tester, find.text('Create your first extension'));
-      final createFirstExtension = find.text('Create your first extension');
+      final createFirstApplication = find.byKey(
+        const ValueKey('application-studio-create-first-application'),
+      );
+      await _waitForWidget(tester, createFirstApplication);
+      await _scrollTo(tester, createFirstApplication);
+      final createFirstExtension = createFirstApplication;
       if (createFirstExtension.evaluate().isNotEmpty) {
         await tester.tap(createFirstExtension);
       } else {
-        await tester.tap(find.text('New extension'));
+        await tester.tap(find.byKey(const ValueKey('application-studio-new-application')));
       }
       await tester.pumpAndSettle();
 
@@ -354,8 +360,12 @@ void main() {
       await tester.ensureVisible(hideQuantityFromDetails);
       await tester.tap(hideQuantityFromDetails);
       await tester.pumpAndSettle();
-      await _scrollTo(tester, find.text('Save DocType'), delta: 300);
-      await tester.tap(find.text('Save DocType'));
+      await _scrollTo(
+        tester,
+        find.byKey(const ValueKey('s055-action-save')),
+        delta: 300,
+      );
+      await tester.tap(find.byKey(const ValueKey('s055-action-save')));
       await tester.pumpAndSettle();
       final assetDefinition = (await store.listDocTypes(
         'com.example.windows_acceptance',
@@ -485,9 +495,12 @@ void main() {
       await tester.pumpAndSettle();
       // Authorization/navigation revisions may reset the shell to Home.
       await _openExtensionStudio(tester);
-      await _waitForWidget(tester, find.text('New extension'));
-      await tester.ensureVisible(find.text('New extension'));
-      await tester.tap(find.text('New extension'));
+      final newApplication = find.byKey(
+        const ValueKey('application-studio-new-application'),
+      );
+      await _waitForWidget(tester, newApplication);
+      await tester.ensureVisible(newApplication);
+      await tester.tap(newApplication);
       await tester.pumpAndSettle();
       fields = find.byType(TextFormField);
       await tester.enterText(fields.at(0), 'com.example.location_catalog');
@@ -529,8 +542,12 @@ void main() {
       await tester.ensureVisible(find.text('Save field'));
       await tester.tap(find.text('Save field'));
       await tester.pumpAndSettle();
-      await _scrollTo(tester, find.text('Save DocType'), delta: 300);
-      await tester.tap(find.text('Save DocType'));
+      await _scrollTo(
+        tester,
+        find.byKey(const ValueKey('s055-action-save')),
+        delta: 300,
+      );
+      await tester.tap(find.byKey(const ValueKey('s055-action-save')));
       await tester.pumpAndSettle();
       await _waitForWidget(tester, find.text('Site · operational DocType'));
       await _scrollTo(tester, find.text('Activate on device'));

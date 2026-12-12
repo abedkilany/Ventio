@@ -194,7 +194,7 @@ Future<Completer<bool?>> _openBuilder(
 }
 
 Future<void> _saveBuilder(WidgetTester tester, Completer<bool?> result) async {
-  final save = find.text('Save DocType');
+  final save = find.byKey(const ValueKey('s055-action-save'));
   await _revealBuilderControl(tester, save);
   await tester.runAsync(() => tester.tap(save.hitTestable()));
   final deadline = Stopwatch()..start();
