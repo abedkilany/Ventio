@@ -141,7 +141,7 @@ void main() {
     await tester.tap(find.text('Validate package'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Review extension package'), findsOneWidget);
+    expect(find.text('Review application package'), findsOneWidget);
     final install = tester.widget<FilledButton>(
       find.ancestor(
         of: find.text('Install on this device'),
