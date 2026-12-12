@@ -6208,15 +6208,15 @@ void main() {
       isNull,
       reason: 'after entering DocType metadata',
     );
-    final builderList = find
-        .descendant(
-          of: find.byType(DocTypeBuilderPage),
-          matching: find.byType(ListView),
-        )
-        .first;
-    final builderScrollable = find
-        .descendant(of: builderList, matching: find.byType(Scrollable))
-        .first;
+    final builderScrollView = find.byKey(
+      const ValueKey('doctype-builder-scroll'),
+    );
+    expect(builderScrollView, findsOneWidget);
+    final builderScrollable = find.descendant(
+      of: builderScrollView,
+      matching: find.byType(Scrollable),
+    );
+    expect(builderScrollable, findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Add field'),
       120,
@@ -6551,12 +6551,11 @@ void main() {
       await tester.enterText(fieldInputs.at(1), 'Name');
       await tester.tap(find.text('Save field'));
       await tester.pumpAndSettle();
-      final builderScroll = find
-          .descendant(
-            of: find.byType(DocTypeBuilderPage),
-            matching: find.byType(Scrollable),
-          )
-          .first;
+      final builderScroll = find.descendant(
+        of: find.byKey(const ValueKey('doctype-builder-scroll')),
+        matching: find.byType(Scrollable),
+      );
+      expect(builderScroll, findsOneWidget);
       final deleteOperation = find.widgetWithText(CheckboxListTile, 'delete');
       await tester.scrollUntilVisible(
         deleteOperation,
@@ -6617,21 +6616,27 @@ void main() {
       });
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(DynamicDocTypePage), findsOneWidget);
-      await tester.ensureVisible(find.text('New record'));
-      await tester.tap(find.text('New record').hitTestable());
+      final newRecord = find.byKey(const ValueKey('s050-grid-new-record'));
+      expect(newRecord, findsOneWidget);
+      await tester.ensureVisible(newRecord);
+      await tester.tap(newRecord.hitTestable());
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField).first, 'Desk lamp');
-      final saveRecord = find.text('Save on device');
+      final saveRecord = find.byKey(const ValueKey('dynamic-record-form-save'));
+      final recordFormScroll = find.descendant(
+        of: find.byType(DynamicRecordFormPage),
+        matching: find.byType(Scrollable),
+      );
+      expect(recordFormScroll, findsOneWidget);
       await tester.scrollUntilVisible(
         saveRecord,
         240,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: recordFormScroll,
       );
       await tester.ensureVisible(saveRecord);
       await tester.pumpAndSettle();
-      final saveButton = tester.widget<FilledButton>(
-        find.ancestor(of: saveRecord, matching: find.byType(FilledButton)),
-      );
+      expect(saveRecord, findsOneWidget);
+      final saveButton = tester.widget<FilledButton>(saveRecord);
       expect(saveButton.onPressed, isNotNull);
       final formRoute = ModalRoute.of(
         tester.element(find.byType(DynamicRecordFormPage)),
@@ -6763,12 +6768,13 @@ void main() {
         find.byType(TextFormField).first,
         'Updated desk lamp',
       );
-      final saveChanges = find.text('Save changes');
+      final saveChanges = find.byKey(const ValueKey('dynamic-record-form-save'));
       await tester.scrollUntilVisible(
         saveChanges,
         240,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: recordFormScroll,
       );
+      expect(saveChanges, findsOneWidget);
       await tester.ensureVisible(saveChanges);
       await tester.pumpAndSettle();
       await tester.tap(saveChanges.hitTestable());

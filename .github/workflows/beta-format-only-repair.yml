@@ -1,4 +1,4 @@
-name: Beta format-only repair and verification
+name: Beta final two-case and format repair
 
 on:
   issue_comment:
@@ -18,7 +18,7 @@ jobs:
           github.run_attempt == 1 && github.event.issue.number == 51 &&
           github.event.issue.state == 'open' && !github.event.issue.pull_request &&
           github.event.comment.user.id == 153457997 && github.actor == 'abedkilany' &&
-          github.event.comment.body == format('/beta-format-only {0} AUTHORIZE_PRODUCT_TESTS', github.sha) }}
+          github.event.comment.body == format('/beta-final-fix {0} AUTHORIZE_PRODUCT_TESTS', github.sha) }}
     permissions:
       contents: write
     runs-on: windows-latest
@@ -31,7 +31,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 2
       - uses: subosito/flutter-action@v2.15.0
         with:
           flutter-version: '3.44.1'
@@ -43,9 +43,10 @@ jobs:
           $root = Join-Path $env:RUNNER_TEMP 'format-evidence'
           New-Item -ItemType Directory -Path $root -Force | Out-Null
           if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) { throw 'Wrong revision' }
-          if ((git rev-parse HEAD~2) -cne '060d3053aa3100d4563b9b7507f7e1553a64ad25') { throw 'Wrong product baseline' }
-          $setupChanges = @(git diff --name-only HEAD~2 HEAD)
-          if ($setupChanges.Count -ne 1 -or $setupChanges[0] -cne '.github/workflows/beta-format-only-repair.yml') { throw 'Unexpected product changes since failed run' }
+          if ((git rev-parse HEAD^) -cne '6f6a246c788a71775a8a5f78e9e9a93d7980bbd8') { throw 'Wrong repair baseline' }
+          $setupChanges = @(git diff --name-only HEAD^ HEAD)
+          $setupAllowed = @('packages/ventio_native_client/test/application_builder/extension_studio_test.dart', '.github/workflows/beta-format-only-repair.yml', 'tools/verification/beta_final_two_cases.py')
+          if ($setupChanges.Count -ne 3 -or @(Compare-Object ($setupAllowed | Sort-Object) ($setupChanges | Sort-Object)).Count -ne 0) { throw 'Unexpected changes in repair setup' }
           $sdk = flutter --version --machine
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $sdk | Set-Content (Join-Path $root 'sdk.json') -Encoding utf8
@@ -118,7 +119,20 @@ jobs:
           )
           $core = 'lib/src/metadata.dart'
           $allowed = @($native | ForEach-Object { "packages/ventio_native_client/$_" }) + @("packages/ventio_core/$core")
-          if (@(git status --porcelain --untracked-files=no).Count -ne 0) { throw 'Dependency preparation modified tracked files' }
+          $generated = @(
+            'packages/ventio_native_client/windows/flutter/generated_plugin_registrant.cc',
+            'packages/ventio_native_client/windows/flutter/generated_plugin_registrant.h',
+            'packages/ventio_native_client/windows/flutter/generated_plugins.cmake'
+          )
+          git status --porcelain --untracked-files=no | Tee-Object (Join-Path $root 'dependency-status.txt')
+          $dependencyChanges = @(git diff --name-only)
+          foreach ($p in $dependencyChanges) {
+            if ($p -cnotin $generated) { throw "Unexpected dependency-preparation change: $p" }
+            git diff -- $p | Add-Content (Join-Path $root 'generated-platform-changes.patch')
+            git restore --source=HEAD --worktree -- $p
+            if ($LASTEXITCODE -ne 0) { throw "Cannot restore generated platform output: $p" }
+          }
+          if (@(git status --porcelain --untracked-files=no).Count -ne 0) { throw 'Tracked checkout is not clean before formatting' }
           foreach ($p in $allowed) {
             git ls-files --error-unmatch -- $p | Out-Null
             if ($LASTEXITCODE -ne 0) { throw "Not tracked: $p" }
@@ -134,8 +148,8 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw 'Core formatter failed' }
           } finally { Pop-Location }
           $changed = @(git diff --name-only)
-          if ($changed.Count -ne 49 -or @(Compare-Object ($allowed | Sort-Object) ($changed | Sort-Object)).Count -ne 0) {
-            throw 'Changed files do not exactly match the 49 reported failures'
+          if ($changed.Count -lt 48 -or $changed.Count -gt 49 -or @($changed | Where-Object { $_ -cnotin $allowed }).Count -ne 0) {
+            throw 'Changed paths exceed expected formatter scope'
           }
           git diff --check
           if ($LASTEXITCODE -ne 0) { throw 'Patch whitespace check failed' }
@@ -156,7 +170,7 @@ jobs:
             dart format --output=none --set-exit-if-changed lib bin test 2>&1 | Tee-Object (Join-Path $root 'core-format-check.log')
             $coreCode = $LASTEXITCODE
           } finally { Pop-Location }
-          @{source=$env:GITHUB_SHA; nativeFormatExit=$nativeCode; coreFormatExit=$coreCode; changedFiles=49} | ConvertTo-Json | Set-Content (Join-Path $root 'format-result.json')
+          @{source=$env:GITHUB_SHA; nativeFormatExit=$nativeCode; coreFormatExit=$coreCode; changedFiles=@(git diff --name-only).Count} | ConvertTo-Json | Set-Content (Join-Path $root 'format-result.json')
           if ($nativeCode -ne 0 -or $coreCode -ne 0) { throw 'Format gates failed' }
       - name: Publish formatter-only commit with normal fast-forward
         env:
@@ -171,8 +185,8 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -u -- packages/ventio_native_client packages/ventio_core
-          if ($LASTEXITCODE -ne 0 -or @(git diff --cached --name-only).Count -ne 49) { throw 'Unexpected staged paths' }
-          git commit -m '[skip ci] Apply pinned Dart formatting to 49 reported files'
+          if ($LASTEXITCODE -ne 0 -or @(git diff --cached --name-only).Count -lt 48 -or @(git diff --cached --name-only).Count -gt 49) { throw 'Unexpected staged paths' }
+          git commit -m '[skip ci] Apply pinned Dart formatting to reported files'
           if ($LASTEXITCODE -ne 0) { throw 'Commit failed' }
           $newSha = (git rev-parse HEAD).Trim()
           git push origin HEAD:refs/heads/main
@@ -185,5 +199,68 @@ jobs:
         with:
           name: beta-format-only-evidence
           path: ${{ runner.temp }}/format-evidence/
+          if-no-files-found: error
+          retention-days: 90
+
+  builder-cases:
+    if: >-
+      ${{ github.repository == 'abedkilany/Ventio' && github.ref_name == 'main' &&
+          github.run_attempt == 1 && github.event.issue.number == 51 &&
+          github.event.issue.state == 'open' && !github.event.issue.pull_request &&
+          github.event.comment.user.id == 153457997 && github.actor == 'abedkilany' &&
+          github.event.comment.body == format('/beta-final-fix {0} AUTHORIZE_PRODUCT_TESTS', github.sha) }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        lane: [phone, offline]
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: subosito/flutter-action@v2.15.0
+        with:
+          flutter-version: '3.44.1'
+          channel: stable
+          cache: true
+      - name: Confirm pinned SDK and exact revision
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'builder-case-evidence'
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+          if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) { throw 'Wrong revision' }
+          $sdk = flutter --version --machine
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $sdk | Set-Content (Join-Path $root 'sdk.json') -Encoding utf8
+          $v = $sdk | ConvertFrom-Json
+          if ($v.frameworkVersion -cne '3.44.1' -or $v.dartSdkVersion -cne '3.12.1') { throw 'Wrong SDK' }
+      - name: Prepare Windows runner
+        run: ./scripts/prepare_native_client_platforms.ps1
+      - name: Resolve locked Native dependencies
+        working-directory: packages/ventio_native_client
+        run: |
+          flutter pub get --enforce-lockfile
+          exit $LASTEXITCODE
+      - name: Execute only assigned named Builder case
+        env:
+          LANE: ${{ matrix.lane }}
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'builder-case-evidence'
+          $flutter = (Get-Command flutter -ErrorAction Stop).Source
+          python -u tools/verification/beta_final_two_cases.py $flutter $root $env:LANE
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: beta-final-builder-${{ matrix.lane }}
+          path: ${{ runner.temp }}/builder-case-evidence/
           if-no-files-found: error
           retention-days: 90
