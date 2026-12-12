@@ -6212,10 +6212,9 @@ void main() {
       const ValueKey('doctype-builder-scroll'),
     );
     expect(builderScrollView, findsOneWidget);
-    final builderScrollable = find.descendant(
-      of: builderScrollView,
-      matching: find.byType(Scrollable),
-    );
+    final builderScrollable = find
+        .descendant(of: builderScrollView, matching: find.byType(Scrollable))
+        .first;
     expect(builderScrollable, findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Add field'),
@@ -6551,11 +6550,13 @@ void main() {
       await tester.enterText(fieldInputs.at(1), 'Name');
       await tester.tap(find.text('Save field'));
       await tester.pumpAndSettle();
-      final builderScroll = find.descendant(
-        of: find.byKey(const ValueKey('doctype-builder-scroll')),
-        matching: find.byType(Scrollable),
+      final builderScrollView = find.byKey(
+        const ValueKey('doctype-builder-scroll'),
       );
-      expect(builderScroll, findsOneWidget);
+      expect(builderScrollView, findsOneWidget);
+      final builderScroll = find
+          .descendant(of: builderScrollView, matching: find.byType(Scrollable))
+          .first;
       final deleteOperation = find.widgetWithText(CheckboxListTile, 'delete');
       await tester.scrollUntilVisible(
         deleteOperation,
@@ -6623,11 +6624,14 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField).first, 'Desk lamp');
       final saveRecord = find.byKey(const ValueKey('dynamic-record-form-save'));
-      final recordFormScroll = find.descendant(
+      final recordFormList = find.descendant(
         of: find.byType(DynamicRecordFormPage),
-        matching: find.byType(Scrollable),
+        matching: find.byType(ListView),
       );
-      expect(recordFormScroll, findsOneWidget);
+      expect(recordFormList, findsOneWidget);
+      final recordFormScroll = find
+          .descendant(of: recordFormList, matching: find.byType(Scrollable))
+          .first;
       await tester.scrollUntilVisible(
         saveRecord,
         240,
