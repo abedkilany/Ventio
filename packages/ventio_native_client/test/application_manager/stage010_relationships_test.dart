@@ -1093,7 +1093,9 @@ void main() {
       () => Future<void>.delayed(const Duration(milliseconds: 20)),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Tag One'), findsNWidgets(2));
+    expect(find.byType(SimpleDialog), findsNothing);
+    expect(find.text('Tag One'), findsOneWidget);
+    expect(find.text('tag-id-001'), findsNothing);
     final targets = await tester.runAsync(
       () => store.getRelationshipTargets(
         moduleId: _module,

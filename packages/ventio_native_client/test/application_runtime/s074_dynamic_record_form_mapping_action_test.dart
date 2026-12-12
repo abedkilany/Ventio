@@ -10,7 +10,6 @@ import 'package:ventio_native_client/src/application_manager/local_extension_sto
 import 'package:ventio_native_client/src/application_runtime/dynamic_record_form_page.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 import 'package:ventio_native_client/src/records/local_data_mapping_executor.dart';
-import 'package:ventio_native_client/src/records/local_record_condition.dart';
 
 const _moduleId = 'com.example.s074_form_action';
 const _scope = RecordScope(
@@ -96,6 +95,84 @@ final _definition = DocTypeDefinition.fromJson({
   },
 });
 
+Map<String, Object?> _supplierDefinition() => {
+  'name': 'Supplier',
+  'label': 'Supplier',
+  'moduleId': _moduleId,
+  'schemaVersion': 1,
+  'kind': 'operational',
+  'operations': ['read', 'create', 'update', 'delete'],
+  'fields': [
+    {
+      'name': 'displayName',
+      'type': 'text',
+      'required': false,
+      'maxLength': 80,
+      'label': 'Display name',
+      'labelKey': 's074.form.supplier.display_name',
+    },
+  ],
+  'permissions': {
+    'read': 's074.supplier.read',
+    'create': 's074.supplier.create',
+    'update': 's074.supplier.update',
+    'delete': 's074.supplier.delete',
+  },
+  'ui': {
+    'listColumns': ['displayName'],
+    'formFields': ['displayName'],
+    'detailFields': ['displayName'],
+    'titleField': 'displayName',
+  },
+};
+
+Map<String, Object?> _orderDefinition() => {
+  'name': 'Order',
+  'label': 'Order',
+  'labelKey': 's074.form.order',
+  'moduleId': _moduleId,
+  'schemaVersion': 1,
+  'kind': 'operational',
+  'operations': ['read', 'create', 'update', 'delete'],
+  'fields': [
+    {
+      'name': 'supplier',
+      'type': 'reference',
+      'required': false,
+      'referenceTo': 'Supplier',
+      'label': 'Supplier',
+      'labelKey': 's074.form.supplier',
+    },
+    {
+      'name': 'supplierName',
+      'type': 'text',
+      'required': false,
+      'maxLength': 80,
+      'label': 'Supplier name',
+      'labelKey': 's074.form.supplier_name',
+    },
+    {
+      'name': 'note',
+      'type': 'text',
+      'required': false,
+      'maxLength': 80,
+      'label': 'Note',
+      'labelKey': 's074.form.note',
+    },
+  ],
+  'permissions': {
+    'read': 's074.order.read',
+    'create': 's074.order.create',
+    'update': 's074.order.update',
+    'delete': 's074.order.delete',
+  },
+  'ui': {
+    'listColumns': ['supplierName'],
+    'formFields': ['supplier', 'supplierName', 'note'],
+    'detailFields': ['supplierName'],
+  },
+};
+
 class _Applications extends LocalApplicationService {
   _Applications({
     required LocalExtensionStore store,
@@ -119,25 +196,7 @@ class _Applications extends LocalApplicationService {
     String moduleId,
     String docTypeName,
   ) async {
-    if (moduleId != _moduleId || docTypeName != 'Supplier') return null;
-    return {
-      'name': 'Supplier',
-      'moduleId': _moduleId,
-      'schemaVersion': 1,
-      'kind': 'operational',
-      'operations': ['read'],
-      'fields': [
-        {
-          'name': 'displayName',
-          'type': 'text',
-          'required': false,
-          'maxLength': 80,
-          'label': 'Display name',
-          'labelKey': 's074.form.supplier.display_name',
-        },
-      ],
-      'ui': {'titleField': 'displayName'},
-    };
+    return super.getDocType(moduleId, docTypeName);
   }
 
   @override
@@ -146,22 +205,6 @@ class _Applications extends LocalApplicationService {
     required String docTypeName,
     required RecordScope scope,
   }) async => List.unmodifiable(mappings);
-
-  @override
-  Future<List<LocalExtensionRecord>> listRecords({
-    required String moduleId,
-    required String docTypeName,
-    required RecordScope scope,
-    String search = '',
-    String? filterField,
-    String filterContains = '',
-    String? sortField,
-    bool ascending = true,
-    int offset = 0,
-    int limit = 200,
-    Set<String>? readableFields,
-    LocalRecordCondition? condition,
-  }) async => [source];
 
   @override
   Future<LocalExtensionRecord?> getRecord({
@@ -321,6 +364,14 @@ void main() {
     );
     await store.authenticateLocalOwner(username: _owner, password: _password);
     final session = store.authenticatedLocalSession!;
+    await store.createExtension(
+      moduleId: _moduleId,
+      displayName: 'S074 Mapping Fixture',
+      description: 'Authorized local reference picker fixture.',
+    );
+    await store.saveDocType(_supplierDefinition());
+    await store.saveDocType(_orderDefinition());
+    await store.activate(_moduleId);
     target = _record(
       session: session,
       id: 'order-1',
@@ -328,14 +379,12 @@ void main() {
       values: const {'supplier': null, 'supplierName': null, 'note': null},
       revision: 4,
     );
-    source = _record(
-      session: session,
-      id: 'supplier-1',
-      docType: 'Supplier',
+    source = await store.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Supplier',
+      scope: _scope,
+      recordId: 'supplier-1',
       values: const {'displayName': 'Northwind'},
-      revision: 9,
-      readableFields: const {'displayName'},
-      writableFields: const {'displayName'},
     );
   });
 

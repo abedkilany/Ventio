@@ -340,10 +340,19 @@ void main() {
       expect(
         find.descendant(
           of: listPreview,
-          matching: find.text('Sample data only'),
+          matching: find.text('Sample data only · Preview'),
         ),
         findsOneWidget,
       );
+      expect(
+        find.descendant(of: listPreview, matching: find.text('Example 1')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: listPreview, matching: find.text('Example 2')),
+        findsOneWidget,
+      );
+      expect(find.text('Visible asset'), findsNothing);
       final formPreview = find.byKey(
         const ValueKey('s056-form-preview:asset-form'),
       );
