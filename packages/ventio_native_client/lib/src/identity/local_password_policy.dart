@@ -30,7 +30,9 @@ class LocalPasswordPolicy {
   bool accepts(String password) {
     if (!isValidMinimumLength(minimumLength) || revision < 1 ||
         utf8.encode(password).length > 1024 ||
-        password.runes.length < minimumLength) return false;
+        password.runes.length < minimumLength) {
+      return false;
+    }
     if (requireUppercase && !RegExp(r'[A-Z]').hasMatch(password)) return false;
     if (requireLowercase && !RegExp(r'[a-z]').hasMatch(password)) return false;
     if (requireNumber && !RegExp(r'[0-9]').hasMatch(password)) return false;

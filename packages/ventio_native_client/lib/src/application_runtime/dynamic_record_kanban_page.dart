@@ -45,9 +45,12 @@ class _DynamicRecordKanbanPageState extends State<DynamicRecordKanbanPage> {
   bool _canUpdate = false;
   String? _error;
   int _generation = 0;
-  late final LocalAuthenticatedSessionListener _sessionListener = (_) {
+  late final LocalAuthenticatedSessionListener _sessionListener =
+      _onAuthenticatedSessionChanged;
+
+  void _onAuthenticatedSessionChanged(LocalWorkspaceSession? _) {
     if (mounted) _load();
-  };
+  }
 
   FieldDefinition? get _statusField {
     for (final field in _statusFields) {

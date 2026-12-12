@@ -8,7 +8,6 @@ import '../localization/app_localization.dart';
 import '../../administration/diagnostics_center_page.dart';
 import '../../application_manager/local_extension_store.dart';
 import '../../diagnostics/local_diagnostics.dart';
-import '../../identity/local_password_policy.dart';
 import '../workspaces/local_workspace_service.dart';
 
 /// First-run setup and subsequent local-owner sign-in for standalone mode.

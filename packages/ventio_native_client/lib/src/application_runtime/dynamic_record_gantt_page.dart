@@ -58,9 +58,12 @@ class _DynamicRecordGanttPageState extends State<DynamicRecordGanttPage>
   bool _canUpdate = false;
   String? _error;
   int _generation = 0;
-  late final LocalAuthenticatedSessionListener _sessionListener = (_) {
+  late final LocalAuthenticatedSessionListener _sessionListener =
+      _onAuthenticatedSessionChanged;
+
+  void _onAuthenticatedSessionChanged(LocalWorkspaceSession? _) {
     if (mounted) _load();
-  };
+  }
 
   @override
   void initState() {

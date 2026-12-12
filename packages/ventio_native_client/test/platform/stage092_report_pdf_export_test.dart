@@ -322,7 +322,8 @@ void main() {
             title: 'Stock report',
             initialContext: context,
             readCurrentContext: () async => context,
-            pickDestination: () async => File('${canonicalDirectory}${Platform.pathSeparator}stock.pdf'),
+            pickDestination: () async =>
+                File('$canonicalDirectory${Platform.pathSeparator}stock.pdf'),
             loadAuthorizedResult: () async =>
                 result(++loadCount == 1 ? 'A-1' : 'A-2'),
             columns: const [

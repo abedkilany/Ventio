@@ -54,11 +54,14 @@ class _DynamicRecordConflictPageState extends State<DynamicRecordConflictPage> {
   bool _saving = false;
   Map<RuntimeReferenceKey, String> _referenceLabels = const {};
   int _referenceLabelGeneration = 0;
-  late final LocalAuthenticatedSessionListener _sessionListener = (_) {
+  late final LocalAuthenticatedSessionListener _sessionListener =
+      _onAuthenticatedSessionChanged;
+
+  void _onAuthenticatedSessionChanged(LocalWorkspaceSession? _) {
     if (!mounted) return;
     setState(() => _referenceLabels = const {});
     _loadReferenceLabels();
-  };
+  }
 
   @override
   void initState() {

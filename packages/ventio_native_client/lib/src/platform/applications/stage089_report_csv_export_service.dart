@@ -20,8 +20,8 @@ Set<String> requiredReportCsvSourceFields(ReportDefinition report) => {
   ...report.parameters.map((parameter) => parameter.field),
   ...report.detailFields,
   if (report.groupBy != null) report.groupBy!,
-  if (report.analytics?.rowField case final field?) field,
-  if (report.analytics?.columnField case final field?) field,
+  ?report.analytics?.rowField,
+  ?report.analytics?.columnField,
   for (final aggregate in report.aggregates)
     if (aggregate.field != null) aggregate.field!,
 };
@@ -32,7 +32,9 @@ Set<String> requiredReportCsvSourceFields(ReportDefinition report) => {
 List<List<Object?>>? authorizedRatioExportRows(LocalSampleReportResult result) {
   final analytics = result.analyticsResult;
   if (analytics == null ||
-      analytics.definition.kind != Stage094AnalyticsKind.ratio) return null;
+      analytics.definition.kind != Stage094AnalyticsKind.ratio) {
+    return null;
+  }
   if (!analytics.matchesRun(
         moduleId: result.moduleId,
         packageVersion: result.packageVersion,

@@ -59,7 +59,10 @@ class _DynamicRecordTreePageState extends State<DynamicRecordTreePage> {
   bool _parentPickerOpen = false;
   Route<dynamic>? _parentPickerRoute;
   NavigatorState? _parentPickerNavigator;
-  late final LocalAuthenticatedSessionListener _sessionListener = (_) {
+  late final LocalAuthenticatedSessionListener _sessionListener =
+      _onAuthenticatedSessionChanged;
+
+  void _onAuthenticatedSessionChanged(LocalWorkspaceSession? _) {
     if (!mounted) return;
     _generation++;
     final route = _parentPickerRoute;
@@ -71,7 +74,7 @@ class _DynamicRecordTreePageState extends State<DynamicRecordTreePage> {
       if (route.isActive) navigator.removeRoute(route);
     }
     _loadRoots();
-  };
+  }
 
   String get _parentField => widget.definition.hierarchy!.parentField;
 
