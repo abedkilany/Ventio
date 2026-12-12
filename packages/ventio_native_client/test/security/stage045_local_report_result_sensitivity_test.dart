@@ -207,7 +207,7 @@ void main() {
       tester,
       denied
           ? find.text(
-              'The local report could not be completed. Stage: field access.',
+              'The local report could not be completed. Stage: filter access.',
             )
           : find.byKey(const ValueKey('report.filters.apply')),
     );
@@ -484,6 +484,17 @@ void main() {
         find.descendant(of: summaryTable, matching: find.text('71')),
         findsOneWidget,
       );
+      final table = tester.widget<DataTable>(summaryTable);
+      expect(
+        table.rows.map(
+          (row) => row.cells.map((cell) => (cell.child as Text).data).toList(),
+        ),
+        [
+          ['North', '1', '31'],
+          ['South', '1', '71'],
+          ['Grand total', '2', '102'],
+        ],
+      );
       expect(find.textContaining(_sentinelOne), findsNothing);
       expect(find.textContaining(_sentinelTwo), findsNothing);
       expect(tester.takeException(), isNull);
@@ -498,7 +509,9 @@ void main() {
       await tapReport(tester, 'secret_breakdown', denied: true);
       expect(find.byType(Dialog), findsNothing);
       expect(
-        find.text('The local report could not be completed. Stage: field access.'),
+        find.text(
+          'The local report could not be completed. Stage: filter access.',
+        ),
         findsOneWidget,
       );
       expect(find.textContaining(_sentinelOne), findsNothing);

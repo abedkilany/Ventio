@@ -468,7 +468,8 @@ void main() {
                 .byType(ExtensionDetailsPage, skipOffstage: false)
                 .evaluate()
                 .isEmpty &&
-            find.byType(AlertDialog, skipOffstage: false).evaluate().isEmpty,
+            find.byType(AlertDialog, skipOffstage: false).evaluate().isEmpty &&
+            find.byType(Dialog, skipOffstage: false).evaluate().isEmpty,
       );
 
       await tester.pumpAndSettle();
@@ -646,6 +647,7 @@ void main() {
         () =>
             !navigatorKey.currentState!.canPop() &&
             find.byType(AlertDialog, skipOffstage: false).evaluate().isEmpty &&
+            find.byType(Dialog, skipOffstage: false).evaluate().isEmpty &&
             find
                 .byType(ExtensionDetailsPage, skipOffstage: false)
                 .evaluate()
@@ -654,9 +656,12 @@ void main() {
       );
 
       expect(store.authenticatedLocalSession?.userId, memberUserId);
-      expect(find.byType(Dialog), findsNothing);
-      expect(find.byType(AlertDialog), findsNothing);
-      expect(find.byType(ExtensionDetailsPage), findsNothing);
+      expect(find.byType(Dialog, skipOffstage: false), findsNothing);
+      expect(find.byType(AlertDialog, skipOffstage: false), findsNothing);
+      expect(
+        find.byType(ExtensionDetailsPage, skipOffstage: false),
+        findsNothing,
+      );
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
       expect(find.text('S044 Protected Application'), findsNothing);
       expect(find.text('S044-PROTECTED-DESCRIPTION'), findsNothing);
@@ -709,9 +714,12 @@ void main() {
 
       expect(find.text('Safe workspace home'), findsOneWidget);
       expect(find.text('Protected studio section'), findsNothing);
-      expect(find.byType(Dialog), findsNothing);
-      expect(find.byType(AlertDialog), findsNothing);
-      expect(find.byType(ExtensionDetailsPage), findsNothing);
+      expect(find.byType(Dialog, skipOffstage: false), findsNothing);
+      expect(find.byType(AlertDialog, skipOffstage: false), findsNothing);
+      expect(
+        find.byType(ExtensionDetailsPage, skipOffstage: false),
+        findsNothing,
+      );
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
       expect(find.text('S044-PROTECTED-DESCRIPTION'), findsNothing);
       expect(navigatorKey.currentState!.canPop(), isFalse);
@@ -732,9 +740,12 @@ void main() {
       await waitForProtectedRouteClear(tester);
 
       expect(find.text('Safe workspace home'), findsOneWidget);
-      expect(find.byType(Dialog), findsNothing);
-      expect(find.byType(AlertDialog), findsNothing);
-      expect(find.byType(ExtensionDetailsPage), findsNothing);
+      expect(find.byType(Dialog, skipOffstage: false), findsNothing);
+      expect(find.byType(AlertDialog, skipOffstage: false), findsNothing);
+      expect(
+        find.byType(ExtensionDetailsPage, skipOffstage: false),
+        findsNothing,
+      );
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
       expect(find.text('S044-PROTECTED-DESCRIPTION'), findsNothing);
       expect(navigatorKey.currentState!.canPop(), isFalse);
@@ -759,9 +770,12 @@ void main() {
 
       expect(store.authenticatedLocalSession, isNull);
       expect(find.text('Safe workspace home'), findsOneWidget);
-      expect(find.byType(Dialog), findsNothing);
-      expect(find.byType(AlertDialog), findsNothing);
-      expect(find.byType(ExtensionDetailsPage), findsNothing);
+      expect(find.byType(Dialog, skipOffstage: false), findsNothing);
+      expect(find.byType(AlertDialog, skipOffstage: false), findsNothing);
+      expect(
+        find.byType(ExtensionDetailsPage, skipOffstage: false),
+        findsNothing,
+      );
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
       expect(find.text('S044-PROTECTED-DESCRIPTION'), findsNothing);
       expect(navigatorKey.currentState!.canPop(), isFalse);
@@ -791,9 +805,12 @@ void main() {
 
       expect(store.authenticatedLocalSession, isNull);
       expect(find.text('Safe workspace home'), findsOneWidget);
-      expect(find.byType(Dialog), findsNothing);
-      expect(find.byType(AlertDialog), findsNothing);
-      expect(find.byType(ExtensionDetailsPage), findsNothing);
+      expect(find.byType(Dialog, skipOffstage: false), findsNothing);
+      expect(find.byType(AlertDialog, skipOffstage: false), findsNothing);
+      expect(
+        find.byType(ExtensionDetailsPage, skipOffstage: false),
+        findsNothing,
+      );
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
       expect(find.text('S044-PROTECTED-DESCRIPTION'), findsNothing);
       expect(navigatorKey.currentState!.canPop(), isFalse);
@@ -837,9 +854,12 @@ void main() {
       await waitForProtectedRouteClear(tester);
 
       expect(find.text('Safe workspace home'), findsOneWidget);
-      expect(find.byType(Dialog), findsNothing);
-      expect(find.byType(AlertDialog), findsNothing);
-      expect(find.byType(ExtensionDetailsPage), findsNothing);
+      expect(find.byType(Dialog, skipOffstage: false), findsNothing);
+      expect(find.byType(AlertDialog, skipOffstage: false), findsNothing);
+      expect(
+        find.byType(ExtensionDetailsPage, skipOffstage: false),
+        findsNothing,
+      );
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
       expect(find.text('S044-PROTECTED-DESCRIPTION'), findsNothing);
       expect(navigatorKey.currentState!.canPop(), isFalse);

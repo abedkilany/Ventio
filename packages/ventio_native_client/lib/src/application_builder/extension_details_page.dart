@@ -1304,6 +1304,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         (item) => item.name == report.docType,
       );
       failureStage = 'filter access';
+      // A report cannot use field-policy lookups as a substitute for the
+      // records.read grant. Check the operation permission before resolving
+      // any filter or projection field metadata.
+      await widget.store.requireLocalPermission('platform.records.read');
       await _applications.requireReadableReportFields(
         moduleId: widget.moduleId,
         docTypeName: report.docType,

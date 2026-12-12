@@ -79,8 +79,18 @@ void main() {
       final expectedRetryTime =
           '${localizations.formatMediumDate(retryAt)} · '
           '${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(retryAt))}';
-      expect(find.textContaining('Retry at $expectedRetryTime'), findsOneWidget);
-      expect(find.textContaining('SCHEDULE_REPORT_RETRY'), findsOneWidget);
+      expect(
+        find.textContaining('Retry at $expectedRetryTime'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(
+          'Needs attention. Check access and output availability.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('SCHEDULE_REPORT_RETRY'), findsNothing);
+      expect(find.textContaining('private details / path'), findsNothing);
 
       final otherStates = [
         Stage093ReportExecutionState.pending,
@@ -134,7 +144,9 @@ void main() {
       );
       expect(find.textContaining('private details / path'), findsNothing);
       expect(
-        find.textContaining('Execution details unavailable'),
+        find.textContaining(
+          'Needs attention. Check access and output availability.',
+        ),
         findsOneWidget,
       );
     },

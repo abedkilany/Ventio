@@ -146,7 +146,12 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 20));
     }
-    expect(finder, findsOneWidget);
+    expect(
+      finder,
+      findsOneWidget,
+      reason:
+          'Visible text: ${tester.widgetList<Text>(find.byType(Text)).map((text) => text.data).whereType<String>().join(' | ')}',
+    );
   }
 
   Future<void> openReport(
@@ -190,15 +195,32 @@ void main() {
       of: reportTile,
       matching: find.byTooltip('Run local report'),
     );
+    final runAction = find.ancestor(
+      of: runButton,
+      matching: find.byType(IconButton),
+    );
     await Scrollable.ensureVisible(tester.element(runButton), alignment: 0.5);
     await tester.pumpAndSettle();
+    final actionReady = Stopwatch()..start();
+    while (actionReady.elapsed < const Duration(seconds: 8)) {
+      if (runAction.evaluate().length == 1 &&
+          tester.widget<IconButton>(runAction).onPressed != null &&
+          runButton.hitTestable().evaluate().length == 1) {
+        break;
+      }
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
     expect(runButton.hitTestable(), findsOneWidget);
-    await tester.runAsync(() => tester.tap(runButton.hitTestable()));
+    expect(tester.widget<IconButton>(runAction).onPressed, isNotNull);
+    await tester.runAsync(() => tester.tap(runAction.hitTestable()));
     await waitFor(
       tester,
       denied
           ? find.text(
-              'The local report could not be completed. Stage: summary query execution.',
+              'The local report could not be completed. Stage: filter access.',
             )
           : find.byType(Dialog),
     );
@@ -208,10 +230,7 @@ void main() {
           ? 'Department totals'
           : 'Asset counts by name';
       expect(
-        find.descendant(
-          of: find.byType(Dialog),
-          matching: find.text(label),
-        ),
+        find.descendant(of: find.byType(Dialog), matching: find.text(label)),
         findsOneWidget,
       );
     }
@@ -358,7 +377,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: summaryTable, matching: find.text('Total')),
+      find.descendant(of: summaryTable, matching: find.text('total')),
       findsOneWidget,
     );
     expect(
@@ -383,6 +402,17 @@ void main() {
       find.descendant(of: summaryTable, matching: find.text('719')),
       findsOneWidget,
     );
+    final table = tester.widget<DataTable>(summaryTable);
+    expect(
+      table.rows.map(
+        (row) => row.cells.map((cell) => (cell.child as Text).data).toList(),
+      ),
+      [
+        [_privateDepartmentOne, '311'],
+        [_privateDepartmentTwo, '719'],
+        ['Grand total', '1030'],
+      ],
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -404,9 +434,13 @@ void main() {
     });
     await openReport(tester, 'asset_counts_by_name');
 
+    final reportDialog = find.byType(Dialog);
     final dialog = find.descendant(
-      of: find.byType(Dialog),
-      matching: find.byType(Scrollable),
+      of: reportDialog,
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Scrollable && widget.axisDirection == AxisDirection.down,
+      ),
     );
     expect(dialog, findsOneWidget);
     final extension = await tester.runAsync(
@@ -426,8 +460,19 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: summaryTable, matching: find.text('Count')),
+      find.descendant(of: summaryTable, matching: find.text('count')),
       findsOneWidget,
+    );
+    final table = tester.widget<DataTable>(summaryTable);
+    expect(
+      table.rows.map(
+        (row) => row.cells.map((cell) => (cell.child as Text).data).toList(),
+      ),
+      [
+        ['Asset One', '1'],
+        ['Asset Two', '1'],
+        ['Grand total', '2'],
+      ],
     );
     expect(
       find.descendant(of: summaryTable, matching: find.text('1')),
@@ -445,6 +490,16 @@ void main() {
   ) async {
     await tester.runAsync(() async {
       await allowMember('platform.extensions.read');
+      for (final field in ['department', 'amount']) {
+        await fieldPermissions.setPolicy(
+          roleId: memberRoleId,
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          fieldPath: field,
+          operation: 'read',
+          effect: 'ALLOW',
+        );
+      }
       await store.setLocalRecordPolicy(
         roleId: memberRoleId,
         moduleId: _moduleId,
@@ -459,7 +514,7 @@ void main() {
 
     expect(
       find.text(
-        'The local report could not be completed. Stage: summary query execution.',
+        'The local report could not be completed. Stage: filter access.',
       ),
       findsOneWidget,
     );

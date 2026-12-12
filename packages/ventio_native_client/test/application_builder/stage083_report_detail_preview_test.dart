@@ -242,7 +242,11 @@ Future<void> _closeFixture(_Fixture fixture) async {
 Future<void> _waitFor(WidgetTester tester, Finder finder) async {
   for (var attempt = 0; attempt < 100; attempt++) {
     if (finder.evaluate().isNotEmpty) return;
-    final scrollables = find.byType(Scrollable);
+    final reportSurface = find.byType(ExtensionDetailsPage);
+    final scrollables = find.descendant(
+      of: reportSurface,
+      matching: find.byType(Scrollable),
+    );
     if (scrollables.evaluate().isNotEmpty) {
       await tester.drag(scrollables.first, const Offset(0, -240));
       await tester.pump(const Duration(milliseconds: 20));
@@ -381,10 +385,36 @@ void main() {
         'unitPrice': 12.34,
         'active': true,
       });
-      expect(find.text('customer: Acme'), findsNWidgets(2));
-      expect(find.text('amount: 42'), findsOneWidget);
-      expect(find.text('unitPrice: 12.34'), findsNWidgets(2));
-      expect(find.text('total: USD 12.34'), findsOneWidget);
+      final detailTable = find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byType(DataTable),
+      );
+      expect(detailTable, findsOneWidget);
+      expect(
+        find.descendant(of: detailTable, matching: find.text('Customer')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: detailTable, matching: find.text('Amount')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: detailTable, matching: find.text('Unit price')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: detailTable, matching: find.text('Total')),
+        findsOneWidget,
+      );
+      final table = tester.widget<DataTable>(detailTable);
+      expect(table.rows.single.cells.map((cell) => (cell.child as Text).data), [
+        'Acme',
+        '42',
+        '12.34',
+        'USD 12.34',
+      ]);
+      expect(find.text('Customer: Acme'), findsOneWidget);
+      expect(find.text('Unit price: 12.34'), findsOneWidget);
     },
   );
 
@@ -426,9 +456,32 @@ void main() {
     await _tapRunLocalReport(tester);
 
     expect(service.lastFilters, isEmpty);
-    expect(find.text('Group: Acme'), findsOneWidget);
-    expect(find.text('invoice_count: 1'), findsOneWidget);
-    expect(find.text('unit_price_sum: 12.34'), findsOneWidget);
+    final summaryTable = find.descendant(
+      of: find.byType(Dialog),
+      matching: find.byType(DataTable),
+    );
+    expect(summaryTable, findsOneWidget);
+    expect(
+      find.descendant(of: summaryTable, matching: find.text('Customer')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: summaryTable, matching: find.text('Invoice count')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: summaryTable,
+        matching: find.text('Unit price sum'),
+      ),
+      findsOneWidget,
+    );
+    final table = tester.widget<DataTable>(summaryTable);
+    expect(table.rows.first.cells.map((cell) => (cell.child as Text).data), [
+      'Acme',
+      '1',
+      '12.34',
+    ]);
   });
 
   testWidgets(
@@ -599,7 +652,9 @@ void main() {
     await _tapRunLocalReport(tester);
 
     expect(
-      find.text('The local report is unavailable under the current policy.'),
+      find.text(
+        'The local report could not be completed. Stage: result projection.',
+      ),
       findsOneWidget,
     );
     expect(find.text('unit_price_sum: 0.0000000001'), findsNothing);
@@ -643,9 +698,11 @@ void main() {
 
     await _openDetailReportAndSubmitFilters(tester, fixture, service);
 
-    expect(find.text('customer: Acme'), findsNothing);
+    expect(find.text('Acme'), findsNothing);
     expect(
-      find.text('The local report is unavailable under the current policy.'),
+      find.text(
+        'The selected report fields may no longer be available or supported. Review the report fields or access and try again.',
+      ),
       findsOneWidget,
     );
   });
@@ -683,9 +740,11 @@ void main() {
 
       await _openDetailReportAndSubmitFilters(tester, fixture, service);
 
-      expect(find.text('customer: Other'), findsNothing);
+      expect(find.text('Other'), findsNothing);
       expect(
-        find.text('The local report is unavailable under the current policy.'),
+        find.text(
+          'The local report could not be completed. Stage: result context.',
+        ),
         findsOneWidget,
       );
     },
