@@ -1518,7 +1518,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         ),
       );
     } on Object {
-      if (!isCurrent()) return;
+      if (!mounted || !isCurrent()) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -1528,7 +1528,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       );
       return;
     }
-    if (!isCurrent()) return;
+    if (!mounted || !isCurrent()) return;
     setState(() {
       _saving = false;
       if (report.committed) _bulkSelectedRevisions.clear();
