@@ -931,27 +931,25 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
   ) async {
     final record = widget.record;
     final selectedReferenceId = _selections[field.name];
-    final source = _references[field.name]
+    final sourceOptions = _references[field.name]
         ?.where((candidate) => candidate.recordId == selectedReferenceId)
         .toList(growable: false);
     if (!_canUseLocalMappingAction ||
         record == null ||
         selectedReferenceId == null ||
-        source == null ||
-        source.length != 1 ||
+        sourceOptions == null ||
+        sourceOptions.length != 1 ||
         _hasUnrelatedFormChanges(field.name)) {
       _message('native.ui.s074_mapping_unavailable');
       return;
     }
-    final selectedSource = source.single;
-    final currentSession = widget.store.authenticatedLocalSession;
-    if (selectedSource.isDeleted ||
-        selectedSource.authorityState != 'LOCAL_ONLY' ||
-        !identical(selectedSource.localFormPermissionSession, currentSession) ||
-        selectedSource.moduleId !=
+    final listedSource = sourceOptions.single;
+    if (listedSource.isDeleted ||
+        listedSource.authorityState != 'LOCAL_ONLY' ||
+        listedSource.moduleId !=
             (field.referenceModuleId ?? widget.moduleId) ||
-        selectedSource.docTypeName != field.referenceTo ||
-        !_sameScope(selectedSource.scope, widget.scope)) {
+        listedSource.docTypeName != field.referenceTo ||
+        !_sameScope(listedSource.scope, widget.scope)) {
       _message('native.ui.s074_mapping_unavailable');
       return;
     }
@@ -979,6 +977,28 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
               false) ||
           !_sameScope(currentTarget.scope, widget.scope) ||
           currentTarget.revision != record.revision) {
+        _message('native.ui.s074_mapping_unavailable');
+        return;
+      }
+      final selectedSource = await _applications.getRecord(
+        moduleId: field.referenceModuleId ?? widget.moduleId,
+        docTypeName: field.referenceTo!,
+        recordId: selectedReferenceId,
+        scope: widget.scope,
+      );
+      if (!mounted || generation != _projectionGeneration) return;
+      if (selectedSource == null ||
+          selectedSource.recordId != selectedReferenceId ||
+          selectedSource.isDeleted ||
+          selectedSource.authorityState != 'LOCAL_ONLY' ||
+          !identical(
+            selectedSource.localFormPermissionSession,
+            widget.store.authenticatedLocalSession,
+          ) ||
+          selectedSource.moduleId !=
+              (field.referenceModuleId ?? widget.moduleId) ||
+          selectedSource.docTypeName != field.referenceTo ||
+          !_sameScope(selectedSource.scope, widget.scope)) {
         _message('native.ui.s074_mapping_unavailable');
         return;
       }

@@ -98,6 +98,7 @@ final _definition = DocTypeDefinition.fromJson({
 Map<String, Object?> _supplierDefinition() => {
   'name': 'Supplier',
   'label': 'Supplier',
+  'labelKey': 's074.form.supplier_doctype',
   'moduleId': _moduleId,
   'schemaVersion': 1,
   'kind': 'operational',
@@ -113,10 +114,10 @@ Map<String, Object?> _supplierDefinition() => {
     },
   ],
   'permissions': {
-    'read': 's074.supplier.read',
-    'create': 's074.supplier.create',
-    'update': 's074.supplier.update',
-    'delete': 's074.supplier.delete',
+    'read': 'extension.com_example_s074_form_action.supplier.read',
+    'create': 'extension.com_example_s074_form_action.supplier.create',
+    'update': 'extension.com_example_s074_form_action.supplier.update',
+    'delete': 'extension.com_example_s074_form_action.supplier.delete',
   },
   'ui': {
     'listColumns': ['displayName'],
@@ -161,10 +162,10 @@ Map<String, Object?> _orderDefinition() => {
     },
   ],
   'permissions': {
-    'read': 's074.order.read',
-    'create': 's074.order.create',
-    'update': 's074.order.update',
-    'delete': 's074.order.delete',
+    'read': 'extension.com_example_s074_form_action.order.read',
+    'create': 'extension.com_example_s074_form_action.order.create',
+    'update': 'extension.com_example_s074_form_action.order.update',
+    'delete': 'extension.com_example_s074_form_action.order.delete',
   },
   'ui': {
     'listColumns': ['supplierName'],
@@ -212,7 +213,24 @@ class _Applications extends LocalApplicationService {
     required String docTypeName,
     required String recordId,
     required RecordScope scope,
-  }) async => currentTargetOverride ?? target;
+  }) async {
+    if (moduleId == source.moduleId &&
+        docTypeName == source.docTypeName &&
+        recordId == source.recordId) {
+      return super.getRecord(
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        recordId: recordId,
+        scope: scope,
+      );
+    }
+    if (moduleId == target.moduleId &&
+        docTypeName == target.docTypeName &&
+        recordId == target.recordId) {
+      return currentTargetOverride ?? target;
+    }
+    return null;
+  }
 
   @override
   Future<LocalDataMappingExecutionResult> selectLocalDataMappingReference({
@@ -429,7 +447,7 @@ void main() {
         'order-1',
         _scope,
         4,
-        9,
+        source.revision,
         'supplier-1',
       ]);
       expect(find.byType(DynamicRecordFormPage), findsNothing);
