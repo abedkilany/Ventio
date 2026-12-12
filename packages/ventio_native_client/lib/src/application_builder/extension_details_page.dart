@@ -4239,6 +4239,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                         FilledButton.icon(
+                          key: const ValueKey('extension-add-doctype'),
                           onPressed: _busy ? null : () => _addDocType(),
                           icon: const Icon(Icons.add),
                           label: const VentioText('native.ui.add_doctype'),
@@ -4364,6 +4365,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                         FilledButton.icon(
+                          key: const ValueKey('extension-add-report'),
                           onPressed: _busy || _docTypes.isEmpty
                               ? null
                               : _addReport,

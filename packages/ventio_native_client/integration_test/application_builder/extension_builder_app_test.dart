@@ -298,8 +298,11 @@ void main() {
       );
 
       await _waitForWidget(tester, find.byType(ExtensionDetailsPage));
-      await _scrollTo(tester, find.text('Add DocType'));
-      await tester.tap(find.text('Add DocType'));
+      await _scrollTo(
+        tester,
+        find.byKey(const ValueKey('extension-add-doctype')),
+      );
+      await tester.tap(find.byKey(const ValueKey('extension-add-doctype')));
       await tester.pumpAndSettle();
       fields = find.byType(TextFormField);
       await tester.enterText(fields.at(0), 'Asset');
@@ -518,8 +521,11 @@ void main() {
       );
 
       await _waitForWidget(tester, find.byType(ExtensionDetailsPage));
-      await _scrollTo(tester, find.text('Add DocType'));
-      await tester.tap(find.text('Add DocType'));
+      await _scrollTo(
+        tester,
+        find.byKey(const ValueKey('extension-add-doctype')),
+      );
+      await tester.tap(find.byKey(const ValueKey('extension-add-doctype')));
       await tester.pumpAndSettle();
       fields = find.byType(TextFormField);
       await tester.enterText(fields.at(0), 'Site');

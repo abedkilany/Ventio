@@ -146,10 +146,14 @@ void main() {
       );
 
       final save = find.byKey(const ValueKey('s055-action-save'));
+      final builderScroll = find.descendant(
+        of: find.byKey(const ValueKey('doctype-builder-scroll')),
+        matching: find.byType(Scrollable),
+      ).first;
       await tester.scrollUntilVisible(
         save,
         260,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: builderScroll,
       );
       await Scrollable.ensureVisible(tester.element(save), alignment: 0.5);
       await tester.pumpAndSettle();

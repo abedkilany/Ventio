@@ -575,9 +575,24 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final addReport = find.text('Add report');
+    final addReport = find.byKey(const ValueKey('extension-add-report'));
+    final reportReadyDeadline = Stopwatch()..start();
+    while (reportReadyDeadline.elapsed < const Duration(seconds: 8)) {
+      await tester.pump();
+      final buttons = addReport.evaluate();
+      if (buttons.length == 1 &&
+          tester.widget<FilledButton>(addReport).onPressed != null &&
+          addReport.hitTestable().evaluate().isNotEmpty) {
+        break;
+      }
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+    }
+    expect(addReport, findsOneWidget);
+    expect(tester.widget<FilledButton>(addReport).onPressed, isNotNull);
     await tester.ensureVisible(addReport);
-    await tester.tap(addReport.hitTestable());
+    await tester.tap(addReport);
     await tester.pumpAndSettle();
     final fields = find.descendant(
       of: find.byType(AlertDialog),
@@ -2963,7 +2978,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Asset Register'), findsWidgets);
-      await tester.tap(find.text('Add DocType'));
+      await tester.tap(
+        find.byKey(const ValueKey('extension-add-doctype')),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Add field'));
       await tester.pumpAndSettle();
@@ -3349,7 +3366,7 @@ void main() {
     await tester.tap(find.text('Create draft'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Add DocType'));
+    await tester.tap(find.byKey(const ValueKey('extension-add-doctype')));
     await tester.pumpAndSettle();
     final docTypeLayoutError = tester.takeException();
     expect(docTypeLayoutError, isNull, reason: 'after opening DocType editor');
@@ -3621,16 +3638,12 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Enable document numbering'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Enable governed document lifecycle'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
     final lifecycleSwitch = find.ancestor(
       of: find.text('Enable governed document lifecycle'),
       matching: find.byType(SwitchListTile),
     );
     await tester.ensureVisible(lifecycleSwitch);
+    await tester.pumpAndSettle();
     await tester.tap(lifecycleSwitch);
     await tester.pumpAndSettle();
     expect(tester.widget<SwitchListTile>(lifecycleSwitch).value, isTrue);
@@ -3990,8 +4003,8 @@ void main() {
     await tester.pumpAndSettle();
     await selectExpressionField('root.condition.values.1.values.1', 'taxable');
     await invokeDialogAction('Save field');
-    await invokeDialogAction('Save child DocType');
-    expect(find.text('Edit child DocType · OrderLine'), findsOneWidget);
+    await invokeDialogAction('Save child record type');
+    expect(find.text('Edit child record type · OrderLine'), findsOneWidget);
     await invokeDialogAction('Save field');
 
     await tester.tap(find.text('Add field'));
@@ -5391,7 +5404,7 @@ void main() {
     await tester.tap(find.text('Create draft'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Add DocType'));
+    await tester.tap(find.byKey(const ValueKey('extension-add-doctype')));
     await tester.pumpAndSettle();
     final builderScroll = find
         .descendant(
@@ -6147,7 +6160,7 @@ void main() {
     expect(tester.takeException(), isNull);
 
     await tester.scrollUntilVisible(
-      find.text('Add DocType'),
+      find.byKey(const ValueKey('extension-add-doctype')),
       160,
       scrollable: find.byType(Scrollable).first,
     );
@@ -6156,7 +6169,7 @@ void main() {
       isNull,
       reason: 'before opening DocType editor',
     );
-    await tester.tap(find.text('Add DocType'));
+    await tester.tap(find.byKey(const ValueKey('extension-add-doctype')));
     await tester.pumpAndSettle();
     final docTypeLayoutError = tester.takeException();
     expect(docTypeLayoutError, isNull, reason: 'after opening DocType editor');
@@ -6496,7 +6509,7 @@ void main() {
       await tester.tap(find.text('Create draft'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Add DocType'));
+      await tester.tap(find.byKey(const ValueKey('extension-add-doctype')));
       await tester.pumpAndSettle();
       fields = find.byType(TextFormField);
       await tester.enterText(fields.at(0), 'Asset');
