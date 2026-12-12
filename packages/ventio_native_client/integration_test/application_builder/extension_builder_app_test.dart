@@ -379,7 +379,10 @@ void main() {
       expect(quantityDefinition['maxValue'], 20);
       expect((assetDefinition['ui'] as Map)['detailFields'], ['name']);
 
-      await _waitForWidget(tester, find.text('Asset · operational DocType'));
+      await _waitForWidget(
+        tester,
+        find.text('Asset · operational record type'),
+      );
       await _scrollTo(tester, find.text('Preview'));
       await tester.tap(find.text('Preview'));
       await tester.pumpAndSettle();
