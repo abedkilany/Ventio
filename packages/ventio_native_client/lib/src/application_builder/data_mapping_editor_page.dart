@@ -153,9 +153,10 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
     return _catalog?.references.where((item) => item.key == key).firstOrNull;
   }
 
-  String? _mappingIdError(BuildContext context) => RegExp(
-    r'^[a-z][a-z0-9_-]{0,63}$',
-  ).hasMatch(_mappingIdController.text.trim())
+  String? _mappingIdError(BuildContext context) =>
+      RegExp(
+        r'^[a-z][a-z0-9_-]{0,63}$',
+      ).hasMatch(_mappingIdController.text.trim())
       ? null
       : context.ventioText('native.ui.invalid_mapping_id');
 
@@ -659,289 +660,300 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
         if (!didPop) unawaited(_requestLeave());
       },
       child: Scaffold(
-      appBar: AppBar(
-        title: const VentioText('native.ui.s074_data_mapping_editor'),
-      ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : catalog == null
-          ? Center(
-              child: VentioText('native.ui.s074_mapping_catalog_unavailable'),
-            )
-          : Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 920),
-                child: ListView(
-                  padding: const EdgeInsets.all(24),
-                  children: [
-                    BuilderLocalOnlyNotice(
-                      title: context.ventioText(
-                        'native.ui.s074_mapping_draft_only',
-                      ),
-                      body: context.ventioText(
-                        'native.ui.s074_mapping_draft_only_body',
-                      ),
-                      icon: Icons.rule_folder_outlined,
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      key: const ValueKey('s074-mapping-id'),
-                      controller: _mappingIdController,
-                      maxLength: 64,
-                      onChanged: (_) => setState(() {}),
-                      decoration: InputDecoration(
-                        labelText: context.ventioText(
-                          'native.ui.s074_mapping_id',
+        appBar: AppBar(
+          title: const VentioText('native.ui.s074_data_mapping_editor'),
+        ),
+        body: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : catalog == null
+            ? Center(
+                child: VentioText('native.ui.s074_mapping_catalog_unavailable'),
+              )
+            : Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 920),
+                  child: ListView(
+                    padding: const EdgeInsets.all(24),
+                    children: [
+                      BuilderLocalOnlyNotice(
+                        title: context.ventioText(
+                          'native.ui.s074_mapping_draft_only',
                         ),
-                        errorText: _mappingIdError(context),
+                        body: context.ventioText(
+                          'native.ui.s074_mapping_draft_only_body',
+                        ),
+                        icon: Icons.rule_folder_outlined,
                       ),
-                    ),
-                    DropdownButtonFormField<String>(
-                      key: const ValueKey('s074-reference-field'),
-                      initialValue: _selectedReferenceKey,
-                      decoration: InputDecoration(
-                        labelText: context.ventioText(
-                          'native.ui.s074_reference_field',
-                        ),
-                      ),
-                      items: [
-                        for (final item in catalog.references)
-                          DropdownMenuItem(
-                            value: item.key,
-                            child: Text(item.label),
-                          ),
-                      ],
-                      onChanged: _loading || _saving ? null : _selectReference,
-                    ),
-                    if (catalog.references.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: VentioText(
-                          'native.ui.s074_no_authorized_reference_fields',
-                        ),
-                      ),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
-                      key: const ValueKey('s074-source-field'),
-                      initialValue: _sourceFieldController.text.isEmpty
-                          ? null
-                          : _sourceFieldController.text,
-                      decoration: InputDecoration(
-                        labelText: context.ventioText(
-                          'native.ui.s074_source_field',
-                        ),
-                      ),
-                      items: [
-                        for (final field in sourceFields)
-                          DropdownMenuItem(
-                            value: field.name,
-                            child: Text(choice!.source.fieldLabel(field.name)),
-                          ),
-                      ],
-                      onChanged: !canEdit
-                          ? null
-                          : (value) => setState(
-                              () => _sourceFieldController.text = value ?? '',
-                            ),
-                    ),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
-                      key: const ValueKey('s074-target-field'),
-                      initialValue: _targetFieldController.text.isEmpty
-                          ? null
-                          : _targetFieldController.text,
-                      decoration: InputDecoration(
-                        labelText: context.ventioText(
-                          'native.ui.s074_target_field',
-                        ),
-                      ),
-                      items: [
-                        for (final field in targetFields)
-                          DropdownMenuItem(
-                            value: field.name,
-                            child: Text(catalog.target.fieldLabel(field.name)),
-                          ),
-                      ],
-                      onChanged: !canEdit
-                          ? null
-                          : (value) => setState(
-                              () => _targetFieldController.text = value ?? '',
-                            ),
-                    ),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<DataMappingSemantics>(
-                      key: const ValueKey('s074-semantics'),
-                      initialValue: _semantics,
-                      decoration: InputDecoration(
-                        labelText: context.ventioText(
-                          'native.ui.s074_semantics',
-                        ),
-                      ),
-                      items: [
-                        DropdownMenuItem(
-                          value: DataMappingSemantics.snapshot,
-                          child: Text(
-                            context.ventioText('native.ui.s074_snapshot'),
-                          ),
-                        ),
-                        DropdownMenuItem(
-                          value: DataMappingSemantics.live,
-                          child: Text(
-                            context.ventioText('native.ui.s074_live'),
-                          ),
-                        ),
-                      ],
-                      onChanged: !canEdit ? null : _selectSemantics,
-                    ),
-                    if (_semantics == DataMappingSemantics.live) ...[
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: VentioText(
-                          'native.ui.s074_live_mapping_authoring_notice',
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      DropdownButtonFormField<DataMappingRefresh>(
-                        key: const ValueKey('s074-refresh-policy'),
-                        initialValue: _refresh,
+                      const SizedBox(height: 16),
+                      TextField(
+                        key: const ValueKey('s074-mapping-id'),
+                        controller: _mappingIdController,
+                        maxLength: 64,
+                        onChanged: (_) => setState(() {}),
                         decoration: InputDecoration(
                           labelText: context.ventioText(
-                            'native.ui.s074_refresh_policy',
+                            'native.ui.s074_mapping_id',
+                          ),
+                          errorText: _mappingIdError(context),
+                        ),
+                      ),
+                      DropdownButtonFormField<String>(
+                        key: const ValueKey('s074-reference-field'),
+                        initialValue: _selectedReferenceKey,
+                        decoration: InputDecoration(
+                          labelText: context.ventioText(
+                            'native.ui.s074_reference_field',
+                          ),
+                        ),
+                        items: [
+                          for (final item in catalog.references)
+                            DropdownMenuItem(
+                              value: item.key,
+                              child: Text(item.label),
+                            ),
+                        ],
+                        onChanged: _loading || _saving
+                            ? null
+                            : _selectReference,
+                      ),
+                      if (catalog.references.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: VentioText(
+                            'native.ui.s074_no_authorized_reference_fields',
+                          ),
+                        ),
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<String>(
+                        key: const ValueKey('s074-source-field'),
+                        initialValue: _sourceFieldController.text.isEmpty
+                            ? null
+                            : _sourceFieldController.text,
+                        decoration: InputDecoration(
+                          labelText: context.ventioText(
+                            'native.ui.s074_source_field',
+                          ),
+                        ),
+                        items: [
+                          for (final field in sourceFields)
+                            DropdownMenuItem(
+                              value: field.name,
+                              child: Text(
+                                choice!.source.fieldLabel(field.name),
+                              ),
+                            ),
+                        ],
+                        onChanged: !canEdit
+                            ? null
+                            : (value) => setState(
+                                () => _sourceFieldController.text = value ?? '',
+                              ),
+                      ),
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<String>(
+                        key: const ValueKey('s074-target-field'),
+                        initialValue: _targetFieldController.text.isEmpty
+                            ? null
+                            : _targetFieldController.text,
+                        decoration: InputDecoration(
+                          labelText: context.ventioText(
+                            'native.ui.s074_target_field',
+                          ),
+                        ),
+                        items: [
+                          for (final field in targetFields)
+                            DropdownMenuItem(
+                              value: field.name,
+                              child: Text(
+                                catalog.target.fieldLabel(field.name),
+                              ),
+                            ),
+                        ],
+                        onChanged: !canEdit
+                            ? null
+                            : (value) => setState(
+                                () => _targetFieldController.text = value ?? '',
+                              ),
+                      ),
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<DataMappingSemantics>(
+                        key: const ValueKey('s074-semantics'),
+                        initialValue: _semantics,
+                        decoration: InputDecoration(
+                          labelText: context.ventioText(
+                            'native.ui.s074_semantics',
                           ),
                         ),
                         items: [
                           DropdownMenuItem(
-                            value: DataMappingRefresh.manual,
+                            value: DataMappingSemantics.snapshot,
                             child: Text(
-                              context.ventioText(
-                                'native.ui.s074_manual_refresh',
-                              ),
+                              context.ventioText('native.ui.s074_snapshot'),
                             ),
                           ),
                           DropdownMenuItem(
-                            value: DataMappingRefresh.onSourceChange,
+                            value: DataMappingSemantics.live,
                             child: Text(
-                              context.ventioText(
-                                'native.ui.s074_on_source_change',
-                              ),
+                              context.ventioText('native.ui.s074_live'),
                             ),
                           ),
                         ],
-                        onChanged: !canEdit ? null : _selectRefresh,
+                        onChanged: !canEdit ? null : _selectSemantics,
                       ),
-                    ],
-                    const SizedBox(height: 8),
-                    FilledButton.icon(
-                      key: const ValueKey('s074-add-mapping-rule'),
-                      onPressed: !canEdit ? null : () => _addRule(),
-                      icon: const Icon(Icons.add),
-                      label: const VentioText('native.ui.s074_add_copy_rule'),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      context.ventioText('native.ui.s074_copy_rules'),
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    if (_rules.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: VentioText('native.ui.s074_no_copy_rules'),
-                      ),
-                    for (final rule in _rules)
-                      Card(
-                        child: ListTile(
-                          title: Text(
-                            '${choice?.source.fieldLabel(rule.source.fieldName) ?? rule.source.fieldName} → '
-                            '${catalog.target.fieldLabel(rule.target.fieldName)}',
-                          ),
-                          subtitle: Text(
-                            '${rule.semantics.wireName} · ${rule.refresh.wireName}',
-                          ),
-                          trailing: IconButton(
-                            tooltip: context.ventioText('native.ui.remove'),
-                            onPressed: _saving
-                                ? null
-                                : () => setState(() {
-                                    _rules.removeWhere(
-                                      (item) => item.id == rule.id,
-                                    );
-                                    _hasDraft = false;
-                                  }),
-                            icon: const Icon(Icons.delete_outline),
+                      if (_semantics == DataMappingSemantics.live) ...[
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: VentioText(
+                            'native.ui.s074_live_mapping_authoring_notice',
                           ),
                         ),
-                      ),
-                    if (_message case final message?) ...[
-                      const SizedBox(height: 12),
-                      Text(message),
-                    ],
-                    const SizedBox(height: 20),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 8,
-                      children: [
-                        FilledButton.icon(
-                          key: const ValueKey('s074-save-mapping-draft'),
-                          onPressed: !_saving &&
-                                  !_loading &&
-                                  _mappingIdError(context) == null
-                              ? (_rules.isEmpty || _catalog == null
-                                    ? null
-                                    : _saveDraft)
-                              : null,
-                          icon: const Icon(Icons.save_outlined),
-                          label: const VentioText('native.ui.s074_save_draft'),
-                        ),
-                        FilledButton.icon(
-                          key: const ValueKey('s074-activate-mapping'),
-                          onPressed: canEdit &&
-                                  _rules.isNotEmpty &&
-                                  _mappingIdError(context) == null
-                              ? _activateMapping
-                              : null,
-                          icon: const Icon(Icons.play_circle_outline),
-                          label: const VentioText(
-                            'native.ui.s074_activate_mapping',
-                          ),
-                        ),
-                        if (_activeMappingIds.contains(
-                          _mappingIdController.text.trim(),
-                        ))
-                          OutlinedButton.icon(
-                            key: const ValueKey('s074-deactivate-mapping'),
-                            onPressed: _saving ? null : _deactivateMapping,
-                            icon: const Icon(Icons.pause_circle_outline),
-                            label: const VentioText(
-                              'native.ui.s074_deactivate_mapping',
+                        const SizedBox(height: 12),
+                        DropdownButtonFormField<DataMappingRefresh>(
+                          key: const ValueKey('s074-refresh-policy'),
+                          initialValue: _refresh,
+                          decoration: InputDecoration(
+                            labelText: context.ventioText(
+                              'native.ui.s074_refresh_policy',
                             ),
                           ),
-                        Text(
-                          _activeMappingIds.contains(
-                                _mappingIdController.text.trim(),
-                              )
-                              ? context.ventioText(
-                                  'native.ui.s074_mapping_active',
-                                )
-                              : context.ventioText(
-                                  'native.ui.s074_mapping_inactive',
+                          items: [
+                            DropdownMenuItem(
+                              value: DataMappingRefresh.manual,
+                              child: Text(
+                                context.ventioText(
+                                  'native.ui.s074_manual_refresh',
                                 ),
+                              ),
+                            ),
+                            DropdownMenuItem(
+                              value: DataMappingRefresh.onSourceChange,
+                              child: Text(
+                                context.ventioText(
+                                  'native.ui.s074_on_source_change',
+                                ),
+                              ),
+                            ),
+                          ],
+                          onChanged: !canEdit ? null : _selectRefresh,
                         ),
-                        if (_hasDraft)
-                          OutlinedButton.icon(
-                            key: const ValueKey('s074-delete-mapping-draft'),
-                            onPressed: _saving ? null : _deleteDraft,
-                            icon: const Icon(Icons.delete_outline),
-                            label: const VentioText(
-                              'native.ui.s074_delete_draft',
+                      ],
+                      const SizedBox(height: 8),
+                      FilledButton.icon(
+                        key: const ValueKey('s074-add-mapping-rule'),
+                        onPressed: !canEdit ? null : () => _addRule(),
+                        icon: const Icon(Icons.add),
+                        label: const VentioText('native.ui.s074_add_copy_rule'),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        context.ventioText('native.ui.s074_copy_rules'),
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      if (_rules.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: VentioText('native.ui.s074_no_copy_rules'),
+                        ),
+                      for (final rule in _rules)
+                        Card(
+                          child: ListTile(
+                            title: Text(
+                              '${choice?.source.fieldLabel(rule.source.fieldName) ?? rule.source.fieldName} → '
+                              '${catalog.target.fieldLabel(rule.target.fieldName)}',
+                            ),
+                            subtitle: Text(
+                              '${rule.semantics.wireName} · ${rule.refresh.wireName}',
+                            ),
+                            trailing: IconButton(
+                              tooltip: context.ventioText('native.ui.remove'),
+                              onPressed: _saving
+                                  ? null
+                                  : () => setState(() {
+                                      _rules.removeWhere(
+                                        (item) => item.id == rule.id,
+                                      );
+                                      _hasDraft = false;
+                                    }),
+                              icon: const Icon(Icons.delete_outline),
                             ),
                           ),
+                        ),
+                      if (_message case final message?) ...[
+                        const SizedBox(height: 12),
+                        Text(message),
                       ],
-                    ),
-                  ],
+                      const SizedBox(height: 20),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 8,
+                        children: [
+                          FilledButton.icon(
+                            key: const ValueKey('s074-save-mapping-draft'),
+                            onPressed:
+                                !_saving &&
+                                    !_loading &&
+                                    _mappingIdError(context) == null
+                                ? (_rules.isEmpty || _catalog == null
+                                      ? null
+                                      : _saveDraft)
+                                : null,
+                            icon: const Icon(Icons.save_outlined),
+                            label: const VentioText(
+                              'native.ui.s074_save_draft',
+                            ),
+                          ),
+                          FilledButton.icon(
+                            key: const ValueKey('s074-activate-mapping'),
+                            onPressed:
+                                canEdit &&
+                                    _rules.isNotEmpty &&
+                                    _mappingIdError(context) == null
+                                ? _activateMapping
+                                : null,
+                            icon: const Icon(Icons.play_circle_outline),
+                            label: const VentioText(
+                              'native.ui.s074_activate_mapping',
+                            ),
+                          ),
+                          if (_activeMappingIds.contains(
+                            _mappingIdController.text.trim(),
+                          ))
+                            OutlinedButton.icon(
+                              key: const ValueKey('s074-deactivate-mapping'),
+                              onPressed: _saving ? null : _deactivateMapping,
+                              icon: const Icon(Icons.pause_circle_outline),
+                              label: const VentioText(
+                                'native.ui.s074_deactivate_mapping',
+                              ),
+                            ),
+                          Text(
+                            _activeMappingIds.contains(
+                                  _mappingIdController.text.trim(),
+                                )
+                                ? context.ventioText(
+                                    'native.ui.s074_mapping_active',
+                                  )
+                                : context.ventioText(
+                                    'native.ui.s074_mapping_inactive',
+                                  ),
+                          ),
+                          if (_hasDraft)
+                            OutlinedButton.icon(
+                              key: const ValueKey('s074-delete-mapping-draft'),
+                              onPressed: _saving ? null : _deleteDraft,
+                              icon: const Icon(Icons.delete_outline),
+                              label: const VentioText(
+                                'native.ui.s074_delete_draft',
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-    ));
+      ),
+    );
   }
 }
 

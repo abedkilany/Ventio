@@ -258,7 +258,9 @@ class LocalCsvExportService {
         );
         if (!currentReadable.containsAll(selectedFields) ||
             (filterField != null && !currentReadable.contains(filterField)) ||
-            sortTerms.any((term) => !currentReadable.contains(term.fieldName))) {
+            sortTerms.any(
+              (term) => !currentReadable.contains(term.fieldName),
+            )) {
           throw const LocalCsvExportCancelled();
         }
         await staging.validateForPublish();

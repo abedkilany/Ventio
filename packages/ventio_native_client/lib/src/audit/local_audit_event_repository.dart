@@ -180,7 +180,8 @@ class LocalAuditEventRepository implements LocalAuditEventPort {
     );
     final sql = existing.isEmpty ? null : existing.single['sql'] as String?;
     const legacyTable = 'local_audit_events_pre_share_actions';
-    final migrate = sql != null &&
+    final migrate =
+        sql != null &&
         (!sql.contains("'record.share.expire'") ||
             !sql.contains("'password_policy.update'"));
     int? previousSequence;

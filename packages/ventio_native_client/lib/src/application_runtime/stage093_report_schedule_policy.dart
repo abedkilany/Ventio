@@ -59,8 +59,7 @@ final class Stage093ReportScheduleRequest {
   static const maximumFilters = 10;
   static const maximumRetentionDays = 3650;
   static final _identifier = RegExp(r'^[A-Za-z][A-Za-z0-9_.-]{0,79}$');
-  static final _chartIdentifier =
-      RegExp(r'^[A-Za-z][A-Za-z0-9_.-]{0,63}$');
+  static final _chartIdentifier = RegExp(r'^[A-Za-z][A-Za-z0-9_.-]{0,63}$');
   // Schedule IDs are generated UUIDs; keep metadata identifiers stricter.
   static final _scheduleUuid = RegExp(
     r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
@@ -131,8 +130,7 @@ final class Stage093ReportScheduleRequest {
         keys.any((key) => !required.contains(key) && !optional.contains(key)) ||
         (keys.contains('pdfChartId') && !keys.contains('pdfContentMode')) ||
         (payload['outputFormat'] == 'csv' &&
-            (keys.contains('pdfContentMode') ||
-                keys.contains('pdfChartId')))) {
+            (keys.contains('pdfContentMode') || keys.contains('pdfChartId')))) {
       throw const FormatException('Invalid scheduled report payload.');
     }
     final rawFilters = payload['filters'];

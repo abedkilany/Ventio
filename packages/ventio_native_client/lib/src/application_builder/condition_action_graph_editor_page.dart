@@ -302,15 +302,14 @@ class _ConditionActionGraphEditorPageState
     } on Object catch (error) {
       if (!mounted) return;
       final code = error is ContractError ? ' ${error.code}' : '';
-      final message = error is StateError &&
+      final message =
+          error is StateError &&
               error.toString().contains(
                 'The graph version must increase on reactivation.',
               )
           ? context.ventioText('native.ui.s072_graph_version_conflict')
           : '${context.ventioText('native.ui.s072_activation_failure')}$code';
-      setState(
-        () => _executionStatus = message,
-      );
+      setState(() => _executionStatus = message);
     } finally {
       if (mounted) setState(() => _activating = false);
     }
@@ -968,312 +967,320 @@ class _ConditionActionGraphEditorPageState
       if (!didPop) unawaited(_requestLeave());
     },
     child: Scaffold(
-    appBar: AppBar(
-      title: Text(context.ventioText('native.ui.s072_condition_action_graph')),
-      actions: [
-        if (_hasDraft)
-          IconButton(
-            tooltip: context.ventioText('native.ui.s072_delete_local_draft'),
-            onPressed: _saving ? null : _deleteDraft,
-            icon: const Icon(Icons.delete_outline),
-          ),
-        IconButton(
-          key: const ValueKey('s072-save-draft'),
-          tooltip: context.ventioText('native.ui.s072_save_local_draft'),
-          onPressed: _loading || _saving ? null : _saveDraft,
-          icon: _saving
-              ? const SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.save_outlined),
+      appBar: AppBar(
+        title: Text(
+          context.ventioText('native.ui.s072_condition_action_graph'),
         ),
-      ],
-    ),
-    body: _loading
-        ? const Center(child: CircularProgressIndicator())
-        : Form(
-            key: _formKey,
-            child: ListView(
-              padding: const EdgeInsets.all(20),
-              children: [
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.docTypeName,
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          context.ventioText(
-                            'native.ui.s072_draft_only_notice',
+        actions: [
+          if (_hasDraft)
+            IconButton(
+              tooltip: context.ventioText('native.ui.s072_delete_local_draft'),
+              onPressed: _saving ? null : _deleteDraft,
+              icon: const Icon(Icons.delete_outline),
+            ),
+          IconButton(
+            key: const ValueKey('s072-save-draft'),
+            tooltip: context.ventioText('native.ui.s072_save_local_draft'),
+            onPressed: _loading || _saving ? null : _saveDraft,
+            icon: _saving
+                ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.save_outlined),
+          ),
+        ],
+      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : Form(
+              key: _formKey,
+              child: ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.docTypeName,
+                            style: Theme.of(context).textTheme.titleLarge,
                           ),
-                        ),
-                        if (_loadError != null) ...[
                           const SizedBox(height: 8),
                           Text(
-                            _loadError!,
-                            key: const ValueKey('s072-draft-load-error'),
+                            context.ventioText(
+                              'native.ui.s072_draft_only_notice',
+                            ),
                           ),
+                          if (_loadError != null) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              _loadError!,
+                              key: const ValueKey('s072-draft-load-error'),
+                            ),
+                          ],
                         ],
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                for (var index = 0; index < _nodes.length; index++)
-                  _nodeCard(index, _nodes[index]),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    OutlinedButton.icon(
-                      key: const ValueKey('s072-add-condition'),
-                      onPressed: _nodes.length >= maxConditionActionGraphNodes
-                          ? null
-                          : () => _addNode('branch'),
-                      icon: const Icon(Icons.account_tree_outlined),
-                      label: Text(
-                        context.ventioText('native.ui.s072_add_condition'),
                       ),
                     ),
-                    OutlinedButton.icon(
-                      key: const ValueKey('s072-add-action'),
-                      onPressed: _nodes.length >= maxConditionActionGraphNodes
-                          ? null
-                          : () => _addNode('action'),
-                      icon: const Icon(Icons.playlist_add),
-                      label: Text(
-                        context.ventioText('native.ui.s072_add_action'),
+                  ),
+                  const SizedBox(height: 12),
+                  for (var index = 0; index < _nodes.length; index++)
+                    _nodeCard(index, _nodes[index]),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        key: const ValueKey('s072-add-condition'),
+                        onPressed: _nodes.length >= maxConditionActionGraphNodes
+                            ? null
+                            : () => _addNode('branch'),
+                        icon: const Icon(Icons.account_tree_outlined),
+                        label: Text(
+                          context.ventioText('native.ui.s072_add_condition'),
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        key: const ValueKey('s072-add-action'),
+                        onPressed: _nodes.length >= maxConditionActionGraphNodes
+                            ? null
+                            : () => _addNode('action'),
+                        icon: const Icon(Icons.playlist_add),
+                        label: Text(
+                          context.ventioText('native.ui.s072_add_action'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: _loading || _saving ? null : _saveDraft,
+                    icon: const Icon(Icons.save_outlined),
+                    label: Text(
+                      context.ventioText('native.ui.s072_save_local_draft'),
+                    ),
+                  ),
+                  if (widget.applicationService != null &&
+                      widget.scope != null) ...[
+                    const SizedBox(height: 20),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              context.ventioText(
+                                'native.ui.s072_graph_revision',
+                              ),
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            TextFormField(
+                              key: const ValueKey('s072-graph-id'),
+                              controller: _graphIdController,
+                              decoration: InputDecoration(
+                                labelText: context.ventioText(
+                                  'native.ui.s072_graph_id',
+                                ),
+                              ),
+                              validator: (value) =>
+                                  RegExp(
+                                    r'^[a-z][a-z0-9_-]{0,63}$',
+                                  ).hasMatch(value?.trim() ?? '')
+                                  ? null
+                                  : context.ventioText(
+                                      'native.ui.invalid_graph_id',
+                                    ),
+                            ),
+                            TextFormField(
+                              key: const ValueKey('s072-graph-version'),
+                              controller: _graphVersionController,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                labelText: context.ventioText(
+                                  'native.ui.s072_graph_version',
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              context.ventioText(
+                                'native.ui.s072_event_bindings',
+                              ),
+                              style: Theme.of(context).textTheme.titleSmall,
+                            ),
+                            Text(
+                              '${context.ventioText('native.ui.s072_event_phase')}: ${context.ventioText('native.ui.s072_after_commit')}',
+                            ),
+                            for (final event in LocalLifecycleEventKind.values)
+                              CheckboxListTile(
+                                key: ValueKey('s072-event-${event.name}'),
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(
+                                  '${context.ventioText('native.ui.s072_event_kind')}: ${event.wireName}',
+                                ),
+                                value: _eventBindings[event] ?? false,
+                                onChanged: _activating || _running
+                                    ? null
+                                    : (value) => setState(
+                                        () => _eventBindings[event] =
+                                            value ?? false,
+                                      ),
+                              ),
+                            FilledButton.icon(
+                              key: const ValueKey('s072-activate-graph'),
+                              onPressed: !_hasDraft || _activating || _saving
+                                  ? null
+                                  : _activateGraph,
+                              icon: _activating
+                                  ? const SizedBox.square(
+                                      dimension: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(Icons.verified_outlined),
+                              label: Text(
+                                context.ventioText(
+                                  'native.ui.s072_activate_graph',
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              context.ventioText('native.ui.s072_run_graph'),
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            OutlinedButton.icon(
+                              key: const ValueKey('s072-load-current-records'),
+                              onPressed: _loadingRecords || _running
+                                  ? null
+                                  : _loadCurrentRecords,
+                              icon: _loadingRecords
+                                  ? const SizedBox.square(
+                                      dimension: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(Icons.refresh),
+                              label: Text(
+                                context.ventioText('native.ui.refresh_records'),
+                              ),
+                            ),
+                            for (final resource in widget.resources.where(
+                              (item) =>
+                                  (_currentRequiredRecordAliases ??
+                                          const <String>{})
+                                      .contains(item.alias),
+                            ))
+                              DropdownButtonFormField<String>(
+                                key: ValueKey('s072-record-${resource.alias}'),
+                                initialValue:
+                                    _selectedRecordIdByAlias[resource.alias],
+                                decoration: InputDecoration(
+                                  labelText: resource.label,
+                                ),
+                                items: [
+                                  for (final record
+                                      in _recordsByAlias[resource.alias] ??
+                                          const <LocalExtensionRecord>[])
+                                    DropdownMenuItem(
+                                      value: record.recordId,
+                                      child: Text(
+                                        context.ventioText(
+                                          'native.ui.s072_record_revision',
+                                          params: {
+                                            'value1': record.recordId,
+                                            'value2': record.revision,
+                                          },
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                                onChanged: _running
+                                    ? null
+                                    : (value) => setState(
+                                        () =>
+                                            _selectedRecordIdByAlias[resource
+                                                    .alias] =
+                                                value ?? '',
+                                      ),
+                              ),
+                            FilledButton.icon(
+                              key: const ValueKey('s072-run-graph'),
+                              onPressed:
+                                  _running || _activating || !_hasRunBindings
+                                  ? null
+                                  : _runGraph,
+                              icon: _running
+                                  ? const SizedBox.square(
+                                      dimension: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(Icons.play_arrow),
+                              label: Text(
+                                context.ventioText('native.ui.s072_run_graph'),
+                              ),
+                            ),
+                            if (_executionStatus != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Text(
+                                  _executionStatus!,
+                                  key: const ValueKey('s072-execution-status'),
+                                ),
+                              ),
+                            if (_runReport?.committed == true)
+                              for (final effect
+                                  in _runReport!.rows
+                                      .expand((row) => row.effects)
+                                      .where(
+                                        (effect) => effect.messageKey != null,
+                                      ))
+                                ListTile(
+                                  key: ValueKey(
+                                    's072-message-${effect.messageOrdinal}',
+                                  ),
+                                  dense: true,
+                                  title: Text(
+                                    context.ventioText(effect.messageKey!),
+                                  ),
+                                ),
+                            if (_runReport != null)
+                              Text(
+                                context.ventioText(
+                                  'native.ui.s072_run_receipt_summary',
+                                  params: {
+                                    'value1': _runReport!.receiptId,
+                                    'value2': _runReport!.succeeded,
+                                    'value3': _runReport!.failed,
+                                  },
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
-                ),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: _loading || _saving ? null : _saveDraft,
-                  icon: const Icon(Icons.save_outlined),
-                  label: Text(
-                    context.ventioText('native.ui.s072_save_local_draft'),
-                  ),
-                ),
-                if (widget.applicationService != null &&
-                    widget.scope != null) ...[
-                  const SizedBox(height: 20),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            context.ventioText('native.ui.s072_graph_revision'),
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 8),
-                          TextFormField(
-                            key: const ValueKey('s072-graph-id'),
-                            controller: _graphIdController,
-                            decoration: InputDecoration(
-                              labelText: context.ventioText(
-                                'native.ui.s072_graph_id',
-                              ),
-                            ),
-                            validator: (value) => RegExp(
-                              r'^[a-z][a-z0-9_-]{0,63}$',
-                            ).hasMatch(value?.trim() ?? '')
-                                ? null
-                                : context.ventioText(
-                                    'native.ui.invalid_graph_id',
-                                  ),
-                          ),
-                          TextFormField(
-                            key: const ValueKey('s072-graph-version'),
-                            controller: _graphVersionController,
-                            keyboardType: TextInputType.number,
-                            decoration: InputDecoration(
-                              labelText: context.ventioText(
-                                'native.ui.s072_graph_version',
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            context.ventioText('native.ui.s072_event_bindings'),
-                            style: Theme.of(context).textTheme.titleSmall,
-                          ),
-                          Text(
-                            '${context.ventioText('native.ui.s072_event_phase')}: ${context.ventioText('native.ui.s072_after_commit')}',
-                          ),
-                          for (final event in LocalLifecycleEventKind.values)
-                            CheckboxListTile(
-                              key: ValueKey('s072-event-${event.name}'),
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(
-                                '${context.ventioText('native.ui.s072_event_kind')}: ${event.wireName}',
-                              ),
-                              value: _eventBindings[event] ?? false,
-                              onChanged: _activating || _running
-                                  ? null
-                                  : (value) => setState(
-                                      () => _eventBindings[event] =
-                                          value ?? false,
-                                    ),
-                            ),
-                          FilledButton.icon(
-                            key: const ValueKey('s072-activate-graph'),
-                            onPressed: !_hasDraft || _activating || _saving
-                                ? null
-                                : _activateGraph,
-                            icon: _activating
-                                ? const SizedBox.square(
-                                    dimension: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Icon(Icons.verified_outlined),
-                            label: Text(
-                              context.ventioText(
-                                'native.ui.s072_activate_graph',
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            context.ventioText('native.ui.s072_run_graph'),
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          OutlinedButton.icon(
-                            key: const ValueKey('s072-load-current-records'),
-                            onPressed: _loadingRecords || _running
-                                ? null
-                                : _loadCurrentRecords,
-                            icon: _loadingRecords
-                                ? const SizedBox.square(
-                                    dimension: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Icon(Icons.refresh),
-                            label: Text(
-                              context.ventioText('native.ui.refresh_records'),
-                            ),
-                          ),
-                          for (final resource in widget.resources.where(
-                            (item) =>
-                                (_currentRequiredRecordAliases ??
-                                        const <String>{})
-                                    .contains(item.alias),
-                          ))
-                            DropdownButtonFormField<String>(
-                              key: ValueKey('s072-record-${resource.alias}'),
-                              initialValue:
-                                  _selectedRecordIdByAlias[resource.alias],
-                              decoration: InputDecoration(
-                                labelText: resource.label,
-                              ),
-                              items: [
-                                for (final record
-                                    in _recordsByAlias[resource.alias] ??
-                                        const <LocalExtensionRecord>[])
-                                  DropdownMenuItem(
-                                    value: record.recordId,
-                                    child: Text(
-                                      context.ventioText(
-                                        'native.ui.s072_record_revision',
-                                        params: {
-                                          'value1': record.recordId,
-                                          'value2': record.revision,
-                                        },
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                              onChanged: _running
-                                  ? null
-                                  : (value) => setState(
-                                      () =>
-                                          _selectedRecordIdByAlias[resource
-                                                  .alias] =
-                                              value ?? '',
-                                    ),
-                            ),
-                          FilledButton.icon(
-                            key: const ValueKey('s072-run-graph'),
-                            onPressed:
-                                _running || _activating || !_hasRunBindings
-                                ? null
-                                : _runGraph,
-                            icon: _running
-                                ? const SizedBox.square(
-                                    dimension: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Icon(Icons.play_arrow),
-                            label: Text(
-                              context.ventioText('native.ui.s072_run_graph'),
-                            ),
-                          ),
-                          if (_executionStatus != null)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: Text(
-                                _executionStatus!,
-                                key: const ValueKey('s072-execution-status'),
-                              ),
-                            ),
-                          if (_runReport?.committed == true)
-                            for (final effect
-                                in _runReport!.rows
-                                    .expand((row) => row.effects)
-                                    .where(
-                                      (effect) => effect.messageKey != null,
-                                    ))
-                              ListTile(
-                                key: ValueKey(
-                                  's072-message-${effect.messageOrdinal}',
-                                ),
-                                dense: true,
-                                title: Text(
-                                  context.ventioText(effect.messageKey!),
-                                ),
-                              ),
-                          if (_runReport != null)
-                            Text(
-                              context.ventioText(
-                                'native.ui.s072_run_receipt_summary',
-                                params: {
-                                  'value1': _runReport!.receiptId,
-                                  'value2': _runReport!.succeeded,
-                                  'value3': _runReport!.failed,
-                                },
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
                 ],
-              ],
+              ),
             ),
-          ),
-  ));
+    ),
+  );
 
   Widget _nodeCard(int index, Map<String, dynamic> node) {
     final kind = node['kind'] as String;

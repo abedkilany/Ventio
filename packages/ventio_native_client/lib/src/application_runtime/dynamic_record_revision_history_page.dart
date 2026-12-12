@@ -88,9 +88,7 @@ final class _DynamicRecordRevisionHistoryPageState
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      leading: BackButton(
-        key: const ValueKey('record-revision-history-back'),
-      ),
+      leading: BackButton(key: const ValueKey('record-revision-history-back')),
       title: const VentioText('native.ui.version_history'),
     ),
     body: FutureBuilder<List<LocalRecordRevisionHistoryEntry>>(

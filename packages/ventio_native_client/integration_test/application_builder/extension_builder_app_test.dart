@@ -278,7 +278,9 @@ void main() {
       if (createFirstExtension.evaluate().isNotEmpty) {
         await tester.tap(createFirstExtension);
       } else {
-        await tester.tap(find.byKey(const ValueKey('application-studio-new-application')));
+        await tester.tap(
+          find.byKey(const ValueKey('application-studio-new-application')),
+        );
       }
       await tester.pumpAndSettle();
 
@@ -408,14 +410,20 @@ void main() {
       await _scrollTo(tester, find.text('Open records'));
       await tester.tap(find.text('Open records'));
       await tester.pumpAndSettle();
-      await _scrollTo(tester, find.byKey(const ValueKey('s050-grid-new-record')));
+      await _scrollTo(
+        tester,
+        find.byKey(const ValueKey('s050-grid-new-record')),
+      );
       await tester.tap(find.byKey(const ValueKey('s050-grid-new-record')));
       await tester.pumpAndSettle();
       final recordFields = find.byType(TextFormField);
       await tester.enterText(recordFields.at(0), 'Windows device');
       await tester.enterText(recordFields.at(1), '0');
       await _finishTextEntry(tester);
-      await _scrollTo(tester, find.byKey(const ValueKey('dynamic-record-form-save')));
+      await _scrollTo(
+        tester,
+        find.byKey(const ValueKey('dynamic-record-form-save')),
+      );
       await tester.tap(find.byKey(const ValueKey('dynamic-record-form-save')));
       await tester.pumpAndSettle();
       expect(find.text('Enter a value of at least 1.'), findsOneWidget);
@@ -425,7 +433,10 @@ void main() {
       await tester.enterText(retryQuantity, '4');
       await tester.pumpAndSettle();
       await _finishTextEntry(tester);
-      await _scrollTo(tester, find.byKey(const ValueKey('dynamic-record-form-save')));
+      await _scrollTo(
+        tester,
+        find.byKey(const ValueKey('dynamic-record-form-save')),
+      );
       await tester.tap(find.byKey(const ValueKey('dynamic-record-form-save')));
       await tester.pumpAndSettle();
       await _waitForWidget(tester, find.text('Windows device'));
@@ -572,13 +583,22 @@ void main() {
       await _scrollTo(tester, find.text('Open records'));
       await tester.tap(find.text('Open records'));
       await tester.pumpAndSettle();
-      await _waitForWidget(tester, find.byKey(const ValueKey('s050-grid-new-record')));
-      await _scrollTo(tester, find.byKey(const ValueKey('s050-grid-new-record')));
+      await _waitForWidget(
+        tester,
+        find.byKey(const ValueKey('s050-grid-new-record')),
+      );
+      await _scrollTo(
+        tester,
+        find.byKey(const ValueKey('s050-grid-new-record')),
+      );
       await tester.tap(find.byKey(const ValueKey('s050-grid-new-record')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField).first, 'NORTH-01');
       await _finishTextEntry(tester);
-      await _scrollTo(tester, find.byKey(const ValueKey('dynamic-record-form-save')));
+      await _scrollTo(
+        tester,
+        find.byKey(const ValueKey('dynamic-record-form-save')),
+      );
       await tester.tap(find.byKey(const ValueKey('dynamic-record-form-save')));
       await tester.pumpAndSettle();
       await _waitForWidget(tester, find.text('NORTH-01'));

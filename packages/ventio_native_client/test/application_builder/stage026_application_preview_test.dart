@@ -183,7 +183,13 @@ void main() {
       await tester.pumpAndSettle();
       final notePage = find.widgetWithText(ListTile, 'Note');
       expect(notePage, findsOneWidget);
-      expect(find.descendant(of: notePage, matching: find.text('Preview records and form')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: notePage,
+          matching: find.text('Preview records and form'),
+        ),
+        findsOneWidget,
+      );
       await tester.tap(notePage);
       await tester.pumpAndSettle();
 

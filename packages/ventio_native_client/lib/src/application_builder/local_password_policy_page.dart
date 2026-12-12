@@ -153,8 +153,10 @@ class _LocalPasswordPolicyPageState extends State<LocalPasswordPolicyPage> {
   Future<void> _save() async {
     final baseline = _policy;
     final minimumLength = int.tryParse(_minimumLengthController.text.trim());
-    if (baseline == null || minimumLength == null ||
-        minimumLength < 1 || minimumLength > 1024) {
+    if (baseline == null ||
+        minimumLength == null ||
+        minimumLength < 1 ||
+        minimumLength > 1024) {
       setState(() {
         _errorKey = 'native.ui.password_policy_invalid_length';
         _saved = false;
@@ -248,7 +250,9 @@ class _LocalPasswordPolicyPageState extends State<LocalPasswordPolicyPage> {
             const SizedBox(height: 12),
             FilledButton(
               onPressed: _load,
-              child: Text(context.ventioText('native.ui.password_policy_reload')),
+              child: Text(
+                context.ventioText('native.ui.password_policy_reload'),
+              ),
             ),
           ],
         ),
@@ -321,9 +325,7 @@ class _LocalPasswordPolicyPageState extends State<LocalPasswordPolicyPage> {
                 ? (value) => _setRule(() => _requireSpecialCharacter = value)
                 : null,
             title: Text(
-              context.ventioText(
-                'native.ui.password_policy_require_special',
-              ),
+              context.ventioText('native.ui.password_policy_require_special'),
             ),
           ),
           if (_weakPolicy)
@@ -332,18 +334,22 @@ class _LocalPasswordPolicyPageState extends State<LocalPasswordPolicyPage> {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(
-                  context.ventioText(
-                    'native.ui.password_policy_weak_warning',
-                  ),
+                  context.ventioText('native.ui.password_policy_weak_warning'),
                 ),
               ),
             ),
           const SizedBox(height: 8),
-          Text(context.ventioText('native.ui.password_policy_future_passwords_only')),
+          Text(
+            context.ventioText(
+              'native.ui.password_policy_future_passwords_only',
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(context.ventioText(
-            'native.ui.password_policy_expiry_history_deferred',
-          )),
+          Text(
+            context.ventioText(
+              'native.ui.password_policy_expiry_history_deferred',
+            ),
+          ),
           if (_errorKey != null) ...[
             const SizedBox(height: 12),
             Text(
@@ -355,7 +361,9 @@ class _LocalPasswordPolicyPageState extends State<LocalPasswordPolicyPage> {
                 alignment: Alignment.centerLeft,
                 child: TextButton(
                   onPressed: _load,
-                  child: Text(context.ventioText('native.ui.password_policy_reload')),
+                  child: Text(
+                    context.ventioText('native.ui.password_policy_reload'),
+                  ),
                 ),
               ),
           ],

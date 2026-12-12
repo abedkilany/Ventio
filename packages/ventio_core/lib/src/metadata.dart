@@ -8,13 +8,51 @@ import 'safe_text_pattern.dart';
 final RegExp _docTypeIdentifier = RegExp(r'^[A-Z][A-Za-z0-9_]*$');
 final RegExp _docFieldIdentifier = RegExp(r'^[a-z][A-Za-z0-9_]*$');
 const Set<String> pageLayoutActionIconIds = {
-  'list', 'folder', 'article', 'location', 'business', 'tag', 'event',
-  'checklist', 'grid', 'inventory', 'cart', 'payments', 'people', 'person',
-  'warehouse', 'truck', 'chart', 'analytics', 'receipt', 'restaurant',
-  'health', 'school', 'construction', 'settings', 'calendar', 'clock',
-  'support', 'store', 'star', 'favorite', 'mail', 'phone', 'camera', 'gift',
-  'work', 'bank', 'home', 'lock', 'devices', 'document', 'qr', 'tools',
-  'globe', 'leaf', 'box',
+  'list',
+  'folder',
+  'article',
+  'location',
+  'business',
+  'tag',
+  'event',
+  'checklist',
+  'grid',
+  'inventory',
+  'cart',
+  'payments',
+  'people',
+  'person',
+  'warehouse',
+  'truck',
+  'chart',
+  'analytics',
+  'receipt',
+  'restaurant',
+  'health',
+  'school',
+  'construction',
+  'settings',
+  'calendar',
+  'clock',
+  'support',
+  'store',
+  'star',
+  'favorite',
+  'mail',
+  'phone',
+  'camera',
+  'gift',
+  'work',
+  'bank',
+  'home',
+  'lock',
+  'devices',
+  'document',
+  'qr',
+  'tools',
+  'globe',
+  'leaf',
+  'box',
 };
 const maxRowsPerTableField = 500;
 
@@ -1396,19 +1434,14 @@ class PageLayoutNode {
     if (type == 'action') {
       const requiredKeys = {'id', 'type', 'actionId'};
       const v2Keys = {'width', 'alignment', 'iconId'};
-      final allowedKeys = layoutVersion >= 2
-          ? requiredKeys.union(v2Keys)
-          : requiredKeys;
+      final allowedKeys =
+          layoutVersion >= 2 ? requiredKeys.union(v2Keys) : requiredKeys;
       final actionId = requireString(json, 'actionId');
-      final width = json['width'] == null
-          ? null
-          : requireString(json, 'width');
-      final alignment = json['alignment'] == null
-          ? null
-          : requireString(json, 'alignment');
-      final iconId = json['iconId'] == null
-          ? null
-          : requireString(json, 'iconId');
+      final width = json['width'] == null ? null : requireString(json, 'width');
+      final alignment =
+          json['alignment'] == null ? null : requireString(json, 'alignment');
+      final iconId =
+          json['iconId'] == null ? null : requireString(json, 'iconId');
       if (json.keys.toSet().difference(allowedKeys).isNotEmpty ||
           requiredKeys.difference(json.keys.toSet()).isNotEmpty ||
           (layoutVersion == 1 && v2Keys.any(json.containsKey)) ||

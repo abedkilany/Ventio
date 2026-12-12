@@ -151,7 +151,10 @@ class _DynamicRecordTreePageState extends State<DynamicRecordTreePage> {
       }
       _readableFields = readable;
       final roots = await _queryBranch(null);
-      final referenceLabels = await _loadReferenceLabels(roots.records, generation);
+      final referenceLabels = await _loadReferenceLabels(
+        roots.records,
+        generation,
+      );
       if (!mounted || generation != _generation) return;
       _branches[null] = roots;
       _referenceLabels = referenceLabels;
@@ -273,12 +276,15 @@ class _DynamicRecordTreePageState extends State<DynamicRecordTreePage> {
         if (field == null) continue;
         final value = record.values[name];
         if (field.type == 'reference') {
-          if (resolveReferences && value is String && field.referenceTo != null) {
-            final label = _referenceLabels[(
-              field.referenceModuleId ?? widget.moduleId,
-              field.referenceTo!,
-              value,
-            )];
+          if (resolveReferences &&
+              value is String &&
+              field.referenceTo != null) {
+            final label =
+                _referenceLabels[(
+                  field.referenceModuleId ?? widget.moduleId,
+                  field.referenceTo!,
+                  value,
+                )];
             if (label != null) return label;
           }
           continue;
@@ -342,7 +348,11 @@ class _DynamicRecordTreePageState extends State<DynamicRecordTreePage> {
                     onPressed: () =>
                         Navigator.pop(dialogContext, candidate.recordId),
                     child: Text(
-                      _label(dialogContext, candidate, resolveReferences: false),
+                      _label(
+                        dialogContext,
+                        candidate,
+                        resolveReferences: false,
+                      ),
                     ),
                   ),
               ],

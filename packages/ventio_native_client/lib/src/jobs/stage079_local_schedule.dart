@@ -498,11 +498,7 @@ final class LocalScheduleService {
       final where = afterScheduleId == null
           ? 'workspace_id = ? AND owner_user_id = ?'
           : 'workspace_id = ? AND owner_user_id = ? AND schedule_id > ?';
-      final whereArgs = [
-        actor.workspaceId,
-        actor.userId,
-        ?afterScheduleId,
-      ];
+      final whereArgs = [actor.workspaceId, actor.userId, ?afterScheduleId];
       final rows = await tx.query(
         localSchedulesTableName,
         columns: const [

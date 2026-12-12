@@ -28,7 +28,8 @@ class LocalPasswordPolicy {
   final int revision;
 
   bool accepts(String password) {
-    if (!isValidMinimumLength(minimumLength) || revision < 1 ||
+    if (!isValidMinimumLength(minimumLength) ||
+        revision < 1 ||
         utf8.encode(password).length > 1024 ||
         password.runes.length < minimumLength) {
       return false;

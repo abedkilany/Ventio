@@ -67,7 +67,9 @@ Widget _app({
 );
 
 void main() {
-  testWidgets('BETA-028 transient recheck preserves nested draft', (tester) async {
+  testWidgets('BETA-028 transient recheck preserves nested draft', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -99,22 +101,32 @@ void main() {
       ),
     );
     await tester.pumpWidget(app('one'));
-    navigator.currentState!.push<void>(MaterialPageRoute<void>(
-      builder: (_) => const Scaffold(body: TextField()),
-    ));
+    navigator.currentState!.push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(body: TextField()),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'unsaved beta draft');
     transientFailure = true;
     await tester.pumpWidget(app('two'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('workspace-retry-authorization')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('workspace-retry-authorization')),
+      findsOneWidget,
+    );
     expect(navigator.currentState!.canPop(), isTrue);
     transientFailure = false;
-    await tester.tap(find.byKey(const ValueKey('workspace-retry-authorization')));
+    await tester.tap(
+      find.byKey(const ValueKey('workspace-retry-authorization')),
+    );
     await tester.pumpAndSettle();
     expect(find.text('unsaved beta draft'), findsOneWidget);
     expect(navigator.currentState!.canPop(), isTrue);
-    expect(find.byKey(const ValueKey('workspace-retry-authorization')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('workspace-retry-authorization')),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -434,9 +446,9 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       final editorFocus = FocusNode();
       addTearDown(editorFocus.dispose);
-      await tester.pumpWidget(_app(
-        homeContent: TextField(focusNode: editorFocus),
-      ));
+      await tester.pumpWidget(
+        _app(homeContent: TextField(focusNode: editorFocus)),
+      );
       await tester.enterText(find.byType(TextField), 'Unsubmitted draft');
       await tester.pumpAndSettle();
       expect(editorFocus.hasFocus, isTrue);
@@ -454,7 +466,11 @@ void main() {
           findsOneWidget,
         );
         expect(tester.getSize(main), initial);
-        expect(editorFocus.hasFocus, isTrue, reason: 'passive hover must not steal editor focus');
+        expect(
+          editorFocus.hasFocus,
+          isTrue,
+          reason: 'passive hover must not steal editor focus',
+        );
         expect(find.text('Unsubmitted draft'), findsOneWidget);
         final pageHeader = find.byKey(const ValueKey('workspace-page-header'));
         final sidebarHeader = find.byKey(

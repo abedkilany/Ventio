@@ -116,8 +116,11 @@ List<List<Object?>>? authorizedAnalyticsExportRows(
         ]);
       }
       for (final column in pivot.columnValues) {
-        rows.add(['All rows', _analyticsDimension(column),
-          pivot.columnTotals[column] ?? 0]);
+        rows.add([
+          'All rows',
+          _analyticsDimension(column),
+          pivot.columnTotals[column] ?? 0,
+        ]);
       }
       rows.add(['All rows', 'All columns', pivot.grandTotal]);
       return rows;
@@ -224,12 +227,7 @@ List<List<Object?>>? authorizedAnalyticsExportRows(
           'Percent change',
         ],
         for (final point in analytics.trend)
-          [
-            point.period,
-            point.value,
-            point.change,
-            point.percentChange ?? '',
-          ],
+          [point.period, point.value, point.change, point.percentChange ?? ''],
       ];
   }
 }
@@ -248,7 +246,10 @@ String exactReportDecimalText(AggregateDecimal value) {
   if (value.scale < 0 || value.scale > 9) {
     throw const LocalReportCsvSerializationException('Invalid report scale.');
   }
-  final digits = value.coefficient.abs().toString().padLeft(value.scale + 1, '0');
+  final digits = value.coefficient.abs().toString().padLeft(
+    value.scale + 1,
+    '0',
+  );
   final sign = value.coefficient.isNegative ? '-' : '';
   if (value.scale == 0) return '$sign$digits';
   final split = digits.length - value.scale;
@@ -256,16 +257,31 @@ String exactReportDecimalText(AggregateDecimal value) {
 }
 
 /// Canonical scalar identity for freshness checks of the newly exported data.
-List<List<Object?>>? authorizedRatioExportIdentity(LocalSampleReportResult result) =>
-    authorizedRatioExportRows(result)?.map((row) => row.map((cell) =>
-        cell is AggregateDecimal ? exactReportDecimalText(cell) : cell
-    ).toList(growable: false)).toList(growable: false);
+List<List<Object?>>? authorizedRatioExportIdentity(
+  LocalSampleReportResult result,
+) => authorizedRatioExportRows(result)
+    ?.map(
+      (row) => row
+          .map(
+            (cell) =>
+                cell is AggregateDecimal ? exactReportDecimalText(cell) : cell,
+          )
+          .toList(growable: false),
+    )
+    .toList(growable: false);
 
 List<List<Object?>>? authorizedAnalyticsExportIdentity(
   LocalSampleReportResult result,
-) => authorizedAnalyticsExportRows(result)?.map((row) => row.map((cell) =>
-    cell is AggregateDecimal ? exactReportDecimalText(cell) : cell
-).toList(growable: false)).toList(growable: false);
+) => authorizedAnalyticsExportRows(result)
+    ?.map(
+      (row) => row
+          .map(
+            (cell) =>
+                cell is AggregateDecimal ? exactReportDecimalText(cell) : cell,
+          )
+          .toList(growable: false),
+    )
+    .toList(growable: false);
 
 /// A column in the already-authorized local report result being serialized.
 ///
@@ -867,8 +883,8 @@ class LocalReportCsvExportWorkflow {
         exportedRows: authorizedAnalyticsExportRows(result) != null
             ? authorizedAnalyticsExportRows(result)!.length - 1
             : columns.any((column) => column.isDetailField)
-                ? result.rows.length
-                : result.groups.length,
+            ? result.rows.length
+            : result.groups.length,
       );
     } on LocalReportCsvExportFailure {
       rethrow;

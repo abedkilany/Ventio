@@ -115,10 +115,7 @@ Future<Map<RuntimeReferenceKey, String>> loadRuntimeReferenceLabels({
       final targetType = (key.$1, key.$2);
       if (resolvedTitleTypes.add(targetType)) {
         try {
-          final rawDefinition = await applications.getDocType(
-            key.$1,
-            key.$2,
-          );
+          final rawDefinition = await applications.getDocType(key.$1, key.$2);
           if (!isCurrent()) return const {};
           if (rawDefinition != null) {
             final rawUi = rawDefinition['ui'];
@@ -126,8 +123,7 @@ Future<Map<RuntimeReferenceKey, String>> loadRuntimeReferenceLabels({
               explicitTitleTypes.add(targetType);
             }
             final definition = DocTypeDefinition.fromJson(rawDefinition);
-            if (definition.moduleId == key.$1 &&
-                definition.name == key.$2) {
+            if (definition.moduleId == key.$1 && definition.name == key.$2) {
               titleFieldsByType[targetType] = definition.titleField;
               schemaVersionsByType[targetType] = definition.schemaVersion;
               metadataAvailableTypes.add(targetType);
@@ -185,8 +181,12 @@ String runtimeReferenceDisplayValue(
   if (value is! String || field.referenceTo == null) {
     return context.ventioText('native.ui.report_value_unavailable');
   }
-  return labels[(field.referenceModuleId ?? moduleId, field.referenceTo!, value)]
-      ?? context.ventioText('native.ui.report_value_unavailable');
+  return labels[(
+        field.referenceModuleId ?? moduleId,
+        field.referenceTo!,
+        value,
+      )] ??
+      context.ventioText('native.ui.report_value_unavailable');
 }
 
 String runtimeDisplayValue(
@@ -198,7 +198,9 @@ String runtimeDisplayValue(
   if (field.type == 'enum') {
     return runtimeEnumLabel(context, field, value.toString());
   }
-  if (field.type == 'decimal' && value is num && value.isFinite &&
+  if (field.type == 'decimal' &&
+      value is num &&
+      value.isFinite &&
       field.precision != null) {
     final precision = field.precision!;
     if (precision >= 0 && precision <= 9) {
@@ -266,7 +268,9 @@ String? runtimeRecordTitle(
   entries.sort((left, right) {
     final leftPriority = preferredFields.indexOf(left.$2.key);
     final rightPriority = preferredFields.indexOf(right.$2.key);
-    final normalizedLeft = leftPriority < 0 ? preferredFields.length : leftPriority;
+    final normalizedLeft = leftPriority < 0
+        ? preferredFields.length
+        : leftPriority;
     final normalizedRight = rightPriority < 0
         ? preferredFields.length
         : rightPriority;

@@ -145,9 +145,7 @@ void main() {
         'Edited while retaining classification.',
       );
 
-      final save = find.byKey(
-        const ValueKey('doctype-builder-toolbar-save'),
-      );
+      final save = find.byKey(const ValueKey('doctype-builder-toolbar-save'));
       expect(save.hitTestable(), findsOneWidget);
       await tester.tap(save);
       final deadline = Stopwatch()..start();

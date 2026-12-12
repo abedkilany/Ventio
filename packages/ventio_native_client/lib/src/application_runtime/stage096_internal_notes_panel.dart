@@ -72,8 +72,9 @@ class Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
     return _editor.text != note.body ||
         _editingMentionRecipientUserIds.length !=
             _editingInitialMentionRecipientUserIds.length ||
-        !_editingMentionRecipientUserIds
-            .containsAll(_editingInitialMentionRecipientUserIds);
+        !_editingMentionRecipientUserIds.containsAll(
+          _editingInitialMentionRecipientUserIds,
+        );
   }
 
   bool get isSaving => _saving;

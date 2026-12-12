@@ -485,9 +485,7 @@ class _Stage090PrintLayoutEditorDialogState
                   }
                   return RegExp(r'^[a-z][a-z0-9_]{0,63}$').hasMatch(id)
                       ? null
-                      : context.ventioText(
-                          'native.ui.invalid_print_layout_id',
-                        );
+                      : context.ventioText('native.ui.invalid_print_layout_id');
                 },
               ),
               TextFormField(
@@ -498,17 +496,13 @@ class _Stage090PrintLayoutEditorDialogState
                   }
                 },
                 decoration: InputDecoration(
-                  labelText: context.ventioText(
-                    'native.ui.print_layout_label',
-                  ),
+                  labelText: context.ventioText('native.ui.print_layout_label'),
                 ),
                 validator: (value) =>
                     value?.trim().isNotEmpty == true &&
                         value!.trim().length <= 120
                     ? null
-                    : context.ventioText(
-                        'native.ui.enter_print_layout_label',
-                      ),
+                    : context.ventioText('native.ui.enter_print_layout_label'),
               ),
               TextFormField(
                 controller: _header,

@@ -69,8 +69,9 @@ String _suggestBuilderIdentifier(
 String _suggestDocTypeIdentifier(String label, Set<String> used) {
   final base = _suggestBuilderIdentifier(label, fallback: 'docType')
       .split('_')
-      .map((word) =>
-          word.isEmpty ? '' : word[0].toUpperCase() + word.substring(1))
+      .map(
+        (word) => word.isEmpty ? '' : word[0].toUpperCase() + word.substring(1),
+      )
       .join();
   var candidate = base;
   var suffix = 2;
@@ -154,10 +155,7 @@ void _renameCalculationReferences(
     }
   }
 
-  for (final field in [
-    ...fields,
-    ?candidateField,
-  ]) {
+  for (final field in [...fields, ?candidateField]) {
     final calculation = field['calculation'];
     if (calculation is! Map) continue;
     for (final key in const ['leftField', 'rightField', 'rowsField']) {
@@ -204,7 +202,8 @@ Object? _copyJsonValue(Object? value) {
   if (value is Map) {
     return <String, dynamic>{
       for (final entry in value.entries)
-        if (entry.key is String) entry.key as String: _copyJsonValue(entry.value),
+        if (entry.key is String)
+          entry.key as String: _copyJsonValue(entry.value),
     };
   }
   if (value is List) {
@@ -411,9 +410,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             : const ['read', 'create', 'update'],
       );
       _fields.addAll(
-        (metadata['fields'] as List).map(
-          (field) => _copyJsonMap(field as Map),
-        ),
+        (metadata['fields'] as List).map((field) => _copyJsonMap(field as Map)),
       );
       final rawCrossFieldRules = metadata['crossFieldValidations'];
       if (rawCrossFieldRules is List) {
@@ -595,9 +592,14 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     'hierarchy': [_hierarchyParentField, _hierarchyMaxDepth],
     'namingEnabled': _namingEnabled,
     'naming': [
-      _seriesIdController.text, _seriesPrefixController.text,
-      _seriesPaddingController.text, _seriesDateFormatController.text,
-      _seriesField, _seriesResetPolicy, _seriesGapPolicy, _seriesScope,
+      _seriesIdController.text,
+      _seriesPrefixController.text,
+      _seriesPaddingController.text,
+      _seriesDateFormatController.text,
+      _seriesField,
+      _seriesResetPolicy,
+      _seriesGapPolicy,
+      _seriesScope,
     ],
     'governedLifecycle': _governedLifecycleEnabled,
     'listColumns': _listColumns,
@@ -628,7 +630,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: const VentioText('native.ui.unsaved_record_type_changes'),
-          content: const Text('Save your changes before leaving, or discard the draft edits.'),
+          content: const Text(
+            'Save your changes before leaving, or discard the draft edits.',
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, 'stay'),
@@ -795,9 +799,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     final docTypeName = _nameController.text.trim();
     final docTypeNameError = builderDocTypeIdentifierError(docTypeName);
     if (docTypeNameError != null) {
-      _message(context.ventioText(
-        'native.ui.enter_record_type_id_before_adding_fields',
-      ));
+      _message(
+        context.ventioText(
+          'native.ui.enter_record_type_id_before_adding_fields',
+        ),
+      );
       return;
     }
     final docTypes = await _applications.listDocTypes(widget.moduleId);
@@ -829,14 +835,19 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     final field = result.field;
     final childRenames = result.childFieldRenames;
     final nextName = field['name']! as String;
-    if (_fields.any((item) => !identical(item, existing) &&
-        (item['name'] as String).toLowerCase() == nextName.toLowerCase())) {
+    if (_fields.any(
+      (item) =>
+          !identical(item, existing) &&
+          (item['name'] as String).toLowerCase() == nextName.toLowerCase(),
+    )) {
       _message(context.ventioText('native.ui.field_id_in_use'));
       return;
     }
     final previousName = existing?['name'] as String?;
-    final draftRename = widget.existing == null &&
-        previousName != null && previousName != nextName;
+    final draftRename =
+        widget.existing == null &&
+        previousName != null &&
+        previousName != nextName;
     setState(() {
       if (existing == null) {
         _fields.add(field);
@@ -906,7 +917,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     );
     if (!mounted || result == null) return;
     if (_relationships.asMap().entries.any(
-      (entry) => entry.key != index &&
+      (entry) =>
+          entry.key != index &&
           (entry.value['id'] as String).toLowerCase() ==
               (result['id'] as String).toLowerCase(),
     )) {
@@ -1220,9 +1232,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     final label = _newSectionLabelController.text.trim();
     final labelSlug = id.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_');
     if (_formSections.any(
-      (section) =>
-          (section['id'] as String).toLowerCase() == id.toLowerCase(),
-    ) ||
+          (section) =>
+              (section['id'] as String).toLowerCase() == id.toLowerCase(),
+        ) ||
         (_formSections.isEmpty &&
             _formFields.isNotEmpty &&
             id.toLowerCase() == 'general')) {
@@ -1858,7 +1870,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         : '';
     if (!idPattern.hasMatch(id) ||
         _localActions.any(
-          (action) => (action['id'] as String).toLowerCase() == id.toLowerCase(),
+          (action) =>
+              (action['id'] as String).toLowerCase() == id.toLowerCase(),
         ) ||
         label.isEmpty ||
         label.length > 120 ||
@@ -1873,11 +1886,14 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             target != _nameController.text.trim()) ||
         !_allowedLocalActionKinds.contains(_actionKind) ||
         _localActions.length >= LocalUiActionDefinition.maxActions) {
-      _message(_localActions.any(
-              (action) => (action['id'] as String).toLowerCase() == id.toLowerCase(),
+      _message(
+        _localActions.any(
+              (action) =>
+                  (action['id'] as String).toLowerCase() == id.toLowerCase(),
             )
-          ? context.ventioText('native.ui.action_id_in_use')
-          : context.ventioText('native.ui.action_configuration_invalid'));
+            ? context.ventioText('native.ui.action_id_in_use')
+            : context.ventioText('native.ui.action_configuration_invalid'),
+      );
       return;
     }
     final typeSlug = _nameController.text.trim().toLowerCase();
@@ -1943,17 +1959,23 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
 
   String _pageLayoutNodeTitle(String type, Map<String, dynamic> node) =>
       switch (type) {
-        'container' => context.ventioText('native.ui.layout_component_container'),
-        'section' => node['title'] as String? ?? context.ventioText('native.ui.layout_component_section'),
+        'container' => context.ventioText(
+          'native.ui.layout_component_container',
+        ),
+        'section' =>
+          node['title'] as String? ??
+              context.ventioText('native.ui.layout_component_section'),
         'list' => context.ventioText('native.ui.layout_component_list'),
         'form' => context.ventioText('native.ui.layout_component_form'),
         'table' => context.ventioText('native.ui.layout_component_table'),
         'metric' => context.ventioText('native.ui.layout_component_metric'),
         'text' => context.ventioText('native.ui.layout_component_text'),
         'action' => context.ventioText(
-            'native.ui.layout_component_action',
-            params: {'label': _localActionLabelForId(node['actionId'] as String? ?? '')},
-          ),
+          'native.ui.layout_component_action',
+          params: {
+            'label': _localActionLabelForId(node['actionId'] as String? ?? ''),
+          },
+        ),
         _ => context.ventioText('native.ui.layout_component_generic'),
       };
 
@@ -2359,9 +2381,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     if (!_pageLayoutHasRoom()) return;
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      _message(context.ventioText(
-        'native.ui.enter_record_type_id_before_adding_component',
-      ));
+      _message(
+        context.ventioText(
+          'native.ui.enter_record_type_id_before_adding_component',
+        ),
+      );
       return;
     }
     final fields = _fields
@@ -2450,9 +2474,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     if (!_pageLayoutHasRoom()) return;
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      _message(context.ventioText(
-        'native.ui.enter_record_type_id_before_adding_component',
-      ));
+      _message(
+        context.ventioText(
+          'native.ui.enter_record_type_id_before_adding_component',
+        ),
+      );
       return;
     }
     final numericFields = _fields
@@ -2602,9 +2628,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     }
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      _message(context.ventioText(
-        'native.ui.enter_record_type_id_before_adding_component',
-      ));
+      _message(
+        context.ventioText(
+          'native.ui.enter_record_type_id_before_adding_component',
+        ),
+      );
       return;
     }
     _recordLayoutUndo();
@@ -2647,11 +2675,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     return false;
   }
 
-  void _setPageLayoutActionProperty(
-    String nodeId,
-    String key,
-    String? value,
-  ) {
+  void _setPageLayoutActionProperty(String nodeId, String key, String? value) {
     final found = _findPageLayoutNode(nodeId, _pageLayoutChildren);
     if (found == null || found.node['type'] != 'action') return;
     if (found.node[key] == value) return;
@@ -2730,7 +2754,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     final direction = node['direction'] as String? ?? 'column';
     final binding = node['binding'] as Map?;
     final boundName = binding?['docType'] as String?;
-    final sourceLabel = boundName == _nameController.text.trim() &&
+    final sourceLabel =
+        boundName == _nameController.text.trim() &&
             _labelController.text.trim().isNotEmpty
         ? _labelController.text.trim()
         : boundName ?? '';
@@ -2824,7 +2849,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
               children: [
                 IconButton(
                   key: ValueKey('s057-move-up:$id'),
-                  tooltip: context.ventioText('native.ui.layout_move_component_up'),
+                  tooltip: context.ventioText(
+                    'native.ui.layout_move_component_up',
+                  ),
                   onPressed: index == 0
                       ? null
                       : () => _movePageLayoutNode(id, parentId, index - 1),
@@ -2832,7 +2859,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 ),
                 IconButton(
                   key: ValueKey('s057-move-down:$id'),
-                  tooltip: context.ventioText('native.ui.layout_move_component_down'),
+                  tooltip: context.ventioText(
+                    'native.ui.layout_move_component_down',
+                  ),
                   onPressed:
                       index ==
                           (_pageLayoutChildrenOf(parentId)?.length ?? 0) - 1
@@ -2842,7 +2871,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 ),
                 PopupMenuButton<String>(
                   key: ValueKey('s057-move-to:$id'),
-                  tooltip: context.ventioText('native.ui.layout_move_component_to_container'),
+                  tooltip: context.ventioText(
+                    'native.ui.layout_move_component_to_container',
+                  ),
                   onSelected: (targetContainerId) {
                     final targets = _pageLayoutChildrenOf(targetContainerId);
                     if (targets != null) {
@@ -2890,7 +2921,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 ),
                 IconButton(
                   key: ValueKey('s056-remove:$id'),
-                  tooltip: context.ventioText('native.ui.layout_remove_component'),
+                  tooltip: context.ventioText(
+                    'native.ui.layout_remove_component',
+                  ),
                   onPressed: () => _removePageLayoutNode(id),
                   icon: const Icon(Icons.delete_outline),
                 ),
@@ -2915,11 +2948,23 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                       key: ValueKey('s056-action-width:$id:${node['width']}'),
                       initialValue: node['width'] as String? ?? 'compact',
                       decoration: InputDecoration(
-                        labelText: context.ventioText('native.ui.layout_action_width'),
+                        labelText: context.ventioText(
+                          'native.ui.layout_action_width',
+                        ),
                       ),
                       items: const [
-                        DropdownMenuItem(value: 'full', child: VentioText('native.ui.layout_action_width_full')),
-                        DropdownMenuItem(value: 'compact', child: VentioText('native.ui.layout_action_width_compact')),
+                        DropdownMenuItem(
+                          value: 'full',
+                          child: VentioText(
+                            'native.ui.layout_action_width_full',
+                          ),
+                        ),
+                        DropdownMenuItem(
+                          value: 'compact',
+                          child: VentioText(
+                            'native.ui.layout_action_width_compact',
+                          ),
+                        ),
                       ],
                       onChanged: (value) => _setPageLayoutActionProperty(
                         id,
@@ -2931,15 +2976,34 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                   SizedBox(
                     width: 180,
                     child: DropdownButtonFormField<String>(
-                      key: ValueKey('s056-action-alignment:$id:${node['alignment']}'),
+                      key: ValueKey(
+                        's056-action-alignment:$id:${node['alignment']}',
+                      ),
                       initialValue: node['alignment'] as String? ?? 'start',
                       decoration: InputDecoration(
-                        labelText: context.ventioText('native.ui.layout_action_alignment'),
+                        labelText: context.ventioText(
+                          'native.ui.layout_action_alignment',
+                        ),
                       ),
                       items: const [
-                        DropdownMenuItem(value: 'start', child: VentioText('native.ui.layout_action_align_start')),
-                        DropdownMenuItem(value: 'center', child: VentioText('native.ui.layout_action_align_center')),
-                        DropdownMenuItem(value: 'end', child: VentioText('native.ui.layout_action_align_end')),
+                        DropdownMenuItem(
+                          value: 'start',
+                          child: VentioText(
+                            'native.ui.layout_action_align_start',
+                          ),
+                        ),
+                        DropdownMenuItem(
+                          value: 'center',
+                          child: VentioText(
+                            'native.ui.layout_action_align_center',
+                          ),
+                        ),
+                        DropdownMenuItem(
+                          value: 'end',
+                          child: VentioText(
+                            'native.ui.layout_action_align_end',
+                          ),
+                        ),
                       ],
                       onChanged: (value) => _setPageLayoutActionProperty(
                         id,
@@ -2955,12 +3019,16 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                       isExpanded: true,
                       initialValue: node['iconId'] as String?,
                       decoration: InputDecoration(
-                        labelText: context.ventioText('native.ui.layout_action_icon'),
+                        labelText: context.ventioText(
+                          'native.ui.layout_action_icon',
+                        ),
                       ),
                       items: [
                         const DropdownMenuItem<String>(
                           value: null,
-                          child: VentioText('native.ui.layout_action_icon_default'),
+                          child: VentioText(
+                            'native.ui.layout_action_icon_default',
+                          ),
                         ),
                         for (final iconId in pageLayoutActionIconIds)
                           DropdownMenuItem<String>(
@@ -3056,10 +3124,12 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) {
-          final matches = builderGeneratedPageIcons.entries.where((entry) {
-            final id = entry.key.toLowerCase();
-            return id.contains(query.trim().toLowerCase());
-          }).toList(growable: false);
+          final matches = builderGeneratedPageIcons.entries
+              .where((entry) {
+                final id = entry.key.toLowerCase();
+                return id.contains(query.trim().toLowerCase());
+              })
+              .toList(growable: false);
           return AlertDialog(
             title: const VentioText('native.ui.choose_a_page_icon'),
             content: SizedBox(
@@ -3092,8 +3162,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                                   builderGeneratedPageIconLabel(entry.key),
                                 ),
                                 selected: entry.key == _pageIcon,
-                                onTap: () => Navigator.of(dialogContext)
-                                    .pop(entry.key),
+                                onTap: () =>
+                                    Navigator.of(dialogContext).pop(entry.key),
                               );
                             },
                           ),
@@ -3291,11 +3361,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             ),
             DropdownButtonFormField<String>(
               key: const ValueKey('s055-action-target-doctype'),
-                decoration: InputDecoration(
-                  labelText: context.ventioText(
-                    'native.ui.target_record_type',
-                  ),
-                ),
+              decoration: InputDecoration(
+                labelText: context.ventioText('native.ui.target_record_type'),
+              ),
               initialValue:
                   _availableActionTargets.contains(_actionTargetDocType)
                   ? _actionTargetDocType
@@ -3663,9 +3731,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       return;
     }
     if (_fields.isEmpty) {
-      _message(context.ventioText(
-        'native.ui.add_one_field_before_saving_record_type',
-      ));
+      _message(
+        context.ventioText('native.ui.add_one_field_before_saving_record_type'),
+      );
       return;
     }
     if (_listColumns.isEmpty) {
@@ -3965,901 +4033,1061 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         if (!didPop) _requestLeave();
       },
       child: Scaffold(
-      appBar: AppBar(
-        title: VentioText(
-          editing ? 'native.ui.edit_schema' : 'native.ui.create_doctype',
-        ),
-        actions: MediaQuery.sizeOf(context).width < 600
-            ? null
-            : [
-                IconButton(
-                  tooltip: context.ventioText(
-                    'native.ui.local_manage_relationships',
-                  ),
-                  onPressed: _manageRelationships,
-                  icon: const Icon(Icons.hub_outlined),
-                ),
-                IconButton(
-                  tooltip: context.ventioText(
-                    'native.ui.local_configure_hierarchy',
-                  ),
-                  onPressed: _configureHierarchy,
-                  icon: const Icon(Icons.account_tree_outlined),
-                ),
-              ],
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: double.infinity),
-          child: Form(
-            key: _formKey,
-            child: Column(
-               children: [
-                 Padding(
-                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                   child: Wrap(
-                     spacing: 8,
-                     runSpacing: 6,
-                     children: [
-                       for (final item in [
-                         (context.ventioText('native.ui.builder_section_basic'), _basicAnchor),
-                         (context.ventioText('native.ui.builder_section_fields'), _fieldsAnchor),
-                         (context.ventioText('native.ui.builder_section_advanced'), _advancedAnchor),
-                         (context.ventioText('native.ui.builder_section_page_layout'), _layoutAnchor),
-                       ])
-                         OutlinedButton(
-                           onPressed: () {
-                             if (identical(item.$2, _advancedAnchor) &&
-                                 !_advancedExpanded) {
-                               setState(() => _advancedExpanded = true);
-                             }
-                             WidgetsBinding.instance.addPostFrameCallback((_) {
-                               final target = item.$2.currentContext;
-                               if (target != null && mounted) {
-                                 Scrollable.ensureVisible(
-                                   target,
-                                   duration: const Duration(milliseconds: 200),
-                                 );
-                               }
-                             });
-                           },
-                           child: Text(item.$1),
-                         ),
-                       FilledButton.icon(
-                         key: const ValueKey('doctype-builder-toolbar-save'),
-                         onPressed: _saving ? null : _save,
-                         icon: const Icon(Icons.save_outlined),
-                         label: const Text('Save'),
-                       ),
-                     ],
-                   ),
-                 ),
-                 Expanded(
-                   child: SingleChildScrollView(
-                     key: const ValueKey('doctype-builder-scroll'),
-                     padding: const EdgeInsets.all(24),
-                     child: Column(
-                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                       children: [
-                 Text(context.ventioText('native.ui.basic_configuration'), key: _basicAnchor,
-                   style: Theme.of(context).textTheme.titleLarge),
-                 const SizedBox(height: 12),
-                if (MediaQuery.sizeOf(context).width < 600)
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      OutlinedButton.icon(
-                        onPressed: _manageRelationships,
-                        icon: const Icon(Icons.hub_outlined),
-                        label: const VentioText(
-                          'native.ui.local_manage_relationships',
-                        ),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: _configureHierarchy,
-                        icon: const Icon(Icons.account_tree_outlined),
-                        label: const VentioText(
-                          'native.ui.local_configure_hierarchy',
-                        ),
-                      ),
-                    ],
-                  ),
-                BuilderLocalOnlyNotice(
-                  title: context.ventioText('native.ui.schema_designer'),
-                  body: context.ventioText(
-                    'native.ui.doctype_definitions_are_validated_metadata_they_cannot_contain_sql_scrip',
-                  ),
-                  icon: Icons.schema_outlined,
-                ),
-                const SizedBox(height: 20),
-                TextFormField(
-                  controller: _nameController,
-                  readOnly: editing,
-                  decoration: InputDecoration(
-                    labelText: context.ventioText('native.ui.doctype_id'),
-                    hintText: context.ventioText('native.ui.asset'),
-                    helperText: context.ventioText(
-                      'native.ui.stable_identifier_use_letters_numbers_and_underscores',
+        appBar: AppBar(
+          title: VentioText(
+            editing ? 'native.ui.edit_schema' : 'native.ui.create_doctype',
+          ),
+          actions: MediaQuery.sizeOf(context).width < 600
+              ? null
+              : [
+                  IconButton(
+                    tooltip: context.ventioText(
+                      'native.ui.local_manage_relationships',
                     ),
-                    border: OutlineInputBorder(),
+                    onPressed: _manageRelationships,
+                    icon: const Icon(Icons.hub_outlined),
                   ),
-                  validator: (value) {
-                    final candidate = value?.trim() ?? '';
-                    final syntaxError = builderDocTypeIdentifierError(value);
-                    if (syntaxError != null) return syntaxError;
-                    final current = widget.existing?['name'] as String?;
-                    if (_existingDocTypeIds.any((id) =>
-                        id.toLowerCase() == candidate.toLowerCase() &&
-                        (current == null ||
-                            current.toLowerCase() != candidate.toLowerCase()))) {
-                      return context.ventioText('native.ui.doctype_id_in_use');
-                    }
-                    return null;
-                  },
-                  onChanged: (_) => setState(() => _docTypeIdCustomized = true),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _labelController,
-                  decoration: InputDecoration(
-                    labelText: context.ventioText('native.ui.display_name'),
-                    border: OutlineInputBorder(),
+                  IconButton(
+                    tooltip: context.ventioText(
+                      'native.ui.local_configure_hierarchy',
+                    ),
+                    onPressed: _configureHierarchy,
+                    icon: const Icon(Icons.account_tree_outlined),
                   ),
-                  onChanged: (value) {
-                    if (!_pageTitleCustomized) {
-                      _pageTitleController.text = value;
-                    }
-                    if (!_seriesIdCustomized) {
-                      _seriesIdController.text = _suggestBuilderIdentifier(
-                        '$value series',
-                        fallback: 'numbering_series',
-                      );
-                    }
-                    if (!editing && !_docTypeIdCustomized) {
-                      final existingName =
-                          (widget.existing?['name'] as String? ?? '')
-                              .toLowerCase();
-                      final usedNames = _existingDocTypeIds
-                          .where((name) =>
-                              name.toLowerCase() != existingName)
-                          .toSet();
-                      _nameController.text =
-                          _suggestDocTypeIdentifier(value, usedNames);
-                    }
-                  },
-                  validator: (value) =>
-                      builderRequiredText(value, 'Enter a display name.'),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _descriptionController,
-                  minLines: 2,
-                  maxLines: 4,
-                  decoration: InputDecoration(
-                    labelText: context.ventioText('native.ui.description'),
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                ],
+        ),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: double.infinity),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
                       children: [
-                        VentioText(
-                          'native.ui.generated_page_settings',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 4),
-                        const VentioText(
-                          'native.ui.each_doctype_creates_a_records_page_these_settings_control_its_navigatio',
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _pageTitleController,
-                          maxLength: 120,
-                          decoration: InputDecoration(
-                            labelText: context.ventioText(
-                              'native.ui.page_title',
+                        for (final item in [
+                          (
+                            context.ventioText(
+                              'native.ui.builder_section_basic',
                             ),
-                            helperText: context.ventioText(
-                              'native.ui.shown_in_extension_navigation_and_on_the_records_page',
-                            ),
-                            border: OutlineInputBorder(),
+                            _basicAnchor,
                           ),
-                          onChanged: (value) {
-                            _pageTitleCustomized =
-                                value.trim() != _labelController.text.trim();
-                          },
-                          validator: (value) {
-                            final trimmed = value?.trim() ?? '';
-                            if (trimmed.isEmpty) {
-                              return context.ventioText(
-                                'native.ui.enter_page_title',
-                              );
-                            }
-                            if (trimmed.length > 120) {
-                              return context.ventioText(
-                                'native.ui.use_120_characters_or_fewer',
-                              );
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 8),
-                        DropdownButtonFormField<String?>(
-                          key: const ValueKey('doctype-reference-title-field'),
-                          isExpanded: true,
-                          initialValue: _titleField,
-                          decoration: InputDecoration(
-                            labelText: context.ventioText(
-                              'native.ui.reference_title_field',
+                          (
+                            context.ventioText(
+                              'native.ui.builder_section_fields',
                             ),
-                            helperText: context.ventioText(
-                              'native.ui.reference_title_field_help',
-                            ),
+                            _fieldsAnchor,
                           ),
-                          items: [
-                            DropdownMenuItem<String?>(
-                              value: null,
-                              child: Text(
-                                context.ventioText(
-                                  'native.ui.reference_title_field_auto',
-                                ),
-                              ),
+                          (
+                            context.ventioText(
+                              'native.ui.builder_section_advanced',
                             ),
-                            for (final field in _fields.where(
-                              (field) =>
-                                  const {'text', 'long_text'}.contains(
-                                    field['type'],
+                            _advancedAnchor,
+                          ),
+                          (
+                            context.ventioText(
+                              'native.ui.builder_section_page_layout',
+                            ),
+                            _layoutAnchor,
+                          ),
+                        ])
+                          OutlinedButton(
+                            onPressed: () {
+                              if (identical(item.$2, _advancedAnchor) &&
+                                  !_advancedExpanded) {
+                                setState(() => _advancedExpanded = true);
+                              }
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                final target = item.$2.currentContext;
+                                if (target != null && mounted) {
+                                  Scrollable.ensureVisible(
+                                    target,
+                                    duration: const Duration(milliseconds: 200),
+                                  );
+                                }
+                              });
+                            },
+                            child: Text(item.$1),
+                          ),
+                        FilledButton.icon(
+                          key: const ValueKey('doctype-builder-toolbar-save'),
+                          onPressed: _saving ? null : _save,
+                          icon: const Icon(Icons.save_outlined),
+                          label: const Text('Save'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      key: const ValueKey('doctype-builder-scroll'),
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            context.ventioText('native.ui.basic_configuration'),
+                            key: _basicAnchor,
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          const SizedBox(height: 12),
+                          if (MediaQuery.sizeOf(context).width < 600)
+                            Wrap(
+                              spacing: 8,
+                              children: [
+                                OutlinedButton.icon(
+                                  onPressed: _manageRelationships,
+                                  icon: const Icon(Icons.hub_outlined),
+                                  label: const VentioText(
+                                    'native.ui.local_manage_relationships',
                                   ),
-                            ))
-                              DropdownMenuItem<String?>(
-                                value: field['name'] as String,
-                                child: Text(field['label'] as String),
+                                ),
+                                OutlinedButton.icon(
+                                  onPressed: _configureHierarchy,
+                                  icon: const Icon(Icons.account_tree_outlined),
+                                  label: const VentioText(
+                                    'native.ui.local_configure_hierarchy',
+                                  ),
+                                ),
+                              ],
+                            ),
+                          BuilderLocalOnlyNotice(
+                            title: context.ventioText(
+                              'native.ui.schema_designer',
+                            ),
+                            body: context.ventioText(
+                              'native.ui.doctype_definitions_are_validated_metadata_they_cannot_contain_sql_scrip',
+                            ),
+                            icon: Icons.schema_outlined,
+                          ),
+                          const SizedBox(height: 20),
+                          TextFormField(
+                            controller: _nameController,
+                            readOnly: editing,
+                            decoration: InputDecoration(
+                              labelText: context.ventioText(
+                                'native.ui.doctype_id',
                               ),
-                          ],
-                          onChanged: (value) =>
-                              setState(() => _titleField = value),
-                        ),
-                        const SizedBox(height: 8),
-                        TextFormField(
-                          controller: _pageOrderController,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                          decoration: InputDecoration(
-                            labelText: context.ventioText(
-                              'native.ui.navigation_order',
+                              hintText: context.ventioText('native.ui.asset'),
+                              helperText: context.ventioText(
+                                'native.ui.stable_identifier_use_letters_numbers_and_underscores',
+                              ),
+                              border: OutlineInputBorder(),
                             ),
-                            helperText: context.ventioText(
-                              'native.ui.lower_values_appear_first_values_from_0_to_10000_are_supported',
-                            ),
-                            border: OutlineInputBorder(),
-                          ),
-                          validator: (value) {
-                            final order = int.tryParse(value?.trim() ?? '');
-                            if (order == null || order > 10000) {
-                              return context.ventioText(
-                                'native.ui.enter_navigation_order',
+                            validator: (value) {
+                              final candidate = value?.trim() ?? '';
+                              final syntaxError = builderDocTypeIdentifierError(
+                                value,
                               );
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 12),
-                        InputDecorator(
-                          decoration: InputDecoration(
-                            labelText: context.ventioText(
-                              'native.ui.navigation_icon',
-                            ),
-                            border: const OutlineInputBorder(),
+                              if (syntaxError != null) return syntaxError;
+                              final current =
+                                  widget.existing?['name'] as String?;
+                              if (_existingDocTypeIds.any(
+                                (id) =>
+                                    id.toLowerCase() ==
+                                        candidate.toLowerCase() &&
+                                    (current == null ||
+                                        current.toLowerCase() !=
+                                            candidate.toLowerCase()),
+                              )) {
+                                return context.ventioText(
+                                  'native.ui.doctype_id_in_use',
+                                );
+                              }
+                              return null;
+                            },
+                            onChanged: (_) =>
+                                setState(() => _docTypeIdCustomized = true),
                           ),
-                          child: Wrap(
-                            spacing: 10,
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: _labelController,
+                            decoration: InputDecoration(
+                              labelText: context.ventioText(
+                                'native.ui.display_name',
+                              ),
+                              border: OutlineInputBorder(),
+                            ),
+                            onChanged: (value) {
+                              if (!_pageTitleCustomized) {
+                                _pageTitleController.text = value;
+                              }
+                              if (!_seriesIdCustomized) {
+                                _seriesIdController.text =
+                                    _suggestBuilderIdentifier(
+                                      '$value series',
+                                      fallback: 'numbering_series',
+                                    );
+                              }
+                              if (!editing && !_docTypeIdCustomized) {
+                                final existingName =
+                                    (widget.existing?['name'] as String? ?? '')
+                                        .toLowerCase();
+                                final usedNames = _existingDocTypeIds
+                                    .where(
+                                      (name) =>
+                                          name.toLowerCase() != existingName,
+                                    )
+                                    .toSet();
+                                _nameController.text =
+                                    _suggestDocTypeIdentifier(value, usedNames);
+                              }
+                            },
+                            validator: (value) => builderRequiredText(
+                              value,
+                              'Enter a display name.',
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: _descriptionController,
+                            minLines: 2,
+                            maxLines: 4,
+                            decoration: InputDecoration(
+                              labelText: context.ventioText(
+                                'native.ui.description',
+                              ),
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  VentioText(
+                                    'native.ui.generated_page_settings',
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleMedium,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  const VentioText(
+                                    'native.ui.each_doctype_creates_a_records_page_these_settings_control_its_navigatio',
+                                  ),
+                                  const SizedBox(height: 12),
+                                  TextFormField(
+                                    controller: _pageTitleController,
+                                    maxLength: 120,
+                                    decoration: InputDecoration(
+                                      labelText: context.ventioText(
+                                        'native.ui.page_title',
+                                      ),
+                                      helperText: context.ventioText(
+                                        'native.ui.shown_in_extension_navigation_and_on_the_records_page',
+                                      ),
+                                      border: OutlineInputBorder(),
+                                    ),
+                                    onChanged: (value) {
+                                      _pageTitleCustomized =
+                                          value.trim() !=
+                                          _labelController.text.trim();
+                                    },
+                                    validator: (value) {
+                                      final trimmed = value?.trim() ?? '';
+                                      if (trimmed.isEmpty) {
+                                        return context.ventioText(
+                                          'native.ui.enter_page_title',
+                                        );
+                                      }
+                                      if (trimmed.length > 120) {
+                                        return context.ventioText(
+                                          'native.ui.use_120_characters_or_fewer',
+                                        );
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                  const SizedBox(height: 8),
+                                  DropdownButtonFormField<String?>(
+                                    key: const ValueKey(
+                                      'doctype-reference-title-field',
+                                    ),
+                                    isExpanded: true,
+                                    initialValue: _titleField,
+                                    decoration: InputDecoration(
+                                      labelText: context.ventioText(
+                                        'native.ui.reference_title_field',
+                                      ),
+                                      helperText: context.ventioText(
+                                        'native.ui.reference_title_field_help',
+                                      ),
+                                    ),
+                                    items: [
+                                      DropdownMenuItem<String?>(
+                                        value: null,
+                                        child: Text(
+                                          context.ventioText(
+                                            'native.ui.reference_title_field_auto',
+                                          ),
+                                        ),
+                                      ),
+                                      for (final field in _fields.where(
+                                        (field) => const {
+                                          'text',
+                                          'long_text',
+                                        }.contains(field['type']),
+                                      ))
+                                        DropdownMenuItem<String?>(
+                                          value: field['name'] as String,
+                                          child: Text(field['label'] as String),
+                                        ),
+                                    ],
+                                    onChanged: (value) =>
+                                        setState(() => _titleField = value),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  TextFormField(
+                                    controller: _pageOrderController,
+                                    keyboardType: TextInputType.number,
+                                    inputFormatters: [
+                                      FilteringTextInputFormatter.digitsOnly,
+                                    ],
+                                    decoration: InputDecoration(
+                                      labelText: context.ventioText(
+                                        'native.ui.navigation_order',
+                                      ),
+                                      helperText: context.ventioText(
+                                        'native.ui.lower_values_appear_first_values_from_0_to_10000_are_supported',
+                                      ),
+                                      border: OutlineInputBorder(),
+                                    ),
+                                    validator: (value) {
+                                      final order = int.tryParse(
+                                        value?.trim() ?? '',
+                                      );
+                                      if (order == null || order > 10000) {
+                                        return context.ventioText(
+                                          'native.ui.enter_navigation_order',
+                                        );
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                  const SizedBox(height: 12),
+                                  InputDecorator(
+                                    decoration: InputDecoration(
+                                      labelText: context.ventioText(
+                                        'native.ui.navigation_icon',
+                                      ),
+                                      border: const OutlineInputBorder(),
+                                    ),
+                                    child: Wrap(
+                                      spacing: 10,
+                                      runSpacing: 8,
+                                      crossAxisAlignment:
+                                          WrapCrossAlignment.center,
+                                      children: [
+                                        Icon(
+                                          builderGeneratedPageIcon(_pageIcon),
+                                        ),
+                                        Text(
+                                          builderGeneratedPageIconLabel(
+                                            _pageIcon,
+                                          ),
+                                        ),
+                                        OutlinedButton.icon(
+                                          onPressed: _choosePageIcon,
+                                          icon: const Icon(Icons.search),
+                                          label: const VentioText(
+                                            'native.ui.choose_icon',
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  SwitchListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    title: const VentioText(
+                                      'native.ui.enable_governed_document_lifecycle',
+                                    ),
+                                    value: _governedLifecycleEnabled,
+                                    onChanged: (enabled) => setState(
+                                      () => _governedLifecycleEnabled = enabled,
+                                    ),
+                                  ),
+                                  const VentioText(
+                                    'native.ui.governed_document_lifecycle_help',
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          Text(
+                            context.ventioText(
+                              'native.ui.builder_section_fields',
+                            ),
+                            key: _fieldsAnchor,
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            spacing: 16,
                             runSpacing: 8,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Icon(builderGeneratedPageIcon(_pageIcon)),
-                              Text(builderGeneratedPageIconLabel(_pageIcon)),
-                              OutlinedButton.icon(
-                                onPressed: _choosePageIcon,
-                                icon: const Icon(Icons.search),
-                                label: const VentioText(
-                                  'native.ui.choose_icon',
+                              Text(
+                                context.ventioText(
+                                  'native.ui.fields_count',
+                                  params: {'count': _fields.length},
                                 ),
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  FilledButton.tonalIcon(
+                                    onPressed: () => _addField(),
+                                    icon: const Icon(Icons.add),
+                                    label: const VentioText(
+                                      'native.ui.add_field',
+                                    ),
+                                  ),
+                                  if (widget.existing != null)
+                                    OutlinedButton.icon(
+                                      onPressed: () =>
+                                          _addField(customField: true),
+                                      icon: const Icon(
+                                        Icons.add_circle_outline,
+                                      ),
+                                      label: const VentioText(
+                                        'native.ui.add_custom_field',
+                                      ),
+                                    ),
+                                ],
                               ),
                             ],
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const VentioText(
-                            'native.ui.enable_governed_document_lifecycle',
-                          ),
-                          value: _governedLifecycleEnabled,
-                          onChanged: (enabled) => setState(
-                            () => _governedLifecycleEnabled = enabled,
-                          ),
-                        ),
-                        const VentioText(
-                          'native.ui.governed_document_lifecycle_help',
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Text(context.ventioText('native.ui.builder_section_fields'), key: _fieldsAnchor,
-                  style: Theme.of(context).textTheme.titleLarge),
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  spacing: 16,
-                  runSpacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      context.ventioText(
-                        'native.ui.fields_count',
-                        params: {'count': _fields.length},
-                      ),
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        FilledButton.tonalIcon(
-                          onPressed: () => _addField(),
-                          icon: const Icon(Icons.add),
-                          label: const VentioText('native.ui.add_field'),
-                        ),
-                        if (widget.existing != null)
-                          OutlinedButton.icon(
-                            onPressed: () => _addField(customField: true),
-                            icon: const Icon(Icons.add_circle_outline),
-                            label: const VentioText(
-                              'native.ui.add_custom_field',
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                if (_fields.isEmpty)
-                  BuilderStateCard(
-                    icon: Icons.view_list_outlined,
-                    title: context.ventioText('native.ui.add_the_first_field'),
-                    body: context.ventioText(
-                      'native.ui.fields_define_what_the_generated_form_validates_and_stores',
-                    ),
-                  )
-                else
-                  for (var index = 0; index < _fields.length; index++)
-                    BuilderFieldCard(
-                      field: _fields[index],
-                      isCustom: _customFieldIds.contains(
-                        _fields[index]['name'],
-                      ),
-                      onEdit: () => _addField(existing: _fields[index]),
-                      onDelete: () => _removeField(_fields[index]),
-                      onMoveUp: _customFieldIds.contains(_fields[index]['name'])
-                          ? () => _moveCustomField(
-                              _fields[index]['name']! as String,
-                              -1,
-                            )
-                          : null,
-                      onMoveDown:
-                          _customFieldIds.contains(_fields[index]['name'])
-                          ? () => _moveCustomField(
-                              _fields[index]['name']! as String,
-                              1,
-                            )
-                          : null,
-                    ),
-                const SizedBox(height: 24),
-                KeyedSubtree(
-                  key: _advancedAnchor,
-                  child: ExpansionTile(
-                    key: ValueKey('doctype-advanced:$_advancedExpanded'),
-                    initiallyExpanded: _advancedExpanded,
-                    maintainState: true,
-                    onExpansionChanged: (expanded) =>
-                        setState(() => _advancedExpanded = expanded),
-                    title: Text(context.ventioText('native.ui.advanced_configuration')),
-                    subtitle: Text(context.ventioText('native.ui.advanced_configuration_help')),
-                    children: [
-                const SizedBox(height: 8),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: VentioText(
-                                'native.ui.cross_field_validation',
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-                            ),
-                            IconButton(
-                              tooltip: context.ventioText(
-                                'native.ui.add_cross_field_rule',
-                              ),
-                              onPressed: _fields.length < 2
-                                  ? null
-                                  : () => _editCrossFieldRule(),
-                              icon: const Icon(Icons.add),
-                            ),
-                          ],
-                        ),
-                        const VentioText(
-                          'native.ui.cross_field_rules_compare_known_fields_without_scripts',
-                        ),
-                        if (_crossFieldRules.isEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: Text(
-                              context.ventioText(
-                                'native.ui.no_cross_field_rules',
-                              ),
-                            ),
-                          ),
-                        for (final rule in _crossFieldRules)
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(
-                              '${rule['field']}  ${rule['operator']}  ${rule['otherField']}',
-                            ),
-                            onTap: () => _editCrossFieldRule(rule),
-                            trailing: IconButton(
-                              tooltip: context.ventioText(
-                                'native.ui.remove_cross_field_rule',
-                              ),
-                              onPressed: () =>
-                                  setState(() => _crossFieldRules.remove(rule)),
-                              icon: const Icon(Icons.delete_outline),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CheckboxListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const VentioText(
-                            'native.ui.enable_document_numbering',
-                          ),
-                          value: _namingEnabled,
-                          onChanged: (enabled) =>
-                              setState(() => _namingEnabled = enabled ?? false),
-                        ),
-                        const VentioText(
-                          'native.ui.document_numbers_are_provisional_offline_and_assigned_by_the_host_on_submit',
-                        ),
-                        if (_namingEnabled) ...[
                           const SizedBox(height: 12),
-                          TextFormField(
-                            controller: _seriesIdController,
-                            onChanged: (_) => _seriesIdCustomized = true,
-                            decoration: InputDecoration(
-                              labelText: context.ventioText(
-                                'native.ui.numbering_series_id',
+                          if (_fields.isEmpty)
+                            BuilderStateCard(
+                              icon: Icons.view_list_outlined,
+                              title: context.ventioText(
+                                'native.ui.add_the_first_field',
                               ),
-                              helperText: context.ventioText(
-                                'native.ui.stable_series_id_lowercase_letters_numbers_hyphens_or_underscores',
+                              body: context.ventioText(
+                                'native.ui.fields_define_what_the_generated_form_validates_and_stores',
                               ),
-                            ),
-                            validator: (value) {
-                              if (!_namingEnabled) return null;
-                              return RegExp(
-                                    r'^[a-z][a-z0-9_-]{0,63}$',
-                                  ).hasMatch(value?.trim() ?? '')
-                                  ? null
-                                  : context.ventioText(
-                                      'native.ui.enter_a_valid_numbering_series_id',
-                                    );
-                            },
-                          ),
-                          const SizedBox(height: 8),
-                          DropdownButtonFormField<String>(
-                            initialValue:
-                                _seriesField != null &&
-                                    _namingFieldCandidates.any(
-                                      (field) => field['name'] == _seriesField,
+                            )
+                          else
+                            for (var index = 0; index < _fields.length; index++)
+                              BuilderFieldCard(
+                                field: _fields[index],
+                                isCustom: _customFieldIds.contains(
+                                  _fields[index]['name'],
+                                ),
+                                onEdit: () =>
+                                    _addField(existing: _fields[index]),
+                                onDelete: () => _removeField(_fields[index]),
+                                onMoveUp:
+                                    _customFieldIds.contains(
+                                      _fields[index]['name'],
                                     )
-                                ? _seriesField
-                                : null,
-                            decoration: InputDecoration(
-                              labelText: context.ventioText(
-                                'native.ui.official_number_field',
+                                    ? () => _moveCustomField(
+                                        _fields[index]['name']! as String,
+                                        -1,
+                                      )
+                                    : null,
+                                onMoveDown:
+                                    _customFieldIds.contains(
+                                      _fields[index]['name'],
+                                    )
+                                    ? () => _moveCustomField(
+                                        _fields[index]['name']! as String,
+                                        1,
+                                      )
+                                    : null,
                               ),
-                              helperText: context.ventioText(
-                                'native.ui.choose_an_optional_read_only_text_field_with_room_for_a_provisional_name',
+                          const SizedBox(height: 24),
+                          KeyedSubtree(
+                            key: _advancedAnchor,
+                            child: ExpansionTile(
+                              key: ValueKey(
+                                'doctype-advanced:$_advancedExpanded',
                               ),
-                            ),
-                            items: [
-                              for (final field in _namingFieldCandidates)
-                                DropdownMenuItem<String>(
-                                  value: field['name']! as String,
-                                  child: Text(field['label']! as String),
+                              initiallyExpanded: _advancedExpanded,
+                              maintainState: true,
+                              onExpansionChanged: (expanded) =>
+                                  setState(() => _advancedExpanded = expanded),
+                              title: Text(
+                                context.ventioText(
+                                  'native.ui.advanced_configuration',
                                 ),
-                            ],
-                            onChanged: (field) =>
-                                setState(() => _seriesField = field),
-                            validator: (value) =>
-                                !_namingEnabled ||
-                                    (value != null &&
-                                        _namingFieldCandidates.any(
-                                          (field) => field['name'] == value,
-                                        ))
-                                ? null
-                                : context.ventioText(
-                                    'native.ui.choose_a_valid_number_field',
+                              ),
+                              subtitle: Text(
+                                context.ventioText(
+                                  'native.ui.advanced_configuration_help',
+                                ),
+                              ),
+                              children: [
+                                const SizedBox(height: 8),
+                                Card(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: VentioText(
+                                                'native.ui.cross_field_validation',
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.titleMedium,
+                                              ),
+                                            ),
+                                            IconButton(
+                                              tooltip: context.ventioText(
+                                                'native.ui.add_cross_field_rule',
+                                              ),
+                                              onPressed: _fields.length < 2
+                                                  ? null
+                                                  : () => _editCrossFieldRule(),
+                                              icon: const Icon(Icons.add),
+                                            ),
+                                          ],
+                                        ),
+                                        const VentioText(
+                                          'native.ui.cross_field_rules_compare_known_fields_without_scripts',
+                                        ),
+                                        if (_crossFieldRules.isEmpty)
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 8,
+                                            ),
+                                            child: Text(
+                                              context.ventioText(
+                                                'native.ui.no_cross_field_rules',
+                                              ),
+                                            ),
+                                          ),
+                                        for (final rule in _crossFieldRules)
+                                          ListTile(
+                                            contentPadding: EdgeInsets.zero,
+                                            title: Text(
+                                              '${rule['field']}  ${rule['operator']}  ${rule['otherField']}',
+                                            ),
+                                            onTap: () =>
+                                                _editCrossFieldRule(rule),
+                                            trailing: IconButton(
+                                              tooltip: context.ventioText(
+                                                'native.ui.remove_cross_field_rule',
+                                              ),
+                                              onPressed: () => setState(
+                                                () => _crossFieldRules.remove(
+                                                  rule,
+                                                ),
+                                              ),
+                                              icon: const Icon(
+                                                Icons.delete_outline,
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
                                   ),
-                          ),
-                          const SizedBox(height: 8),
-                          TextFormField(
-                            controller: _seriesPrefixController,
-                            maxLength: 24,
-                            inputFormatters: [
-                              FilteringTextInputFormatter.allow(
-                                RegExp(r'[A-Z0-9._/-]'),
-                              ),
-                            ],
-                            decoration: InputDecoration(
-                              labelText: context.ventioText(
-                                'native.ui.number_prefix',
-                              ),
-                            ),
-                            validator: (value) =>
-                                !_namingEnabled ||
-                                    RegExp(
-                                      r'^[A-Z0-9._/-]{0,24}$',
-                                    ).hasMatch(value?.trim() ?? '')
-                                ? null
-                                : context.ventioText(
-                                    'native.ui.enter_a_literal_number_prefix',
+                                ),
+                                const SizedBox(height: 12),
+                                Card(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        CheckboxListTile(
+                                          contentPadding: EdgeInsets.zero,
+                                          title: const VentioText(
+                                            'native.ui.enable_document_numbering',
+                                          ),
+                                          value: _namingEnabled,
+                                          onChanged: (enabled) => setState(
+                                            () => _namingEnabled =
+                                                enabled ?? false,
+                                          ),
+                                        ),
+                                        const VentioText(
+                                          'native.ui.document_numbers_are_provisional_offline_and_assigned_by_the_host_on_submit',
+                                        ),
+                                        if (_namingEnabled) ...[
+                                          const SizedBox(height: 12),
+                                          TextFormField(
+                                            controller: _seriesIdController,
+                                            onChanged: (_) =>
+                                                _seriesIdCustomized = true,
+                                            decoration: InputDecoration(
+                                              labelText: context.ventioText(
+                                                'native.ui.numbering_series_id',
+                                              ),
+                                              helperText: context.ventioText(
+                                                'native.ui.stable_series_id_lowercase_letters_numbers_hyphens_or_underscores',
+                                              ),
+                                            ),
+                                            validator: (value) {
+                                              if (!_namingEnabled) return null;
+                                              return RegExp(
+                                                    r'^[a-z][a-z0-9_-]{0,63}$',
+                                                  ).hasMatch(
+                                                    value?.trim() ?? '',
+                                                  )
+                                                  ? null
+                                                  : context.ventioText(
+                                                      'native.ui.enter_a_valid_numbering_series_id',
+                                                    );
+                                            },
+                                          ),
+                                          const SizedBox(height: 8),
+                                          DropdownButtonFormField<String>(
+                                            initialValue:
+                                                _seriesField != null &&
+                                                    _namingFieldCandidates.any(
+                                                      (field) =>
+                                                          field['name'] ==
+                                                          _seriesField,
+                                                    )
+                                                ? _seriesField
+                                                : null,
+                                            decoration: InputDecoration(
+                                              labelText: context.ventioText(
+                                                'native.ui.official_number_field',
+                                              ),
+                                              helperText: context.ventioText(
+                                                'native.ui.choose_an_optional_read_only_text_field_with_room_for_a_provisional_name',
+                                              ),
+                                            ),
+                                            items: [
+                                              for (final field
+                                                  in _namingFieldCandidates)
+                                                DropdownMenuItem<String>(
+                                                  value:
+                                                      field['name']! as String,
+                                                  child: Text(
+                                                    field['label']! as String,
+                                                  ),
+                                                ),
+                                            ],
+                                            onChanged: (field) => setState(
+                                              () => _seriesField = field,
+                                            ),
+                                            validator: (value) =>
+                                                !_namingEnabled ||
+                                                    (value != null &&
+                                                        _namingFieldCandidates
+                                                            .any(
+                                                              (field) =>
+                                                                  field['name'] ==
+                                                                  value,
+                                                            ))
+                                                ? null
+                                                : context.ventioText(
+                                                    'native.ui.choose_a_valid_number_field',
+                                                  ),
+                                          ),
+                                          const SizedBox(height: 8),
+                                          TextFormField(
+                                            controller: _seriesPrefixController,
+                                            maxLength: 24,
+                                            inputFormatters: [
+                                              FilteringTextInputFormatter.allow(
+                                                RegExp(r'[A-Z0-9._/-]'),
+                                              ),
+                                            ],
+                                            decoration: InputDecoration(
+                                              labelText: context.ventioText(
+                                                'native.ui.number_prefix',
+                                              ),
+                                            ),
+                                            validator: (value) =>
+                                                !_namingEnabled ||
+                                                    RegExp(
+                                                      r'^[A-Z0-9._/-]{0,24}$',
+                                                    ).hasMatch(
+                                                      value?.trim() ?? '',
+                                                    )
+                                                ? null
+                                                : context.ventioText(
+                                                    'native.ui.enter_a_literal_number_prefix',
+                                                  ),
+                                          ),
+                                          const SizedBox(height: 8),
+                                          TextFormField(
+                                            controller:
+                                                _seriesPaddingController,
+                                            keyboardType: TextInputType.number,
+                                            inputFormatters: [
+                                              FilteringTextInputFormatter
+                                                  .digitsOnly,
+                                            ],
+                                            decoration: InputDecoration(
+                                              labelText: context.ventioText(
+                                                'native.ui.number_zero_padding',
+                                              ),
+                                              helperText: context.ventioText(
+                                                'native.ui.choose_a_width_between_1_and_12',
+                                              ),
+                                            ),
+                                            validator: (value) {
+                                              if (!_namingEnabled) return null;
+                                              final padding = int.tryParse(
+                                                value?.trim() ?? '',
+                                              );
+                                              return padding != null &&
+                                                      padding >= 1 &&
+                                                      padding <= 12
+                                                  ? null
+                                                  : context.ventioText(
+                                                      'native.ui.choose_a_width_between_1_and_12',
+                                                    );
+                                            },
+                                          ),
+                                          const SizedBox(height: 8),
+                                          TextFormField(
+                                            controller:
+                                                _seriesDateFormatController,
+                                            decoration: InputDecoration(
+                                              labelText: context.ventioText(
+                                                'native.ui.local_optional_date_format',
+                                              ),
+                                              helperText: context.ventioText(
+                                                'native.ui.local_use_yyyy_yy_mm',
+                                              ),
+                                            ),
+                                            validator: (value) {
+                                              if (!_namingEnabled ||
+                                                  (value?.trim().isEmpty ??
+                                                      true)) {
+                                                return null;
+                                              }
+                                              return RegExp(
+                                                    r'^(yyyy|yy)(?:[-/.]MM)?(?:[-/.]dd)?$',
+                                                  ).hasMatch(value!.trim())
+                                                  ? null
+                                                  : 'Use yyyy, yy-MM, or yyyy-MM-dd.';
+                                            },
+                                          ),
+                                          const SizedBox(height: 8),
+                                          DropdownButtonFormField<String>(
+                                            initialValue: _seriesResetPolicy,
+                                            decoration: InputDecoration(
+                                              labelText: context.ventioText(
+                                                'native.ui.local_sequence_reset_period',
+                                              ),
+                                            ),
+                                            items: const [
+                                              DropdownMenuItem(
+                                                value: 'never',
+                                                child: VentioText(
+                                                  'native.ui.local_never',
+                                                ),
+                                              ),
+                                              DropdownMenuItem(
+                                                value: 'yearly',
+                                                child: VentioText(
+                                                  'native.ui.local_yearly',
+                                                ),
+                                              ),
+                                              DropdownMenuItem(
+                                                value: 'monthly',
+                                                child: VentioText(
+                                                  'native.ui.local_monthly',
+                                                ),
+                                              ),
+                                            ],
+                                            onChanged: (value) => setState(
+                                              () => _seriesResetPolicy =
+                                                  value ?? 'never',
+                                            ),
+                                          ),
+                                          const SizedBox(height: 8),
+                                          DropdownButtonFormField<String>(
+                                            initialValue: _seriesScope,
+                                            decoration: InputDecoration(
+                                              labelText: context.ventioText(
+                                                'native.ui.local_numbering_scope',
+                                              ),
+                                            ),
+                                            items: const [
+                                              DropdownMenuItem(
+                                                value: 'doctype',
+                                                child: VentioText(
+                                                  'native.ui.local_doctype',
+                                                ),
+                                              ),
+                                              DropdownMenuItem(
+                                                value: 'organization',
+                                                child: VentioText(
+                                                  'native.ui.host_wizard_organization',
+                                                ),
+                                              ),
+                                              DropdownMenuItem(
+                                                value: 'company',
+                                                child: VentioText(
+                                                  'native.ui.company',
+                                                ),
+                                              ),
+                                              DropdownMenuItem(
+                                                value: 'branch',
+                                                child: VentioText(
+                                                  'native.ui.branch',
+                                                ),
+                                              ),
+                                            ],
+                                            onChanged: (value) => setState(
+                                              () => _seriesScope =
+                                                  value ?? 'doctype',
+                                            ),
+                                          ),
+                                          const SizedBox(height: 8),
+                                          DropdownButtonFormField<String>(
+                                            initialValue: _seriesGapPolicy,
+                                            decoration: InputDecoration(
+                                              labelText: context.ventioText(
+                                                'native.ui.local_deleted_number_policy',
+                                              ),
+                                            ),
+                                            items: const [
+                                              DropdownMenuItem(
+                                                value: 'preserve',
+                                                child: VentioText(
+                                                  'native.ui.local_preserve_deleted_numbers',
+                                                ),
+                                              ),
+                                              DropdownMenuItem(
+                                                value: 'reuse_latest',
+                                                child: VentioText(
+                                                  'native.ui.local_reuse_the_latest_deleted',
+                                                ),
+                                              ),
+                                            ],
+                                            onChanged: (value) => setState(
+                                              () => _seriesGapPolicy =
+                                                  value ?? 'preserve',
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
                                   ),
-                          ),
-                          const SizedBox(height: 8),
-                          TextFormField(
-                            controller: _seriesPaddingController,
-                            keyboardType: TextInputType.number,
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                            ],
-                            decoration: InputDecoration(
-                              labelText: context.ventioText(
-                                'native.ui.number_zero_padding',
-                              ),
-                              helperText: context.ventioText(
-                                'native.ui.choose_a_width_between_1_and_12',
-                              ),
-                            ),
-                            validator: (value) {
-                              if (!_namingEnabled) return null;
-                              final padding = int.tryParse(value?.trim() ?? '');
-                              return padding != null &&
-                                      padding >= 1 &&
-                                      padding <= 12
-                                  ? null
-                                  : context.ventioText(
-                                      'native.ui.choose_a_width_between_1_and_12',
-                                    );
-                            },
-                          ),
-                          const SizedBox(height: 8),
-                          TextFormField(
-                            controller: _seriesDateFormatController,
-                            decoration: InputDecoration(
-                              labelText: context.ventioText(
-                                'native.ui.local_optional_date_format',
-                              ),
-                              helperText: context.ventioText(
-                                'native.ui.local_use_yyyy_yy_mm',
-                              ),
-                            ),
-                            validator: (value) {
-                              if (!_namingEnabled ||
-                                  (value?.trim().isEmpty ?? true)) {
-                                return null;
-                              }
-                              return RegExp(
-                                    r'^(yyyy|yy)(?:[-/.]MM)?(?:[-/.]dd)?$',
-                                  ).hasMatch(value!.trim())
-                                  ? null
-                                  : 'Use yyyy, yy-MM, or yyyy-MM-dd.';
-                            },
-                          ),
-                          const SizedBox(height: 8),
-                          DropdownButtonFormField<String>(
-                            initialValue: _seriesResetPolicy,
-                            decoration: InputDecoration(
-                              labelText: context.ventioText(
-                                'native.ui.local_sequence_reset_period',
-                              ),
-                            ),
-                            items: const [
-                              DropdownMenuItem(
-                                value: 'never',
-                                child: VentioText('native.ui.local_never'),
-                              ),
-                              DropdownMenuItem(
-                                value: 'yearly',
-                                child: VentioText('native.ui.local_yearly'),
-                              ),
-                              DropdownMenuItem(
-                                value: 'monthly',
-                                child: VentioText('native.ui.local_monthly'),
-                              ),
-                            ],
-                            onChanged: (value) => setState(
-                              () => _seriesResetPolicy = value ?? 'never',
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          DropdownButtonFormField<String>(
-                            initialValue: _seriesScope,
-                            decoration: InputDecoration(
-                              labelText: context.ventioText(
-                                'native.ui.local_numbering_scope',
-                              ),
-                            ),
-                            items: const [
-                              DropdownMenuItem(
-                                value: 'doctype',
-                                child: VentioText('native.ui.local_doctype'),
-                              ),
-                              DropdownMenuItem(
-                                value: 'organization',
-                                child: VentioText(
-                                  'native.ui.host_wizard_organization',
                                 ),
-                              ),
-                              DropdownMenuItem(
-                                value: 'company',
-                                child: VentioText('native.ui.company'),
-                              ),
-                              DropdownMenuItem(
-                                value: 'branch',
-                                child: VentioText('native.ui.branch'),
-                              ),
-                            ],
-                            onChanged: (value) => setState(
-                              () => _seriesScope = value ?? 'doctype',
+                                const SizedBox(height: 24),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          DropdownButtonFormField<String>(
-                            initialValue: _seriesGapPolicy,
-                            decoration: InputDecoration(
-                              labelText: context.ventioText(
-                                'native.ui.local_deleted_number_policy',
-                              ),
-                            ),
-                            items: const [
-                              DropdownMenuItem(
-                                value: 'preserve',
-                                child: VentioText(
-                                  'native.ui.local_preserve_deleted_numbers',
-                                ),
-                              ),
-                              DropdownMenuItem(
-                                value: 'reuse_latest',
-                                child: VentioText(
-                                  'native.ui.local_reuse_the_latest_deleted',
-                                ),
-                              ),
-                            ],
-                            onChanged: (value) => setState(
-                              () => _seriesGapPolicy = value ?? 'preserve',
-                            ),
+                          Text(
+                            'Page and form layout',
+                            key: _layoutAnchor,
+                            style: Theme.of(context).textTheme.titleLarge,
                           ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                    ],
-                  ),
-                ),
-                Text('Page and form layout', key: _layoutAnchor,
-                  style: Theme.of(context).textTheme.titleLarge),
-                _layoutCard(
-                  title: context.ventioText('native.ui.list_page_columns'),
-                  description: context.ventioText(
-                    'native.ui.choose_visible_columns_and_their_order_in_generated_lists',
-                  ),
-                  selected: _listColumns,
-                  requiredFieldsOnly: false,
-                ),
-                const SizedBox(height: 12),
-                _localActionEditor(),
-                const SizedBox(height: 12),
-                _pageLayoutEditor(),
-                const SizedBox(height: 12),
-                _formSectionEditor(),
-                const SizedBox(height: 12),
-                _formFieldConditionEditor(),
-                if (_formSections.isEmpty)
-                  _layoutCard(
-                    title: context.ventioText(
-                      'native.ui.generated_form_fields',
-                    ),
-                    description: context.ventioText(
-                      'native.ui.choose_and_order_fields_shown_on_create_and_edit_forms_required_fields_s',
-                    ),
-                    selected: _formFields,
-                    requiredFieldsOnly: true,
-                  ),
-                const SizedBox(height: 12),
-                _layoutCard(
-                  title: context.ventioText('native.ui.details_page_fields'),
-                  description: context.ventioText(
-                    'native.ui.choose_and_order_fields_shown_when_a_saved_record_is_opened_this_affects',
-                  ),
-                  selected: _detailFields,
-                  requiredFieldsOnly: false,
-                ),
-                const SizedBox(height: 12),
-                if (editing) ...[
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          VentioText(
-                            'native.ui.data_migration',
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 4),
-                          const VentioText(
-                            'native.ui.supported_operations_preserve_data_rename_a_field_or_populate_a_constant',
+                          _layoutCard(
+                            title: context.ventioText(
+                              'native.ui.list_page_columns',
+                            ),
+                            description: context.ventioText(
+                              'native.ui.choose_visible_columns_and_their_order_in_generated_lists',
+                            ),
+                            selected: _listColumns,
+                            requiredFieldsOnly: false,
                           ),
                           const SizedBox(height: 12),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              OutlinedButton.icon(
-                                onPressed: () =>
-                                    _addMigrationStep(rename: true),
-                                icon: const Icon(
-                                  Icons.drive_file_rename_outline,
-                                ),
-                                label: const VentioText(
-                                  'native.ui.add_field_rename',
-                                ),
+                          _localActionEditor(),
+                          const SizedBox(height: 12),
+                          _pageLayoutEditor(),
+                          const SizedBox(height: 12),
+                          _formSectionEditor(),
+                          const SizedBox(height: 12),
+                          _formFieldConditionEditor(),
+                          if (_formSections.isEmpty)
+                            _layoutCard(
+                              title: context.ventioText(
+                                'native.ui.generated_form_fields',
                               ),
-                              OutlinedButton.icon(
-                                onPressed: () =>
-                                    _addMigrationStep(rename: false),
-                                icon: const Icon(Icons.data_object),
-                                label: const VentioText(
-                                  'native.ui.add_default',
-                                ),
+                              description: context.ventioText(
+                                'native.ui.choose_and_order_fields_shown_on_create_and_edit_forms_required_fields_s',
                               ),
-                            ],
+                              selected: _formFields,
+                              requiredFieldsOnly: true,
+                            ),
+                          const SizedBox(height: 12),
+                          _layoutCard(
+                            title: context.ventioText(
+                              'native.ui.details_page_fields',
+                            ),
+                            description: context.ventioText(
+                              'native.ui.choose_and_order_fields_shown_when_a_saved_record_is_opened_this_affects',
+                            ),
+                            selected: _detailFields,
+                            requiredFieldsOnly: false,
                           ),
-                          if (_migrationSteps.isEmpty)
-                            const Padding(
-                              padding: EdgeInsets.only(top: 8),
-                              child: VentioText(
-                                'native.ui.no_data_transformations_safe_optional_additions_and_widened_constraints',
+                          const SizedBox(height: 12),
+                          if (editing) ...[
+                            Card(
+                              child: Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    VentioText(
+                                      'native.ui.data_migration',
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleMedium,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    const VentioText(
+                                      'native.ui.supported_operations_preserve_data_rename_a_field_or_populate_a_constant',
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Wrap(
+                                      spacing: 8,
+                                      runSpacing: 8,
+                                      children: [
+                                        OutlinedButton.icon(
+                                          onPressed: () =>
+                                              _addMigrationStep(rename: true),
+                                          icon: const Icon(
+                                            Icons.drive_file_rename_outline,
+                                          ),
+                                          label: const VentioText(
+                                            'native.ui.add_field_rename',
+                                          ),
+                                        ),
+                                        OutlinedButton.icon(
+                                          onPressed: () =>
+                                              _addMigrationStep(rename: false),
+                                          icon: const Icon(Icons.data_object),
+                                          label: const VentioText(
+                                            'native.ui.add_default',
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    if (_migrationSteps.isEmpty)
+                                      const Padding(
+                                        padding: EdgeInsets.only(top: 8),
+                                        child: VentioText(
+                                          'native.ui.no_data_transformations_safe_optional_additions_and_widened_constraints',
+                                        ),
+                                      ),
+                                    for (final step in _migrationSteps)
+                                      ListTile(
+                                        contentPadding: EdgeInsets.zero,
+                                        leading: const Icon(
+                                          Icons.transform_outlined,
+                                        ),
+                                        title: Text(
+                                          step['op'] == 'renameField'
+                                              ? 'Rename ${step['from']} → ${step['to']}'
+                                              : 'Default ${step['field']} to ${jsonEncode(step['value'])}',
+                                        ),
+                                        trailing: IconButton(
+                                          tooltip: context.ventioText(
+                                            'native.ui.remove_migration_step',
+                                          ),
+                                          onPressed: () => setState(
+                                            () => _migrationSteps.remove(step),
+                                          ),
+                                          icon: const Icon(
+                                            Icons.delete_outline,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ),
                             ),
-                          for (final step in _migrationSteps)
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: const Icon(Icons.transform_outlined),
-                              title: Text(
-                                step['op'] == 'renameField'
-                                    ? 'Rename ${step['from']} → ${step['to']}'
-                                    : 'Default ${step['field']} to ${jsonEncode(step['value'])}',
-                              ),
-                              trailing: IconButton(
-                                tooltip: context.ventioText(
-                                  'native.ui.remove_migration_step',
-                                ),
-                                onPressed: () => setState(
-                                  () => _migrationSteps.remove(step),
-                                ),
-                                icon: const Icon(Icons.delete_outline),
+                            const SizedBox(height: 12),
+                          ],
+                          Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  VentioText(
+                                    'native.ui.declared_record_operations',
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleMedium,
+                                  ),
+                                  const SizedBox(height: 6),
+                                  const VentioText(
+                                    'native.ui.choose_which_local_record_operations_this_doctype_supports_permission_ke',
+                                  ),
+                                  for (final operation in const [
+                                    'read',
+                                    'create',
+                                    'update',
+                                    'delete',
+                                  ])
+                                    CheckboxListTile(
+                                      contentPadding: EdgeInsets.zero,
+                                      title: Text(operation),
+                                      value: _operations.contains(operation),
+                                      onChanged: (checked) => setState(() {
+                                        if (checked == true &&
+                                            !_operations.contains(operation)) {
+                                          _operations.add(operation);
+                                        } else if (checked == false) {
+                                          _operations.remove(operation);
+                                        }
+                                      }),
+                                    ),
+                                  if (_operations.isEmpty)
+                                    const VentioText(
+                                      'native.ui.no_record_operations_are_enabled_for_this_doctype',
+                                    ),
+                                ],
                               ),
                             ),
+                          ),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: FilledButton.icon(
+                              key: const ValueKey('s055-action-save'),
+                              onPressed: _saving ? null : _save,
+                              icon: const Icon(Icons.save_outlined),
+                              label: Text(
+                                context.ventioText(
+                                  _saving
+                                      ? 'native.ui.saving'
+                                      : 'native.ui.save_record_type',
+                                ),
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
                 ],
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        VentioText(
-                          'native.ui.declared_record_operations',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 6),
-                        const VentioText(
-                          'native.ui.choose_which_local_record_operations_this_doctype_supports_permission_ke',
-                        ),
-                        for (final operation in const [
-                          'read',
-                          'create',
-                          'update',
-                          'delete',
-                        ])
-                          CheckboxListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(operation),
-                            value: _operations.contains(operation),
-                            onChanged: (checked) => setState(() {
-                              if (checked == true &&
-                                  !_operations.contains(operation)) {
-                                _operations.add(operation);
-                              } else if (checked == false) {
-                                _operations.remove(operation);
-                              }
-                            }),
-                          ),
-                        if (_operations.isEmpty)
-                          const VentioText(
-                            'native.ui.no_record_operations_are_enabled_for_this_doctype',
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: FilledButton.icon(
-                    key: const ValueKey('s055-action-save'),
-                    onPressed: _saving ? null : _save,
-                    icon: const Icon(Icons.save_outlined),
-                    label: Text(context.ventioText(
-                      _saving ? 'native.ui.saving' : 'native.ui.save_record_type',
-                    )),
-                  ),
-                ),
-                       ],
-                     ),
-                   ),
-                 ),
-               ],
+              ),
             ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -5317,8 +5545,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
         if (widget.draftOnlyFieldRename) {
           final previous = Map<String, String>.of(_childFieldRenames);
           previous.removeWhere(
-            (_, currentName) =>
-                result.removedFieldNames.contains(currentName),
+            (_, currentName) => result.removedFieldNames.contains(currentName),
           );
           _childFieldRenames
             ..clear()
@@ -6624,9 +6851,7 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
     _label = TextEditingController(text: existing?['label'] as String? ?? '');
     final rawFields = existing?['fields'];
     if (rawFields is List) {
-      _fields.addAll(
-        rawFields.map((field) => _copyJsonMap(field as Map)),
-      );
+      _fields.addAll(rawFields.map((field) => _copyJsonMap(field as Map)));
       _initialFieldNames.addAll(
         _fields.map((field) => field['name']).whereType<String>(),
       );
@@ -6645,9 +6870,7 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
     setState(() {
       _fields.remove(field);
       _removedFieldNames.add(name);
-      _draftFieldRenames.removeWhere(
-        (_, currentName) => currentName == name,
-      );
+      _draftFieldRenames.removeWhere((_, currentName) => currentName == name);
     });
   }
 
@@ -6695,7 +6918,8 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
     try {
       FieldDefinition.fromJson(field, childField: true);
       final duplicate = _fields.any(
-        (item) => !identical(item, existing) &&
+        (item) =>
+            !identical(item, existing) &&
             (item['name'] as String).toLowerCase() ==
                 (field['name'] as String).toLowerCase(),
       );
@@ -6731,7 +6955,8 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
                 candidateField: field,
               );
               final previous = Map<String, String>.of(_draftFieldRenames);
-              final originalName = previous.entries
+              final originalName =
+                  previous.entries
                       .where((entry) => entry.value == oldName)
                       .map((entry) => entry.key)
                       .firstOrNull ??
@@ -6852,9 +7077,11 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
                 );
                 _name.text = slug
                     .split('_')
-                    .map((word) => word.isEmpty
-                        ? ''
-                        : word[0].toUpperCase() + word.substring(1))
+                    .map(
+                      (word) => word.isEmpty
+                          ? ''
+                          : word[0].toUpperCase() + word.substring(1),
+                    )
                     .join();
               },
               decoration: InputDecoration(

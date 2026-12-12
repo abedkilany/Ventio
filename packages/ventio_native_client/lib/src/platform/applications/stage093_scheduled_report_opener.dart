@@ -12,9 +12,9 @@ Future<void> openScheduledReportOutputPath(
   required bool Function() isStillAuthorized,
 }) async {
   if (!Platform.isWindows ||
-      !RegExp(r'^scheduled-[a-f0-9]{64}\.(csv|pdf)$').hasMatch(
-        File(filePath).uri.pathSegments.last,
-      ) ||
+      !RegExp(
+        r'^scheduled-[a-f0-9]{64}\.(csv|pdf)$',
+      ).hasMatch(File(filePath).uri.pathSegments.last) ||
       await FileSystemEntity.type(filePath, followLinks: false) !=
           FileSystemEntityType.file ||
       !isStillAuthorized()) {

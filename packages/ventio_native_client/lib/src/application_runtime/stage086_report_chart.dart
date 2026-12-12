@@ -62,10 +62,12 @@ class Stage086ReportChartDefinition {
       (value) => value.name == chart.type,
     );
     if (title == null || type.length != 1) return null;
-    final aggregateLabel = report.aggregates
-        .where((aggregate) => aggregate.id == chart.aggregateId)
-        .map((aggregate) => aggregate.label)
-        .firstOrNull ?? report.calculatedColumns
+    final aggregateLabel =
+        report.aggregates
+            .where((aggregate) => aggregate.id == chart.aggregateId)
+            .map((aggregate) => aggregate.label)
+            .firstOrNull ??
+        report.calculatedColumns
             .where((column) => column.id == chart.aggregateId)
             .map((column) => column.label)
             .firstOrNull;
@@ -79,7 +81,8 @@ class Stage086ReportChartDefinition {
       title: title,
       type: type.single,
       xAxisLabel: chart.xAxisLabel,
-      yAxisLabel: configuredYAxisLabel == null ||
+      yAxisLabel:
+          configuredYAxisLabel == null ||
               configuredYAxisLabel == chart.aggregateId
           ? aggregateLabel ?? 'Value'
           : configuredYAxisLabel,
@@ -220,9 +223,13 @@ class Stage086ReferenceLabels {
     if (reports.length != 1) return null;
     final report = reports.single;
     if (report.groupBy == null) return null;
-    final sources = bundle.docTypes.where((item) => item.name == report.docType);
+    final sources = bundle.docTypes.where(
+      (item) => item.name == report.docType,
+    );
     if (sources.length != 1) return null;
-    final fields = sources.single.fields.where((item) => item.name == report.groupBy);
+    final fields = sources.single.fields.where(
+      (item) => item.name == report.groupBy,
+    );
     if (fields.length != 1) return null;
     final field = fields.single;
     if (field.type != 'reference') return null;
@@ -356,7 +363,8 @@ class Stage086ChartProjection {
         if (key == null) {
           label = '(empty)';
         } else if (key is String) {
-          label = _safeLabel(referenceLabels!.labels[key] ?? 'Unavailable') ??
+          label =
+              _safeLabel(referenceLabels!.labels[key] ?? 'Unavailable') ??
               'Unavailable';
         }
         // Distinct IDs with identical readable names remain separate groups.
@@ -663,29 +671,29 @@ class _Stage086ChartPainter extends CustomPainter {
         }
         canvas.drawCircle(Offset(x, y), 3, paint);
       }
-      final valueLabel = TextPainter(
-        text: TextSpan(
-          text: _stage086SourceValue(points[i].sourceValue),
-          style: TextStyle(color: labelColor, fontSize: 9),
-        ),
-        maxLines: 1,
-        ellipsis: '…',
-        textDirection: TextDirection.ltr,
-      )..layout(
-          maxWidth: (step > 12 ? step * 1.4 : step) < bounds.width
-              ? (step > 12 ? step * 1.4 : step)
-              : bounds.width,
-        );
+      final valueLabel =
+          TextPainter(
+            text: TextSpan(
+              text: _stage086SourceValue(points[i].sourceValue),
+              style: TextStyle(color: labelColor, fontSize: 9),
+            ),
+            maxLines: 1,
+            ellipsis: '…',
+            textDirection: TextDirection.ltr,
+          )..layout(
+            maxWidth: (step > 12 ? step * 1.4 : step) < bounds.width
+                ? (step > 12 ? step * 1.4 : step)
+                : bounds.width,
+          );
       final labelY = type == Stage086ChartType.bar && points[i].value < 0
           ? (y + baseline) / 2 + 3
           : y - valueLabel.height - 3;
       valueLabel.paint(
         canvas,
         Offset(
-          (x - valueLabel.width / 2).clamp(
-            bounds.left,
-            bounds.right - valueLabel.width,
-          ).toDouble(),
+          (x - valueLabel.width / 2)
+              .clamp(bounds.left, bounds.right - valueLabel.width)
+              .toDouble(),
           labelY.clamp(0, bounds.bottom - valueLabel.height).toDouble(),
         ),
       );

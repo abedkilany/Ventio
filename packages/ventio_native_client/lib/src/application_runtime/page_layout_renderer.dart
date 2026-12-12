@@ -57,6 +57,7 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
   void _handleAuthenticatedSessionChanged(LocalWorkspaceSession? _) {
     if (mounted) _load();
   }
+
   Map<String, Set<String>> _readableFields = const {};
   Set<String> _overflowBindings = const {};
   ExtensionBundle? _ownerBundle;
@@ -129,7 +130,9 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
   Future<void> _load() async {
     final generation = ++_loadGeneration;
     final session = widget.store.authenticatedLocalSession;
-    bool isCurrent() => mounted && generation == _loadGeneration &&
+    bool isCurrent() =>
+        mounted &&
+        generation == _loadGeneration &&
         identical(session, widget.store.authenticatedLocalSession);
     setState(() {
       _referenceLabels = const {};
@@ -170,11 +173,11 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
             final extension = await widget.store.getExtension(binding.moduleId);
             if (!isCurrent()) return;
             DocTypeDefinition? definition;
-            final activeInstalled = extension != null &&
+            final activeInstalled =
+                extension != null &&
                 extension.isInstalled &&
                 extension.state == ExtensionState.active;
-            var canUseAuthoringMetadata =
-                extension != null && !activeInstalled;
+            var canUseAuthoringMetadata = extension != null && !activeInstalled;
             if (activeInstalled) {
               ExtensionBundle bundle;
               try {
@@ -335,14 +338,18 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
         if (!isCurrent()) return;
         final key = _key(binding.moduleId, binding.docType);
         final readable = readableFields[key] ?? const <String>{};
-        referenceLabels.addAll(await loadRuntimeReferenceLabels(
-          applications: widget.applicationService,
-          moduleId: binding.moduleId,
-          scope: widget.scope,
-          fields: definitions[key]!.fields.where((field) => readable.contains(field.name)),
-          records: records[key] ?? const [],
-          isCurrent: isCurrent,
-        ));
+        referenceLabels.addAll(
+          await loadRuntimeReferenceLabels(
+            applications: widget.applicationService,
+            moduleId: binding.moduleId,
+            scope: widget.scope,
+            fields: definitions[key]!.fields.where(
+              (field) => readable.contains(field.name),
+            ),
+            records: records[key] ?? const [],
+            isCurrent: isCurrent,
+          ),
+        );
       }
       if (!isCurrent()) return;
       setState(() {
@@ -473,11 +480,13 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
       final fields = definition == null
           ? const <FieldDefinition>[]
           : definition.listColumns
-                .map((name) => definition.fields
-                    .where(
-                      (field) => field.name == name && field.type != 'table',
-                    )
-                    .firstOrNull)
+                .map(
+                  (name) => definition.fields
+                      .where(
+                        (field) => field.name == name && field.type != 'table',
+                      )
+                      .firstOrNull,
+                )
                 .whereType<FieldDefinition>()
                 .where(
                   (field) =>
@@ -491,14 +500,20 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ListTile(
-              title: Text(definition?.pageTitle ??
-                  context.ventioText('native.ui.layout_component_list')),
-              subtitle: Text(context.ventioText('native.ui.layout_sample_data_only')),
+              title: Text(
+                definition?.pageTitle ??
+                    context.ventioText('native.ui.layout_component_list'),
+              ),
+              subtitle: Text(
+                context.ventioText('native.ui.layout_sample_data_only'),
+              ),
             ),
             if (fields.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text(context.ventioText('native.ui.layout_no_preview_columns')),
+                child: Text(
+                  context.ventioText('native.ui.layout_no_preview_columns'),
+                ),
               )
             else
               SingleChildScrollView(
@@ -507,22 +522,30 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
                   columns: [
                     for (final field in fields)
                       DataColumn(
-                        label: Text(context.extensionMetadataText(
-                          field.labelKey,
-                          field.label,
-                        )),
+                        label: Text(
+                          context.extensionMetadataText(
+                            field.labelKey,
+                            field.label,
+                          ),
+                        ),
                       ),
                   ],
                   rows: [
                     for (var row = 1; row <= 2; row++)
-                      DataRow(cells: [
-                        for (final field in fields)
-                          DataCell(Text(_sampleCellText(
-                            field,
-                            row,
-                            moduleId: binding.moduleId,
-                          ))),
-                      ]),
+                      DataRow(
+                        cells: [
+                          for (final field in fields)
+                            DataCell(
+                              Text(
+                                _sampleCellText(
+                                  field,
+                                  row,
+                                  moduleId: binding.moduleId,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                   ],
                 ),
               ),
@@ -574,7 +597,9 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
                                   .map(
                                     (name) => _cellText(
                                       binding.moduleId,
-                                      definition.fields.firstWhere((field) => field.name == name),
+                                      definition.fields.firstWhere(
+                                        (field) => field.name == name,
+                                      ),
                                       record.values[name],
                                     ),
                                   )
@@ -606,9 +631,11 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
     final definition = _definitions[key];
     if (widget.previewOnly) {
       final columns = node.columns
-          .map((name) => definition?.fields
-              .where((field) => field.name == name && field.type != 'table')
-              .firstOrNull)
+          .map(
+            (name) => definition?.fields
+                .where((field) => field.name == name && field.type != 'table')
+                .firstOrNull,
+          )
           .whereType<FieldDefinition>()
           .where(
             (field) =>
@@ -622,14 +649,20 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ListTile(
-              title: Text(definition?.pageTitle ??
-                  context.ventioText('native.ui.layout_component_table')),
-              subtitle: Text(context.ventioText('native.ui.layout_sample_data_only')),
+              title: Text(
+                definition?.pageTitle ??
+                    context.ventioText('native.ui.layout_component_table'),
+              ),
+              subtitle: Text(
+                context.ventioText('native.ui.layout_sample_data_only'),
+              ),
             ),
             if (columns.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text(context.ventioText('native.ui.layout_no_preview_columns')),
+                child: Text(
+                  context.ventioText('native.ui.layout_no_preview_columns'),
+                ),
               )
             else
               SingleChildScrollView(
@@ -637,20 +670,31 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
                 child: DataTable(
                   columns: [
                     for (final field in columns)
-                      DataColumn(label: Text(context.extensionMetadataText(
-                        field.labelKey, field.label,
-                      ))),
+                      DataColumn(
+                        label: Text(
+                          context.extensionMetadataText(
+                            field.labelKey,
+                            field.label,
+                          ),
+                        ),
+                      ),
                   ],
                   rows: [
                     for (var row = 1; row <= 2; row++)
-                      DataRow(cells: [
-                        for (final field in columns)
-                          DataCell(Text(_sampleCellText(
-                            field,
-                            row,
-                            moduleId: binding.moduleId,
-                          ))),
-                      ]),
+                      DataRow(
+                        cells: [
+                          for (final field in columns)
+                            DataCell(
+                              Text(
+                                _sampleCellText(
+                                  field,
+                                  row,
+                                  moduleId: binding.moduleId,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                   ],
                 ),
               ),
@@ -713,7 +757,15 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
                           setState(() => _selectedRecord = record),
                       cells: [
                         for (final field in columns)
-                          DataCell(Text(_cellText(binding.moduleId, field, record.values[field.name]))),
+                          DataCell(
+                            Text(
+                              _cellText(
+                                binding.moduleId,
+                                field,
+                                record.values[field.name],
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                 ],
@@ -740,14 +792,12 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
       'boolean' => row == 1 ? 'Yes' : 'No',
       'date' => '2026-01-0$row',
       'datetime' => '2026-01-0$row 09:00',
-      'enum' => field.enumValues.isEmpty
-          ? '—'
-          : field.enumLabels[field.enumValues.first] ?? field.enumValues.first,
-      'reference' => _sampleReferenceCellText(
-        field,
-        row,
-        moduleId: moduleId,
-      ),
+      'enum' =>
+        field.enumValues.isEmpty
+            ? '—'
+            : field.enumLabels[field.enumValues.first] ??
+                  field.enumValues.first,
+      'reference' => _sampleReferenceCellText(field, row, moduleId: moduleId),
       _ => 'Example $row',
     };
   }
@@ -768,9 +818,11 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
         : target?.fields
               .where((candidate) => candidate.name == configuredTitleField)
               .firstOrNull;
-    final readableTitleField = titleField != null &&
-            (_readableFields[_key(targetModuleId, targetName ?? '')]
-                    ?.contains(titleField.name) ==
+    final readableTitleField =
+        titleField != null &&
+            (_readableFields[_key(targetModuleId, targetName ?? '')]?.contains(
+                  titleField.name,
+                ) ==
                 true)
         ? titleField
         : null;
@@ -825,7 +877,8 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
       final field = definition?.fields
           .where((candidate) => candidate.name == node.metricField)
           .firstOrNull;
-      final fieldIsReadable = field != null &&
+      final fieldIsReadable =
+          field != null &&
           (!_readableFields.containsKey(key) ||
               _readableFields[key]!.contains(field.name));
       final fieldLabel = field == null || !fieldIsReadable
@@ -854,7 +907,11 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
               Text(label, style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 8),
               Text(sample, style: Theme.of(context).textTheme.headlineMedium),
-              Text(context.ventioText('native.ui.layout_sample_value_preview_only')),
+              Text(
+                context.ventioText(
+                  'native.ui.layout_sample_value_preview_only',
+                ),
+              ),
             ],
           ),
         ),
@@ -961,7 +1018,11 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
     if (value == null) return '';
     if (value is List || value is Map) return 'Available';
     final text = runtimeReferenceDisplayValue(
-      context, field, value, moduleId: moduleId, labels: _referenceLabels,
+      context,
+      field,
+      value,
+      moduleId: moduleId,
+      labels: _referenceLabels,
     );
     return text.length <= 200 ? text : '${text.substring(0, 200)}…';
   }
@@ -970,10 +1031,13 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
     final binding = node.binding!;
     final definition = _definitions[_key(binding.moduleId, binding.docType)];
     if (widget.previewOnly) {
-      final fields = definition?.formFields
-              .map((name) => definition.fields
-                  .where((field) => field.name == name)
-                  .firstOrNull)
+      final fields =
+          definition?.formFields
+              .map(
+                (name) => definition.fields
+                    .where((field) => field.name == name)
+                    .firstOrNull,
+              )
               .whereType<FieldDefinition>()
               .where(
                 (field) =>
@@ -991,9 +1055,13 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ListTile(
-              title: Text(definition?.label ??
-                  context.ventioText('native.ui.layout_component_form')),
-              subtitle: Text(context.ventioText('native.ui.layout_sample_data_only')),
+              title: Text(
+                definition?.label ??
+                    context.ventioText('native.ui.layout_component_form'),
+              ),
+              subtitle: Text(
+                context.ventioText('native.ui.layout_sample_data_only'),
+              ),
             ),
             for (final field in fields)
               Padding(
@@ -1001,24 +1069,23 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
                 child: InputDecorator(
                   decoration: InputDecoration(
                     labelText: context.extensionMetadataText(
-                      field.labelKey, field.label,
+                      field.labelKey,
+                      field.label,
                     ),
                     enabled: false,
                     border: const OutlineInputBorder(),
                   ),
                   child: Text(
-                    _sampleCellText(
-                      field,
-                      1,
-                      moduleId: binding.moduleId,
-                    ),
+                    _sampleCellText(field, 1, moduleId: binding.moduleId),
                   ),
                 ),
               ),
             if (fields.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text(context.ventioText('native.ui.layout_no_preview_columns')),
+                child: Text(
+                  context.ventioText('native.ui.layout_no_preview_columns'),
+                ),
               ),
           ],
         ),
@@ -1073,9 +1140,12 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
     final label = action == null
         ? null
         : widget.previewActionLabels?[action.id] ??
-            _ownerBundle?.englishCatalog[action.labelKey] ??
-            action.id.split('_').where((part) => part.isNotEmpty)
-                .map((part) => part[0].toUpperCase() + part.substring(1)).join(' ');
+              _ownerBundle?.englishCatalog[action.labelKey] ??
+              action.id
+                  .split('_')
+                  .where((part) => part.isNotEmpty)
+                  .map((part) => part[0].toUpperCase() + part.substring(1))
+                  .join(' ');
     final alignment = switch (node.alignment) {
       'center' => AlignmentDirectional.center,
       'end' => AlignmentDirectional.centerEnd,
@@ -1101,12 +1171,15 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
                 ? constraints.maxWidth
                 : null,
             child: FilledButton.icon(
-        key: ValueKey('s056-action:${node.id}'),
-        onPressed: action == null || widget.previewOnly
-            ? null
-            : () => _invokeAction(action),
-        icon: Icon(icon),
-        label: Text(label ?? context.ventioText('native.ui.layout_action_unavailable')),
+              key: ValueKey('s056-action:${node.id}'),
+              onPressed: action == null || widget.previewOnly
+                  ? null
+                  : () => _invokeAction(action),
+              icon: Icon(icon),
+              label: Text(
+                label ??
+                    context.ventioText('native.ui.layout_action_unavailable'),
+              ),
             ),
           ),
         ),

@@ -385,7 +385,9 @@ class LocalIdentityRepository
   }) async {
     _transactions.ensureOpen();
     if (!LocalPasswordPolicy.isValidMinimumLength(minimumLength)) {
-      throw ArgumentError('Minimum password length must be between 1 and 1024.');
+      throw ArgumentError(
+        'Minimum password length must be between 1 and 1024.',
+      );
     }
     final session = authenticatedLocalSession;
     final correlationId = generateLocalIdentityId();
@@ -459,12 +461,18 @@ class LocalIdentityRepository
     final lower = row['require_lowercase'];
     final number = row['require_number'];
     final special = row['require_special_character'];
-    if (minimum is! int || revision is! int || revision < 1 ||
+    if (minimum is! int ||
+        revision is! int ||
+        revision < 1 ||
         !LocalPasswordPolicy.isValidMinimumLength(minimum) ||
-        upper is! int || !{0, 1}.contains(upper) ||
-        lower is! int || !{0, 1}.contains(lower) ||
-        number is! int || !{0, 1}.contains(number) ||
-        special is! int || !{0, 1}.contains(special)) {
+        upper is! int ||
+        !{0, 1}.contains(upper) ||
+        lower is! int ||
+        !{0, 1}.contains(lower) ||
+        number is! int ||
+        !{0, 1}.contains(number) ||
+        special is! int ||
+        !{0, 1}.contains(special)) {
       throw const ExtensionStoreException(
         'PASSWORD_POLICY_UNAVAILABLE',
         'The local workspace password policy is unavailable.',
@@ -2451,12 +2459,8 @@ class LocalIdentityRepository
   /// Runs service work without treating its session reads as human activity.
   /// Authentication, idle expiry, absolute expiry and revocation checks remain
   /// active inside the zone; only the idle timestamp update is suppressed.
-  Future<T> runWithoutHumanActivity<T>(
-    Future<T> Function() action,
-  ) => runZoned<Future<T>>(
-    action,
-    zoneValues: {_nonHumanActivityZoneKey: true},
-  );
+  Future<T> runWithoutHumanActivity<T>(Future<T> Function() action) =>
+      runZoned<Future<T>>(action, zoneValues: {_nonHumanActivityZoneKey: true});
 
   @override
   String? get localAuditActorUserId => authenticatedLocalSession?.userId;

@@ -54,9 +54,7 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
     }
     if (newPassword &&
         !(_passwordPolicy ?? LocalPasswordPolicy.defaults).accepts(value)) {
-      return context.ventioText(
-        'native.ui.password_policy_password_invalid',
-      );
+      return context.ventioText('native.ui.password_policy_password_invalid');
     }
     return null;
   }
@@ -224,9 +222,7 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          _error = context.ventioText(
-            'native.ui.password_policy_check_failed',
-          );
+          _error = context.ventioText('native.ui.password_policy_check_failed');
         });
       }
       return;
@@ -493,8 +489,7 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                                     : const [AutofillHints.password],
                                 validator: (value) => _passwordInputError(
                                   value,
-                                  newPassword: _isSetup ||
-                                      _isReauthentication,
+                                  newPassword: _isSetup || _isReauthentication,
                                 ),
                                 onFieldSubmitted: (_) =>
                                     _isSetup ? null : _submit(),

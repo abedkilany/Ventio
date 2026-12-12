@@ -1123,8 +1123,7 @@ class LocalExtensionStore
       final rows = await transaction.query(
         _stage093ReportEffectsTable,
         columns: const ['output_name', 'output_sha256', 'state'],
-        where:
-            'workspace_id = ? AND execution_user_id = ? AND event_id = ?',
+        where: 'workspace_id = ? AND execution_user_id = ? AND event_id = ?',
         whereArgs: [session.workspaceId, session.userId, eventId],
         limit: 1,
       );
@@ -1923,9 +1922,7 @@ class LocalExtensionStore
               chartId: chartId,
             );
       if (chart == null || !chart.isValid) {
-        throw const LocalJobHandlerFailure(
-          'SCHEDULE_REPORT_CHART_UNAVAILABLE',
-        );
+        throw const LocalJobHandlerFailure('SCHEDULE_REPORT_CHART_UNAVAILABLE');
       }
     } else {
       chartId = null;
@@ -1961,15 +1958,15 @@ class LocalExtensionStore
     final aggregateTotals = <String, LocalReportPdfAggregateTotal>{};
     // Never append base-summary totals to an advanced analytics projection.
     if (report.analytics == null &&
-        report.reportType == 'summary' && report.groupBy != null) {
+        report.reportType == 'summary' &&
+        report.groupBy != null) {
       for (final aggregate in report.aggregates) {
         if (aggregate.operation == 'count') {
-          aggregateTotals[aggregate.id] =
-              const LocalReportPdfAggregateTotal(
-                operation: 'count',
-                valueType: 'integer',
-                scale: 0,
-              );
+          aggregateTotals[aggregate.id] = const LocalReportPdfAggregateTotal(
+            operation: 'count',
+            valueType: 'integer',
+            scale: 0,
+          );
         } else if (aggregate.operation == 'sum') {
           final sourceField = docTypes.single.fields.singleWhere(
             (field) => field.name == aggregate.field,
@@ -2060,7 +2057,8 @@ class LocalExtensionStore
       pdfChartId: chartId,
       referenceFieldNames: referenceFieldNames,
       groupKeyIsReference:
-          report.groupBy != null && referenceFieldNames.contains(report.groupBy),
+          report.groupBy != null &&
+          referenceFieldNames.contains(report.groupBy),
       aggregateTotals: Map.unmodifiable(aggregateTotals),
     );
   }

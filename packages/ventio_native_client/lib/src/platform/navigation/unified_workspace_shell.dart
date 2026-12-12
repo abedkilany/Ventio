@@ -74,7 +74,8 @@ class WorkspaceRouteLeaveGuard {
     _guards[route] = null;
   }
 
-  static Future<bool> Function()? forRoute(Route<dynamic> route) => _guards[route];
+  static Future<bool> Function()? forRoute(Route<dynamic> route) =>
+      _guards[route];
 }
 
 /// Section-level leave policy for a root page that is replaced in place.
@@ -212,7 +213,8 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
       }
       return;
     }
-    if (!mounted || checkGeneration != _authorizationCheckGeneration ||
+    if (!mounted ||
+        checkGeneration != _authorizationCheckGeneration ||
         generation != _navigationGeneration) {
       return;
     }
@@ -266,7 +268,8 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
       }
       return;
     }
-    if (!mounted || generation != _navigationGeneration ||
+    if (!mounted ||
+        generation != _navigationGeneration ||
         checkGeneration != _authorizationCheckGeneration) {
       return;
     }
@@ -320,36 +323,41 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
           final leave = guard != null
               ? await guard()
               : await showDialog<bool>(
-                  context: navigator.context,
-                  useRootNavigator: false,
-                  builder: (dialogContext) => AlertDialog(
-                    title: const VentioText(
-                      'native.ui.navigation_leave_page_title',
-                    ),
-                    content: const VentioText(
-                      'native.ui.navigation_leave_page_warning',
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(dialogContext, false),
-                        child: const VentioText('native.ui.navigation_stay'),
-                      ),
-                      FilledButton(
-                        onPressed: () => Navigator.pop(dialogContext, true),
-                        child: const VentioText(
-                          'native.ui.navigation_leave_page',
+                      context: navigator.context,
+                      useRootNavigator: false,
+                      builder: (dialogContext) => AlertDialog(
+                        title: const VentioText(
+                          'native.ui.navigation_leave_page_title',
                         ),
+                        content: const VentioText(
+                          'native.ui.navigation_leave_page_warning',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () =>
+                                Navigator.pop(dialogContext, false),
+                            child: const VentioText(
+                              'native.ui.navigation_stay',
+                            ),
+                          ),
+                          FilledButton(
+                            onPressed: () => Navigator.pop(dialogContext, true),
+                            child: const VentioText(
+                              'native.ui.navigation_leave_page',
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ) == true;
+                    ) ==
+                    true;
           if (!mounted || generation != _navigationGeneration) {
             // A security-required navigation reset must never be held open by
             // a user-facing confirmation.
             return AppExitResponse.exit;
           }
           if (!leave) return AppExitResponse.cancel;
-          if (identical(_currentRoute(navigator), route) && navigator.canPop()) {
+          if (identical(_currentRoute(navigator), route) &&
+              navigator.canPop()) {
             navigator.pop();
           }
         }
@@ -453,7 +461,9 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
     });
     if (!fromHover) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _sidebarOpen && !_sidebarOpenedByHover &&
+        if (mounted &&
+            _sidebarOpen &&
+            !_sidebarOpenedByHover &&
             !_authorizationBlocked) {
           _navigationFocus.requestFocus();
         }
@@ -560,7 +570,8 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
       final navigator = _navigatorKey.currentState;
       Route<dynamic>? rootRouteAfterUnwind;
       if (navigator != null) {
-        while (navigator.canPop() && mounted &&
+        while (navigator.canPop() &&
+            mounted &&
             generation == _navigationGeneration) {
           final current = _currentRoute(navigator);
           if (current == null) break;
@@ -589,14 +600,13 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
                   ),
                   FilledButton(
                     onPressed: () => Navigator.pop(context, true),
-                    child: const VentioText(
-                      'native.ui.navigation_leave_page',
-                    ),
+                    child: const VentioText('native.ui.navigation_leave_page'),
                   ),
                 ],
               ),
             );
-            if (leave != true || !mounted ||
+            if (leave != true ||
+                !mounted ||
                 generation != _navigationGeneration) {
               return;
             }
@@ -632,8 +642,10 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
       }
       // Resolve again after the confirmation: permissions may have changed.
       final currentRequest = _section(id);
-      if (!mounted || generation != _navigationGeneration ||
-          currentRequest == null || _section(destination) == null) {
+      if (!mounted ||
+          generation != _navigationGeneration ||
+          currentRequest == null ||
+          _section(destination) == null) {
         return;
       }
       try {
@@ -644,7 +656,8 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
         }
         return;
       }
-      if (!mounted || generation != _navigationGeneration ||
+      if (!mounted ||
+          generation != _navigationGeneration ||
           (navigator != null &&
               !identical(_currentRoute(navigator), rootRouteAfterUnwind))) {
         return;
@@ -653,7 +666,9 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
       _navigationGeneration++;
       setState(() {
         _selected = destination;
-        _openedSectionId = currentRequest.onOpen == null ? null : currentRequest.id;
+        _openedSectionId = currentRequest.onOpen == null
+            ? null
+            : currentRequest.id;
         _authorizationBlocked = false;
         _authorizationCheckRunning = false;
         if (currentRequest.parentId != null) {
@@ -680,7 +695,8 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
       _keepSidebar = false;
       _loadSidebarPreference();
     }
-    final removed = _section(_selected) == null ||
+    final removed =
+        _section(_selected) == null ||
         (_openedSectionId != null &&
             _navigatorKey.currentState?.canPop() == true &&
             _section(_openedSectionId!) == null);
@@ -1080,160 +1096,162 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
             body: SafeArea(
               child: MouseRegion(
                 onEnter: (event) => _handleSidebarHover(
-                  event.localPosition.dx, enabled: !drawer && !pinned,
+                  event.localPosition.dx,
+                  enabled: !drawer && !pinned,
                 ),
                 onHover: (event) => _handleSidebarHover(
-                  event.localPosition.dx, enabled: !drawer && !pinned,
+                  event.localPosition.dx,
+                  enabled: !drawer && !pinned,
                 ),
                 onExit: (_) {
                   if (_sidebarOpenedByHover) _closeSidebar();
                 },
                 child: Stack(
-                children: [
-                  ExcludeFocus(
-                    excluding: _authorizationBlocked,
-                    child: IgnorePointer(
-                      ignoring: _authorizationBlocked,
-                      child: ExcludeSemantics(
-                        excluding: _authorizationBlocked,
-                        child: Row(
-                          children: [
-                            AnimatedContainer(
-                              duration: _slideDuration,
-                              curve: Curves.easeOutCubic,
-                              width: pinned ? _sidebarWidth : 0,
-                            ),
-                            Expanded(
-                              key: const ValueKey('ventio-workspace-main'),
-                              child: Column(
-                                children: [
-                                  _header(
-                                    context,
-                                    drawer: drawer,
-                                    pinned: pinned,
-                                    showStatus:
-                                        constraints.maxWidth -
-                                            (pinned ? _sidebarWidth : 0) >=
-                                        740,
-                                  ),
-                                  const Divider(height: 1, thickness: 1),
-                                  Expanded(
-                                    child: _WorkspaceSectionScope(
-                                      section: _current,
-                                      child: Navigator(
-                                        key: _navigatorKey,
-                                        onGenerateRoute: (settings) =>
-                                            MaterialPageRoute<void>(
-                                              settings: settings,
-                                              builder: (_) =>
-                                                  const _WorkspaceRoot(),
-                                            ),
+                  children: [
+                    ExcludeFocus(
+                      excluding: _authorizationBlocked,
+                      child: IgnorePointer(
+                        ignoring: _authorizationBlocked,
+                        child: ExcludeSemantics(
+                          excluding: _authorizationBlocked,
+                          child: Row(
+                            children: [
+                              AnimatedContainer(
+                                duration: _slideDuration,
+                                curve: Curves.easeOutCubic,
+                                width: pinned ? _sidebarWidth : 0,
+                              ),
+                              Expanded(
+                                key: const ValueKey('ventio-workspace-main'),
+                                child: Column(
+                                  children: [
+                                    _header(
+                                      context,
+                                      drawer: drawer,
+                                      pinned: pinned,
+                                      showStatus:
+                                          constraints.maxWidth -
+                                              (pinned ? _sidebarWidth : 0) >=
+                                          740,
+                                    ),
+                                    const Divider(height: 1, thickness: 1),
+                                    Expanded(
+                                      child: _WorkspaceSectionScope(
+                                        section: _current,
+                                        child: Navigator(
+                                          key: _navigatorKey,
+                                          onGenerateRoute: (settings) =>
+                                              MaterialPageRoute<void>(
+                                                settings: settings,
+                                                builder: (_) =>
+                                                    const _WorkspaceRoot(),
+                                              ),
+                                        ),
                                       ),
                                     ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (!drawer && !pinned && _sidebarOpen)
+                      Positioned.fill(
+                        child: ModalBarrier(
+                          color: Colors.transparent,
+                          dismissible: true,
+                          semanticsLabel: 'Close navigation',
+                          onDismiss: _closeSidebar,
+                        ),
+                      ),
+                    AnimatedPositioned(
+                      duration: _slideDuration,
+                      curve: Curves.easeOutCubic,
+                      left: visible ? 0 : -_sidebarWidth - 16,
+                      top: 0,
+                      bottom: 0,
+                      width: _sidebarWidth,
+                      onEnd: () {
+                        if (mounted && !visible && _keepSidebar) {
+                          setState(() => _keepSidebar = false);
+                        }
+                      },
+                      child: Offstage(
+                        offstage: drawer || (!visible && !_keepSidebar),
+                        child: IgnorePointer(
+                          ignoring: !visible,
+                          child: ExcludeSemantics(
+                            excluding: !visible,
+                            child: ExcludeFocus(
+                              excluding: !visible,
+                              child: Focus(
+                                focusNode: _navigationFocus,
+                                child: Material(
+                                  elevation: pinned ? 0 : 8,
+                                  color: colors.surface,
+                                  child: DecoratedBox(
+                                    position: DecorationPosition.foreground,
+                                    decoration: BoxDecoration(
+                                      border: Border(
+                                        right: BorderSide(
+                                          color: colors.outlineVariant,
+                                        ),
+                                      ),
+                                    ),
+                                    child: _navigation(
+                                      context,
+                                      drawer: false,
+                                      canPin: canPin,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (_authorizationBlocked)
+                      Positioned.fill(
+                        child: ColoredBox(
+                          color: colors.surface,
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const VentioText(
+                                    'native.ui.navigation_recheck_failed',
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  FilledButton.icon(
+                                    key: const ValueKey(
+                                      'workspace-retry-authorization',
+                                    ),
+                                    onPressed: _authorizationCheckRunning
+                                        ? null
+                                        : _refreshWorkspace,
+                                    icon: _authorizationCheckRunning
+                                        ? const SizedBox.square(
+                                            dimension: 18,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          )
+                                        : const Icon(Icons.refresh),
+                                    label: const VentioText('native.ui.retry'),
                                   ),
                                 ],
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (!drawer && !pinned && _sidebarOpen)
-                    Positioned.fill(
-                      child: ModalBarrier(
-                        color: Colors.transparent,
-                        dismissible: true,
-                        semanticsLabel: 'Close navigation',
-                        onDismiss: _closeSidebar,
-                      ),
-                    ),
-                  AnimatedPositioned(
-                    duration: _slideDuration,
-                    curve: Curves.easeOutCubic,
-                    left: visible ? 0 : -_sidebarWidth - 16,
-                    top: 0,
-                    bottom: 0,
-                    width: _sidebarWidth,
-                    onEnd: () {
-                      if (mounted && !visible && _keepSidebar) {
-                        setState(() => _keepSidebar = false);
-                      }
-                    },
-                    child: Offstage(
-                      offstage: drawer || (!visible && !_keepSidebar),
-                      child: IgnorePointer(
-                        ignoring: !visible,
-                        child: ExcludeSemantics(
-                          excluding: !visible,
-                          child: ExcludeFocus(
-                            excluding: !visible,
-                            child: Focus(
-                              focusNode: _navigationFocus,
-                              child: Material(
-                                elevation: pinned ? 0 : 8,
-                                color: colors.surface,
-                                child: DecoratedBox(
-                                  position: DecorationPosition.foreground,
-                                  decoration: BoxDecoration(
-                                    border: Border(
-                                      right: BorderSide(
-                                        color: colors.outlineVariant,
-                                      ),
-                                    ),
-                                  ),
-                                  child: _navigation(
-                                    context,
-                                    drawer: false,
-                                    canPin: canPin,
-                                  ),
-                                ),
-                              ),
-                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                  if (_authorizationBlocked)
-                    Positioned.fill(
-                      child: ColoredBox(
-                        color: colors.surface,
-                        child: Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const VentioText(
-                                  'native.ui.navigation_recheck_failed',
-                                  textAlign: TextAlign.center,
-                                ),
-                                const SizedBox(height: 16),
-                                FilledButton.icon(
-                                  key: const ValueKey(
-                                    'workspace-retry-authorization',
-                                  ),
-                                  onPressed: _authorizationCheckRunning
-                                      ? null
-                                      : _refreshWorkspace,
-                                  icon: _authorizationCheckRunning
-                                      ? const SizedBox.square(
-                                          dimension: 18,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                          ),
-                                        )
-                                      : const Icon(Icons.refresh),
-                                  label: const VentioText('native.ui.retry'),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+                  ],
                 ),
               ),
             ),

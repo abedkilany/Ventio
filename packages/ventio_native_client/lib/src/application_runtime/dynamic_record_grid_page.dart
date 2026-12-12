@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/gestures.dart' show kPrimaryMouseButton, PointerDeviceKind;
+import 'package:flutter/gestures.dart'
+    show kPrimaryMouseButton, PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
@@ -114,9 +115,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         _filterField = null;
         _actionLabels = const {};
         _loading = false;
-        _error = context.ventioText(
-          'native.ui.records_could_not_be_loaded',
-        );
+        _error = context.ventioText('native.ui.records_could_not_be_loaded');
       });
       return;
     }
@@ -259,8 +258,11 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     if (_sessionInvalidated || widget.definition.actions.isEmpty) return;
     final epoch = _projectionEpoch;
     final store = widget.store;
-    bool isCurrent() => mounted && !_sessionInvalidated &&
-        epoch == _projectionEpoch && identical(store, widget.store);
+    bool isCurrent() =>
+        mounted &&
+        !_sessionInvalidated &&
+        epoch == _projectionEpoch &&
+        identical(store, widget.store);
     try {
       final bundle = await store.readInstalledBundle(widget.moduleId);
       if (!isCurrent()) return;
@@ -522,13 +524,17 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     final store = widget.store;
     final session = store.authenticatedLocalSession;
     bool isCurrent() {
-      if (!mounted || _sessionInvalidated || generation != _generation ||
+      if (!mounted ||
+          _sessionInvalidated ||
+          generation != _generation ||
           !identical(store, widget.store)) {
         return false;
       }
       return identical(session, store.authenticatedLocalSession) &&
-          !_sessionInvalidated && generation == _generation;
+          !_sessionInvalidated &&
+          generation == _generation;
     }
+
     if (!isCurrent()) return;
     setState(() {
       _referenceLabels = const {};
@@ -631,8 +637,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       final hasMore = loaded.length > _gridPageSize;
       final visible = loaded.take(_gridPageSize).toList(growable: false);
       final groupField = group == null ? null : _field(group);
-      final groupReferences = groupField != null &&
-              groupField.type == 'reference' && groupField.referenceTo != null
+      final groupReferences =
+          groupField != null &&
+              groupField.type == 'reference' &&
+              groupField.referenceTo != null
           ? <RuntimeReferenceKey>[
               for (final groupCount in result.groupCounts)
                 if (groupCount.value is String &&
@@ -648,7 +656,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         applications: _applications,
         moduleId: widget.moduleId,
         scope: widget.scope,
-        fields: widget.definition.fields.where((field) => readable.contains(field.name)),
+        fields: widget.definition.fields.where(
+          (field) => readable.contains(field.name),
+        ),
         records: visible,
         isCurrent: isCurrent,
         additionalReferences: groupReferences,
@@ -696,9 +706,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         _selectedField = null;
         _selectedRecordId = null;
         _loading = false;
-        _error = context.ventioText(
-          'native.ui.records_could_not_be_loaded',
-        );
+        _error = context.ventioText('native.ui.records_could_not_be_loaded');
       });
       _clearEditor();
       _pruneFocusNodes();
@@ -766,9 +774,13 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     if (recordId == null || fieldName == null) return;
     final generation = _generation;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _sessionInvalidated || _loading ||
-          generation != _generation || _editingField != null ||
-          _selectedRecordId != recordId || _selectedField != fieldName) {
+      if (!mounted ||
+          _sessionInvalidated ||
+          _loading ||
+          generation != _generation ||
+          _editingField != null ||
+          _selectedRecordId != recordId ||
+          _selectedField != fieldName) {
         return;
       }
       final node = _focusNodes[_cellKey(recordId, fieldName)];
@@ -779,8 +791,12 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   void _select(String recordId, String fieldName) {
-    if (!mounted || _sessionInvalidated || _loading || _saving ||
-        _editingField != null || !_readableFields.contains(fieldName) ||
+    if (!mounted ||
+        _sessionInvalidated ||
+        _loading ||
+        _saving ||
+        _editingField != null ||
+        !_readableFields.contains(fieldName) ||
         !_records.any((row) => row.recordId == recordId)) {
       return;
     }
@@ -938,7 +954,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     } finally {
       _leaveDialogOpen = false;
     }
-    if (!mounted || _sessionInvalidated || epoch != _projectionEpoch ||
+    if (!mounted ||
+        _sessionInvalidated ||
+        epoch != _projectionEpoch ||
         !identical(controller, _editController)) {
       return false;
     }
@@ -969,7 +987,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     String recordId,
   ) {
     if (controller.text == _editingInitialText) return false;
-    final record = _records.where((item) => item.recordId == recordId).firstOrNull;
+    final record = _records
+        .where((item) => item.recordId == recordId)
+        .firstOrNull;
     if (record == null) return true;
     final field = _field(fieldName);
     final parsed = _parseValue(field, controller.text);
@@ -1067,7 +1087,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     final recordId = _editingRecordId;
     final fieldName = _editingField;
     final controller = _editController;
-    if (_sessionInvalidated || recordId == null ||
+    if (_sessionInvalidated ||
+        recordId == null ||
         fieldName == null ||
         controller == null ||
         _saving) {
@@ -1076,7 +1097,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     final record = _records
         .where((row) => row.recordId == recordId)
         .firstOrNull;
-    if (record == null || !_readableFields.contains(fieldName) ||
+    if (record == null ||
+        !_readableFields.contains(fieldName) ||
         !_writableFields.contains(fieldName)) {
       _cancelEdit();
       return;
@@ -1089,8 +1111,11 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       return;
     }
     final epoch = _projectionEpoch;
-    bool isCurrent() => mounted && !_sessionInvalidated &&
-        epoch == _projectionEpoch && identical(controller, _editController);
+    bool isCurrent() =>
+        mounted &&
+        !_sessionInvalidated &&
+        epoch == _projectionEpoch &&
+        identical(controller, _editController);
     setState(() {
       _saving = true;
       _editError = null;
@@ -1221,19 +1246,14 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         return;
       }
       final requestSession = dialogStore.authenticatedLocalSession;
-      if (requestSession == null ||
-          !identical(requestSession, dialogSession)) {
+      if (requestSession == null || !identical(requestSession, dialogSession)) {
         invalidateReferencePreview();
         return;
       }
       final requestGeneration = ++referencePreviewGeneration;
       final requestFieldName = field.name;
       final targetModuleId = field.referenceModuleId ?? widget.moduleId;
-      final referenceKey = (
-        targetModuleId,
-        field.referenceTo!,
-        referenceId,
-      );
+      final referenceKey = (targetModuleId, field.referenceTo!, referenceId);
       bool isCurrent() =>
           mounted &&
           dialogOpen &&
@@ -1302,8 +1322,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
             final valid =
                 (controller.text.trim().isEmpty || parsed != null) &&
                 field.validate(parsed) == null;
-            final contextIsCurrent =
-                dialogContextIsCurrent();
+            final contextIsCurrent = dialogContextIsCurrent();
             String replacementValue;
             if (field.type == 'reference') {
               final referenceId = parsed is String ? parsed : '';
@@ -1314,174 +1333,177 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                       field.referenceTo!,
                       referenceId,
                     );
-              final cachedLabel = key == null
-                  ? null
-                  : _referenceLabels[key];
+              final cachedLabel = key == null ? null : _referenceLabels[key];
               final previewLabel = referencePreviewFor == referenceId
                   ? referencePreviewLabel
                   : null;
               replacementValue = contextIsCurrent
-                  ? previewLabel ?? cachedLabel ??
+                  ? previewLabel ??
+                        cachedLabel ??
                         context.ventioText('native.ui.report_value_unavailable')
                   : context.ventioText('native.ui.report_value_unavailable');
             } else {
               replacementValue = _gridDisplayValue(field, parsed);
             }
             return AlertDialog(
-            key: const ValueKey('s067-bulk-update-preview'),
-            title: selected.length == 1
-                ? const VentioText('native.ui.bulk_edit_one_record')
-                : VentioText(
-                    'native.ui.bulk_edit_many_records',
-                    params: {'count': selected.length},
-                  ),
-            content: SizedBox(
-              width: 420,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  DropdownButton<String>(
-                    key: const ValueKey('s067-bulk-update-field'),
-                    value: fieldName,
-                    items: [
-                      for (final item in fields)
-                        DropdownMenuItem(
-                          value: item.name,
-                          child: Text(
-                            context.extensionMetadataText(
-                              item.labelKey,
-                              item.label,
+              key: const ValueKey('s067-bulk-update-preview'),
+              title: selected.length == 1
+                  ? const VentioText('native.ui.bulk_edit_one_record')
+                  : VentioText(
+                      'native.ui.bulk_edit_many_records',
+                      params: {'count': selected.length},
+                    ),
+              content: SizedBox(
+                width: 420,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    DropdownButton<String>(
+                      key: const ValueKey('s067-bulk-update-field'),
+                      value: fieldName,
+                      items: [
+                        for (final item in fields)
+                          DropdownMenuItem(
+                            value: item.name,
+                            child: Text(
+                              context.extensionMetadataText(
+                                item.labelKey,
+                                item.label,
+                              ),
                             ),
                           ),
+                      ],
+                      onChanged: (value) {
+                        if (value == null) return;
+                        setDialogState(() {
+                          clearReferencePreview();
+                          fieldName = value;
+                          controller.text =
+                              selected.first.values[fieldName]?.toString() ??
+                              '';
+                        });
+                      },
+                    ),
+                    TextField(
+                      key: const ValueKey('s067-bulk-update-value'),
+                      controller: controller,
+                      decoration: InputDecoration(
+                        labelText: context.ventioText(
+                          'native.ui.grid_new_field_value',
+                          params: {
+                            'field': context.extensionMetadataText(
+                              field.labelKey,
+                              field.label,
+                            ),
+                          },
+                        ),
+                        errorText: valid
+                            ? null
+                            : context.ventioText(
+                                'native.ui.grid_enter_valid_value',
+                              ),
+                      ),
+                      onChanged: (_) => setDialogState(clearReferencePreview),
+                    ),
+                    if (field.type == 'reference') ...[
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed:
+                              referencePreviewLoading ||
+                                  controller.text.trim().isEmpty ||
+                                  field.referenceTo == null ||
+                                  !identical(
+                                    dialogSession,
+                                    widget.store.authenticatedLocalSession,
+                                  )
+                              ? null
+                              : () => previewReference(field),
+                          icon: referencePreviewLoading
+                              ? const SizedBox.square(
+                                  dimension: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.search),
+                          label: const VentioText('native.ui.preview'),
+                        ),
+                      ),
+                      if (referencePreviewFor == controller.text.trim() &&
+                          (referencePreviewLabel != null ||
+                              referencePreviewUnavailable))
+                        Text(
+                          '${context.extensionMetadataText(field.labelKey, field.label)}: '
+                          '${referencePreviewLabel ?? context.ventioText('native.ui.report_value_unavailable')}',
+                          key: const ValueKey('s067-bulk-reference-preview'),
                         ),
                     ],
-                    onChanged: (value) {
-                      if (value == null) return;
-                      setDialogState(() {
-                        clearReferencePreview();
-                        fieldName = value;
-                        controller.text =
-                            selected.first.values[fieldName]?.toString() ?? '';
-                      });
-                    },
-                  ),
-                  TextField(
-                    key: const ValueKey('s067-bulk-update-value'),
-                    controller: controller,
-                    decoration: InputDecoration(
-                      labelText: context.ventioText(
-                        'native.ui.grid_new_field_value',
-                        params: {
-                          'field': context.extensionMetadataText(
-                            field.labelKey,
-                            field.label,
-                          ),
-                        },
-                      ),
-                      errorText: valid
-                          ? null
-                          : context.ventioText(
-                              'native.ui.grid_enter_valid_value',
-                            ),
+                    const SizedBox(height: 12),
+                    VentioText(
+                      'native.ui.bulk_edit_preview_records',
+                      params: {'count': selected.length},
                     ),
-                    onChanged: (_) => setDialogState(clearReferencePreview),
-                  ),
-                  if (field.type == 'reference') ...[
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton.icon(
-                        onPressed: referencePreviewLoading ||
-                                controller.text.trim().isEmpty ||
-                                field.referenceTo == null ||
-                                !identical(
-                                  dialogSession,
-                                  widget.store.authenticatedLocalSession,
-                                )
-                            ? null
-                            : () => previewReference(field),
-                        icon: referencePreviewLoading
-                            ? const SizedBox.square(
-                                dimension: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.search),
-                        label: const VentioText('native.ui.preview'),
-                      ),
-                    ),
-                    if (referencePreviewFor == controller.text.trim() &&
-                        (referencePreviewLabel != null ||
-                            referencePreviewUnavailable))
-                      Text(
-                        '${context.extensionMetadataText(field.labelKey, field.label)}: '
-                        '${referencePreviewLabel ?? context.ventioText('native.ui.report_value_unavailable')}',
-                        key: const ValueKey('s067-bulk-reference-preview'),
-                      ),
-                  ],
-                  const SizedBox(height: 12),
-                  VentioText(
-                    'native.ui.bulk_edit_preview_records',
-                    params: {'count': selected.length},
-                  ),
-                  const SizedBox(height: 4),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 280),
-                    child: SingleChildScrollView(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (var index = 0;
+                    const SizedBox(height: 4),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 280),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (
+                              var index = 0;
                               index < selected.length && index < 12;
-                              index++)
-                            ListTile(
-                              dense: true,
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(
-                                _bulkPreviewRecordLabel(
-                                  selected[index],
-                                  field.name,
-                                  index,
+                              index++
+                            )
+                              ListTile(
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(
+                                  _bulkPreviewRecordLabel(
+                                    selected[index],
+                                    field.name,
+                                    index,
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  '${context.extensionMetadataText(field.labelKey, field.label)}: '
+                                  '${_gridDisplayValue(field, selected[index].values[field.name])} → '
+                                  '$replacementValue',
+                                  softWrap: true,
                                 ),
                               ),
-                              subtitle: Text(
-                                '${context.extensionMetadataText(field.labelKey, field.label)}: '
-                                '${_gridDisplayValue(field, selected[index].values[field.name])} → '
-                                '$replacementValue',
-                                softWrap: true,
+                            if (selected.length > 12)
+                              Text(
+                                context.ventioText(
+                                  'native.ui.bulk_preview_more_records',
+                                  params: {'count': selected.length - 12},
+                                ),
                               ),
-                            ),
-                          if (selected.length > 12)
-                            Text(
-                              context.ventioText(
-                                'native.ui.bulk_preview_more_records',
-                                params: {'count': selected.length - 12},
-                              ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const VentioText('native.ui.cancel'),
-              ),
-              FilledButton(
-                key: const ValueKey('s067-bulk-update-apply'),
-                onPressed: valid && contextIsCurrent
-                    ? () => Navigator.pop(context, {fieldName: parsed})
-                    : null,
-                child: VentioText(
-                  'native.ui.bulk_edit_apply_count',
-                  params: {'count': selected.length},
+                  ],
                 ),
               ),
-            ],
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const VentioText('native.ui.cancel'),
+                ),
+                FilledButton(
+                  key: const ValueKey('s067-bulk-update-apply'),
+                  onPressed: valid && contextIsCurrent
+                      ? () => Navigator.pop(context, {fieldName: parsed})
+                      : null,
+                  child: VentioText(
+                    'native.ui.bulk_edit_apply_count',
+                    params: {'count': selected.length},
+                  ),
+                ),
+              ],
             );
           },
         ),
@@ -1499,7 +1521,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     if (patch == null || !mounted) return;
     if (!dialogContextIsCurrent()) return;
     final epoch = _projectionEpoch;
-    bool isCurrent() => mounted && !_sessionInvalidated && epoch == _projectionEpoch;
+    bool isCurrent() =>
+        mounted && !_sessionInvalidated && epoch == _projectionEpoch;
     setState(() => _saving = true);
     LocalBulkRecordUpdateReport report;
     try {
@@ -1630,14 +1653,17 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         ),
       ),
     );
-    if (changed == true && mounted && !_sessionInvalidated &&
+    if (changed == true &&
+        mounted &&
+        !_sessionInvalidated &&
         epoch == _projectionEpoch) {
       await _loadPage();
     }
   }
 
   Future<void> _editRecordDirect(LocalExtensionRecord record) async {
-    if (_sessionInvalidated || _loading || _saving || _editingField != null) return;
+    if (_sessionInvalidated || _loading || _saving || _editingField != null)
+      return;
     final epoch = _projectionEpoch;
     final session = widget.store.authenticatedLocalSession;
     final generation = _generation;
@@ -1648,12 +1674,15 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         recordId: record.recordId,
         scope: widget.scope,
       );
-      if (!mounted || _sessionInvalidated || epoch != _projectionEpoch ||
+      if (!mounted ||
+          _sessionInvalidated ||
+          epoch != _projectionEpoch ||
           generation != _generation ||
           !identical(session, widget.store.authenticatedLocalSession)) {
         return;
       }
-      if (current == null || current.documentStatus != 0 ||
+      if (current == null ||
+          current.documentStatus != 0 ||
           !widget.definition.operations.contains('update') ||
           _writableFields.isEmpty ||
           current.authorityState != 'LOCAL_ONLY') {
@@ -1673,7 +1702,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
           ),
         ),
       );
-      if (changed == true && mounted && !_sessionInvalidated &&
+      if (changed == true &&
+          mounted &&
+          !_sessionInvalidated &&
           epoch == _projectionEpoch &&
           identical(session, widget.store.authenticatedLocalSession)) {
         await _loadPage();
@@ -1701,7 +1732,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         ),
       ),
     );
-    if (changed == true && mounted && !_sessionInvalidated &&
+    if (changed == true &&
+        mounted &&
+        !_sessionInvalidated &&
         epoch == _projectionEpoch) {
       await _loadPage(reset: true);
     }
@@ -1720,7 +1753,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         writableFields: Set.unmodifiable(_writableFields),
       ),
     );
-    if (committed == true && mounted && !_sessionInvalidated &&
+    if (committed == true &&
+        mounted &&
+        !_sessionInvalidated &&
         epoch == _projectionEpoch) {
       await _loadPage(reset: true);
     }
@@ -1812,7 +1847,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                 : true,
           ),
     ];
-    bool isCurrent() => mounted &&
+    bool isCurrent() =>
+        mounted &&
         identical(exportStore, widget.store) &&
         identical(exportDefinition, widget.definition) &&
         exportScope == widget.scope &&
@@ -1975,7 +2011,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                         enabled: !_saving,
                         keyboardType:
                             field.type == 'integer' || field.type == 'decimal'
-                            ? const TextInputType.numberWithOptions(decimal: true)
+                            ? const TextInputType.numberWithOptions(
+                                decimal: true,
+                              )
                             : TextInputType.text,
                         textInputAction: TextInputAction.done,
                         onEditingComplete: () {},
@@ -2006,7 +2044,11 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   String _gridDisplayValue(FieldDefinition field, Object? value) {
     if (value is List || value is Map) return '—';
     return runtimeReferenceDisplayValue(
-      context, field, value, moduleId: widget.moduleId, labels: _referenceLabels,
+      context,
+      field,
+      value,
+      moduleId: widget.moduleId,
+      labels: _referenceLabels,
     );
   }
 
@@ -2053,32 +2095,33 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     onSubmitted: (_) => _loadPage(reset: true),
   );
 
-  Widget _filterFieldDropdown(BuildContext context) => DropdownButtonFormField<String?>(
-    initialValue: _filterField,
-    isExpanded: true,
-    decoration: InputDecoration(
-      labelText: context.ventioText('native.ui.filter_field'),
-    ),
-    items: [
-      for (final field in widget.definition.fields)
-        if (_readableFields.contains(field.name))
-        DropdownMenuItem<String?>(
-          value: field.name,
-          child: Text(
-            context.extensionMetadataText(field.labelKey, field.label),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+  Widget _filterFieldDropdown(BuildContext context) =>
+      DropdownButtonFormField<String?>(
+        initialValue: _filterField,
+        isExpanded: true,
+        decoration: InputDecoration(
+          labelText: context.ventioText('native.ui.filter_field'),
         ),
-    ],
-    onChanged: (value) {
-      setState(() {
-        _filterField = value;
-        _pageIndex = 0;
-      });
-      _loadPage(reset: true);
-    },
-  );
+        items: [
+          for (final field in widget.definition.fields)
+            if (_readableFields.contains(field.name))
+              DropdownMenuItem<String?>(
+                value: field.name,
+                child: Text(
+                  context.extensionMetadataText(field.labelKey, field.label),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+        ],
+        onChanged: (value) {
+          setState(() {
+            _filterField = value;
+            _pageIndex = 0;
+          });
+          _loadPage(reset: true);
+        },
+      );
 
   Widget _filterValueField(BuildContext context) => TextField(
     controller: _filterController,
@@ -2204,196 +2247,288 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         if (!didPop) unawaited(_handleSystemBack());
       },
       child: Scaffold(
-      appBar: AppBar(
-        leading: Navigator.of(context).canPop()
-            ? BackButton(onPressed: () => unawaited(_handleSystemBack()))
-            : null,
-        title: Text(
-          context.extensionMetadataText(
-            widget.definition.pageTitleKey,
-            widget.definition.pageTitle,
-          ),
-        ),
-        actions: [
-          if (canCreate && compactAppBar)
-            IconButton(
-              key: const ValueKey('s050-grid-new-record'),
-              tooltip: context.ventioText('native.ui.new_record'),
-              onPressed: _loading || _saving ? null : _createRecord,
-              icon: const Icon(Icons.add),
-            )
-          else if (canCreate)
-            TextButton.icon(
-              key: const ValueKey('s050-grid-new-record'),
-              onPressed: _loading || _saving ? null : _createRecord,
-              icon: const Icon(Icons.add),
-              label: const VentioText('native.ui.new_record'),
+        appBar: AppBar(
+          leading: Navigator.of(context).canPop()
+              ? BackButton(onPressed: () => unawaited(_handleSystemBack()))
+              : null,
+          title: Text(
+            context.extensionMetadataText(
+              widget.definition.pageTitleKey,
+              widget.definition.pageTitle,
             ),
-          if (compactAppBar)
-            PopupMenuButton<String>(
-              key: const ValueKey('s055-actions-menu'),
-              tooltip: context.ventioText('native.ui.grid_more_actions'),
-              onSelected: (value) {
-                if (value == 'import') {
-                  _importCsv();
-                } else if (value == 'export') {
-                  _exportCsv();
-                } else if (value == 'refresh') {
-                  _loadPage();
-                } else if (value.startsWith('action:')) {
-                  final actionId = value.substring('action:'.length);
-                  final action = listToolbarActions
-                      .where((item) => item.id == actionId)
-                      .firstOrNull;
-                  if (action != null) {
-                    _invokeLocalAction(action, 'listToolbar');
+          ),
+          actions: [
+            if (canCreate && compactAppBar)
+              IconButton(
+                key: const ValueKey('s050-grid-new-record'),
+                tooltip: context.ventioText('native.ui.new_record'),
+                onPressed: _loading || _saving ? null : _createRecord,
+                icon: const Icon(Icons.add),
+              )
+            else if (canCreate)
+              TextButton.icon(
+                key: const ValueKey('s050-grid-new-record'),
+                onPressed: _loading || _saving ? null : _createRecord,
+                icon: const Icon(Icons.add),
+                label: const VentioText('native.ui.new_record'),
+              ),
+            if (compactAppBar)
+              PopupMenuButton<String>(
+                key: const ValueKey('s055-actions-menu'),
+                tooltip: context.ventioText('native.ui.grid_more_actions'),
+                onSelected: (value) {
+                  if (value == 'import') {
+                    _importCsv();
+                  } else if (value == 'export') {
+                    _exportCsv();
+                  } else if (value == 'refresh') {
+                    _loadPage();
+                  } else if (value.startsWith('action:')) {
+                    final actionId = value.substring('action:'.length);
+                    final action = listToolbarActions
+                        .where((item) => item.id == actionId)
+                        .firstOrNull;
+                    if (action != null) {
+                      _invokeLocalAction(action, 'listToolbar');
+                    }
                   }
-                }
-              },
-              itemBuilder: (context) => [
-                for (final action in listToolbarActions)
-                  if (_actionLabels[action.labelKey] case final label?)
+                },
+                itemBuilder: (context) => [
+                  for (final action in listToolbarActions)
+                    if (_actionLabels[action.labelKey] case final label?)
+                      PopupMenuItem<String>(
+                        key: ValueKey('s055-action:${action.id}'),
+                        value: 'action:${action.id}',
+                        enabled: !_loading,
+                        child: Text(
+                          context.extensionMetadataText(action.labelKey, label),
+                        ),
+                      ),
+                  if (listToolbarActions.any(
+                    (action) => _actionLabels.containsKey(action.labelKey),
+                  ))
+                    const PopupMenuDivider(),
+                  if (canImport)
                     PopupMenuItem<String>(
-                      key: ValueKey('s055-action:${action.id}'),
-                      value: 'action:${action.id}',
-                      enabled: !_loading,
+                      key: const ValueKey('s068-local-csv-import'),
+                      value: 'import',
+                      enabled: !_loading && !_saving,
                       child: Text(
-                        context.extensionMetadataText(action.labelKey, label),
+                        context.ventioText('native.ui.grid_import_csv'),
                       ),
                     ),
-                if (listToolbarActions.any(
-                  (action) => _actionLabels.containsKey(action.labelKey),
-                ))
-                  const PopupMenuDivider(),
-                if (canImport)
                   PopupMenuItem<String>(
-                    key: const ValueKey('s068-local-csv-import'),
-                    value: 'import',
-                    enabled: !_loading && !_saving,
-                    child: Text(context.ventioText('native.ui.grid_import_csv')),
-                  ),
-                PopupMenuItem<String>(
-                  key: const ValueKey('s069-local-csv-export'),
-                  value: 'export',
-                  enabled: canExport,
-                  child: Text(context.ventioText('native.ui.grid_export_csv')),
-                ),
-                PopupMenuItem<String>(
-                  key: const ValueKey('s050-grid-refresh'),
-                  value: 'refresh',
-                  enabled: !_loading,
-                  child: Text(context.ventioText('native.ui.refresh_records')),
-                ),
-              ],
-            )
-          else ...[
-            for (final action in listToolbarActions)
-              if (_actionLabels[action.labelKey] case final label?)
-                TextButton.icon(
-                  key: ValueKey('s055-action:${action.id}'),
-                  onPressed: _loading
-                      ? null
-                      : () => _invokeLocalAction(action, 'listToolbar'),
-                  icon: Icon(switch (action.kind) {
-                    'openList' => Icons.list_alt,
-                    _ => Icons.add,
-                  }),
-                  label: Text(label),
-                ),
-            IconButton(
-              key: const ValueKey('s068-local-csv-import'),
-              tooltip: context.ventioText('native.ui.grid_import_csv'),
-              onPressed: _loading || !canImport ? null : _importCsv,
-              icon: const Icon(Icons.file_upload_outlined),
-            ),
-            IconButton(
-              key: const ValueKey('s069-local-csv-export'),
-              tooltip: context.ventioText('native.ui.grid_export_csv'),
-              onPressed: canExport ? _exportCsv : null,
-              icon: const Icon(Icons.file_download_outlined),
-            ),
-            IconButton(
-              key: const ValueKey('s050-grid-refresh'),
-              tooltip: context.ventioText('native.ui.refresh_records'),
-              onPressed: _loading ? null : _loadPage,
-              icon: const Icon(Icons.refresh),
-            ),
-          ],
-        ],
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (_exporting)
-                const LinearProgressIndicator(
-                  key: ValueKey('s069-local-csv-export-progress'),
-                ),
-              if (_loading)
-                _searchField(context)
-              else
-                _queryToolbar(context),
-              if (_bulkSelectedRevisions.isNotEmpty && canBulkEdit)
-                Card(
-                  color: Theme.of(context).colorScheme.secondaryContainer,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 4,
+                    key: const ValueKey('s069-local-csv-export'),
+                    value: 'export',
+                    enabled: canExport,
+                    child: Text(
+                      context.ventioText('native.ui.grid_export_csv'),
                     ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.checklist),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            context.ventioText(
-                              'native.ui.grid_selected_count',
-                              params: {'count': _bulkSelectedRevisions.length},
+                  ),
+                  PopupMenuItem<String>(
+                    key: const ValueKey('s050-grid-refresh'),
+                    value: 'refresh',
+                    enabled: !_loading,
+                    child: Text(
+                      context.ventioText('native.ui.refresh_records'),
+                    ),
+                  ),
+                ],
+              )
+            else ...[
+              for (final action in listToolbarActions)
+                if (_actionLabels[action.labelKey] case final label?)
+                  TextButton.icon(
+                    key: ValueKey('s055-action:${action.id}'),
+                    onPressed: _loading
+                        ? null
+                        : () => _invokeLocalAction(action, 'listToolbar'),
+                    icon: Icon(switch (action.kind) {
+                      'openList' => Icons.list_alt,
+                      _ => Icons.add,
+                    }),
+                    label: Text(label),
+                  ),
+              IconButton(
+                key: const ValueKey('s068-local-csv-import'),
+                tooltip: context.ventioText('native.ui.grid_import_csv'),
+                onPressed: _loading || !canImport ? null : _importCsv,
+                icon: const Icon(Icons.file_upload_outlined),
+              ),
+              IconButton(
+                key: const ValueKey('s069-local-csv-export'),
+                tooltip: context.ventioText('native.ui.grid_export_csv'),
+                onPressed: canExport ? _exportCsv : null,
+                icon: const Icon(Icons.file_download_outlined),
+              ),
+              IconButton(
+                key: const ValueKey('s050-grid-refresh'),
+                tooltip: context.ventioText('native.ui.refresh_records'),
+                onPressed: _loading ? null : _loadPage,
+                icon: const Icon(Icons.refresh),
+              ),
+            ],
+          ],
+        ),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_exporting)
+                  const LinearProgressIndicator(
+                    key: ValueKey('s069-local-csv-export-progress'),
+                  ),
+                if (_loading) _searchField(context) else _queryToolbar(context),
+                if (_bulkSelectedRevisions.isNotEmpty && canBulkEdit)
+                  Card(
+                    color: Theme.of(context).colorScheme.secondaryContainer,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.checklist),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              context.ventioText(
+                                'native.ui.grid_selected_count',
+                                params: {
+                                  'count': _bulkSelectedRevisions.length,
+                                },
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: context.ventioText(
+                              'native.ui.grid_clear_selection',
+                            ),
+                            onPressed: _clearBulkSelection,
+                            icon: const Icon(Icons.close),
+                          ),
+                          FilledButton.icon(
+                            key: const ValueKey('s067-bulk-update-open'),
+                            onPressed:
+                                _loading || _saving || !canApplyBulkSelection
+                                ? null
+                                : _bulkEditSelected,
+                            icon: const Icon(Icons.edit_note),
+                            label: const VentioText('native.ui.bulk_edit'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                if (!_loading && _readableScalarFields.isNotEmpty)
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      for (
+                        var index = 0;
+                        index <
+                            (_sortFieldSelections.isEmpty
+                                ? 1
+                                : _sortFieldSelections.length);
+                        index++
+                      ) ...[
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 260),
+                          child: InputDecorator(
+                            decoration: InputDecoration(
+                              isDense: true,
+                              labelText: context.ventioText(
+                                'native.ui.sort_by',
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 4,
+                              ),
+                            ),
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<String?>(
+                                key: ValueKey('s053-sort-field:$index'),
+                                isExpanded: true,
+                                value: index < _sortFieldSelections.length
+                                    ? _sortFieldSelections[index]
+                                    : null,
+                                items: [
+                                  for (final field in _readableScalarFields)
+                                    if (!_sortFieldSelections
+                                        .asMap()
+                                        .entries
+                                        .any(
+                                          (entry) =>
+                                              entry.key != index &&
+                                              entry.value == field.name,
+                                        ))
+                                      DropdownMenuItem<String?>(
+                                        key: ValueKey(
+                                          's053-sort-option:$index:${field.name}',
+                                        ),
+                                        value: field.name,
+                                        child: Text(
+                                          _queryFieldLabel(context, field),
+                                          key: ValueKey(
+                                            's053-sort-option-label:$index:${field.name}',
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                ],
+                                onChanged: (value) =>
+                                    _setSortField(index, value),
+                              ),
                             ),
                           ),
                         ),
-                        IconButton(
-                          tooltip: context.ventioText(
-                            'native.ui.grid_clear_selection',
+                        if (index < _sortFieldSelections.length &&
+                            _sortFieldSelections[index] != null)
+                          IconButton(
+                            key: ValueKey('s053-sort-direction:$index'),
+                            tooltip: context.ventioText(
+                              _sortAscending[index]
+                                  ? 'native.ui.ascending'
+                                  : 'native.ui.descending',
+                            ),
+                            onPressed: () => _toggleSortDirection(index),
+                            icon: Icon(
+                              _sortAscending[index]
+                                  ? Icons.arrow_upward
+                                  : Icons.arrow_downward,
+                            ),
                           ),
-                          onPressed: _clearBulkSelection,
-                          icon: const Icon(Icons.close),
-                        ),
-                        FilledButton.icon(
-                          key: const ValueKey('s067-bulk-update-open'),
-                          onPressed: _loading || _saving || !canApplyBulkSelection
-                              ? null
-                              : _bulkEditSelected,
-                          icon: const Icon(Icons.edit_note),
-                          label: const VentioText('native.ui.bulk_edit'),
-                        ),
+                        if (index < _sortFieldSelections.length)
+                          IconButton(
+                            key: ValueKey('s053-sort-remove:$index'),
+                            tooltip: context.ventioText(
+                              'native.ui.grid_remove_sort',
+                            ),
+                            onPressed: () => _setSortField(index, null),
+                            icon: const Icon(Icons.close),
+                          ),
                       ],
-                    ),
-                  ),
-                ),
-              if (!_loading && _readableScalarFields.isNotEmpty)
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    for (
-                      var index = 0;
-                      index <
-                          (_sortFieldSelections.isEmpty
-                              ? 1
-                              : _sortFieldSelections.length);
-                      index++
-                    ) ...[
+                      if (_sortFieldSelections.length < 3)
+                        IconButton(
+                          key: const ValueKey('s053-sort-add'),
+                          tooltip: context.ventioText('native.ui.sort_by'),
+                          onPressed: _addSortField,
+                          icon: const Icon(Icons.add),
+                        ),
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 260),
                         child: InputDecorator(
                           decoration: InputDecoration(
                             isDense: true,
-                            labelText: context.ventioText('native.ui.sort_by'),
+                            labelText: context.ventioText(
+                              'native.ui.group_by_field',
+                            ),
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 4,
@@ -2401,472 +2536,447 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                           ),
                           child: DropdownButtonHideUnderline(
                             child: DropdownButton<String?>(
-                              key: ValueKey('s053-sort-field:$index'),
+                              key: const ValueKey('s053-group-field'),
                               isExpanded: true,
-                              value: index < _sortFieldSelections.length
-                                  ? _sortFieldSelections[index]
-                                  : null,
+                              value: _groupBy,
                               items: [
                                 for (final field in _readableScalarFields)
-                                  if (!_sortFieldSelections.asMap().entries.any(
-                                    (entry) =>
-                                        entry.key != index &&
-                                        entry.value == field.name,
-                                  ))
-                                    DropdownMenuItem<String?>(
-                                      key: ValueKey(
-                                        's053-sort-option:$index:${field.name}',
-                                      ),
-                                      value: field.name,
-                                      child: Text(
-                                        _queryFieldLabel(context, field),
-                                        key: ValueKey(
-                                          's053-sort-option-label:$index:${field.name}',
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
+                                  DropdownMenuItem<String?>(
+                                    key: ValueKey(
+                                      's053-group-option:${field.name}',
                                     ),
+                                    value: field.name,
+                                    child: Text(
+                                      context.extensionMetadataText(
+                                        field.labelKey,
+                                        field.label,
+                                      ),
+                                      key: ValueKey(
+                                        's053-group-option-label:${field.name}',
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
                               ],
-                              onChanged: (value) =>
-                                  _setSortField(index, value),
+                              onChanged: (value) {
+                                setState(() {
+                                  _groupBy = value;
+                                  _pageIndex = 0;
+                                });
+                                _loadPage(reset: true);
+                              },
                             ),
                           ),
                         ),
                       ),
-                      if (index < _sortFieldSelections.length &&
-                          _sortFieldSelections[index] != null)
+                      if (_groupBy != null)
                         IconButton(
-                          key: ValueKey('s053-sort-direction:$index'),
                           tooltip: context.ventioText(
-                            _sortAscending[index]
-                                ? 'native.ui.ascending'
-                                : 'native.ui.descending',
+                            'native.ui.grid_clear_grouping',
                           ),
-                          onPressed: () => _toggleSortDirection(index),
-                          icon: Icon(
-                            _sortAscending[index]
-                                ? Icons.arrow_upward
-                                : Icons.arrow_downward,
-                          ),
-                        ),
-                      if (index < _sortFieldSelections.length)
-                        IconButton(
-                          key: ValueKey('s053-sort-remove:$index'),
-                          tooltip: context.ventioText('native.ui.grid_remove_sort'),
-                          onPressed: () => _setSortField(index, null),
+                          onPressed: () {
+                            setState(() {
+                              _groupBy = null;
+                              _pageIndex = 0;
+                            });
+                            _loadPage(reset: true);
+                          },
                           icon: const Icon(Icons.close),
                         ),
                     ],
-                    if (_sortFieldSelections.length < 3)
-                      IconButton(
-                        key: const ValueKey('s053-sort-add'),
-                        tooltip: context.ventioText('native.ui.sort_by'),
-                        onPressed: _addSortField,
-                        icon: const Icon(Icons.add),
-                      ),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 260),
-                      child: InputDecorator(
-                        decoration: InputDecoration(
-                          isDense: true,
-                          labelText: context.ventioText(
-                            'native.ui.group_by_field',
+                  ),
+                if (!_loading && _groupBy != null)
+                  SizedBox(
+                    height: 48,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      key: const ValueKey('s053-group-counts'),
+                      itemCount: _groupCounts.length,
+                      itemBuilder: (context, index) => Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: Chip(
+                          key: ValueKey('s053-group-count:$index'),
+                          label: Text(
+                            '${_displayGroupValue(context, _groupCounts[index].value)} · ${context.ventioText('native.ui.local_record_group_count', params: {'count': _groupCounts[index].count})}',
                           ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 4,
-                          ),
-                        ),
-                        child: DropdownButtonHideUnderline(
-                          child: DropdownButton<String?>(
-                            key: const ValueKey('s053-group-field'),
-                            isExpanded: true,
-                            value: _groupBy,
-                            items: [
-                              for (final field in _readableScalarFields)
-                                DropdownMenuItem<String?>(
-                                  key: ValueKey(
-                                    's053-group-option:${field.name}',
-                                  ),
-                                  value: field.name,
-                                  child: Text(
-                                    context.extensionMetadataText(
-                                      field.labelKey,
-                                      field.label,
-                                    ),
-                                    key: ValueKey(
-                                      's053-group-option-label:${field.name}',
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                            ],
-                            onChanged: (value) {
-                              setState(() {
-                                _groupBy = value;
-                                _pageIndex = 0;
-                              });
-                              _loadPage(reset: true);
-                            },
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (_groupBy != null)
-                      IconButton(
-                        tooltip: context.ventioText(
-                          'native.ui.grid_clear_grouping',
-                        ),
-                        onPressed: () {
-                          setState(() {
-                            _groupBy = null;
-                            _pageIndex = 0;
-                          });
-                          _loadPage(reset: true);
-                        },
-                        icon: const Icon(Icons.close),
-                      ),
-                  ],
-                ),
-              if (!_loading && _groupBy != null)
-                SizedBox(
-                  height: 48,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    key: const ValueKey('s053-group-counts'),
-                    itemCount: _groupCounts.length,
-                    itemBuilder: (context, index) => Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: Chip(
-                        key: ValueKey('s053-group-count:$index'),
-                        label: Text(
-                          '${_displayGroupValue(context, _groupCounts[index].value)} · ${context.ventioText('native.ui.local_record_group_count', params: {'count': _groupCounts[index].count})}',
                         ),
                       ),
                     ),
                   ),
-                ),
-              const SizedBox(height: 12),
-              if (_error != null)
-                Text(_error!, key: const ValueKey('s050-grid-error')),
-              Expanded(
-                child: _loading
-                    ? const Center(
-                        key: ValueKey('s050-grid-loading'),
-                        child: CircularProgressIndicator(),
-                      )
-                    : _error != null
-                    ? const SizedBox.shrink()
-                    : _records.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              _hasActiveQuery
-                                  ? Icons.search_off
-                                  : Icons.inbox_outlined,
-                              size: 36,
-                              color: Theme.of(context).colorScheme.outline,
-                            ),
-                            const SizedBox(height: 8),
-                            VentioText(
-                              _hasActiveQuery
-                                  ? 'native.ui.no_matching_records'
-                                  : 'native.ui.grid_no_records',
-                            ),
-                            if (canCreate && !_hasActiveQuery) ...[
-                              const SizedBox(height: 12),
-                              FilledButton.icon(
-                                onPressed: _loading ? null : _createRecord,
-                                icon: const Icon(Icons.add),
-                                label: const VentioText('native.ui.new_record'),
+                const SizedBox(height: 12),
+                if (_error != null)
+                  Text(_error!, key: const ValueKey('s050-grid-error')),
+                Expanded(
+                  child: _loading
+                      ? const Center(
+                          key: ValueKey('s050-grid-loading'),
+                          child: CircularProgressIndicator(),
+                        )
+                      : _error != null
+                      ? const SizedBox.shrink()
+                      : _records.isEmpty
+                      ? Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                _hasActiveQuery
+                                    ? Icons.search_off
+                                    : Icons.inbox_outlined,
+                                size: 36,
+                                color: Theme.of(context).colorScheme.outline,
                               ),
+                              const SizedBox(height: 8),
+                              VentioText(
+                                _hasActiveQuery
+                                    ? 'native.ui.no_matching_records'
+                                    : 'native.ui.grid_no_records',
+                              ),
+                              if (canCreate && !_hasActiveQuery) ...[
+                                const SizedBox(height: 12),
+                                FilledButton.icon(
+                                  onPressed: _loading ? null : _createRecord,
+                                  icon: const Icon(Icons.add),
+                                  label: const VentioText(
+                                    'native.ui.new_record',
+                                  ),
+                                ),
+                              ],
                             ],
-                          ],
-                        ),
-                      )
-                    : Scrollbar(
-                        key: const ValueKey('s050-grid-vertical-scrollbar'),
-                        controller: _gridVerticalController,
-                        thumbVisibility: true,
-                        child: SingleChildScrollView(
+                          ),
+                        )
+                      : Scrollbar(
+                          key: const ValueKey('s050-grid-vertical-scrollbar'),
                           controller: _gridVerticalController,
-                          primary: false,
+                          thumbVisibility: true,
                           child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(minWidth: 640),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Container(
-                                        width: rowActionsWidth,
-                                        height: 48,
-                                        decoration: BoxDecoration(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .surfaceContainerHighest,
-                                          border: Border(
-                                            bottom: BorderSide(
-                                              color: Theme.of(context)
-                                                  .dividerColor,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      for (final column in columns)
+                            controller: _gridVerticalController,
+                            primary: false,
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minWidth: 640,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
                                         Container(
-                                          width: column.widthLogicalPixels
-                                              .toDouble(),
+                                          width: rowActionsWidth,
                                           height: 48,
                                           decoration: BoxDecoration(
                                             color: Theme.of(context)
                                                 .colorScheme
                                                 .surfaceContainerHighest,
                                             border: Border(
-                                              right: BorderSide(
-                                                color: Theme.of(context)
-                                                    .dividerColor,
-                                              ),
                                               bottom: BorderSide(
-                                                color: Theme.of(context)
-                                                    .dividerColor,
+                                                color: Theme.of(
+                                                  context,
+                                                ).dividerColor,
                                               ),
                                             ),
                                           ),
-                                          child: Row(
-                                            children: [
-                                              Expanded(
-                                                child: InkWell(
-                                                  onTap: () =>
-                                                      _toggleHeaderSort(
-                                                        column.fieldName,
-                                                      ),
-                                                  child: Padding(
-                                                    padding:
-                                                        const EdgeInsets.all(8),
-                                                    child: Row(
-                                                      children: [
-                                                        Expanded(
-                                                          child: Text(
-                                                            context.extensionMetadataText(
-                                                              _field(column.fieldName).labelKey,
-                                                              _field(column.fieldName).label,
-                                                            ),
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                          ),
-                                                        ),
-                                                        if (_sortFieldSelections
-                                                            .contains(
-                                                              column.fieldName,
-                                                            ))
-                                                          Text(
-                                                            '${_sortFieldSelections.indexOf(column.fieldName) + 1}${_sortAscending[_sortFieldSelections.indexOf(column.fieldName)] ? '↑' : '↓'}',
-                                                          ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              PopupMenuButton<String>(
-                                                tooltip: context.ventioText('native.ui.grid_column_options'),
-                                                onSelected: (action) =>
-                                                    _adjustColumn(
-                                                      column.fieldName,
-                                                      action,
-                                                    ),
-                                                itemBuilder: (context) =>
-                                                    const [
-                                                      PopupMenuItem(
-                                                        value: 'left',
-                                                        child: VentioText('native.ui.grid_column_move_left'),
-                                                      ),
-                                                      PopupMenuItem(
-                                                        value: 'right',
-                                                        child: VentioText('native.ui.grid_column_move_right'),
-                                                      ),
-                                                      PopupMenuItem(
-                                                        value: 'wider',
-                                                        child: VentioText('native.ui.grid_column_widen'),
-                                                      ),
-                                                      PopupMenuItem(
-                                                        value: 'narrower',
-                                                        child: VentioText('native.ui.grid_column_narrow'),
-                                                      ),
-                                                    ],
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                  for (final record in _records)
-                                    Row(
-                                      children: [
-                                        SizedBox(
-                                          width: rowActionsWidth,
-                                          child: Row(
-                                            children: [
-                                              if (canBulkEdit)
-                                                SizedBox(
-                                                  width: 44,
-                                                  child: Checkbox(
-                                                    key: ValueKey(
-                                                      's067-bulk-select:${record.recordId}',
-                                                    ),
-                                                    value: _bulkSelectedRevisions
-                                                        .containsKey(
-                                                          record.recordId,
-                                                        ),
-                                                    onChanged:
-                                                        record.documentStatus == 0
-                                                        ? (value) =>
-                                                              _toggleBulkRow(
-                                                                record,
-                                                                value ?? false,
-                                                              )
-                                                        : null,
-                                                  ),
-                                                ),
-                                              IconButton(
-                                                key: ValueKey<String>(
-                                                  's050-grid-open-record:${record.recordId}',
-                                                ),
-                                                tooltip: context.ventioText('native.ui.grid_open_record'),
-                                                onPressed: () =>
-                                                    _openRecord(record),
-                                                icon: const Icon(
-                                                  Icons.open_in_new,
-                                                ),
-                                              ),
-                                              if (widget.definition.operations.contains('update') &&
-                                                  _writableFields.isNotEmpty &&
-                                                  record.documentStatus == 0 &&
-                                                  record.authorityState == 'LOCAL_ONLY')
-                                                IconButton(
-                                                  key: ValueKey('grid-edit-record:${record.recordId}'),
-                                                tooltip: context.ventioText(
-                                                  'native.ui.edit_record',
-                                                ),
-                                                  onPressed: _saving || _editingField != null
-                                                      ? null : () => _editRecordDirect(record),
-                                                  icon: const Icon(Icons.edit_outlined),
-                                                ),
-                                              if (widget.definition.actions.any(
-                                                (item) =>
-                                                    item.placement == 'listRow',
-                                              ))
-                                                PopupMenuButton<String>(
-                                                  key: ValueKey(
-                                                    's055-action-menu:${record.recordId}',
-                                                  ),
-                                                  tooltip: context.ventioText('native.ui.grid_record_actions'),
-                                                  onSelected: (id) {
-                                                    final action = widget
-                                                        .definition
-                                                        .actions
-                                                        .where(
-                                                          (item) =>
-                                                              item.id == id,
-                                                        )
-                                                        .firstOrNull;
-                                                    if (action != null) {
-                                                      _invokeLocalAction(
-                                                        action,
-                                                        'listRow',
-                                                        record: record,
-                                                      );
-                                                    }
-                                                  },
-                                                  itemBuilder: (context) => [
-                                                    for (final action
-                                                        in widget.definition.actions.where(
-                                                          (item) =>
-                                                              item.placement ==
-                                                                  'listRow' &&
-                                                              _actionLabels
-                                                                  .containsKey(
-                                                                    item.labelKey,
-                                                                  ),
-                                                        ))
-                                                      PopupMenuItem<String>(
-                                                        value: action.id,
-                                                        child: Text(
-                                                          _actionLabels[action
-                                                              .labelKey]!,
-                                                        ),
-                                                      ),
-                                                  ],
-                                                ),
-                                            ],
-                                          ),
                                         ),
                                         for (final column in columns)
-                                          _cell(record, column),
+                                          Container(
+                                            width: column.widthLogicalPixels
+                                                .toDouble(),
+                                            height: 48,
+                                            decoration: BoxDecoration(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .surfaceContainerHighest,
+                                              border: Border(
+                                                right: BorderSide(
+                                                  color: Theme.of(
+                                                    context,
+                                                  ).dividerColor,
+                                                ),
+                                                bottom: BorderSide(
+                                                  color: Theme.of(
+                                                    context,
+                                                  ).dividerColor,
+                                                ),
+                                              ),
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                Expanded(
+                                                  child: InkWell(
+                                                    onTap: () =>
+                                                        _toggleHeaderSort(
+                                                          column.fieldName,
+                                                        ),
+                                                    child: Padding(
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                            8,
+                                                          ),
+                                                      child: Row(
+                                                        children: [
+                                                          Expanded(
+                                                            child: Text(
+                                                              context.extensionMetadataText(
+                                                                _field(
+                                                                  column
+                                                                      .fieldName,
+                                                                ).labelKey,
+                                                                _field(
+                                                                  column
+                                                                      .fieldName,
+                                                                ).label,
+                                                              ),
+                                                              overflow:
+                                                                  TextOverflow
+                                                                      .ellipsis,
+                                                            ),
+                                                          ),
+                                                          if (_sortFieldSelections
+                                                              .contains(
+                                                                column
+                                                                    .fieldName,
+                                                              ))
+                                                            Text(
+                                                              '${_sortFieldSelections.indexOf(column.fieldName) + 1}${_sortAscending[_sortFieldSelections.indexOf(column.fieldName)] ? '↑' : '↓'}',
+                                                            ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                PopupMenuButton<String>(
+                                                  tooltip: context.ventioText(
+                                                    'native.ui.grid_column_options',
+                                                  ),
+                                                  onSelected: (action) =>
+                                                      _adjustColumn(
+                                                        column.fieldName,
+                                                        action,
+                                                      ),
+                                                  itemBuilder: (context) => const [
+                                                    PopupMenuItem(
+                                                      value: 'left',
+                                                      child: VentioText(
+                                                        'native.ui.grid_column_move_left',
+                                                      ),
+                                                    ),
+                                                    PopupMenuItem(
+                                                      value: 'right',
+                                                      child: VentioText(
+                                                        'native.ui.grid_column_move_right',
+                                                      ),
+                                                    ),
+                                                    PopupMenuItem(
+                                                      value: 'wider',
+                                                      child: VentioText(
+                                                        'native.ui.grid_column_widen',
+                                                      ),
+                                                    ),
+                                                    PopupMenuItem(
+                                                      value: 'narrower',
+                                                      child: VentioText(
+                                                        'native.ui.grid_column_narrow',
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
+                                          ),
                                       ],
                                     ),
-                                ],
+                                    for (final record in _records)
+                                      Row(
+                                        children: [
+                                          SizedBox(
+                                            width: rowActionsWidth,
+                                            child: Row(
+                                              children: [
+                                                if (canBulkEdit)
+                                                  SizedBox(
+                                                    width: 44,
+                                                    child: Checkbox(
+                                                      key: ValueKey(
+                                                        's067-bulk-select:${record.recordId}',
+                                                      ),
+                                                      value:
+                                                          _bulkSelectedRevisions
+                                                              .containsKey(
+                                                                record.recordId,
+                                                              ),
+                                                      onChanged:
+                                                          record.documentStatus ==
+                                                              0
+                                                          ? (value) =>
+                                                                _toggleBulkRow(
+                                                                  record,
+                                                                  value ??
+                                                                      false,
+                                                                )
+                                                          : null,
+                                                    ),
+                                                  ),
+                                                IconButton(
+                                                  key: ValueKey<String>(
+                                                    's050-grid-open-record:${record.recordId}',
+                                                  ),
+                                                  tooltip: context.ventioText(
+                                                    'native.ui.grid_open_record',
+                                                  ),
+                                                  onPressed: () =>
+                                                      _openRecord(record),
+                                                  icon: const Icon(
+                                                    Icons.open_in_new,
+                                                  ),
+                                                ),
+                                                if (widget.definition.operations
+                                                        .contains('update') &&
+                                                    _writableFields
+                                                        .isNotEmpty &&
+                                                    record.documentStatus ==
+                                                        0 &&
+                                                    record.authorityState ==
+                                                        'LOCAL_ONLY')
+                                                  IconButton(
+                                                    key: ValueKey(
+                                                      'grid-edit-record:${record.recordId}',
+                                                    ),
+                                                    tooltip: context.ventioText(
+                                                      'native.ui.edit_record',
+                                                    ),
+                                                    onPressed:
+                                                        _saving ||
+                                                            _editingField !=
+                                                                null
+                                                        ? null
+                                                        : () =>
+                                                              _editRecordDirect(
+                                                                record,
+                                                              ),
+                                                    icon: const Icon(
+                                                      Icons.edit_outlined,
+                                                    ),
+                                                  ),
+                                                if (widget.definition.actions
+                                                    .any(
+                                                      (item) =>
+                                                          item.placement ==
+                                                          'listRow',
+                                                    ))
+                                                  PopupMenuButton<String>(
+                                                    key: ValueKey(
+                                                      's055-action-menu:${record.recordId}',
+                                                    ),
+                                                    tooltip: context.ventioText(
+                                                      'native.ui.grid_record_actions',
+                                                    ),
+                                                    onSelected: (id) {
+                                                      final action = widget
+                                                          .definition
+                                                          .actions
+                                                          .where(
+                                                            (item) =>
+                                                                item.id == id,
+                                                          )
+                                                          .firstOrNull;
+                                                      if (action != null) {
+                                                        _invokeLocalAction(
+                                                          action,
+                                                          'listRow',
+                                                          record: record,
+                                                        );
+                                                      }
+                                                    },
+                                                    itemBuilder: (context) => [
+                                                      for (final action
+                                                          in widget.definition.actions.where(
+                                                            (item) =>
+                                                                item.placement ==
+                                                                    'listRow' &&
+                                                                _actionLabels
+                                                                    .containsKey(
+                                                                      item.labelKey,
+                                                                    ),
+                                                          ))
+                                                        PopupMenuItem<String>(
+                                                          value: action.id,
+                                                          child: Text(
+                                                            _actionLabels[action
+                                                                .labelKey]!,
+                                                          ),
+                                                        ),
+                                                    ],
+                                                  ),
+                                              ],
+                                            ),
+                                          ),
+                                          for (final column in columns)
+                                            _cell(record, column),
+                                        ],
+                                      ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-              ),
-              if (_limitReached)
-                const Padding(
-                  padding: EdgeInsets.all(8),
-                  child: VentioText(
-                    'native.ui.grid_limit_notice',
-                    key: ValueKey('s050-grid-limit-reached'),
-                  ),
                 ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    key: const ValueKey('s050-grid-page-previous'),
-                    tooltip: context.ventioText(
-                      'native.wave2.previous_page_s049',
+                if (_limitReached)
+                  const Padding(
+                    padding: EdgeInsets.all(8),
+                    child: VentioText(
+                      'native.ui.grid_limit_notice',
+                      key: ValueKey('s050-grid-limit-reached'),
                     ),
-                    onPressed: _pageIndex > 0 && !_loading
-                        ? () => _changePage(-1)
-                        : null,
-                    icon: Icon(
-                      Icons.chevron_left,
-                      semanticLabel: context.ventioText(
+                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton(
+                      key: const ValueKey('s050-grid-page-previous'),
+                      tooltip: context.ventioText(
                         'native.wave2.previous_page_s049',
                       ),
-                    ),
-                  ),
-                  Text(context.ventioText('native.ui.grid_page_number', params: {'page': _pageIndex + 1})),
-                  IconButton(
-                    key: const ValueKey('s050-grid-page-next'),
-                    tooltip: context.ventioText(
-                      'native.wave2.next_page_c08ac736',
-                    ),
-                    onPressed: _hasNextPage && !_loading
-                        ? () => _changePage(1)
-                        : null,
-                    icon: Icon(
-                      Icons.chevron_right,
-                      semanticLabel: context.ventioText(
-                        'native.wave2.next_page_c08ac736',
+                      onPressed: _pageIndex > 0 && !_loading
+                          ? () => _changePage(-1)
+                          : null,
+                      icon: Icon(
+                        Icons.chevron_left,
+                        semanticLabel: context.ventioText(
+                          'native.wave2.previous_page_s049',
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                    Text(
+                      context.ventioText(
+                        'native.ui.grid_page_number',
+                        params: {'page': _pageIndex + 1},
+                      ),
+                    ),
+                    IconButton(
+                      key: const ValueKey('s050-grid-page-next'),
+                      tooltip: context.ventioText(
+                        'native.wave2.next_page_c08ac736',
+                      ),
+                      onPressed: _hasNextPage && !_loading
+                          ? () => _changePage(1)
+                          : null,
+                      icon: Icon(
+                        Icons.chevron_right,
+                        semanticLabel: context.ventioText(
+                          'native.wave2.next_page_c08ac736',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }

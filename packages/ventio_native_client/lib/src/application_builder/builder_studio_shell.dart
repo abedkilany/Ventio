@@ -148,15 +148,20 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
     final hasUntrackedNestedRoute =
         _openCatalogModules.isEmpty &&
         (_workspaceNavigator.currentState?.canPop() ?? false);
-    if (_applicationNavigationEntries.any((entry) =>
-        (hasUntrackedNestedRoute ||
-            _openCatalogModules.containsValue(entry.moduleId)) &&
-        !nextIdentities.contains(
-          (entry.moduleId, entry.routeId, entry.moduleVersion),
-        ))) {
+    if (_applicationNavigationEntries.any(
+      (entry) =>
+          (hasUntrackedNestedRoute ||
+              _openCatalogModules.containsValue(entry.moduleId)) &&
+          !nextIdentities.contains((
+            entry.moduleId,
+            entry.routeId,
+            entry.moduleVersion,
+          )),
+    )) {
       _catalogSecurityRevision++;
     }
   }
+
   HostConnectionProfile? _hostProfile;
   HostSessionIdentity? _hostIdentity;
   String _localAuthorizationRevision = 'uninitialized';
@@ -594,19 +599,21 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
     // The start gate is also service activity: read the session inside the
     // same private zone as dispatch so resume/retry polling cannot refresh the
     // human-idle timestamp.
-    unawaited(widget.store.runScheduledWorkWithoutHumanActivity(() async {
-      if (widget.store.authenticatedLocalSession == null ||
-          !mounted ||
-          WidgetsBinding.instance.lifecycleState !=
-              AppLifecycleState.resumed) {
-        return;
-      }
-      unawaited(_dispatchSchedulesIfIdle());
-      _scheduleDispatchTimer ??= Timer.periodic(
-        const Duration(seconds: 15),
-        (_) => unawaited(_dispatchSchedulesIfIdle()),
-      );
-    }));
+    unawaited(
+      widget.store.runScheduledWorkWithoutHumanActivity(() async {
+        if (widget.store.authenticatedLocalSession == null ||
+            !mounted ||
+            WidgetsBinding.instance.lifecycleState !=
+                AppLifecycleState.resumed) {
+          return;
+        }
+        unawaited(_dispatchSchedulesIfIdle());
+        _scheduleDispatchTimer ??= Timer.periodic(
+          const Duration(seconds: 15),
+          (_) => unawaited(_dispatchSchedulesIfIdle()),
+        );
+      }),
+    );
   }
 
   Future<void> _dispatchSchedulesIfIdle() async {
@@ -962,8 +969,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
           widget.standaloneMode &&
           !widget.sandboxMode) {
         await widget.store.requireLocalPermission('platform.records.update');
-      } else if ((sectionId == 'security' ||
-              sectionId == 'password-policy') &&
+      } else if ((sectionId == 'security' || sectionId == 'password-policy') &&
           widget.standaloneMode &&
           !widget.sandboxMode) {
         await widget.store.requireLocalOwnerAuthority();
@@ -1644,7 +1650,9 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
                     DropdownButtonFormField<String>(
                       initialValue: selectedTemplate,
                       decoration: InputDecoration(
-                        labelText: context.ventioText('native.ui.local_template'),
+                        labelText: context.ventioText(
+                          'native.ui.local_template',
+                        ),
                       ),
                       items: [
                         for (final template in templates)
@@ -3008,10 +3016,8 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
       VentioWorkspaceAction(
         label: context.ventioText('native.ui.password_policy_title'),
         icon: Icons.password_outlined,
-        onPressed: () => VentioWorkspaceShell.selectSection(
-          context,
-          'password-policy',
-        ),
+        onPressed: () =>
+            VentioWorkspaceShell.selectSection(context, 'password-policy'),
       ),
     ],
   );
@@ -3044,8 +3050,9 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         _applicationNavigationRevision,
         _localWorkspacePreferences?.toJson(),
       ]),
-      shouldResetAfterAuthorizationFailure:
-          widget.standaloneMode ? _isNavigationSecurityFailure : null,
+      shouldResetAfterAuthorizationFailure: widget.standaloneMode
+          ? _isNavigationSecurityFailure
+          : null,
       connectionLabel: connectionLabel,
       connectionIcon: _hostProfile == null
           ? Icons.devices_outlined
@@ -3206,23 +3213,22 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
               widget.store.authenticatedLocalSession?.permissions.contains(
                     '*',
                   ) ==
-                  true)
-            ...[
-              VentioWorkspaceSection(
-                id: 'security',
-                label: 'Security',
-                icon: Icons.security_outlined,
-                parentId: 'settings',
-                builder: _workspaceSecurity,
-              ),
-              VentioWorkspaceSection(
-                id: 'password-policy',
-                label: context.ventioText('native.ui.password_policy_title'),
-                icon: Icons.password_outlined,
-                parentId: 'security',
-                builder: (_) => LocalPasswordPolicyPage(store: widget.store),
-              ),
-            ],
+                  true) ...[
+            VentioWorkspaceSection(
+              id: 'security',
+              label: 'Security',
+              icon: Icons.security_outlined,
+              parentId: 'settings',
+              builder: _workspaceSecurity,
+            ),
+            VentioWorkspaceSection(
+              id: 'password-policy',
+              label: context.ventioText('native.ui.password_policy_title'),
+              icon: Icons.password_outlined,
+              parentId: 'security',
+              builder: (_) => LocalPasswordPolicyPage(store: widget.store),
+            ),
+          ],
           VentioWorkspaceSection(
             id: 'connection',
             label: 'Host settings',

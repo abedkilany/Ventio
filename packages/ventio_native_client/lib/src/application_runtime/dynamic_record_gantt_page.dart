@@ -340,11 +340,12 @@ class _DynamicRecordGanttPageState extends State<DynamicRecordGanttPage>
       final value = record.values[field.name];
       if (field.type == 'reference') {
         if (value is String && field.referenceTo != null) {
-          final label = _referenceLabels[(
-            field.referenceModuleId ?? widget.moduleId,
-            field.referenceTo!,
-            value,
-          )];
+          final label =
+              _referenceLabels[(
+                field.referenceModuleId ?? widget.moduleId,
+                field.referenceTo!,
+                value,
+              )];
           if (label != null) return label;
         }
         continue;

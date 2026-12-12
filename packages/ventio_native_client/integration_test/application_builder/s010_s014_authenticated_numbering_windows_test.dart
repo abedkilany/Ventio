@@ -310,10 +310,7 @@ void main() {
             true) {
           await _tap(tester, applicationsGroup);
         }
-        await _tap(
-          tester,
-          find.byKey(const ValueKey('workspace-nav-studio')),
-        );
+        await _tap(tester, find.byKey(const ValueKey('workspace-nav-studio')));
         await _waitForWidget(tester, find.text('S010 S014 UI integration'));
         await _tap(tester, find.text('S010 S014 UI integration'));
         await _waitForWidget(tester, find.byType(ExtensionDetailsPage));

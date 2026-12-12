@@ -4828,7 +4828,8 @@ class LocalRecordRepository
       (migration) => migration.steps.isNotEmpty,
     );
     final addsDerivedFields = nextDefinition.fields.any(
-      (field) => field.calculation != null &&
+      (field) =>
+          field.calculation != null &&
           !previousDefinition.fields.any((old) => old.name == field.name),
     );
     if ((hasTransformations || addsDerivedFields) &&

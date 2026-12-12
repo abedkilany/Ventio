@@ -419,8 +419,7 @@ class Stage094AnalyticsResultView extends StatelessWidget {
     BuildContext context,
     Object? value,
     String? fieldName,
-  ) =>
-      fieldName != null && referenceDimensionFields.contains(fieldName)
+  ) => fieldName != null && referenceDimensionFields.contains(fieldName)
       ? context.ventioText('native.ui.report_value_unavailable')
       : value?.toString() ?? '—';
 }

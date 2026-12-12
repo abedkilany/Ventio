@@ -369,11 +369,12 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
       final value = record.values[field.name];
       if (field.type == 'reference') {
         if (value is String && field.referenceTo != null) {
-          final label = _referenceLabels[(
-            field.referenceModuleId ?? widget.moduleId,
-            field.referenceTo!,
-            value,
-          )];
+          final label =
+              _referenceLabels[(
+                field.referenceModuleId ?? widget.moduleId,
+                field.referenceTo!,
+                value,
+              )];
           if (label != null) return label;
         }
         continue;
@@ -639,13 +640,7 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
       final value = record.values[field.name];
       if (value != null && value.toString().isNotEmpty) {
         values.add(
-          '${field.label}: ${runtimeReferenceDisplayValue(
-            context,
-            field,
-            value,
-            moduleId: widget.moduleId,
-            labels: _referenceLabels,
-          )}',
+          '${field.label}: ${runtimeReferenceDisplayValue(context, field, value, moduleId: widget.moduleId, labels: _referenceLabels)}',
         );
       }
       if (values.length == 3) break;

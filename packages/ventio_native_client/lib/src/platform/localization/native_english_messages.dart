@@ -895,11 +895,9 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.layout_records_from': 'Records from {label}',
   'native.ui.layout_page_root': 'Page layout',
   'native.ui.layout_sample_data_only': 'Sample data only · Preview',
-  'native.ui.layout_sample_value_preview_only':
-      'Sample value · Preview only',
+  'native.ui.layout_sample_value_preview_only': 'Sample value · Preview only',
   'native.ui.layout_preview_reference': 'Example reference {value1}',
-  'native.ui.layout_preview_reference_title':
-      'Example {value1} {value2}',
+  'native.ui.layout_preview_reference_title': 'Example {value1} {value2}',
   'native.ui.layout_no_preview_columns':
       'Add fields and select columns to preview sample rows.',
   'native.ui.layout_action_unavailable': 'Action unavailable',
@@ -924,7 +922,8 @@ const ventioNativeEnglishMessages = <String, String>{
       'Ventio stores an immutable declarative snapshot on this device. This does not activate or install the application.',
   'native.ui.release_local_version_title': 'Release version {version}?',
   'native.ui.release_version': 'Release draft version',
-  'native.ui.extensions_could_not_be_loaded': 'Applications could not be loaded',
+  'native.ui.extensions_could_not_be_loaded':
+      'Applications could not be loaded',
   'native.ui.fetch_the_latest_host_version_before_reviewing_this_conflict':
       'Fetch the latest Host version before reviewing this conflict.',
   'native.ui.field_id': 'Field ID',
@@ -935,10 +934,8 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.generated_list_view': 'Generated list view',
   'native.ui.generated_list_preview_summary':
       'The list shows {count} configured {columns} and will support search and local filters when activated.',
-  'native.ui.bulk_edit_preview_records':
-      'Changes to {count} selected records',
-  'native.ui.bulk_preview_more_records':
-      'and {count} more selected records',
+  'native.ui.bulk_edit_preview_records': 'Changes to {count} selected records',
+  'native.ui.bulk_preview_more_records': 'and {count} more selected records',
   'native.ui.grid_column_options': 'Column options',
   'native.ui.grid_column_move_left': 'Move left',
   'native.ui.grid_column_move_right': 'Move right',
@@ -947,7 +944,8 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.grid_open_record': 'Open record',
   'native.ui.grid_record_actions': 'Record actions',
   'native.ui.grid_page_number': 'Page {page}',
-  'native.ui.grid_limit_notice': 'Further records are not shown in this grid session.',
+  'native.ui.grid_limit_notice':
+      'Further records are not shown in this grid session.',
   'native.ui.layout_move_component_up': 'Move component up',
   'native.ui.layout_move_component_down': 'Move component down',
   'native.ui.layout_move_component_to_container': 'Move component to container',
@@ -965,8 +963,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.grid_leave_dirty_body':
       'This record has changes that have not been saved. Save or discard them before leaving.',
   'native.ui.grid_leave_dirty_title': 'Unsaved changes',
-  'native.ui.detail_drafts_leave_dirty_title':
-      'Unsaved comments or notes',
+  'native.ui.detail_drafts_leave_dirty_title': 'Unsaved comments or notes',
   'native.ui.detail_drafts_leave_dirty_body':
       'This comment or note has not been saved. Stay to keep it, or discard it before leaving.',
   'native.ui.grid_no_records': 'No records available yet.',
@@ -984,8 +981,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.bulk_edit_apply_count': 'Apply changes to {count} records',
   'native.ui.bulk_edit': 'Bulk edit',
   'native.ui.report_id_in_use': 'That report ID is already in use.',
-  'native.ui.print_format_id_in_use':
-      'That print format ID is already in use.',
+  'native.ui.print_format_id_in_use': 'That print format ID is already in use.',
   'native.ui.section_id_in_use': 'That section ID is already in use.',
   'native.ui.field_id_in_use': 'That field ID is already in use.',
   'native.ui.doctype_id_in_use': 'That record type ID is already in use.',
@@ -1035,8 +1031,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.enter_print_layout_label':
       'Enter a print layout name of up to 120 characters.',
   'native.ui.action_id_in_use': 'That action ID is already in use.',
-  'native.ui.relationship_id_in_use':
-      'That relationship ID is already in use.',
+  'native.ui.relationship_id_in_use': 'That relationship ID is already in use.',
   'native.ui.reference_title_field': 'Relationship display field',
   'native.ui.reference_title_field_auto':
       'Automatic (choose a readable text field)',
@@ -1290,13 +1285,13 @@ const ventioNativeEnglishMessages = <String, String>{
       'Daily schedules stop after a fixed number of runs.',
   'native.ui.report_schedule_maximum_daily_occurrences':
       'Maximum daily occurrences',
-  'native.ui.report_schedule_daily_occurrences_range': 'Between 1 and {maximum}',
+  'native.ui.report_schedule_daily_occurrences_range':
+      'Between 1 and {maximum}',
   'native.ui.report_schedule_skip_missed_runs': 'Skip missed runs',
   'native.ui.report_schedule_run_once_after_missed':
       'Run once after a missed time',
   'native.ui.report_schedule_missed_run_policy': 'Missed-run policy',
-  'native.ui.report_schedule_output_retention_days':
-      'Output retention in days',
+  'native.ui.report_schedule_output_retention_days': 'Output retention in days',
   'native.ui.report_schedule_output_retention_helper':
       'Saved under the approved Ventio reports folder; 0–{maximum} days.',
   'native.ui.report_schedule_time_zone_search': 'Search city or region',
@@ -1329,8 +1324,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.report_schedule_state_cancelled': 'Cancelled',
   'native.ui.report_schedule_state_completed': 'Completed',
   'native.ui.report_schedule_state_paused': 'Paused',
-  'native.ui.report_schedule_missed_catch_up':
-      'Missed-run catch-up is enabled',
+  'native.ui.report_schedule_missed_catch_up': 'Missed-run catch-up is enabled',
   'native.ui.report_schedule_chart_unavailable':
       'Choose a configured chart or data-only output.',
   'native.ui.report_schedule_execution_status_unavailable':
@@ -2042,10 +2036,8 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.password_policy_title': 'Password policy',
   'native.ui.password_policy_minimum_length':
       'Minimum password length (characters)',
-  'native.ui.password_policy_require_uppercase':
-      'Require an uppercase letter',
-  'native.ui.password_policy_require_lowercase':
-      'Require a lowercase letter',
+  'native.ui.password_policy_require_uppercase': 'Require an uppercase letter',
+  'native.ui.password_policy_require_lowercase': 'Require a lowercase letter',
   'native.ui.password_policy_require_number': 'Require a number',
   'native.ui.password_policy_require_special':
       'Require an ASCII punctuation or symbol character',

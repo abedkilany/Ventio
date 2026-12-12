@@ -102,23 +102,38 @@ void main() {
         requireNumber: false,
         requireSpecialCharacter: false,
       ),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code, 'code', 'PASSWORD_POLICY_REVISION_CONFLICT',
-      )),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'PASSWORD_POLICY_REVISION_CONFLICT',
+        ),
+      ),
     );
     final reopened = await openStore();
-    expect(await reopened.authenticateLocalOwner(
-      username: 'workspace-owner',
-      password: _ownerPassword,
-    ), isNotNull);
+    expect(
+      await reopened.authenticateLocalOwner(
+        username: 'workspace-owner',
+        password: _ownerPassword,
+      ),
+      isNotNull,
+    );
     final persisted = await reopened.readLocalPasswordPolicy();
     expect(persisted.minimumLength, 20);
     expect(persisted.revision, strict.revision);
-    expect(persisted.requireUppercase && persisted.requireLowercase &&
-        persisted.requireNumber && persisted.requireSpecialCharacter, isTrue);
-    expect((await reopened.listLocalUsers()).any(
-      (user) => user.username.toLowerCase() == 'beta.member',
-    ), isTrue);
+    expect(
+      persisted.requireUppercase &&
+          persisted.requireLowercase &&
+          persisted.requireNumber &&
+          persisted.requireSpecialCharacter,
+      isTrue,
+    );
+    expect(
+      (await reopened.listLocalUsers()).any(
+        (user) => user.username.toLowerCase() == 'beta.member',
+      ),
+      isTrue,
+    );
   });
 
   test(

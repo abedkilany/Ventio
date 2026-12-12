@@ -591,10 +591,12 @@ void main() {
     }
     expect(addReport, findsOneWidget);
     expect(tester.widget<FilledButton>(addReport).onPressed, isNotNull);
-    final extensionDetailsScroll = find.descendant(
-      of: find.byType(ExtensionDetailsPage),
-      matching: find.byType(Scrollable),
-    ).first;
+    final extensionDetailsScroll = find
+        .descendant(
+          of: find.byType(ExtensionDetailsPage),
+          matching: find.byType(Scrollable),
+        )
+        .first;
     await tester.scrollUntilVisible(
       addReport,
       240,
@@ -2996,9 +2998,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Asset Register'), findsWidgets);
-      await tester.tap(
-        find.byKey(const ValueKey('extension-add-doctype')),
-      );
+      await tester.tap(find.byKey(const ValueKey('extension-add-doctype')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Add field'));
       await tester.pumpAndSettle();
@@ -3374,9 +3374,7 @@ void main() {
     await tester.pumpAndSettle();
     await _openWorkspaceSection(tester, 'studio', parent: 'applications');
     await tester.tap(
-      find.byKey(
-        const ValueKey('application-studio-create-first-application'),
-      ),
+      find.byKey(const ValueKey('application-studio-create-first-application')),
     );
     await tester.pumpAndSettle();
     var fields = find.byType(TextFormField);
@@ -3652,10 +3650,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final builderScroll = find.descendant(
-      of: find.byKey(const ValueKey('doctype-builder-scroll')),
-      matching: find.byType(Scrollable),
-    ).first;
+    final builderScroll = find
+        .descendant(
+          of: find.byKey(const ValueKey('doctype-builder-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
     final advancedConfiguration = find.text('Advanced configuration');
     await tester.ensureVisible(advancedConfiguration);
     await tester.pumpAndSettle();
@@ -3939,9 +3939,7 @@ void main() {
     await tester.tap(find.text('Child table').last);
     await tester.pumpAndSettle();
     await tester.tap(
-      find.byKey(
-        const ValueKey('doctype-builder-configure-child-record-type'),
-      ),
+      find.byKey(const ValueKey('doctype-builder-configure-child-record-type')),
     );
     await tester.pumpAndSettle();
 
@@ -5417,9 +5415,7 @@ void main() {
     await tester.pumpAndSettle();
     await _openWorkspaceSection(tester, 'studio', parent: 'applications');
     await tester.tap(
-      find.byKey(
-        const ValueKey('application-studio-create-first-application'),
-      ),
+      find.byKey(const ValueKey('application-studio-create-first-application')),
     );
     await tester.pumpAndSettle();
     var fields = find.byType(TextFormField);
@@ -5549,10 +5545,12 @@ void main() {
     await tester.ensureVisible(chooseIcon);
     await tester.tap(chooseIcon);
     await tester.pumpAndSettle();
-    final iconSearch = find.descendant(
-      of: find.byType(AlertDialog).last,
-      matching: find.byType(TextField),
-    ).first;
+    final iconSearch = find
+        .descendant(
+          of: find.byType(AlertDialog).last,
+          matching: find.byType(TextField),
+        )
+        .first;
     await tester.enterText(iconSearch, 'grid');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Grid').hitTestable());
@@ -6772,7 +6770,9 @@ void main() {
         find.byType(TextFormField).first,
         'Updated desk lamp',
       );
-      final saveChanges = find.byKey(const ValueKey('dynamic-record-form-save'));
+      final saveChanges = find.byKey(
+        const ValueKey('dynamic-record-form-save'),
+      );
       await tester.scrollUntilVisible(
         saveChanges,
         240,

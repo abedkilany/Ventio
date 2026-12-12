@@ -88,8 +88,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
   final Map<String, bool?> _booleans = {};
   final Map<String, String?> _selections = {};
   final Map<String, List<LocalExtensionRecord>> _references = {};
-  final Map<(String, String), _ReferenceTitleMetadata>
-  _referenceTitleMetadata = {};
+  final Map<(String, String), _ReferenceTitleMetadata> _referenceTitleMetadata =
+      {};
   final Map<String, List<Map<String, dynamic>>> _childRows = {};
   final Map<String, List<Object>> _childRowKeys = {};
   final Set<String> _changedConditionInputs = {};
@@ -643,7 +643,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
       if (field.childDocType != null) {
         final derived = field.childDocType!.fields
             .where((child) => child.calculation != null)
-            .map((child) => child.name).toSet();
+            .map((child) => child.name)
+            .toSet();
         input[field.name] = [
           for (final row in _childRows[field.name] ?? const [])
             Map<String, dynamic>.of(row)
@@ -663,7 +664,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     });
   }
 
-  bool get _hasDraftChanges => !_authorizationInvalidated &&
+  bool get _hasDraftChanges =>
+      !_authorizationInvalidated &&
       !widget.previewOnly &&
       (widget.initialChangedFields.isNotEmpty ||
           _draftFingerprint() != _initialDraftFingerprint);
@@ -685,13 +687,19 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
           title: const Text('Unsaved record changes'),
           content: const Text('Save or discard your changes before leaving.'),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, 'stay'),
-              child: const Text('Stay')),
-            TextButton(onPressed: () => Navigator.pop(dialogContext, 'discard'),
-              child: const Text('Discard changes')),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, 'stay'),
+              child: const Text('Stay'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, 'discard'),
+              child: const Text('Discard changes'),
+            ),
             if (_canSaveOperation)
-              FilledButton(onPressed: () => Navigator.pop(dialogContext, 'save'),
-                child: const Text('Save changes')),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, 'save'),
+                child: const Text('Save changes'),
+              ),
           ],
         ),
       );
@@ -946,8 +954,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     final listedSource = sourceOptions.single;
     if (listedSource.isDeleted ||
         listedSource.authorityState != 'LOCAL_ONLY' ||
-        listedSource.moduleId !=
-            (field.referenceModuleId ?? widget.moduleId) ||
+        listedSource.moduleId != (field.referenceModuleId ?? widget.moduleId) ||
         listedSource.docTypeName != field.referenceTo ||
         !_sameScope(listedSource.scope, widget.scope)) {
       _message('native.ui.s074_mapping_unavailable');
@@ -989,7 +996,10 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
       if (!mounted || generation != _projectionGeneration) return;
       final currentSession = widget.store.authenticatedLocalSession;
       if (currentSession == null ||
-          !identical(currentTarget.localFormPermissionSession, currentSession) ||
+          !identical(
+            currentTarget.localFormPermissionSession,
+            currentSession,
+          ) ||
           selectedSource == null ||
           selectedSource.recordId != selectedReferenceId ||
           selectedSource.isDeleted ||
@@ -1056,8 +1066,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     final listedSource = source.single;
     if (listedSource.isDeleted ||
         listedSource.authorityState != 'LOCAL_ONLY' ||
-        listedSource.moduleId !=
-            (field.referenceModuleId ?? widget.moduleId) ||
+        listedSource.moduleId != (field.referenceModuleId ?? widget.moduleId) ||
         listedSource.docTypeName != field.referenceTo ||
         !_sameScope(listedSource.scope, widget.scope)) {
       _message('native.ui.s074_mapping_unavailable');
@@ -1105,12 +1114,18 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
       if (!mounted || generation != _projectionGeneration) return;
       final currentSession = widget.store.authenticatedLocalSession;
       if (currentSession == null ||
-          !identical(currentTarget.localFormPermissionSession, currentSession) ||
+          !identical(
+            currentTarget.localFormPermissionSession,
+            currentSession,
+          ) ||
           selectedSource == null ||
           selectedSource.recordId != selectedReferenceId ||
           selectedSource.isDeleted ||
           selectedSource.authorityState != 'LOCAL_ONLY' ||
-          !identical(selectedSource.localFormPermissionSession, currentSession) ||
+          !identical(
+            selectedSource.localFormPermissionSession,
+            currentSession,
+          ) ||
           selectedSource.moduleId !=
               (field.referenceModuleId ?? widget.moduleId) ||
           selectedSource.docTypeName != field.referenceTo ||
@@ -1406,10 +1421,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
                 scope: widget.scope,
               );
               if (!isCurrent()) return;
-              _references[reference.key] = [
-                ...records,
-                ?selectedRecord,
-              ];
+              _references[reference.key] = [...records, ?selectedRecord];
             } on Object {
               if (!isCurrent()) return;
               _references[reference.key] = records;
@@ -1451,8 +1463,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
         return;
       }
       final rawUi = raw['ui'];
-      final explicitTitleField =
-          rawUi is Map && rawUi['titleField'] != null;
+      final explicitTitleField = rawUi is Map && rawUi['titleField'] != null;
       final definition = DocTypeDefinition.fromJson(raw);
       if (definition.moduleId != reference.moduleId ||
           definition.name != reference.docType) {
@@ -1476,10 +1487,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
 
   String? _referenceTitle(LocalExtensionRecord record) {
     if (widget.previewOnly) return runtimeRecordTitle(record);
-    final metadata = _referenceTitleMetadata[(
-      record.moduleId,
-      record.docTypeName,
-    )];
+    final metadata =
+        _referenceTitleMetadata[(record.moduleId, record.docTypeName)];
     if (metadata == null || !metadata.available) return null;
     if (record.schemaVersion != metadata.schemaVersion &&
         metadata.explicitTitleField) {
@@ -1584,10 +1593,11 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
         input[field.name] = [
           for (final row in input[field.name] as List)
             if (row is Map)
-              Map<String, dynamic>.from(row)
-                ..removeWhere((name, _) => field.childDocType!.fields.any(
+              Map<String, dynamic>.from(row)..removeWhere(
+                (name, _) => field.childDocType!.fields.any(
                   (child) => child.name == name && child.calculation != null,
-                ))
+                ),
+              )
             else
               row,
         ];
@@ -1639,7 +1649,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
         ? const <String>[]
         : widget.definition.validatePayload(
             values,
-            partial: widget.record != null || widget.submitGovernedDraft != null,
+            partial:
+                widget.record != null || widget.submitGovernedDraft != null,
           );
     final conditionValues = _conditionValues()..addAll(values);
     final missingConditionallyRequired = _formFields.any((field) {
@@ -1666,7 +1677,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
         if (mounted) Navigator.pop(context, true);
         return;
       }
-      final localInput = widget.hostProfile == null && widget.store.enforceLocalIdentity
+      final localInput =
+          widget.hostProfile == null && widget.store.enforceLocalIdentity
           ? _withoutDerivedWrites(values)
           : values;
       late final LocalExtensionRecord saved;
@@ -1801,129 +1813,133 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
         if (!didPop) _requestLeave();
       },
       child: Scaffold(
-      appBar: AppBar(
-        title: Text(
-          editing
-              ? context.ventioText(
-                  'native.ui.edit_document',
-                  params: {
-                    'label': context.extensionMetadataText(
-                      widget.definition.labelKey,
-                      widget.definition.label,
-                    ),
-                  },
-                )
-              : context.ventioText(
-                  'native.ui.new_document',
-                  params: {
-                    'label': context.extensionMetadataText(
-                      widget.definition.labelKey,
-                      widget.definition.label,
-                    ),
-                  },
-                ),
-        ),
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
-          child: Form(
-            key: _formKey,
-            child: ListView(
-              padding: const EdgeInsets.all(24),
-              children: [
-                RuntimeLocalOnlyNotice(
-                  title: widget.previewOnly
-                      ? context.ventioText('native.ui.preview_form')
-                      : widget.record?.authorityState == 'HOST_ACCEPTED'
-                      ? context.ventioText('native.ui.host_record_local_edits')
-                      : context.ventioText(
-                          'native.ui.provisional_device_record',
-                        ),
-                  body: widget.previewOnly
-                      ? context.ventioText('native.ui.form_preview_cannot_save')
-                      : widget.record?.authorityState == 'HOST_ACCEPTED'
-                      ? context.ventioText(
-                          'native.ui.host_record_revision_notice',
-                          params: {
-                            'revision':
-                                widget.record!.hostRevision ??
-                                widget.record!.revision,
-                          },
-                        )
-                      : context.ventioText(
-                          'native.ui.provisional_record_notice',
-                        ),
-                  icon: widget.previewOnly
-                      ? Icons.preview_outlined
-                      : Icons.save_outlined,
-                ),
-                const SizedBox(height: 20),
-                if (widget.definition.formSections.isEmpty)
-                  for (final field in _formFields.where(
-                    _isConditionFieldVisible,
-                  )) ...[
-                    _protectedFieldInput(field),
-                    _mappingActionForField(field),
-                    const SizedBox(height: 14),
-                  ]
-                else
-                  for (final section in widget.definition.formSections)
-                    if (_formFields.any(
-                      (field) =>
-                          section.fields.contains(field.name) &&
-                          _isConditionFieldVisible(field),
-                    )) ...[
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8, bottom: 4),
-                        child: Text(
-                          context.extensionMetadataText(
-                            section.labelKey,
-                            section.label,
-                          ),
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
+        appBar: AppBar(
+          title: Text(
+            editing
+                ? context.ventioText(
+                    'native.ui.edit_document',
+                    params: {
+                      'label': context.extensionMetadataText(
+                        widget.definition.labelKey,
+                        widget.definition.label,
                       ),
-                      for (final field in _formFields.where(
+                    },
+                  )
+                : context.ventioText(
+                    'native.ui.new_document',
+                    params: {
+                      'label': context.extensionMetadataText(
+                        widget.definition.labelKey,
+                        widget.definition.label,
+                      ),
+                    },
+                  ),
+          ),
+        ),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: Form(
+              key: _formKey,
+              child: ListView(
+                padding: const EdgeInsets.all(24),
+                children: [
+                  RuntimeLocalOnlyNotice(
+                    title: widget.previewOnly
+                        ? context.ventioText('native.ui.preview_form')
+                        : widget.record?.authorityState == 'HOST_ACCEPTED'
+                        ? context.ventioText(
+                            'native.ui.host_record_local_edits',
+                          )
+                        : context.ventioText(
+                            'native.ui.provisional_device_record',
+                          ),
+                    body: widget.previewOnly
+                        ? context.ventioText(
+                            'native.ui.form_preview_cannot_save',
+                          )
+                        : widget.record?.authorityState == 'HOST_ACCEPTED'
+                        ? context.ventioText(
+                            'native.ui.host_record_revision_notice',
+                            params: {
+                              'revision':
+                                  widget.record!.hostRevision ??
+                                  widget.record!.revision,
+                            },
+                          )
+                        : context.ventioText(
+                            'native.ui.provisional_record_notice',
+                          ),
+                    icon: widget.previewOnly
+                        ? Icons.preview_outlined
+                        : Icons.save_outlined,
+                  ),
+                  const SizedBox(height: 20),
+                  if (widget.definition.formSections.isEmpty)
+                    for (final field in _formFields.where(
+                      _isConditionFieldVisible,
+                    )) ...[
+                      _protectedFieldInput(field),
+                      _mappingActionForField(field),
+                      const SizedBox(height: 14),
+                    ]
+                  else
+                    for (final section in widget.definition.formSections)
+                      if (_formFields.any(
                         (field) =>
                             section.fields.contains(field.name) &&
                             _isConditionFieldVisible(field),
                       )) ...[
-                        _protectedFieldInput(field),
-                        _mappingActionForField(field),
-                        const SizedBox(height: 14),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8, bottom: 4),
+                          child: Text(
+                            context.extensionMetadataText(
+                              section.labelKey,
+                              section.label,
+                            ),
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
+                        for (final field in _formFields.where(
+                          (field) =>
+                              section.fields.contains(field.name) &&
+                              _isConditionFieldVisible(field),
+                        )) ...[
+                          _protectedFieldInput(field),
+                          _mappingActionForField(field),
+                          const SizedBox(height: 14),
+                        ],
                       ],
-                    ],
-                if (_loadingReferences) const LinearProgressIndicator(),
-                const SizedBox(height: 12),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: FilledButton.icon(
-                    key: const ValueKey('dynamic-record-form-save'),
-                    onPressed: _saving || widget.previewOnly || !canSave
-                        ? null
-                        : _save,
-                    icon: const Icon(Icons.save_outlined),
-                    label: Text(
-                      widget.previewOnly
-                          ? context.ventioText('native.ui.preview_only')
-                          : !canSave
-                          ? context.ventioText(
-                              'native.ui.operation_not_declared',
-                            )
-                          : _saving
-                          ? context.ventioText('native.ui.saving')
-                          : editing
-                          ? context.ventioText('native.ui.save_changes')
-                          : context.ventioText('native.ui.save_on_device'),
+                  if (_loadingReferences) const LinearProgressIndicator(),
+                  const SizedBox(height: 12),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: FilledButton.icon(
+                      key: const ValueKey('dynamic-record-form-save'),
+                      onPressed: _saving || widget.previewOnly || !canSave
+                          ? null
+                          : _save,
+                      icon: const Icon(Icons.save_outlined),
+                      label: Text(
+                        widget.previewOnly
+                            ? context.ventioText('native.ui.preview_only')
+                            : !canSave
+                            ? context.ventioText(
+                                'native.ui.operation_not_declared',
+                              )
+                            : _saving
+                            ? context.ventioText('native.ui.saving')
+                            : editing
+                            ? context.ventioText('native.ui.save_changes')
+                            : context.ventioText('native.ui.save_on_device'),
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -2306,13 +2322,13 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
                 field.type == 'enum'
                     ? runtimeEnumLabel(context, field, option)
                     : _referenceTitle(
-                          records.firstWhere(
-                            (record) => record.recordId == option,
+                            records.firstWhere(
+                              (record) => record.recordId == option,
+                            ),
+                          ) ??
+                          context.ventioText(
+                            'native.ui.report_value_unavailable',
                           ),
-                        ) ??
-                        context.ventioText(
-                          'native.ui.report_value_unavailable',
-                        ),
               ),
             ),
           if (value is String && !options.contains(value))

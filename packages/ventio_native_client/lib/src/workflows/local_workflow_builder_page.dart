@@ -232,7 +232,8 @@ final class _LocalWorkflowBuilderPageState
   }
 
   String _suggestStateId(String label) {
-    final words = RegExp(r'[a-z0-9]+').allMatches(label.toLowerCase())
+    final words = RegExp(r'[a-z0-9]+')
+        .allMatches(label.toLowerCase())
         .map((match) => match.group(0)!)
         .toList(growable: false);
     var base = words.isEmpty ? 'state' : words.join('_');
@@ -244,10 +245,9 @@ final class _LocalWorkflowBuilderPageState
     var suffix = 2;
     while (_states.any((state) => state.id == candidate)) {
       final tail = '_$suffix';
-      final head = base.substring(
-        0,
-        base.length.clamp(1, 64 - tail.length).toInt(),
-      ).replaceFirst(RegExp(r'[_-]+$'), '');
+      final head = base
+          .substring(0, base.length.clamp(1, 64 - tail.length).toInt())
+          .replaceFirst(RegExp(r'[_-]+$'), '');
       final validHead = head.isEmpty ? 'state' : head;
       candidate = '$validHead$tail';
       suffix++;
@@ -346,10 +346,11 @@ final class _LocalWorkflowBuilderPageState
     } on ContractError catch (error) {
       if (mounted) {
         setState(() {
-          _error = const {
-            'WORKFLOW_VERSION_IMMUTABLE',
-            'WORKFLOW_VERSION_STALE',
-          }.contains(error.code)
+          _error =
+              const {
+                'WORKFLOW_VERSION_IMMUTABLE',
+                'WORKFLOW_VERSION_STALE',
+              }.contains(error.code)
               ? context.ventioText('native.ui.workflow_version_conflict')
               : error.details;
         });
@@ -357,9 +358,8 @@ final class _LocalWorkflowBuilderPageState
     } on Object {
       if (mounted) {
         setState(
-          () => _error = context.ventioText(
-            'native.ui.workflow_publish_failed',
-          ),
+          () =>
+              _error = context.ventioText('native.ui.workflow_publish_failed'),
         );
       }
     } finally {
@@ -375,184 +375,192 @@ final class _LocalWorkflowBuilderPageState
         if (!didPop) unawaited(_handleBlockedPop());
       },
       child: Scaffold(
-      appBar: AppBar(title: const Text('Workflow builder')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(
-            'Version ${widget.version}',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            initialValue: _initialStateId,
-            decoration: const InputDecoration(labelText: 'Initial state'),
-            items: _states
-                .map(
-                  (state) => DropdownMenuItem(
-                    value: state.id,
-                    child: Text(state.label),
-                  ),
-                )
-                .toList(growable: false),
-            onChanged: (value) =>
-                setState(() => _initialStateId = value ?? _initialStateId),
-          ),
-          const SizedBox(height: 16),
-          Text('States', style: Theme.of(context).textTheme.titleLarge),
-          for (final state in _states)
-            Card(
-              child: ListTile(
-                leading: Icon(
-                  state.terminal ? Icons.flag_outlined : Icons.circle_outlined,
-                ),
-                title: Text(state.label),
-                subtitle: Text(state.id),
-                trailing: Checkbox(
-                  value: state.terminal,
-                  onChanged: (value) =>
-                      setState(() => state.terminal = value ?? false),
-                ),
-              ),
-            ),
-          TextField(
-            controller: _stateIdController,
-            onChanged: (_) => _stateIdCustomized = true,
-            decoration: InputDecoration(
-              labelText: context.ventioText('native.ui.new_workflow_state_id'),
-            ),
-          ),
-          TextField(
-            controller: _stateLabelController,
-            onChanged: (label) {
-              if (_stateIdCustomized) return;
-              _stateIdController.text = _suggestStateId(label);
-            },
-            decoration: InputDecoration(
-              labelText: context.ventioText('native.ui.new_workflow_state_name'),
-            ),
-          ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: _addState,
-              icon: const Icon(Icons.add),
-              label: const Text('Add state'),
-            ),
-          ),
-          const Divider(height: 32),
-          Text('Transitions', style: Theme.of(context).textTheme.titleLarge),
-          for (final transition in _transitions)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      transition.id,
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                    DropdownButtonFormField<String>(
-                      initialValue: transition.from,
-                      decoration: const InputDecoration(
-                        labelText: 'From state',
-                      ),
-                      items: _states
-                          .map(
-                            (state) => DropdownMenuItem(
-                              value: state.id,
-                              child: Text(state.label),
-                            ),
-                          )
-                          .toList(growable: false),
-                      onChanged: (value) => setState(() {
-                        if (value != null) transition.from = value;
-                      }),
-                    ),
-                    DropdownButtonFormField<String>(
-                      initialValue: transition.to,
-                      decoration: const InputDecoration(labelText: 'To state'),
-                      items: _states
-                          .map(
-                            (state) => DropdownMenuItem(
-                              value: state.id,
-                              child: Text(state.label),
-                            ),
-                          )
-                          .toList(growable: false),
-                      onChanged: (value) => setState(() {
-                        if (value != null) transition.to = value;
-                      }),
-                    ),
-                    TextFormField(
-                      initialValue: transition.roles,
-                      decoration: const InputDecoration(
-                        labelText: 'Allowed roles (comma separated)',
-                      ),
-                      onChanged: (value) => transition.roles = value,
-                    ),
-                    if (transition.conditionGraphId != null)
-                      Text('Condition graph: ${transition.conditionGraphId}'),
-                  ],
-                ),
-              ),
-            ),
-          TextField(
-            controller: _transitionRoleController,
-            decoration: const InputDecoration(
-              labelText: 'Transition roles (comma separated)',
-            ),
-          ),
-          TextField(
-            controller: _conditionGraphController,
-            decoration: const InputDecoration(
-              labelText: 'Optional condition graph ID',
-            ),
-          ),
-          TextField(
-            controller: _conditionVersionController,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Optional condition graph version',
-            ),
-          ),
-          TextField(
-            controller: _actionGraphController,
-            decoration: const InputDecoration(
-              labelText: 'Optional action graph ID',
-            ),
-          ),
-          TextField(
-            controller: _actionVersionController,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Optional action graph version',
-            ),
-          ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: _addTransition,
-              icon: const Icon(Icons.add_link),
-              label: const Text('Add transition'),
-            ),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 8),
+        appBar: AppBar(title: const Text('Workflow builder')),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
             Text(
-              _error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+              'Version ${widget.version}',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              initialValue: _initialStateId,
+              decoration: const InputDecoration(labelText: 'Initial state'),
+              items: _states
+                  .map(
+                    (state) => DropdownMenuItem(
+                      value: state.id,
+                      child: Text(state.label),
+                    ),
+                  )
+                  .toList(growable: false),
+              onChanged: (value) =>
+                  setState(() => _initialStateId = value ?? _initialStateId),
+            ),
+            const SizedBox(height: 16),
+            Text('States', style: Theme.of(context).textTheme.titleLarge),
+            for (final state in _states)
+              Card(
+                child: ListTile(
+                  leading: Icon(
+                    state.terminal
+                        ? Icons.flag_outlined
+                        : Icons.circle_outlined,
+                  ),
+                  title: Text(state.label),
+                  subtitle: Text(state.id),
+                  trailing: Checkbox(
+                    value: state.terminal,
+                    onChanged: (value) =>
+                        setState(() => state.terminal = value ?? false),
+                  ),
+                ),
+              ),
+            TextField(
+              controller: _stateIdController,
+              onChanged: (_) => _stateIdCustomized = true,
+              decoration: InputDecoration(
+                labelText: context.ventioText(
+                  'native.ui.new_workflow_state_id',
+                ),
+              ),
+            ),
+            TextField(
+              controller: _stateLabelController,
+              onChanged: (label) {
+                if (_stateIdCustomized) return;
+                _stateIdController.text = _suggestStateId(label);
+              },
+              decoration: InputDecoration(
+                labelText: context.ventioText(
+                  'native.ui.new_workflow_state_name',
+                ),
+              ),
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: _addState,
+                icon: const Icon(Icons.add),
+                label: const Text('Add state'),
+              ),
+            ),
+            const Divider(height: 32),
+            Text('Transitions', style: Theme.of(context).textTheme.titleLarge),
+            for (final transition in _transitions)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        transition.id,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      DropdownButtonFormField<String>(
+                        initialValue: transition.from,
+                        decoration: const InputDecoration(
+                          labelText: 'From state',
+                        ),
+                        items: _states
+                            .map(
+                              (state) => DropdownMenuItem(
+                                value: state.id,
+                                child: Text(state.label),
+                              ),
+                            )
+                            .toList(growable: false),
+                        onChanged: (value) => setState(() {
+                          if (value != null) transition.from = value;
+                        }),
+                      ),
+                      DropdownButtonFormField<String>(
+                        initialValue: transition.to,
+                        decoration: const InputDecoration(
+                          labelText: 'To state',
+                        ),
+                        items: _states
+                            .map(
+                              (state) => DropdownMenuItem(
+                                value: state.id,
+                                child: Text(state.label),
+                              ),
+                            )
+                            .toList(growable: false),
+                        onChanged: (value) => setState(() {
+                          if (value != null) transition.to = value;
+                        }),
+                      ),
+                      TextFormField(
+                        initialValue: transition.roles,
+                        decoration: const InputDecoration(
+                          labelText: 'Allowed roles (comma separated)',
+                        ),
+                        onChanged: (value) => transition.roles = value,
+                      ),
+                      if (transition.conditionGraphId != null)
+                        Text('Condition graph: ${transition.conditionGraphId}'),
+                    ],
+                  ),
+                ),
+              ),
+            TextField(
+              controller: _transitionRoleController,
+              decoration: const InputDecoration(
+                labelText: 'Transition roles (comma separated)',
+              ),
+            ),
+            TextField(
+              controller: _conditionGraphController,
+              decoration: const InputDecoration(
+                labelText: 'Optional condition graph ID',
+              ),
+            ),
+            TextField(
+              controller: _conditionVersionController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Optional condition graph version',
+              ),
+            ),
+            TextField(
+              controller: _actionGraphController,
+              decoration: const InputDecoration(
+                labelText: 'Optional action graph ID',
+              ),
+            ),
+            TextField(
+              controller: _actionVersionController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Optional action graph version',
+              ),
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: _addTransition,
+                icon: const Icon(Icons.add_link),
+                label: const Text('Add transition'),
+              ),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                _error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: _publishing ? null : _publish,
+              icon: const Icon(Icons.publish),
+              label: Text(_publishing ? 'Publishing…' : 'Validate and publish'),
             ),
           ],
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: _publishing ? null : _publish,
-            icon: const Icon(Icons.publish),
-            label: Text(_publishing ? 'Publishing…' : 'Validate and publish'),
-          ),
-        ],
-      ),
+        ),
       ),
     );
   }

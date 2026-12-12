@@ -404,138 +404,139 @@ class _LocalWorkspaceBuilderPageState extends State<LocalWorkspaceBuilderPage> {
       if (!didPop) unawaited(_handleSystemBack());
     },
     child: ListView(
-    padding: const EdgeInsets.all(24),
-    children: [
-      Text(
-        'Configure workspace',
-        style: Theme.of(context).textTheme.headlineSmall,
-      ),
-      const SizedBox(height: 16),
-      TextField(
-        key: const ValueKey('s059-workspace-title'),
-        controller: _title,
-        maxLength: 120,
-        decoration: const InputDecoration(labelText: 'Workspace name'),
-      ),
-      Text('Page shortcuts', style: Theme.of(context).textTheme.titleMedium),
-      for (var index = 0; index < _shortcuts.length; index++)
-        ListTile(
-          key: ValueKey('s059-shortcut-${_shortcuts[index]}'),
-          title: Text(
-            _target(_shortcuts[index])?.pageTitle ?? 'Unavailable page',
-          ),
-          leading: const Icon(Icons.link),
-          trailing: Wrap(
-            children: [
-              IconButton(
-                key: ValueKey('s059-shortcut-up-$index'),
-                onPressed: index == 0
-                    ? null
-                    : () => setState(() {
-                        final item = _shortcuts.removeAt(index);
-                        _shortcuts.insert(index - 1, item);
-                      }),
-                icon: const Icon(Icons.arrow_upward),
-              ),
-              IconButton(
-                key: ValueKey('s059-shortcut-down-$index'),
-                onPressed: index == _shortcuts.length - 1
-                    ? null
-                    : () => setState(() {
-                        final item = _shortcuts.removeAt(index);
-                        _shortcuts.insert(index + 1, item);
-                      }),
-                icon: const Icon(Icons.arrow_downward),
-              ),
-              IconButton(
-                key: ValueKey('s059-shortcut-remove-$index'),
-                onPressed: () => setState(() => _shortcuts.removeAt(index)),
-                icon: const Icon(Icons.remove_circle_outline),
-              ),
-            ],
-          ),
+      padding: const EdgeInsets.all(24),
+      children: [
+        Text(
+          'Configure workspace',
+          style: Theme.of(context).textTheme.headlineSmall,
         ),
-      DropdownButtonFormField<String>(
-        key: const ValueKey('s059-shortcut-add-route'),
-        decoration: const InputDecoration(labelText: 'Add page shortcut'),
-        items: [
-          for (final target in widget.targets.where(
-            (item) => !_shortcuts.contains(item.routeId),
-          ))
-            DropdownMenuItem(
-              value: target.routeId,
-              child: Text(target.pageTitle),
+        const SizedBox(height: 16),
+        TextField(
+          key: const ValueKey('s059-workspace-title'),
+          controller: _title,
+          maxLength: 120,
+          decoration: const InputDecoration(labelText: 'Workspace name'),
+        ),
+        Text('Page shortcuts', style: Theme.of(context).textTheme.titleMedium),
+        for (var index = 0; index < _shortcuts.length; index++)
+          ListTile(
+            key: ValueKey('s059-shortcut-${_shortcuts[index]}'),
+            title: Text(
+              _target(_shortcuts[index])?.pageTitle ?? 'Unavailable page',
             ),
-        ],
-        onChanged: (routeId) {
-          if (routeId != null) setState(() => _shortcuts.add(routeId));
-        },
-      ),
-      const Divider(height: 32),
-      Text('Saved views', style: Theme.of(context).textTheme.titleMedium),
-      for (final view in _views)
-        ListTile(
-          key: ValueKey('s059-saved-view-${view.id}'),
-          title: Text(view.title),
-          subtitle: Text(
-            _target(view.routeId)?.pageTitle ?? 'Unavailable page',
-          ),
-          trailing: IconButton(
-            onPressed: () => setState(() => _views.remove(view)),
-            icon: const Icon(Icons.delete_outline),
-          ),
-        ),
-      if (widget.targets.isNotEmpty)
-        OutlinedButton.icon(
-          key: const ValueKey('s059-saved-view-add'),
-          onPressed: _views.length >= localWorkspaceSavedViewLimit
-              ? null
-              : () => _addSavedView(),
-          icon: const Icon(Icons.bookmark_add_outlined),
-          label: const Text('Add saved view'),
-        ),
-      const Divider(height: 32),
-      Text('Dashboard slots', style: Theme.of(context).textTheme.titleMedium),
-      const Text('Analytics cards are planned for Stage 088.'),
-      for (var index = 0; index < _dashboard.length; index++)
-        ListTile(
-          key: ValueKey('s059-dashboard-slot-$index'),
-          title: Text(
-            _target(_dashboard[index])?.pageTitle ?? 'Unavailable page',
-          ),
-          trailing: IconButton(
-            onPressed: () => setState(() => _dashboard.removeAt(index)),
-            icon: const Icon(Icons.remove_circle_outline),
-          ),
-        ),
-      DropdownButtonFormField<String>(
-        key: const ValueKey('s059-dashboard-add-route'),
-        decoration: const InputDecoration(labelText: 'Add page slot'),
-        items: [
-          for (final target in widget.targets.where(
-            (item) => !_dashboard.contains(item.routeId),
-          ))
-            DropdownMenuItem(
-              value: target.routeId,
-              child: Text(target.pageTitle),
+            leading: const Icon(Icons.link),
+            trailing: Wrap(
+              children: [
+                IconButton(
+                  key: ValueKey('s059-shortcut-up-$index'),
+                  onPressed: index == 0
+                      ? null
+                      : () => setState(() {
+                          final item = _shortcuts.removeAt(index);
+                          _shortcuts.insert(index - 1, item);
+                        }),
+                  icon: const Icon(Icons.arrow_upward),
+                ),
+                IconButton(
+                  key: ValueKey('s059-shortcut-down-$index'),
+                  onPressed: index == _shortcuts.length - 1
+                      ? null
+                      : () => setState(() {
+                          final item = _shortcuts.removeAt(index);
+                          _shortcuts.insert(index + 1, item);
+                        }),
+                  icon: const Icon(Icons.arrow_downward),
+                ),
+                IconButton(
+                  key: ValueKey('s059-shortcut-remove-$index'),
+                  onPressed: () => setState(() => _shortcuts.removeAt(index)),
+                  icon: const Icon(Icons.remove_circle_outline),
+                ),
+              ],
             ),
-        ],
-        onChanged: (routeId) {
-          if (routeId != null &&
-              _dashboard.length < localWorkspaceDashboardSlotLimit) {
-            setState(() => _dashboard.add(routeId));
-          }
-        },
-      ),
-      if (_error != null) Text(_error!, key: const ValueKey('s059-save-error')),
-      const SizedBox(height: 16),
-      FilledButton.icon(
-        key: const ValueKey('s059-workspace-save'),
-        onPressed: _saving ? null : _save,
-        icon: const Icon(Icons.save_outlined),
-        label: Text(_saving ? 'Saving' : 'Save workspace'),
-      ),
-    ],
+          ),
+        DropdownButtonFormField<String>(
+          key: const ValueKey('s059-shortcut-add-route'),
+          decoration: const InputDecoration(labelText: 'Add page shortcut'),
+          items: [
+            for (final target in widget.targets.where(
+              (item) => !_shortcuts.contains(item.routeId),
+            ))
+              DropdownMenuItem(
+                value: target.routeId,
+                child: Text(target.pageTitle),
+              ),
+          ],
+          onChanged: (routeId) {
+            if (routeId != null) setState(() => _shortcuts.add(routeId));
+          },
+        ),
+        const Divider(height: 32),
+        Text('Saved views', style: Theme.of(context).textTheme.titleMedium),
+        for (final view in _views)
+          ListTile(
+            key: ValueKey('s059-saved-view-${view.id}'),
+            title: Text(view.title),
+            subtitle: Text(
+              _target(view.routeId)?.pageTitle ?? 'Unavailable page',
+            ),
+            trailing: IconButton(
+              onPressed: () => setState(() => _views.remove(view)),
+              icon: const Icon(Icons.delete_outline),
+            ),
+          ),
+        if (widget.targets.isNotEmpty)
+          OutlinedButton.icon(
+            key: const ValueKey('s059-saved-view-add'),
+            onPressed: _views.length >= localWorkspaceSavedViewLimit
+                ? null
+                : () => _addSavedView(),
+            icon: const Icon(Icons.bookmark_add_outlined),
+            label: const Text('Add saved view'),
+          ),
+        const Divider(height: 32),
+        Text('Dashboard slots', style: Theme.of(context).textTheme.titleMedium),
+        const Text('Analytics cards are planned for Stage 088.'),
+        for (var index = 0; index < _dashboard.length; index++)
+          ListTile(
+            key: ValueKey('s059-dashboard-slot-$index'),
+            title: Text(
+              _target(_dashboard[index])?.pageTitle ?? 'Unavailable page',
+            ),
+            trailing: IconButton(
+              onPressed: () => setState(() => _dashboard.removeAt(index)),
+              icon: const Icon(Icons.remove_circle_outline),
+            ),
+          ),
+        DropdownButtonFormField<String>(
+          key: const ValueKey('s059-dashboard-add-route'),
+          decoration: const InputDecoration(labelText: 'Add page slot'),
+          items: [
+            for (final target in widget.targets.where(
+              (item) => !_dashboard.contains(item.routeId),
+            ))
+              DropdownMenuItem(
+                value: target.routeId,
+                child: Text(target.pageTitle),
+              ),
+          ],
+          onChanged: (routeId) {
+            if (routeId != null &&
+                _dashboard.length < localWorkspaceDashboardSlotLimit) {
+              setState(() => _dashboard.add(routeId));
+            }
+          },
+        ),
+        if (_error != null)
+          Text(_error!, key: const ValueKey('s059-save-error')),
+        const SizedBox(height: 16),
+        FilledButton.icon(
+          key: const ValueKey('s059-workspace-save'),
+          onPressed: _saving ? null : _save,
+          icon: const Icon(Icons.save_outlined),
+          label: Text(_saving ? 'Saving' : 'Save workspace'),
+        ),
+      ],
     ),
   );
 

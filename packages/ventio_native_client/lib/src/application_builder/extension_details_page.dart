@@ -14,13 +14,17 @@ import '../applications/local_application_navigation_catalog.dart';
 import '../database/local_command_queue.dart';
 import '../host/host_credentials.dart';
 import '../platform/applications/local_application_service.dart';
-import '../platform/applications/local_sample_report_service.dart' show LocalSampleReportGroup;
+import '../platform/applications/local_sample_report_service.dart'
+    show LocalSampleReportGroup;
 import '../platform/applications/stage089_report_csv_export_service.dart';
 import '../platform/applications/stage092_report_pdf_export.dart';
 import '../application_runtime/print_format_renderer.dart'
     show LocalReportPdfAggregateTotal;
 import '../application_runtime/runtime_presentation_support.dart'
-    show RuntimeReferenceKey, loadRuntimeReferenceLabels, runtimeReferenceDisplayValue;
+    show
+        RuntimeReferenceKey,
+        loadRuntimeReferenceLabels,
+        runtimeReferenceDisplayValue;
 import '../platform/localization/app_localization.dart';
 import '../platform/navigation/unified_workspace_shell.dart';
 import 'builder_reports_and_widgets.dart'
@@ -100,21 +104,29 @@ class LocalApplicationPreviewPage extends StatelessWidget {
         Card(
           child: ListTile(
             leading: Icon(
-              compatible && dependencyPreview.canActivate && migrationWarnings.isEmpty
+              compatible &&
+                      dependencyPreview.canActivate &&
+                      migrationWarnings.isEmpty
                   ? Icons.check_circle_outline
                   : Icons.warning_amber_outlined,
             ),
-            title: Text(compatible && dependencyPreview.canActivate && migrationWarnings.isEmpty
-                ? context.ventioText('native.ui.preview_ready_title')
-                : context.ventioText('native.ui.preview_review_title')),
-            subtitle: Text(context.ventioText(
-              'native.ui.preview_ready_summary',
-              params: {
-                'pageCount': '${docTypes.length}',
-                'migrationCount': '${migrationWarnings.length}',
-                'dependencyCount': '${dependencyPreview.issues.length}',
-              },
-            )),
+            title: Text(
+              compatible &&
+                      dependencyPreview.canActivate &&
+                      migrationWarnings.isEmpty
+                  ? context.ventioText('native.ui.preview_ready_title')
+                  : context.ventioText('native.ui.preview_review_title'),
+            ),
+            subtitle: Text(
+              context.ventioText(
+                'native.ui.preview_ready_summary',
+                params: {
+                  'pageCount': '${docTypes.length}',
+                  'migrationCount': '${migrationWarnings.length}',
+                  'dependencyCount': '${dependencyPreview.issues.length}',
+                },
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 12),
@@ -152,7 +164,9 @@ class LocalApplicationPreviewPage extends StatelessWidget {
             ),
           ),
         ExpansionTile(
-          title: Text(context.ventioText('native.ui.preview_technical_details')),
+          title: Text(
+            context.ventioText('native.ui.preview_technical_details'),
+          ),
           children: [
             SelectableText('$moduleId · $moduleVersion'),
             ListTile(
@@ -333,9 +347,7 @@ Widget _buildReportSummaryTable({
                 ),
               ),
               for (final id in aggregateLabels.keys)
-                DataCell(
-                  Text(_formatReportValue(group.aggregates[id])),
-                ),
+                DataCell(Text(_formatReportValue(group.aggregates[id]))),
             ],
           ),
         if (showGroup && groups.isNotEmpty)
@@ -388,7 +400,8 @@ Object? _reportAggregateTotal({
     if (values.every((value) => value is int || value is BigInt)) {
       return values.fold<BigInt>(
         BigInt.zero,
-        (total, value) => total + (value is BigInt ? value : BigInt.from(value as int)),
+        (total, value) =>
+            total + (value is BigInt ? value : BigInt.from(value as int)),
       );
     }
     return null;
@@ -397,35 +410,44 @@ Object? _reportAggregateTotal({
   final field = source.fields.where((item) => item.name == aggregate.field);
   if (field.length != 1) return null;
   if (field.single.type == 'integer') {
-    final integers = values.map((value) {
-      if (value is int) return BigInt.from(value);
-      if (value is BigInt) return value;
-      if (value is String && RegExp(r'^-?(?:0|[1-9][0-9]*)$').hasMatch(value)) {
-        return BigInt.tryParse(value);
-      }
-      return null;
-    }).toList(growable: false);
+    final integers = values
+        .map((value) {
+          if (value is int) return BigInt.from(value);
+          if (value is BigInt) return value;
+          if (value is String &&
+              RegExp(r'^-?(?:0|[1-9][0-9]*)$').hasMatch(value)) {
+            return BigInt.tryParse(value);
+          }
+          return null;
+        })
+        .toList(growable: false);
     if (integers.any((value) => value == null)) return null;
     return integers.fold<BigInt>(BigInt.zero, (total, value) => total + value!);
   }
   final scale = field.single.precision;
-  if (field.single.type != 'decimal' || scale == null || scale < 0 || scale > 9) {
+  if (field.single.type != 'decimal' ||
+      scale == null ||
+      scale < 0 ||
+      scale > 9) {
     return null;
   }
-  final scaled = values.map((value) {
-    try {
-      if (value is AggregateDecimal) {
-        return value.scale == scale ? value.coefficient : null;
-      }
-      if (value is num && value.isFinite) {
-        return ExactDecimal.toScaledInteger(value, scale);
-      }
-      if (value is String) return ExactDecimal.toScaledInteger(num.parse(value), scale);
-    } on FormatException {
-      return null;
-    }
-    return null;
-  }).toList(growable: false);
+  final scaled = values
+      .map((value) {
+        try {
+          if (value is AggregateDecimal) {
+            return value.scale == scale ? value.coefficient : null;
+          }
+          if (value is num && value.isFinite) {
+            return ExactDecimal.toScaledInteger(value, scale);
+          }
+          if (value is String)
+            return ExactDecimal.toScaledInteger(num.parse(value), scale);
+        } on FormatException {
+          return null;
+        }
+        return null;
+      })
+      .toList(growable: false);
   if (scaled.any((value) => value == null)) return null;
   return AggregateDecimal(
     scaled.fold<BigInt>(BigInt.zero, (total, value) => total + value!),
@@ -1156,9 +1178,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         .replaceAll(RegExp(r'_+$'), '');
     final fallbackWorkflowId =
         'workflow_${boundedModuleSlug.isEmpty ? 'extension' : boundedModuleSlug}';
-    final idController = TextEditingController(
-      text: fallbackWorkflowId,
-    );
+    final idController = TextEditingController(text: fallbackWorkflowId);
     final versionController = TextEditingController(text: '1');
     final identityFormKey = GlobalKey<FormState>();
     try {
@@ -1197,9 +1217,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                     labelText: context.ventioText('native.ui.workflow_id'),
                   ),
                   onChanged: (_) => workflowIdCustomized = true,
-                  validator: (value) => RegExp(
-                    r'^[a-z][a-z0-9_-]{0,63}$',
-                  ).hasMatch(value?.trim() ?? '')
+                  validator: (value) =>
+                      RegExp(
+                        r'^[a-z][a-z0-9_-]{0,63}$',
+                      ).hasMatch(value?.trim() ?? '')
                       ? null
                       : context.ventioText('native.ui.invalid_workflow_id'),
                 ),
@@ -1264,7 +1285,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
   }
 
   String _suggestWorkflowId(String displayName, {required String fallback}) {
-    final words = RegExp(r'[a-z0-9]+').allMatches(displayName.toLowerCase())
+    final words = RegExp(r'[a-z0-9]+')
+        .allMatches(displayName.toLowerCase())
         .map((match) => match.group(0)!)
         .toList(growable: false);
     if (words.isEmpty) return fallback;
@@ -1433,8 +1455,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         if (additionalReferences.length >= 200) break;
       }
       final groupFieldName = report.groupBy;
-      if (groupFieldName != null &&
-          readableFields.contains(groupFieldName)) {
+      if (groupFieldName != null && readableFields.contains(groupFieldName)) {
         final groupField = source.fields
             .where((field) => field.name == groupFieldName)
             .firstOrNull;
@@ -1542,10 +1563,12 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
 
           final narrow = screen.width < 720;
           final inset = narrow ? 8.0 : 24.0;
-          final availableWidth =
-              (screen.width - inset * 2).clamp(0.0, double.infinity).toDouble();
-          final availableHeight =
-              (screen.height - inset * 2).clamp(0.0, double.infinity).toDouble();
+          final availableWidth = (screen.width - inset * 2)
+              .clamp(0.0, double.infinity)
+              .toDouble();
+          final availableHeight = (screen.height - inset * 2)
+              .clamp(0.0, double.infinity)
+              .toDouble();
           final dialogWidth = (screen.width * (narrow ? 0.96 : 0.86))
               .clamp(0.0, 1200.0)
               .clamp(0.0, availableWidth)
@@ -1562,7 +1585,12 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
               child: Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(24, 16, 12, 8),
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      24,
+                      16,
+                      12,
+                      8,
+                    ),
                     child: Row(
                       children: [
                         Expanded(
@@ -1603,31 +1631,31 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               child:
                                   analyticsResult.definition.kind ==
-                                              Stage094AnalyticsKind.ratio &&
-                                          analyticsResult.definition.rowField ==
-                                              null
-                                      ? Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            for (final ratio
-                                                in analyticsResult.ratios)
-                                              Text(
-                                                '${context.extensionMetadataText(report.labelKey, report.label)}: ${_formatReportValue(ratio.value)}',
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .titleMedium,
-                                              ),
-                                          ],
-                                        )
-                                      : Stage094AnalyticsResultView(
-                                          result: analyticsResult,
-                                          referenceDimensionFields: {
-                                            for (final field in source.fields)
-                                              if (field.type == 'reference')
-                                                field.name,
-                                          },
-                                        ),
+                                          Stage094AnalyticsKind.ratio &&
+                                      analyticsResult.definition.rowField ==
+                                          null
+                                  ? Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        for (final ratio
+                                            in analyticsResult.ratios)
+                                          Text(
+                                            '${context.extensionMetadataText(report.labelKey, report.label)}: ${_formatReportValue(ratio.value)}',
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.titleMedium,
+                                          ),
+                                      ],
+                                    )
+                                  : Stage094AnalyticsResultView(
+                                      result: analyticsResult,
+                                      referenceDimensionFields: {
+                                        for (final field in source.fields)
+                                          if (field.type == 'reference')
+                                            field.name,
+                                      },
+                                    ),
                             ),
                           const SizedBox(height: 12),
                           if (projection.appliedFilters.isNotEmpty)
@@ -1650,16 +1678,22 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                                   for (final field in report.detailFields)
                                     DataColumn(
                                       label: Text(
-                                        _reportFieldLabel(context, source, field),
+                                        _reportFieldLabel(
+                                          context,
+                                          source,
+                                          field,
+                                        ),
                                       ),
                                     ),
                                   for (final calculated
                                       in report.calculatedColumns)
                                     DataColumn(
-                                      label: Text(context.extensionMetadataText(
-                                        calculated.labelKey,
-                                        calculated.label,
-                                      )),
+                                      label: Text(
+                                        context.extensionMetadataText(
+                                          calculated.labelKey,
+                                          calculated.label,
+                                        ),
+                                      ),
                                     ),
                                 ],
                                 rows: [
@@ -1668,10 +1702,12 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                                       cells: [
                                         for (final field in report.detailFields)
                                           DataCell(
-                                            Text(detailCellText(
-                                              field,
-                                              row.values[field],
-                                            )),
+                                            Text(
+                                              detailCellText(
+                                                field,
+                                                row.values[field],
+                                              ),
+                                            ),
                                           ),
                                         for (final calculated
                                             in report.calculatedColumns)
@@ -1688,16 +1724,16 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                               ),
                             ),
                           for (final chartMetadata in report.charts)
-                            if (Stage086ReportChartDefinition
-                                    .fromInstalledMetadata(
-                                      bundle: installedBundle,
-                                      reportId: report.id,
-                                      chartId: chartMetadata.id,
-                                    )
+                            if (Stage086ReportChartDefinition.fromInstalledMetadata(
+                                  bundle: installedBundle,
+                                  reportId: report.id,
+                                  chartId: chartMetadata.id,
+                                )
                                 case final chart?)
                               Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 12),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
                                 child: Stage086ReportChart(
                                   bundle: installedBundle,
                                   definition: chart,
@@ -1721,64 +1757,65 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                   ),
                   const Divider(height: 1),
                   Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      12,
-                      8,
-                      12,
-                      8,
-                    ),
+                    padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 8),
                     child: Wrap(
                       alignment: WrapAlignment.end,
                       spacing: 8,
                       runSpacing: 4,
                       children: [
-            TextButton.icon(
-              key: const ValueKey('report.export.csv'),
-              onPressed: () async {
-                Navigator.pop(context);
-                await _exportLocalReportCsv(
-                  report: report,
-                  source: source,
-                  filters: filters,
-                  initialContext: initialExportContext,
-                  resolvedFilters: result.appliedFilters,
-                );
-              },
-              icon: const Icon(Icons.download_outlined),
-              label: const VentioText('native.ui.report_export_csv'),
-            ),
-            TextButton.icon(
-              key: const ValueKey('report.export.pdf'),
-              onPressed: () async {
-                Navigator.pop(context);
-                await _exportLocalReportPdf(
-                  report: report,
-                  source: source,
-                  filters: filters,
-                  initialContext: initialExportContext,
-                  resolvedFilters: result.appliedFilters,
-                );
-              },
-              icon: const Icon(Icons.picture_as_pdf),
-              label: const VentioText('native.ui.report_export_pdf'),
-            ),
-            TextButton.icon(
-              key: const ValueKey('report.schedule'),
-              onPressed: () async {
-                Navigator.pop(context);
-                await _scheduleLocalReport(
-                  report: report,
-                  packageVersion: installedBundle.version,
-                  filters: filters,
-                );
-              },
-              icon: const Icon(Icons.schedule),
-              label: const VentioText('native.ui.report_schedule_action'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const VentioText('native.ui.close'),
-            ),
+                        TextButton.icon(
+                          key: const ValueKey('report.export.csv'),
+                          onPressed: () async {
+                            Navigator.pop(context);
+                            await _exportLocalReportCsv(
+                              report: report,
+                              source: source,
+                              filters: filters,
+                              initialContext: initialExportContext,
+                              resolvedFilters: result.appliedFilters,
+                            );
+                          },
+                          icon: const Icon(Icons.download_outlined),
+                          label: const VentioText(
+                            'native.ui.report_export_csv',
+                          ),
+                        ),
+                        TextButton.icon(
+                          key: const ValueKey('report.export.pdf'),
+                          onPressed: () async {
+                            Navigator.pop(context);
+                            await _exportLocalReportPdf(
+                              report: report,
+                              source: source,
+                              filters: filters,
+                              initialContext: initialExportContext,
+                              resolvedFilters: result.appliedFilters,
+                            );
+                          },
+                          icon: const Icon(Icons.picture_as_pdf),
+                          label: const VentioText(
+                            'native.ui.report_export_pdf',
+                          ),
+                        ),
+                        TextButton.icon(
+                          key: const ValueKey('report.schedule'),
+                          onPressed: () async {
+                            Navigator.pop(context);
+                            await _scheduleLocalReport(
+                              report: report,
+                              packageVersion: installedBundle.version,
+                              filters: filters,
+                            );
+                          },
+                          icon: const Icon(Icons.schedule),
+                          label: const VentioText(
+                            'native.ui.report_schedule_action',
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const VentioText('native.ui.close'),
+                        ),
                       ],
                     ),
                   ),
@@ -1800,15 +1837,14 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       if (mounted) {
         // Only a fixed execution-stage label is surfaced; never expose raw
         // exception text, row identifiers, or inaccessible field names.
-        final message = reportIsDetail &&
+        final message =
+            reportIsDetail &&
                 const {
                   'field access',
                   'detail query execution',
                   'result projection',
                 }.contains(failureStage)
-            ? context.ventioText(
-                'native.ui.report_detail_fields_unavailable',
-              )
+            ? context.ventioText('native.ui.report_detail_fields_unavailable')
             : 'The local report could not be completed. Stage: $failureStage.';
         _message(message);
       }
@@ -1854,12 +1890,17 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     );
   }
 
-  Future<File?> _chooseWindowsReportDestination(String suggested, String extension) async {
-    final path = await const MethodChannel('ventio/stage089_no_replace_publisher')
-        .invokeMethod<String>('chooseReportDestination', {
-      'suggestedName': '$suggested.$extension',
-      'extension': extension,
-    });
+  Future<File?> _chooseWindowsReportDestination(
+    String suggested,
+    String extension,
+  ) async {
+    final path =
+        await const MethodChannel(
+          'ventio/stage089_no_replace_publisher',
+        ).invokeMethod<String>('chooseReportDestination', {
+          'suggestedName': '$suggested.$extension',
+          'extension': extension,
+        });
     if (path == null) return null;
     if (!path.toLowerCase().endsWith('.$extension')) {
       throw const FormatException('Invalid report file extension.');
@@ -1880,46 +1921,49 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       File? windowsDestination;
       String? selectedName;
       if (Platform.isWindows) {
-        windowsDestination = await _chooseWindowsReportDestination(suggestedName, 'csv');
+        windowsDestination = await _chooseWindowsReportDestination(
+          suggestedName,
+          'csv',
+        );
         if (windowsDestination == null) return;
         selectedName = suggestedName;
       } else {
-      final destinationName = TextEditingController(text: suggestedName);
-      selectedName = await showDialog<String>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('Export report as CSV'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'Choose a file name in Ventio Reports. This point-in-time report will be reauthorized before publication.',
-              ),
-              TextField(
-                controller: destinationName,
-                autofocus: true,
-                maxLength: 120,
-                decoration: const InputDecoration(
-                  labelText: 'File name (without extension)',
+        final destinationName = TextEditingController(text: suggestedName);
+        selectedName = await showDialog<String>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('Export report as CSV'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Choose a file name in Ventio Reports. This point-in-time report will be reauthorized before publication.',
                 ),
+                TextField(
+                  controller: destinationName,
+                  autofocus: true,
+                  maxLength: 120,
+                  decoration: const InputDecoration(
+                    labelText: 'File name (without extension)',
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                key: const ValueKey('report.export.csv.cancel'),
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () =>
+                    Navigator.pop(dialogContext, destinationName.text.trim()),
+                child: const Text('Export'),
               ),
             ],
           ),
-          actions: [
-            TextButton(
-              key: const ValueKey('report.export.csv.cancel'),
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () =>
-                  Navigator.pop(dialogContext, destinationName.text.trim()),
-              child: const Text('Export'),
-            ),
-          ],
-        ),
-      );
-      destinationName.dispose();
+        );
+        destinationName.dispose();
       }
       if (!mounted || selectedName == null) return;
       if (!RegExp(
@@ -1980,14 +2024,14 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       if (windowsDestination != null) {
         destination = windowsDestination;
       } else {
-      final outputDirectory = Directory(
-        '${documents.path}${Platform.pathSeparator}Ventio Reports',
-      );
-      await outputDirectory.create(recursive: true);
-      destination = File(
-        '${outputDirectory.path}${Platform.pathSeparator}'
-        '$selectedName.csv',
-      );
+        final outputDirectory = Directory(
+          '${documents.path}${Platform.pathSeparator}Ventio Reports',
+        );
+        await outputDirectory.create(recursive: true);
+        destination = File(
+          '${outputDirectory.path}${Platform.pathSeparator}'
+          '$selectedName.csv',
+        );
       }
       final outcome = await const LocalReportCsvExportWorkflow().export(
         initialContext: initialContext,
@@ -2127,10 +2171,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         final chartOptions = [
           for (final item in report.charts)
             ?Stage086ReportChartDefinition.fromInstalledMetadata(
-                  bundle: chartBundle,
-                  reportId: report.id,
-                  chartId: item.id,
-                ),
+              bundle: chartBundle,
+              reportId: report.id,
+              chartId: item.id,
+            ),
         ];
         final selection = await showDialog<String>(
           context: context,
@@ -2168,46 +2212,49 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       File? windowsDestination;
       String? selectedName;
       if (Platform.isWindows) {
-        windowsDestination = await _chooseWindowsReportDestination(suggested, 'pdf');
+        windowsDestination = await _chooseWindowsReportDestination(
+          suggested,
+          'pdf',
+        );
         if (windowsDestination == null) return;
         selectedName = suggested;
       } else {
-      final nameController = TextEditingController(text: suggested);
-      selectedName = await showDialog<String>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('Export report as PDF'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'The authorized report is rechecked before local publication.',
-              ),
-              TextField(
-                controller: nameController,
-                autofocus: true,
-                maxLength: 120,
-                decoration: const InputDecoration(
-                  labelText: 'File name (without extension)',
+        final nameController = TextEditingController(text: suggested);
+        selectedName = await showDialog<String>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('Export report as PDF'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'The authorized report is rechecked before local publication.',
                 ),
+                TextField(
+                  controller: nameController,
+                  autofocus: true,
+                  maxLength: 120,
+                  decoration: const InputDecoration(
+                    labelText: 'File name (without extension)',
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                key: const ValueKey('report.export.pdf.cancel'),
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () =>
+                    Navigator.pop(dialogContext, nameController.text.trim()),
+                child: const Text('Export'),
               ),
             ],
           ),
-          actions: [
-            TextButton(
-              key: const ValueKey('report.export.pdf.cancel'),
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () =>
-                  Navigator.pop(dialogContext, nameController.text.trim()),
-              child: const Text('Export'),
-            ),
-          ],
-        ),
-      );
-      nameController.dispose();
+        );
+        nameController.dispose();
       }
       if (!mounted || selectedName == null) return;
       if (!RegExp(
@@ -2266,18 +2313,19 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       if (windowsDestination != null) {
         destination = windowsDestination;
       } else {
-      final outputDirectory = Directory(
-        '${documents.path}${Platform.pathSeparator}Ventio Reports',
-      );
-      await outputDirectory.create(recursive: true);
-      destination = File(
-        '${outputDirectory.path}${Platform.pathSeparator}$selectedName.pdf',
-      );
+        final outputDirectory = Directory(
+          '${documents.path}${Platform.pathSeparator}Ventio Reports',
+        );
+        await outputDirectory.create(recursive: true);
+        destination = File(
+          '${outputDirectory.path}${Platform.pathSeparator}$selectedName.pdf',
+        );
       }
       final pdfAggregateTotals = <String, LocalReportPdfAggregateTotal>{};
       // Advanced analytics has its own authorized projection and totals.
       if (report.analytics == null &&
-          report.reportType == 'summary' && report.groupBy != null) {
+          report.reportType == 'summary' &&
+          report.groupBy != null) {
         for (final aggregate in report.aggregates) {
           if (aggregate.operation == 'count') {
             pdfAggregateTotals[aggregate.id] =
@@ -2413,7 +2461,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         grandTotalLabel: grandTotalLabel,
         filterLabels: filterLabels,
         referenceFieldNames: referenceFieldNames,
-        groupKeyIsReference: report.groupBy != null &&
+        groupKeyIsReference:
+            report.groupBy != null &&
             referenceFieldNames.contains(report.groupBy),
         unavailableValue: unavailableValue,
         chartBundle: chartBundle,
@@ -3816,7 +3865,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     final current = _extension;
     if (current == null || _error != null) return;
     if (!wasActive && current.state == ExtensionState.active) {
-      _message('Application activated. Open a generated records page to start using it.');
+      _message(
+        'Application activated. Open a generated records page to start using it.',
+      );
     } else if (wasActive && current.state != ExtensionState.active) {
       _message('Application disabled on this device.');
     }
@@ -4563,17 +4614,19 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                   ),
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
-                BuilderStatusPill(label: switch (extension.state) {
-                  ExtensionState.draft => context.ventioText(
+                BuilderStatusPill(
+                  label: switch (extension.state) {
+                    ExtensionState.draft => context.ventioText(
                       'native.ui.application_status_draft',
                     ),
-                  ExtensionState.active => context.ventioText(
+                    ExtensionState.active => context.ventioText(
                       'native.ui.application_status_active',
                     ),
-                  ExtensionState.disabled => context.ventioText(
+                    ExtensionState.disabled => context.ventioText(
                       'native.ui.application_status_disabled',
                     ),
-                }),
+                  },
+                ),
                 BuilderStatusPill(
                   label: context.ventioText('native.ui.local_only'),
                 ),
@@ -4896,12 +4949,14 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
 
   Widget _applicationReadyCard(LocalExtension extension) {
     final active = extension.state == ExtensionState.active;
-    final readable = _docTypes.where((metadata) {
-      final operations = metadata['operations'];
-      return operations is List && operations.contains('read');
-    }).toList(growable: false);
-    final ready = _docTypes.isNotEmpty &&
-        (_dependencyPreview?.canActivate ?? true);
+    final readable = _docTypes
+        .where((metadata) {
+          final operations = metadata['operations'];
+          return operations is List && operations.contains('read');
+        })
+        .toList(growable: false);
+    final ready =
+        _docTypes.isNotEmpty && (_dependencyPreview?.canActivate ?? true);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -4909,40 +4964,52 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              context.ventioText(active
-                  ? 'native.ui.application_ready_active_title'
-                  : 'native.ui.application_ready_draft_title'),
+              context.ventioText(
+                active
+                    ? 'native.ui.application_ready_active_title'
+                    : 'native.ui.application_ready_draft_title',
+              ),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
-            Text(context.ventioText(active
-                ? 'native.ui.application_ready_active_body'
-                : _docTypes.isEmpty
+            Text(
+              context.ventioText(
+                active
+                    ? 'native.ui.application_ready_active_body'
+                    : _docTypes.isEmpty
                     ? 'native.ui.application_ready_empty_body'
                     : ready
-                        ? 'native.ui.application_ready_activate_body'
-                        : 'native.ui.application_ready_dependencies_body')),
+                    ? 'native.ui.application_ready_activate_body'
+                    : 'native.ui.application_ready_dependencies_body',
+              ),
+            ),
             const SizedBox(height: 12),
             if (active)
               for (final metadata in readable)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: OutlinedButton.icon(
-                    onPressed: _busy ? null : () => _openPreview(metadata, previewOnly: false),
+                    onPressed: _busy
+                        ? null
+                        : () => _openPreview(metadata, previewOnly: false),
                     icon: const Icon(Icons.open_in_new),
-                    label: Text(context.ventioText(
-                      'native.ui.application_open_doctype',
-                      params: {
-                        'label': '${metadata['label'] ?? metadata['name']}',
-                      },
-                    )),
+                    label: Text(
+                      context.ventioText(
+                        'native.ui.application_open_doctype',
+                        params: {
+                          'label': '${metadata['label'] ?? metadata['name']}',
+                        },
+                      ),
+                    ),
                   ),
                 )
             else if (_docTypes.isEmpty)
               FilledButton.icon(
                 onPressed: _busy ? null : () => _addDocType(),
                 icon: const Icon(Icons.add),
-                label: const VentioText('native.ui.application_add_first_doctype'),
+                label: const VentioText(
+                  'native.ui.application_add_first_doctype',
+                ),
               )
             else
               FilledButton.icon(
@@ -4978,9 +5045,11 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    context.ventioText(active
-                        ? 'native.ui.application_lifecycle_active_body'
-                        : 'native.ui.application_lifecycle_draft_body'),
+                    context.ventioText(
+                      active
+                          ? 'native.ui.application_lifecycle_active_body'
+                          : 'native.ui.application_lifecycle_draft_body',
+                    ),
                   ),
                 ],
               ),
@@ -4999,9 +5068,11 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                     active ? Icons.pause_circle_outline : Icons.play_arrow,
                   ),
                   label: Text(
-                    context.ventioText(active
-                        ? 'native.ui.application_disable_on_device'
-                        : 'native.ui.application_activate_on_device'),
+                    context.ventioText(
+                      active
+                          ? 'native.ui.application_disable_on_device'
+                          : 'native.ui.application_activate_on_device',
+                    ),
                   ),
                 ),
               ],

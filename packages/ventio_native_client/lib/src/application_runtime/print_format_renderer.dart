@@ -256,7 +256,9 @@ Future<List<int>> buildAuthorizedReportPdf({
       throw const FormatException('Report chart metadata is unavailable.');
     }
     chart = Stage086ReportChartDefinition.fromInstalledMetadata(
-      bundle: chartBundle, reportId: result.reportId, chartId: selectedChartId,
+      bundle: chartBundle,
+      reportId: result.reportId,
+      chartId: selectedChartId,
     );
     if (chart == null) {
       throw const FormatException('The configured chart is unavailable.');
@@ -283,8 +285,7 @@ Future<List<int>> buildAuthorizedReportPdf({
   }
   final List<List<String>> rows;
   if (analyticsRows != null) {
-    if (analyticsRows.length >
-        LocalReportCsvExportService.maximumRows + 1) {
+    if (analyticsRows.length > LocalReportCsvExportService.maximumRows + 1) {
       throw const FormatException(
         'The authorized analytics output exceeds the PDF row bound.',
       );
@@ -293,32 +294,34 @@ Future<List<int>> buildAuthorizedReportPdf({
     rows = [
       for (var rowIndex = 0; rowIndex < analyticsRows.length; rowIndex++)
         analyticsRows[rowIndex]
-        .asMap()
-        .entries
-        .map((entry) {
-          final dimensionField = switch (analytics.definition.kind) {
-            Stage094AnalyticsKind.ratio =>
-              entry.key == 0 ? analytics.definition.rowField : null,
-            Stage094AnalyticsKind.pivot => entry.key < 2
-                ? (entry.key == 0
-                      ? analytics.definition.rowField
-                      : analytics.definition.columnField)
-                : null,
-            Stage094AnalyticsKind.periodComparison => null,
-            Stage094AnalyticsKind.trend => null,
-          };
-          final value = entry.value;
-          if (dimensionField != null &&
-              referenceFieldNames.contains(dimensionField) &&
-              rowIndex > 0 &&
-              !(value is String &&
-                  (value == 'All rows' || value == 'All columns'))) {
-            return unavailableValue;
-          }
-          if (value is AggregateDecimal) return exactReportDecimalText(value);
-          return _reportPdfCell(value);
-        })
-        .toList(growable: false),
+            .asMap()
+            .entries
+            .map((entry) {
+              final dimensionField = switch (analytics.definition.kind) {
+                Stage094AnalyticsKind.ratio =>
+                  entry.key == 0 ? analytics.definition.rowField : null,
+                Stage094AnalyticsKind.pivot =>
+                  entry.key < 2
+                      ? (entry.key == 0
+                            ? analytics.definition.rowField
+                            : analytics.definition.columnField)
+                      : null,
+                Stage094AnalyticsKind.periodComparison => null,
+                Stage094AnalyticsKind.trend => null,
+              };
+              final value = entry.value;
+              if (dimensionField != null &&
+                  referenceFieldNames.contains(dimensionField) &&
+                  rowIndex > 0 &&
+                  !(value is String &&
+                      (value == 'All rows' || value == 'All columns'))) {
+                return unavailableValue;
+              }
+              if (value is AggregateDecimal)
+                return exactReportDecimalText(value);
+              return _reportPdfCell(value);
+            })
+            .toList(growable: false),
     ];
   } else if (detail) {
     final names = columns.map((column) => column.fieldName).toList();
@@ -381,12 +384,13 @@ Future<List<int>> buildAuthorizedReportPdf({
             _reportPdfCell(
               column.isGroupKey
                   ? groupKeyIsReference
-                      ? (referenceLabels != null &&
-                              identical(referenceLabels.result, result) &&
-                              group.key is String
-                          ? referenceLabels.labels[group.key] ?? unavailableValue
-                          : unavailableValue)
-                      : group.key
+                        ? (referenceLabels != null &&
+                                  identical(referenceLabels.result, result) &&
+                                  group.key is String
+                              ? referenceLabels.labels[group.key] ??
+                                    unavailableValue
+                              : unavailableValue)
+                        : group.key
                   : group.aggregates[column.aggregateId],
             ),
         ],
@@ -403,10 +407,9 @@ Future<List<int>> buildAuthorizedReportPdf({
       }
       final totals = <String, Object?>{};
       for (final entry in aggregateTotals.entries) {
-        totals[entry.key] = _reportPdfAggregateTotal(
-          entry.value,
-          [for (final group in result.groups) group.aggregates[entry.key]],
-        );
+        totals[entry.key] = _reportPdfAggregateTotal(entry.value, [
+          for (final group in result.groups) group.aggregates[entry.key],
+        ]);
       }
       rows.add([
         for (final column in columns)
@@ -425,9 +428,11 @@ Future<List<int>> buildAuthorizedReportPdf({
     );
   }
   final filterCells = result.appliedFilters.entries
-      .map((filter) => referenceFieldNames.contains(filter.key)
-          ? unavailableValue
-          : _reportPdfCell(filter.value))
+      .map(
+        (filter) => referenceFieldNames.contains(filter.key)
+            ? unavailableValue
+            : _reportPdfCell(filter.value),
+      )
       .toList(growable: false);
   if (filterCells.any((cell) => cell.length > 2048)) {
     throw const FormatException(
@@ -566,8 +571,10 @@ Object? _reportPdfAggregateTotal(
     return total;
   }
   if (descriptor.operation != 'sum' ||
-      (descriptor.valueType != 'integer' && descriptor.valueType != 'decimal') ||
-      descriptor.scale < 0 || descriptor.scale > 9 ||
+      (descriptor.valueType != 'integer' &&
+          descriptor.valueType != 'decimal') ||
+      descriptor.scale < 0 ||
+      descriptor.scale > 9 ||
       (descriptor.valueType == 'integer' && descriptor.scale != 0)) {
     throw const FormatException('The authorized sum definition is invalid.');
   }
@@ -641,7 +648,10 @@ pw.Widget _buildAuthorizedPdfChart(
           painter: (canvas, size) {
             if (points.isEmpty || size.x <= 40 || size.y <= 24) return;
             if (definition.type == Stage086ChartType.pie) {
-              final total = points.fold<double>(0, (sum, point) => sum + point.value);
+              final total = points.fold<double>(
+                0,
+                (sum, point) => sum + point.value,
+              );
               if (!total.isFinite || total <= 0) return;
               final centerX = size.x / 2;
               final centerY = size.y / 2;
@@ -674,16 +684,13 @@ pw.Widget _buildAuthorizedPdfChart(
             final plotWidth = size.x - left - rightInset;
             final plotHeight = size.y - topInset - bottom;
             if (plotWidth <= 0 || plotHeight <= 0) return;
-            final minimum = points.map((point) => point.value).reduce(
-              (left, right) => left < right ? left : right,
-            );
-            final maximum = points.map((point) => point.value).reduce(
-              (left, right) => left > right ? left : right,
-            );
-            final plotMinimum = math.min(
-              0.0,
-              minimum,
-            );
+            final minimum = points
+                .map((point) => point.value)
+                .reduce((left, right) => left < right ? left : right);
+            final maximum = points
+                .map((point) => point.value)
+                .reduce((left, right) => left > right ? left : right);
+            final plotMinimum = math.min(0.0, minimum);
             final plotMaximum = math.max(0.0, maximum);
             final span = plotMaximum - plotMinimum;
             final baseline =
@@ -702,7 +709,8 @@ pw.Widget _buildAuthorizedPdfChart(
             if (definition.type == Stage086ChartType.bar) {
               for (var index = 0; index < points.length; index++) {
                 final value = points[index].value;
-                final y = bottom +
+                final y =
+                    bottom +
                     (span == 0
                         ? 0.0
                         : (value - plotMinimum) / span * plotHeight);
@@ -725,11 +733,10 @@ pw.Widget _buildAuthorizedPdfChart(
               for (var index = 0; index < points.length; index++) {
                 final value = points[index].value;
                 final x = left + step * (index + 0.5);
-                final y = bottom +
-                    (span == 0
-                        ? 0.5
-                        : (value - plotMinimum) / span) *
-                    plotHeight;
+                final y =
+                    bottom +
+                    (span == 0 ? 0.5 : (value - plotMinimum) / span) *
+                        plotHeight;
                 if (index == 0) {
                   canvas.moveTo(x, y);
                 } else {
@@ -739,11 +746,12 @@ pw.Widget _buildAuthorizedPdfChart(
               canvas.strokePath();
               for (var index = 0; index < points.length; index++) {
                 final x = left + step * (index + 0.5);
-                final y = bottom +
+                final y =
+                    bottom +
                     (span == 0
-                        ? 0.5
-                        : (points[index].value - plotMinimum) / span) *
-                    plotHeight;
+                            ? 0.5
+                            : (points[index].value - plotMinimum) / span) *
+                        plotHeight;
                 canvas
                   ..setColor(PdfColors.blue700)
                   ..drawEllipse(x, y, 3, 3)

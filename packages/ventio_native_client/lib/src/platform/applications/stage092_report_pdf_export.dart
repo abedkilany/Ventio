@@ -51,7 +51,7 @@ final class LocalReportPdfExportWorkflow {
     String unavailableValue = 'Unavailable',
     ExtensionBundle? chartBundle,
     Future<Stage086ReferenceLabels?> Function(LocalSampleReportResult)?
-        loadReferenceLabels,
+    loadReferenceLabels,
     String? chartId,
     @Deprecated('Use chartId. Retained for scheduled payload compatibility.')
     String? barChartId,
@@ -71,8 +71,7 @@ final class LocalReportPdfExportWorkflow {
     }
     final referenceLabels = await loadReferenceLabels?.call(result);
     await _requireCurrentContext(initialContext, readCurrentContext);
-    if (referenceLabels != null &&
-        !identical(referenceLabels.result, result)) {
+    if (referenceLabels != null && !identical(referenceLabels.result, result)) {
       throw const LocalReportCsvExportContextChanged();
     }
     final pdf = await buildAuthorizedReportPdf(
@@ -101,8 +100,7 @@ final class LocalReportPdfExportWorkflow {
       if (loadReferenceLabels != null) {
         final latestLabels = await loadReferenceLabels(latest);
         await _requireCurrentContext(initialContext, readCurrentContext);
-        if ((latestLabels != null &&
-                !identical(latestLabels.result, latest)) ||
+        if ((latestLabels != null && !identical(latestLabels.result, latest)) ||
             canonicalJson(latestLabels?.labels) !=
                 canonicalJson(referenceLabels?.labels)) {
           throw const LocalReportCsvExportContextChanged();

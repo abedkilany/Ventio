@@ -401,10 +401,7 @@ void main() {
       );
       expect(amountPreview, findsOneWidget);
       expect(
-        find.descendant(
-          of: amountPreview,
-          matching: find.text('Amount · Sum'),
-        ),
+        find.descendant(of: amountPreview, matching: find.text('Amount · Sum')),
         findsOneWidget,
       );
       expect(

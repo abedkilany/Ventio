@@ -187,7 +187,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   Future<bool> _requestLeave() async {
     final comments = _commentsPanelKey.currentState;
     final notes = _internalNotesPanelKey.currentState;
-    if (comments?.isSaving == true || notes?.isSaving == true ||
+    if (comments?.isSaving == true ||
+        notes?.isSaving == true ||
         _leaveDialogOpen) {
       return false;
     }
@@ -202,12 +203,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         context: context,
         useRootNavigator: false,
         builder: (dialogContext) => AlertDialog(
-          title: const VentioText(
-            'native.ui.grid_leave_dirty_title',
-          ),
-          content: const VentioText(
-            'native.ui.grid_leave_dirty_body',
-          ),
+          title: const VentioText('native.ui.grid_leave_dirty_title'),
+          content: const VentioText('native.ui.grid_leave_dirty_body'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, 'stay'),
@@ -2633,474 +2630,481 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         if (!didPop) unawaited(_handleSystemBack());
       },
       child: Scaffold(
-      key: ValueKey('dynamic-record-details:${record.recordId}'),
-      appBar: AppBar(
-        leading: Navigator.of(context).canPop()
-            ? BackButton(onPressed: () => unawaited(_handleSystemBack()))
-            : null,
-        title: Text(
-          context.ventioText(
-            'native.ui.details_for_doctype',
-            params: {
-              'label': context.extensionMetadataText(
-                widget.definition.labelKey,
-                widget.definition.label,
-              ),
-            },
-          ),
-        ),
-        actions: [
-          if (commentSession != null)
-            IconButton(
-              key: const ValueKey('stage081-notification-center'),
-              tooltip: 'Notifications',
-              onPressed: _showNotificationCenter,
-              icon: const Icon(Icons.notifications_outlined),
-            ),
-          if (_historyOwnerAdmitted &&
-              record.authorityState == 'LOCAL_ONLY' &&
-              record.pendingCommandId == null &&
-              !record.isDeleted)
-            IconButton(
-              key: const ValueKey('record-revision-history-button'),
-              tooltip: context.ventioText('native.ui.version_history'),
-              onPressed: _openRevisionHistory,
-              icon: const Icon(Icons.history),
-            ),
-          if (_printFormats.isNotEmpty)
-            IconButton(
-              tooltip: context.ventioText('native.ui.print_record'),
-              onPressed: _canPrintRecord(record) ? _printRecord : null,
-              icon: _printingRecord
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.print_outlined),
-            ),
-          if (_printFormats.isNotEmpty)
-            IconButton(
-              tooltip: context.ventioText('native.ui.save_pdf'),
-              onPressed: _canPrintRecord(record)
-                  ? () => _printRecord(saveToFiles: true)
-                  : null,
-              icon: const Icon(Icons.save_alt),
-            ),
-          for (final action in widget.definition.actions.where(
-            (item) => item.placement == 'recordDetails',
-          ))
-            if (_actionLabels[action.labelKey] case final label?)
-              IconButton(
-                key: ValueKey('s055-action:${action.id}'),
-                tooltip: label,
-                onPressed: _recordProjectionLoading || _authorizationInvalidated
-                    ? null
-                    : () => _invokeLocalAction(action),
-                icon: Icon(switch (action.kind) {
-                  'openList' => Icons.list_alt,
-                  'editRecord' => Icons.edit_outlined,
-                  _ => Icons.delete_outline,
-                }),
-              ),
-          if (widget.definition.operations.contains('delete'))
-            IconButton(
-              tooltip: context.ventioText('native.ui.delete_record'),
-              onPressed: record.pendingCommandId == null ? _deleteRecord : null,
-              icon: const Icon(Icons.delete_outline),
-            ),
-        ],
-      ),
-      floatingActionButton:
-          !conflicted &&
-              record.documentStatus == 0 &&
-              widget.definition.operations.contains('update') &&
-              widget.definition.formFields.any((name) {
-                final field = widget.definition.fields.firstWhere(
-                  (field) => field.name == name,
-                );
-                return widget.writableFields?.contains(field.name) ??
-                    field.writePermission == null;
-              })
-          ? FloatingActionButton.extended(
-              onPressed: _editRecord,
-              icon: const Icon(Icons.edit_outlined),
-              label: const VentioText('native.ui.edit_record'),
-            )
-          : null,
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 860),
-          child: ListView(
-            padding: const EdgeInsets.all(24),
-            children: [
-              RuntimeLocalOnlyNotice(
-                title: switch (record.authorityState) {
-                  'HOST_ACCEPTED' => 'Host accepted record',
-                  'PENDING' => 'Waiting for Host receipt',
-                  'CONFLICT' => 'Host revision conflict',
-                  'REJECTED' => 'Host rejected this operation',
-                  _ => 'Provisional device record',
-                },
-                body: switch (record.authorityState) {
-                  'HOST_ACCEPTED' =>
-                    'Host revision ${record.hostRevision ?? record.revision} is authoritative. Local edits remain provisional until accepted.',
-                  'PENDING' =>
-                    'This record has a durable command in the local queue and is not shared until the Host returns a real receipt.',
-                  'CONFLICT' =>
-                    'The Host has revision ${record.hostRevision ?? 'unknown'}. Local values are preserved separately until you review the latest Host version.',
-                  'REJECTED' =>
-                    'The Host denied the queued operation. Local values are preserved on this device.',
-                  _ =>
-                    'The record is stored locally. A Host receipt is required before it becomes shared data.',
-                },
-                icon: record.authorityState == 'HOST_ACCEPTED'
-                    ? Icons.verified_user_outlined
-                    : Icons.info_outline,
-              ),
-              if (_printTemplateUnavailable) ...[
-                const SizedBox(height: 8),
-                const Text('The optional print template is unavailable.'),
-              ],
-              if (_availableLifecycleTransitions.isNotEmpty ||
-                  _lifecycleTransitionPending) ...[
-                const SizedBox(height: 12),
-                for (final transition in _availableLifecycleTransitions)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: FilledButton.tonalIcon(
-                      key: ValueKey(
-                        'document-lifecycle-transition:${transition.id}',
-                      ),
-                      onPressed:
-                          _recordProjectionLoading ||
-                              _lifecycleTransitionPending ||
-                              _authorizationInvalidated
-                          ? null
-                          : () => _runLifecycleTransition(transition),
-                      icon: const Icon(Icons.swap_horiz),
-                      label: Text(_lifecycleTransitionLabel(transition)),
-                    ),
-                  ),
-                if (_lifecycleTransitionPending)
-                  const LinearProgressIndicator(
-                    key: ValueKey('document-lifecycle-transition-progress'),
-                  ),
-              ],
-              for (final operation in widget.definition.businessOperations)
-                if (operation.effects.any((effect) {
-                  if (effect.type == 'document.amend') {
-                    return record.documentStatus == 2;
-                  }
-                  return effect.type == 'document.transition' &&
-                      ((effect.targetStatus == 1 &&
-                              record.documentStatus == 0) ||
-                          (effect.targetStatus == 2 &&
-                              record.documentStatus == 1));
-                })) ...[
-                  const SizedBox(height: 12),
-                  FilledButton.icon(
-                    onPressed:
-                        record.authorityState == 'HOST_ACCEPTED' &&
-                            record.pendingCommandId == null
-                        ? () => _executeBusinessOperation(operation)
-                        : null,
-                    icon: Icon(
-                      operation.effects.any(
-                            (effect) =>
-                                effect.type == 'document.transition' &&
-                                effect.targetStatus == 1,
-                          )
-                          ? Icons.task_alt
-                          : operation.effects.any(
-                              (effect) => effect.type == 'document.amend',
-                            )
-                          ? Icons.copy_outlined
-                          : Icons.cancel_outlined,
-                    ),
-                    label: VentioText(
-                      operation.effects.any(
-                            (effect) =>
-                                effect.type == 'document.transition' &&
-                                effect.targetStatus == 1,
-                          )
-                          ? 'native.ui.submit_document'
-                          : operation.effects.any(
-                              (effect) => effect.type == 'document.amend',
-                            )
-                          ? 'native.ui.amend_document'
-                          : 'native.ui.cancel_document',
-                    ),
-                  ),
-                ],
-              if (conflicted) ...[
-                const SizedBox(height: 12),
-                if (_conflictRefreshError != null)
-                  Text(
-                    _conflictRefreshError!,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                if (record.conflictValues == null)
-                  FilledButton.icon(
-                    onPressed: _refreshingConflict
-                        ? null
-                        : _refreshConflictSnapshot,
-                    icon: _refreshingConflict
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.sync),
-                    label: Text(
-                      _refreshingConflict
-                          ? 'Fetching Host version…'
-                          : 'Fetch latest Host version',
-                    ),
-                  )
-                else ...[
-                  Text(
-                    context.ventioText(
-                      'native.ui.host_snapshot_revision',
-                      params: {'revision': record.conflictRevision},
-                    ),
-                    style: Theme.of(context).textTheme.labelLarge,
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: _refreshingConflict
-                        ? null
-                        : _refreshConflictSnapshot,
-                    icon: const Icon(Icons.refresh),
-                    label: const VentioText('native.ui.refresh_host_version'),
-                  ),
-                  FilledButton.icon(
-                    onPressed: _reviewConflict,
-                    icon: const Icon(Icons.compare_arrows),
-                    label: const VentioText(
-                      'native.ui.review_and_resolve_conflict',
-                    ),
-                  ),
-                ],
-              ],
-              const SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (final field in _detailFields) ...[
-                        Text(
-                          context.extensionMetadataText(
-                            field.labelKey,
-                            field.label,
-                          ),
-                          style: Theme.of(context).textTheme.labelLarge,
-                        ),
-                        const SizedBox(height: 4),
-                        SelectableText(
-                          runtimeReferenceDisplayValue(
-                            context,
-                            field,
-                            record.values[field.name],
-                            moduleId: widget.moduleId,
-                            labels: _referenceLabels,
-                          ),
-                        ),
-                        const Divider(height: 24),
-                      ],
-                      Text(
-                        context.ventioText(
-                          'native.ui.local_host_revision',
-                          params: {
-                            'localRevision': record.revision,
-                            'hostRevision': record.hostRevision ?? 'none',
-                            'syncState': record.syncState,
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
+        key: ValueKey('dynamic-record-details:${record.recordId}'),
+        appBar: AppBar(
+          leading: Navigator.of(context).canPop()
+              ? BackButton(onPressed: () => unawaited(_handleSystemBack()))
+              : null,
+          title: Text(
+            context.ventioText(
+              'native.ui.details_for_doctype',
+              params: {
+                'label': context.extensionMetadataText(
+                  widget.definition.labelKey,
+                  widget.definition.label,
                 ),
+              },
+            ),
+          ),
+          actions: [
+            if (commentSession != null)
+              IconButton(
+                key: const ValueKey('stage081-notification-center'),
+                tooltip: 'Notifications',
+                onPressed: _showNotificationCenter,
+                icon: const Icon(Icons.notifications_outlined),
               ),
-              if (_relationshipsLoading) const LinearProgressIndicator(),
-              if (_relationshipError case final error?) Text(error),
-              for (final relationship in _relationships)
-                _relationshipCard(relationship),
-              if (_recordAttachments case final attachments?)
-                LocalRecordAttachmentsPanel(
-                  service: attachments,
-                  record: record,
-                  scope: widget.scope,
-                )
-              else if (_attachmentError != null)
+            if (_historyOwnerAdmitted &&
+                record.authorityState == 'LOCAL_ONLY' &&
+                record.pendingCommandId == null &&
+                !record.isDeleted)
+              IconButton(
+                key: const ValueKey('record-revision-history-button'),
+                tooltip: context.ventioText('native.ui.version_history'),
+                onPressed: _openRevisionHistory,
+                icon: const Icon(Icons.history),
+              ),
+            if (_printFormats.isNotEmpty)
+              IconButton(
+                tooltip: context.ventioText('native.ui.print_record'),
+                onPressed: _canPrintRecord(record) ? _printRecord : null,
+                icon: _printingRecord
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.print_outlined),
+              ),
+            if (_printFormats.isNotEmpty)
+              IconButton(
+                tooltip: context.ventioText('native.ui.save_pdf'),
+                onPressed: _canPrintRecord(record)
+                    ? () => _printRecord(saveToFiles: true)
+                    : null,
+                icon: const Icon(Icons.save_alt),
+              ),
+            for (final action in widget.definition.actions.where(
+              (item) => item.placement == 'recordDetails',
+            ))
+              if (_actionLabels[action.labelKey] case final label?)
+                IconButton(
+                  key: ValueKey('s055-action:${action.id}'),
+                  tooltip: label,
+                  onPressed:
+                      _recordProjectionLoading || _authorizationInvalidated
+                      ? null
+                      : () => _invokeLocalAction(action),
+                  icon: Icon(switch (action.kind) {
+                    'openList' => Icons.list_alt,
+                    'editRecord' => Icons.edit_outlined,
+                    _ => Icons.delete_outline,
+                  }),
+                ),
+            if (widget.definition.operations.contains('delete'))
+              IconButton(
+                tooltip: context.ventioText('native.ui.delete_record'),
+                onPressed: record.pendingCommandId == null
+                    ? _deleteRecord
+                    : null,
+                icon: const Icon(Icons.delete_outline),
+              ),
+          ],
+        ),
+        floatingActionButton:
+            !conflicted &&
+                record.documentStatus == 0 &&
+                widget.definition.operations.contains('update') &&
+                widget.definition.formFields.any((name) {
+                  final field = widget.definition.fields.firstWhere(
+                    (field) => field.name == name,
+                  );
+                  return widget.writableFields?.contains(field.name) ??
+                      field.writePermission == null;
+                })
+            ? FloatingActionButton.extended(
+                onPressed: _editRecord,
+                icon: const Icon(Icons.edit_outlined),
+                label: const VentioText('native.ui.edit_record'),
+              )
+            : null,
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 860),
+            child: ListView(
+              padding: const EdgeInsets.all(24),
+              children: [
+                RuntimeLocalOnlyNotice(
+                  title: switch (record.authorityState) {
+                    'HOST_ACCEPTED' => 'Host accepted record',
+                    'PENDING' => 'Waiting for Host receipt',
+                    'CONFLICT' => 'Host revision conflict',
+                    'REJECTED' => 'Host rejected this operation',
+                    _ => 'Provisional device record',
+                  },
+                  body: switch (record.authorityState) {
+                    'HOST_ACCEPTED' =>
+                      'Host revision ${record.hostRevision ?? record.revision} is authoritative. Local edits remain provisional until accepted.',
+                    'PENDING' =>
+                      'This record has a durable command in the local queue and is not shared until the Host returns a real receipt.',
+                    'CONFLICT' =>
+                      'The Host has revision ${record.hostRevision ?? 'unknown'}. Local values are preserved separately until you review the latest Host version.',
+                    'REJECTED' =>
+                      'The Host denied the queued operation. Local values are preserved on this device.',
+                    _ =>
+                      'The record is stored locally. A Host receipt is required before it becomes shared data.',
+                  },
+                  icon: record.authorityState == 'HOST_ACCEPTED'
+                      ? Icons.verified_user_outlined
+                      : Icons.info_outline,
+                ),
+                if (_printTemplateUnavailable) ...[
+                  const SizedBox(height: 8),
+                  const Text('The optional print template is unavailable.'),
+                ],
+                if (_availableLifecycleTransitions.isNotEmpty ||
+                    _lifecycleTransitionPending) ...[
+                  const SizedBox(height: 12),
+                  for (final transition in _availableLifecycleTransitions)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: FilledButton.tonalIcon(
+                        key: ValueKey(
+                          'document-lifecycle-transition:${transition.id}',
+                        ),
+                        onPressed:
+                            _recordProjectionLoading ||
+                                _lifecycleTransitionPending ||
+                                _authorizationInvalidated
+                            ? null
+                            : () => _runLifecycleTransition(transition),
+                        icon: const Icon(Icons.swap_horiz),
+                        label: Text(_lifecycleTransitionLabel(transition)),
+                      ),
+                    ),
+                  if (_lifecycleTransitionPending)
+                    const LinearProgressIndicator(
+                      key: ValueKey('document-lifecycle-transition-progress'),
+                    ),
+                ],
+                for (final operation in widget.definition.businessOperations)
+                  if (operation.effects.any((effect) {
+                    if (effect.type == 'document.amend') {
+                      return record.documentStatus == 2;
+                    }
+                    return effect.type == 'document.transition' &&
+                        ((effect.targetStatus == 1 &&
+                                record.documentStatus == 0) ||
+                            (effect.targetStatus == 2 &&
+                                record.documentStatus == 1));
+                  })) ...[
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed:
+                          record.authorityState == 'HOST_ACCEPTED' &&
+                              record.pendingCommandId == null
+                          ? () => _executeBusinessOperation(operation)
+                          : null,
+                      icon: Icon(
+                        operation.effects.any(
+                              (effect) =>
+                                  effect.type == 'document.transition' &&
+                                  effect.targetStatus == 1,
+                            )
+                            ? Icons.task_alt
+                            : operation.effects.any(
+                                (effect) => effect.type == 'document.amend',
+                              )
+                            ? Icons.copy_outlined
+                            : Icons.cancel_outlined,
+                      ),
+                      label: VentioText(
+                        operation.effects.any(
+                              (effect) =>
+                                  effect.type == 'document.transition' &&
+                                  effect.targetStatus == 1,
+                            )
+                            ? 'native.ui.submit_document'
+                            : operation.effects.any(
+                                (effect) => effect.type == 'document.amend',
+                              )
+                            ? 'native.ui.amend_document'
+                            : 'native.ui.cancel_document',
+                      ),
+                    ),
+                  ],
+                if (conflicted) ...[
+                  const SizedBox(height: 12),
+                  if (_conflictRefreshError != null)
+                    Text(
+                      _conflictRefreshError!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  if (record.conflictValues == null)
+                    FilledButton.icon(
+                      onPressed: _refreshingConflict
+                          ? null
+                          : _refreshConflictSnapshot,
+                      icon: _refreshingConflict
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.sync),
+                      label: Text(
+                        _refreshingConflict
+                            ? 'Fetching Host version…'
+                            : 'Fetch latest Host version',
+                      ),
+                    )
+                  else ...[
+                    Text(
+                      context.ventioText(
+                        'native.ui.host_snapshot_revision',
+                        params: {'revision': record.conflictRevision},
+                      ),
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _refreshingConflict
+                          ? null
+                          : _refreshConflictSnapshot,
+                      icon: const Icon(Icons.refresh),
+                      label: const VentioText('native.ui.refresh_host_version'),
+                    ),
+                    FilledButton.icon(
+                      onPressed: _reviewConflict,
+                      icon: const Icon(Icons.compare_arrows),
+                      label: const VentioText(
+                        'native.ui.review_and_resolve_conflict',
+                      ),
+                    ),
+                  ],
+                ],
+                const SizedBox(height: 16),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(20),
-                    child: Text(_attachmentError!),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final field in _detailFields) ...[
+                          Text(
+                            context.extensionMetadataText(
+                              field.labelKey,
+                              field.label,
+                            ),
+                            style: Theme.of(context).textTheme.labelLarge,
+                          ),
+                          const SizedBox(height: 4),
+                          SelectableText(
+                            runtimeReferenceDisplayValue(
+                              context,
+                              field,
+                              record.values[field.name],
+                              moduleId: widget.moduleId,
+                              labels: _referenceLabels,
+                            ),
+                          ),
+                          const Divider(height: 24),
+                        ],
+                        Text(
+                          context.ventioText(
+                            'native.ui.local_host_revision',
+                            params: {
+                              'localRevision': record.revision,
+                              'hostRevision': record.hostRevision ?? 'none',
+                              'syncState': record.syncState,
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              if (commentTarget != null &&
-                  record.authorityState == 'LOCAL_ONLY' &&
-                  record.pendingCommandId == null &&
-                  record.documentStatus != 2 &&
-                  !record.isDeleted)
-                Stage096InternalNotesPanel(
-                  key: _internalNotesPanelKey,
-                  loadNotes: () => widget.store.internalNotes.listNotes(
-                    target: commentTarget,
-                    visibilityScopeId: 'internal',
+                if (_relationshipsLoading) const LinearProgressIndicator(),
+                if (_relationshipError case final error?) Text(error),
+                for (final relationship in _relationships)
+                  _relationshipCard(relationship),
+                if (_recordAttachments case final attachments?)
+                  LocalRecordAttachmentsPanel(
+                    service: attachments,
+                    record: record,
+                    scope: widget.scope,
+                  )
+                else if (_attachmentError != null)
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Text(_attachmentError!),
+                    ),
                   ),
-                  addNote: (body) async {
-                    await widget.store.internalNotes.addNote(
+                if (commentTarget != null &&
+                    record.authorityState == 'LOCAL_ONLY' &&
+                    record.pendingCommandId == null &&
+                    record.documentStatus != 2 &&
+                    !record.isDeleted)
+                  Stage096InternalNotesPanel(
+                    key: _internalNotesPanelKey,
+                    loadNotes: () => widget.store.internalNotes.listNotes(
                       target: commentTarget,
                       visibilityScopeId: 'internal',
-                      body: body,
-                    );
-                  },
-                  editNote: (noteId, body) async {
-                    await widget.store.internalNotes.editNote(
-                      target: commentTarget,
-                      noteId: noteId,
-                      body: body,
-                    );
-                  },
-                  loadMentionRecipientUserIds: (noteId) =>
-                      widget.store.loadMentionRecipientUserIds(
+                    ),
+                    addNote: (body) async {
+                      await widget.store.internalNotes.addNote(
                         target: commentTarget,
-                        contentKind: Stage097MentionContentKind.internalNote,
-                        contentId: noteId,
                         visibilityScopeId: 'internal',
-                      ),
-                  editNoteWithMentions: (noteId, body, recipientIds) async {
-                    final eligibleIds = await _filterCurrentMentionRecipientIds(
-                      target: commentTarget,
-                      contentKind: Stage097MentionContentKind.internalNote,
-                      recipientUserIds: recipientIds,
-                      visibilityScopeId: 'internal',
-                    );
-                    await widget.store.internalNotes.editNote(
-                      target: commentTarget,
-                      noteId: noteId,
-                      body: body,
-                      mentionRecipientUserIds: eligibleIds,
-                    );
-                  },
-                  deleteNote: (noteId) => widget.store.internalNotes.deleteNote(
-                    target: commentTarget,
-                    noteId: noteId,
-                  ),
-                  currentSession: () => widget.store.authenticatedLocalSession,
-                  eligibleMentionRecipients: _noteMentionRecipients,
-                  addNoteWithMentions: (body, recipientIds) async {
-                    final eligibleIds = await _filterCurrentMentionRecipientIds(
-                      target: commentTarget,
-                      contentKind: Stage097MentionContentKind.internalNote,
-                      recipientUserIds: recipientIds,
-                      visibilityScopeId: 'internal',
-                    );
-                    await widget.store.internalNotes.addNote(
-                      target: commentTarget,
-                      visibilityScopeId: 'internal',
-                      body: body,
-                      mentionRecipientUserIds: eligibleIds,
-                    );
-                  },
-                  canManageNote: (note) =>
-                      widget.store.authenticatedLocalSession?.userId ==
-                      note.authorUserId,
-                ),
-              if (commentSession != null &&
-                  commentTarget != null &&
-                  record.authorityState == 'LOCAL_ONLY' &&
-                  record.pendingCommandId == null &&
-                  record.documentStatus != 2 &&
-                  !record.isDeleted)
-                LocalRecordCommentsPanel(
-                  key: _commentsPanelKey,
-                  loadComments: () =>
-                      widget.store.recordComments.listComments(commentTarget),
-                  addComment: (body) async {
-                    await widget.store.recordComments.addComment(
-                      target: commentTarget,
-                      body: body,
-                    );
-                  },
-                  eligibleMentionRecipients: _commentMentionRecipients,
-                  addCommentWithMentions: (body, recipientIds) async {
-                    final eligibleIds = await _filterCurrentMentionRecipientIds(
-                      target: commentTarget,
-                      contentKind: Stage097MentionContentKind.comment,
-                      recipientUserIds: recipientIds,
-                    );
-                    await widget.store.recordComments.addComment(
-                      target: commentTarget,
-                      body: body,
-                      mentionRecipientUserIds: eligibleIds,
-                    );
-                  },
-                  editComment: (commentId, body) async {
-                    await widget.store.recordComments.editComment(
-                      target: commentTarget,
-                      commentId: commentId,
-                      body: body,
-                    );
-                  },
-                  loadMentionRecipientUserIds: (commentId) =>
-                      widget.store.loadMentionRecipientUserIds(
+                        body: body,
+                      );
+                    },
+                    editNote: (noteId, body) async {
+                      await widget.store.internalNotes.editNote(
                         target: commentTarget,
-                        contentKind: Stage097MentionContentKind.comment,
-                        contentId: commentId,
-                      ),
-                  editCommentWithMentions:
-                      (commentId, body, recipientIds) async {
-                        final eligibleIds =
-                            await _filterCurrentMentionRecipientIds(
-                              target: commentTarget,
-                              contentKind: Stage097MentionContentKind.comment,
-                              recipientUserIds: recipientIds,
-                            );
-                        await widget.store.recordComments.editComment(
+                        noteId: noteId,
+                        body: body,
+                      );
+                    },
+                    loadMentionRecipientUserIds: (noteId) =>
+                        widget.store.loadMentionRecipientUserIds(
                           target: commentTarget,
-                          commentId: commentId,
-                          body: body,
-                          mentionRecipientUserIds: eligibleIds,
-                        );
-                      },
-                  deleteComment: (commentId) =>
-                      widget.store.recordComments.deleteComment(
+                          contentKind: Stage097MentionContentKind.internalNote,
+                          contentId: noteId,
+                          visibilityScopeId: 'internal',
+                        ),
+                    editNoteWithMentions: (noteId, body, recipientIds) async {
+                      final eligibleIds =
+                          await _filterCurrentMentionRecipientIds(
+                            target: commentTarget,
+                            contentKind:
+                                Stage097MentionContentKind.internalNote,
+                            recipientUserIds: recipientIds,
+                            visibilityScopeId: 'internal',
+                          );
+                      await widget.store.internalNotes.editNote(
+                        target: commentTarget,
+                        noteId: noteId,
+                        body: body,
+                        mentionRecipientUserIds: eligibleIds,
+                      );
+                    },
+                    deleteNote: (noteId) => widget.store.internalNotes
+                        .deleteNote(target: commentTarget, noteId: noteId),
+                    currentSession: () =>
+                        widget.store.authenticatedLocalSession,
+                    eligibleMentionRecipients: _noteMentionRecipients,
+                    addNoteWithMentions: (body, recipientIds) async {
+                      final eligibleIds =
+                          await _filterCurrentMentionRecipientIds(
+                            target: commentTarget,
+                            contentKind:
+                                Stage097MentionContentKind.internalNote,
+                            recipientUserIds: recipientIds,
+                            visibilityScopeId: 'internal',
+                          );
+                      await widget.store.internalNotes.addNote(
+                        target: commentTarget,
+                        visibilityScopeId: 'internal',
+                        body: body,
+                        mentionRecipientUserIds: eligibleIds,
+                      );
+                    },
+                    canManageNote: (note) =>
+                        widget.store.authenticatedLocalSession?.userId ==
+                        note.authorUserId,
+                  ),
+                if (commentSession != null &&
+                    commentTarget != null &&
+                    record.authorityState == 'LOCAL_ONLY' &&
+                    record.pendingCommandId == null &&
+                    record.documentStatus != 2 &&
+                    !record.isDeleted)
+                  LocalRecordCommentsPanel(
+                    key: _commentsPanelKey,
+                    loadComments: () =>
+                        widget.store.recordComments.listComments(commentTarget),
+                    addComment: (body) async {
+                      await widget.store.recordComments.addComment(
+                        target: commentTarget,
+                        body: body,
+                      );
+                    },
+                    eligibleMentionRecipients: _commentMentionRecipients,
+                    addCommentWithMentions: (body, recipientIds) async {
+                      final eligibleIds =
+                          await _filterCurrentMentionRecipientIds(
+                            target: commentTarget,
+                            contentKind: Stage097MentionContentKind.comment,
+                            recipientUserIds: recipientIds,
+                          );
+                      await widget.store.recordComments.addComment(
+                        target: commentTarget,
+                        body: body,
+                        mentionRecipientUserIds: eligibleIds,
+                      );
+                    },
+                    editComment: (commentId, body) async {
+                      await widget.store.recordComments.editComment(
                         target: commentTarget,
                         commentId: commentId,
-                      ),
-                ),
-              if (commentSession != null &&
-                  const {
-                    'LOCAL_ONLY',
-                    'HOST_ACCEPTED',
-                  }.contains(record.authorityState) &&
-                  !record.isDeleted)
-                Stage098LocalRecordSharingSurface(
-                  key: ValueKey(
-                    'record-sharing-${identityHashCode(commentSession)}-${commentSession.workspaceId}-${record.moduleId}-${record.docTypeName}-${record.recordId}-${widget.scope.organizationId}-${widget.scope.companyId}-${widget.scope.branchId}',
+                        body: body,
+                      );
+                    },
+                    loadMentionRecipientUserIds: (commentId) =>
+                        widget.store.loadMentionRecipientUserIds(
+                          target: commentTarget,
+                          contentKind: Stage097MentionContentKind.comment,
+                          contentId: commentId,
+                        ),
+                    editCommentWithMentions:
+                        (commentId, body, recipientIds) async {
+                          final eligibleIds =
+                              await _filterCurrentMentionRecipientIds(
+                                target: commentTarget,
+                                contentKind: Stage097MentionContentKind.comment,
+                                recipientUserIds: recipientIds,
+                              );
+                          await widget.store.recordComments.editComment(
+                            target: commentTarget,
+                            commentId: commentId,
+                            body: body,
+                            mentionRecipientUserIds: eligibleIds,
+                          );
+                        },
+                    deleteComment: (commentId) =>
+                        widget.store.recordComments.deleteComment(
+                          target: commentTarget,
+                          commentId: commentId,
+                        ),
                   ),
-                  store: widget.store,
-                  allowCreate:
-                      record.authorityState == 'LOCAL_ONLY' &&
-                      record.pendingCommandId == null,
-                  target: LocalRecordSharingTarget(
-                    workspaceId: commentSession.workspaceId,
-                    moduleId: record.moduleId,
-                    docTypeName: record.docTypeName,
-                    recordId: record.recordId,
-                    scope: widget.scope,
+                if (commentSession != null &&
+                    const {
+                      'LOCAL_ONLY',
+                      'HOST_ACCEPTED',
+                    }.contains(record.authorityState) &&
+                    !record.isDeleted)
+                  Stage098LocalRecordSharingSurface(
+                    key: ValueKey(
+                      'record-sharing-${identityHashCode(commentSession)}-${commentSession.workspaceId}-${record.moduleId}-${record.docTypeName}-${record.recordId}-${widget.scope.organizationId}-${widget.scope.companyId}-${widget.scope.branchId}',
+                    ),
+                    store: widget.store,
+                    allowCreate:
+                        record.authorityState == 'LOCAL_ONLY' &&
+                        record.pendingCommandId == null,
+                    target: LocalRecordSharingTarget(
+                      workspaceId: commentSession.workspaceId,
+                      moduleId: record.moduleId,
+                      docTypeName: record.docTypeName,
+                      recordId: record.recordId,
+                      scope: widget.scope,
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }

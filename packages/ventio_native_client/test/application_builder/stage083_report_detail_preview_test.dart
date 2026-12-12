@@ -288,10 +288,7 @@ Future<void> _openDetailReportAndSubmitFilters(
   );
   await _tapRunLocalReport(tester);
   for (final field in ['customer', 'unitPrice', 'active']) {
-    await _waitFor(
-      tester,
-      find.byKey(ValueKey('report.filter.$field')),
-    );
+    await _waitFor(tester, find.byKey(ValueKey('report.filter.$field')));
   }
   await tester.enterText(
     find.byKey(const ValueKey('report.filter.customer')),
@@ -470,10 +467,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(
-        of: summaryTable,
-        matching: find.text('Unit price sum'),
-      ),
+      find.descendant(of: summaryTable, matching: find.text('Unit price sum')),
       findsOneWidget,
     );
     final table = tester.widget<DataTable>(summaryTable);
@@ -750,47 +744,46 @@ void main() {
     },
   );
 
-  testWidgets(
-    'S083-PAGE08 re-resolves the field mask after filter interaction',
-    (tester) async {
-      final fixture = await _openFixtureForTest(
-        tester,
-        reports: [_detailReport()],
-      );
-      addTearDown(() => tester.runAsync(() => _closeFixture(fixture)));
-      final service = _ReportPreviewService(
-        fixture.store,
-        readableFields: const {
-          'customer',
-          'amount',
-          'unitPrice',
-          'total',
-          'active',
-        },
-        readableFieldSnapshots: [
-          const {'customer', 'amount', 'unitPrice', 'total', 'active'},
-          const {'customer', 'unitPrice', 'total', 'active'},
-        ],
-        resultFor: (reportId, filters) => LocalSampleReportResult(
-          moduleId: _moduleId,
-          packageVersion: fixture.packageVersion,
-          reportId: reportId,
-          rowCount: 0,
-          appliedFilters: filters,
-          rows: const [],
-        ),
-      );
+  testWidgets('S083-PAGE08 re-resolves the field mask after filter interaction', (
+    tester,
+  ) async {
+    final fixture = await _openFixtureForTest(
+      tester,
+      reports: [_detailReport()],
+    );
+    addTearDown(() => tester.runAsync(() => _closeFixture(fixture)));
+    final service = _ReportPreviewService(
+      fixture.store,
+      readableFields: const {
+        'customer',
+        'amount',
+        'unitPrice',
+        'total',
+        'active',
+      },
+      readableFieldSnapshots: [
+        const {'customer', 'amount', 'unitPrice', 'total', 'active'},
+        const {'customer', 'unitPrice', 'total', 'active'},
+      ],
+      resultFor: (reportId, filters) => LocalSampleReportResult(
+        moduleId: _moduleId,
+        packageVersion: fixture.packageVersion,
+        reportId: reportId,
+        rowCount: 0,
+        appliedFilters: filters,
+        rows: const [],
+      ),
+    );
 
-      await _openDetailReportAndSubmitFilters(tester, fixture, service);
+    await _openDetailReportAndSubmitFilters(tester, fixture, service);
 
-      expect(service.readableFieldCalls, 2);
-      expect(service.lastReportId, isNull);
-      expect(
-        find.text(
-          'The selected report fields may no longer be available or supported. Review the report fields or access and try again.',
-        ),
-        findsOneWidget,
-      );
-    },
-  );
+    expect(service.readableFieldCalls, 2);
+    expect(service.lastReportId, isNull);
+    expect(
+      find.text(
+        'The selected report fields may no longer be available or supported. Review the report fields or access and try again.',
+      ),
+      findsOneWidget,
+    );
+  });
 }

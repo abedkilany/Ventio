@@ -295,8 +295,9 @@ String _suggestBuilderId(
   String fallback = 'item',
   Set<String> used = const {},
 }) {
-  final words = RegExp(r'[a-z0-9]+').allMatches(label.toLowerCase())
-      .map((word) => word.group(0)!).toList();
+  final words = RegExp(
+    r'[a-z0-9]+',
+  ).allMatches(label.toLowerCase()).map((word) => word.group(0)!).toList();
   var result = words.isEmpty ? fallback : words.join(separator);
   if (!RegExp(r'^[a-z]').hasMatch(result)) result = 'item$separator$result';
   if (result.length > 64) result = result.substring(0, 64);
@@ -486,12 +487,12 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
                 ),
                 validator: (value) =>
                     widget.usedIds.any(
-                          (id) => id.toLowerCase() == value?.trim().toLowerCase(),
-                        )
+                      (id) => id.toLowerCase() == value?.trim().toLowerCase(),
+                    )
                     ? context.ventioText('native.ui.report_id_in_use')
                     : RegExp(
-                      r'^[a-z][a-z0-9_]{0,63}$',
-                    ).hasMatch(value?.trim() ?? '')
+                        r'^[a-z][a-z0-9_]{0,63}$',
+                      ).hasMatch(value?.trim() ?? '')
                     ? null
                     : context.ventioText('native.ui.enter_valid_report_id'),
               ),
@@ -1148,12 +1149,12 @@ class _PrintFormatBuilderDialogState
                 ),
                 validator: (value) =>
                     widget.usedIds.any(
-                          (id) => id.toLowerCase() == value?.trim().toLowerCase(),
-                        )
+                      (id) => id.toLowerCase() == value?.trim().toLowerCase(),
+                    )
                     ? context.ventioText('native.ui.print_format_id_in_use')
                     : RegExp(
-                      r'^[a-z][a-z0-9_]{0,63}$',
-                    ).hasMatch(value?.trim() ?? '')
+                        r'^[a-z][a-z0-9_]{0,63}$',
+                      ).hasMatch(value?.trim() ?? '')
                     ? null
                     : context.ventioText(
                         'native.ui.enter_valid_print_format_id',
@@ -1397,9 +1398,7 @@ class _ExtensionFormDialogState extends State<BuilderExtensionFormDialog> {
 
   String _suggestModuleId(String label) {
     final usedIds = widget.availableExtensions
-        .where(
-          (extension) => extension.moduleId != widget.extension?.moduleId,
-        )
+        .where((extension) => extension.moduleId != widget.extension?.moduleId)
         .map((extension) => extension.moduleId);
     return suggestApplicationModuleId(label, usedIds: usedIds);
   }
@@ -1408,9 +1407,7 @@ class _ExtensionFormDialogState extends State<BuilderExtensionFormDialog> {
   void initState() {
     super.initState();
     final extension = widget.extension;
-    _moduleId = TextEditingController(
-      text: extension?.moduleId ?? '',
-    );
+    _moduleId = TextEditingController(text: extension?.moduleId ?? '');
     _name = TextEditingController(text: extension?.displayName ?? '');
     _description = TextEditingController(text: extension?.description ?? '');
     _version = TextEditingController(text: extension?.version ?? '0.1.0');
@@ -1446,7 +1443,9 @@ class _ExtensionFormDialogState extends State<BuilderExtensionFormDialog> {
     return AlertDialog(
       title: Text(
         context.ventioText(
-          editing ? 'native.ui.edit_extension_details' : 'native.ui.new_extension',
+          editing
+              ? 'native.ui.edit_extension_details'
+              : 'native.ui.new_extension',
         ),
       ),
       content: SizedBox(
@@ -1639,9 +1638,7 @@ class BuilderExtensionCard extends StatelessWidget {
           child: Text(
             context.ventioText(
               'native.ui.application_version',
-              params: {
-                'version': extension.version,
-              },
+              params: {'version': extension.version},
             ),
           ),
         ),
@@ -1652,14 +1649,14 @@ class BuilderExtensionCard extends StatelessWidget {
             BuilderStatusPill(
               label: switch (extension.state) {
                 ExtensionState.draft => context.ventioText(
-                    'native.ui.application_status_draft',
-                  ),
+                  'native.ui.application_status_draft',
+                ),
                 ExtensionState.active => context.ventioText(
-                    'native.ui.application_status_active',
-                  ),
+                  'native.ui.application_status_active',
+                ),
                 ExtensionState.disabled => context.ventioText(
-                    'native.ui.application_status_disabled',
-                  ),
+                  'native.ui.application_status_disabled',
+                ),
               },
             ),
             const Icon(Icons.chevron_right),
