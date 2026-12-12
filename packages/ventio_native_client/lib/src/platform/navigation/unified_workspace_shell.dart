@@ -147,6 +147,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
   final _menuFocus = FocusNode(debugLabel: 'Open navigation');
   bool _pinned = false;
   bool _sidebarOpen = false;
+  bool _sidebarOpenedByHover = false;
   bool _keepSidebar = false;
   int _preferenceGeneration = 0;
   Future<void> _preferenceWrites = Future<void>.value();
@@ -418,6 +419,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
     setState(() {
       _pinned = value;
       _sidebarOpen = false;
+      _sidebarOpenedByHover = false;
       _keepSidebar = true;
     });
     if (!value && _navigationFocus.hasFocus) {
@@ -442,20 +444,37 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
     });
   }
 
-  void _openSidebar() {
+  void _openSidebar({bool fromHover = false}) {
+    if (!mounted || _authorizationBlocked) return;
     setState(() {
       _sidebarOpen = true;
+      _sidebarOpenedByHover = fromHover;
       _keepSidebar = true;
     });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _sidebarOpen) _navigationFocus.requestFocus();
-    });
+    if (!fromHover) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _sidebarOpen && !_sidebarOpenedByHover &&
+            !_authorizationBlocked) {
+          _navigationFocus.requestFocus();
+        }
+      });
+    }
+  }
+
+  void _handleSidebarHover(double x, {required bool enabled}) {
+    if (!mounted || !enabled || _authorizationBlocked) return;
+    if (!_sidebarOpen && x >= 0 && x < 8) {
+      _openSidebar(fromHover: true);
+    } else if (_sidebarOpenedByHover && x >= _sidebarWidth) {
+      _closeSidebar();
+    }
   }
 
   void _closeSidebar() {
-    if (!_sidebarOpen) return;
+    if (!mounted || !_sidebarOpen) return;
     setState(() {
       _sidebarOpen = false;
+      _sidebarOpenedByHover = false;
     });
     if (_navigationFocus.hasFocus) {
       _menuFocus.requestFocus();
@@ -657,6 +676,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
     if (oldWidget.sidebarPreferenceScope != widget.sidebarPreferenceScope) {
       _pinned = false;
       _sidebarOpen = false;
+      _sidebarOpenedByHover = false;
       _keepSidebar = false;
       _loadSidebarPreference();
     }
@@ -1058,7 +1078,17 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
                   )
                 : null,
             body: SafeArea(
-              child: Stack(
+              child: MouseRegion(
+                onEnter: (event) => _handleSidebarHover(
+                  event.localPosition.dx, enabled: !drawer && !pinned,
+                ),
+                onHover: (event) => _handleSidebarHover(
+                  event.localPosition.dx, enabled: !drawer && !pinned,
+                ),
+                onExit: (_) {
+                  if (_sidebarOpenedByHover) _closeSidebar();
+                },
+                child: Stack(
                 children: [
                   ExcludeFocus(
                     excluding: _authorizationBlocked,
@@ -1118,19 +1148,6 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
                         onDismiss: _closeSidebar,
                       ),
                     ),
-                  if (!drawer && !pinned && !_sidebarOpen)
-                    Positioned(
-                      left: 0,
-                      top: 0,
-                      bottom: 0,
-                      width: 8,
-                      child: MouseRegion(
-                        onEnter: (_) {
-                          if (!_authorizationBlocked) _openSidebar();
-                        },
-                        child: const SizedBox.expand(),
-                      ),
-                    ),
                   AnimatedPositioned(
                     duration: _slideDuration,
                     curve: Curves.easeOutCubic,
@@ -1156,22 +1173,19 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
                               child: Material(
                                 elevation: pinned ? 0 : 8,
                                 color: colors.surface,
-                                child: MouseRegion(
-                                  onExit: (_) => _closeSidebar(),
-                                  child: DecoratedBox(
-                                    position: DecorationPosition.foreground,
-                                    decoration: BoxDecoration(
-                                      border: Border(
-                                        right: BorderSide(
-                                          color: colors.outlineVariant,
-                                        ),
+                                child: DecoratedBox(
+                                  position: DecorationPosition.foreground,
+                                  decoration: BoxDecoration(
+                                    border: Border(
+                                      right: BorderSide(
+                                        color: colors.outlineVariant,
                                       ),
                                     ),
-                                    child: _navigation(
-                                      context,
-                                      drawer: false,
-                                      canPin: canPin,
-                                    ),
+                                  ),
+                                  child: _navigation(
+                                    context,
+                                    drawer: false,
+                                    canPin: canPin,
                                   ),
                                 ),
                               ),
@@ -1220,6 +1234,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
                       ),
                     ),
                 ],
+                ),
               ),
             ),
           ),
