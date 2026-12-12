@@ -29,6 +29,7 @@ Future<void> _allowShellFixtureSection(String sectionId) async {}
 
 Widget _app({
   bool admin = true,
+  Widget? homeContent,
   VoidCallback? onSignOut,
   String? scope,
   VentioSidebarPreferences? preferences,
@@ -46,7 +47,7 @@ Widget _app({
         id: 'home',
         label: 'Home',
         icon: Icons.home_outlined,
-        builder: (_) => const Text('Home content'),
+        builder: (_) => homeContent ?? const Text('Home content'),
       ),
       VentioWorkspaceSection(
         id: 'applications',
@@ -431,7 +432,14 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(_app());
+      final editorFocus = FocusNode();
+      addTearDown(editorFocus.dispose);
+      await tester.pumpWidget(_app(
+        homeContent: TextField(focusNode: editorFocus),
+      ));
+      await tester.enterText(find.byType(TextField), 'Unsubmitted draft');
+      await tester.pumpAndSettle();
+      expect(editorFocus.hasFocus, isTrue);
       final main = find.byKey(const ValueKey('ventio-workspace-main'));
       final initial = tester.getSize(main);
       final mouse = await tester.createGesture(
@@ -446,6 +454,8 @@ void main() {
           findsOneWidget,
         );
         expect(tester.getSize(main), initial);
+        expect(editorFocus.hasFocus, isTrue, reason: 'passive hover must not steal editor focus');
+        expect(find.text('Unsubmitted draft'), findsOneWidget);
         final pageHeader = find.byKey(const ValueKey('workspace-page-header'));
         final sidebarHeader = find.byKey(
           const ValueKey('workspace-sidebar-header'),
@@ -466,6 +476,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey('workspace-nav-home')), findsNothing);
         expect(tester.getSize(main), initial);
+        expect(editorFocus.hasFocus, isTrue);
+        expect(find.text('Unsubmitted draft'), findsOneWidget);
       } finally {
         await mouse.removePointer();
       }
