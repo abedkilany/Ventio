@@ -31,7 +31,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - uses: subosito/flutter-action@v2.15.0
         with:
           flutter-version: '3.44.1'
@@ -43,7 +43,9 @@ jobs:
           $root = Join-Path $env:RUNNER_TEMP 'format-evidence'
           New-Item -ItemType Directory -Path $root -Force | Out-Null
           if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) { throw 'Wrong revision' }
-          if ((git rev-parse HEAD^) -cne '060d3053aa3100d4563b9b7507f7e1553a64ad25') { throw 'Wrong product baseline' }
+          if ((git rev-parse HEAD~2) -cne '060d3053aa3100d4563b9b7507f7e1553a64ad25') { throw 'Wrong product baseline' }
+          $setupChanges = @(git diff --name-only HEAD~2 HEAD)
+          if ($setupChanges.Count -ne 1 -or $setupChanges[0] -cne '.github/workflows/beta-format-only-repair.yml') { throw 'Unexpected product changes since failed run' }
           $sdk = flutter --version --machine
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $sdk | Set-Content (Join-Path $root 'sdk.json') -Encoding utf8
@@ -162,6 +164,8 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $root = Join-Path $env:RUNNER_TEMP 'format-evidence'
+          gh auth setup-git
+          if ($LASTEXITCODE -ne 0) { throw 'Git authentication setup failed' }
           $remote = @(git ls-remote origin refs/heads/main)
           if ($LASTEXITCODE -ne 0 -or $remote.Count -ne 1 -or ($remote[0] -split '\s+')[0] -cne $env:GITHUB_SHA) { throw 'main moved; refusing to publish' }
           git config user.name 'github-actions[bot]'
@@ -171,8 +175,6 @@ jobs:
           git commit -m '[skip ci] Apply pinned Dart formatting to 49 reported files'
           if ($LASTEXITCODE -ne 0) { throw 'Commit failed' }
           $newSha = (git rev-parse HEAD).Trim()
-          gh auth setup-git
-          if ($LASTEXITCODE -ne 0) { throw 'Git authentication setup failed' }
           git push origin HEAD:refs/heads/main
           if ($LASTEXITCODE -ne 0) { throw 'Normal push failed; formatter patch remains available in artifact' }
           $newRemote = @(git ls-remote origin refs/heads/main)
