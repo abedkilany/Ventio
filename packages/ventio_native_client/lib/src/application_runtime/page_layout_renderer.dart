@@ -51,9 +51,12 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
   Map<String, List<LocalExtensionRecord>> _records = const {};
   Map<RuntimeReferenceKey, String> _referenceLabels = const {};
   int _loadGeneration = 0;
-  late final LocalAuthenticatedSessionListener _sessionListener = (_) {
+  late final LocalAuthenticatedSessionListener _sessionListener =
+      _handleAuthenticatedSessionChanged;
+
+  void _handleAuthenticatedSessionChanged(LocalWorkspaceSession? _) {
     if (mounted) _load();
-  };
+  }
   Map<String, Set<String>> _readableFields = const {};
   Set<String> _overflowBindings = const {};
   ExtensionBundle? _ownerBundle;
@@ -968,7 +971,7 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
     final definition = _definitions[_key(binding.moduleId, binding.docType)];
     if (widget.previewOnly) {
       final fields = definition?.formFields
-              .map((name) => definition!.fields
+              .map((name) => definition.fields
                   .where((field) => field.name == name)
                   .firstOrNull)
               .whereType<FieldDefinition>()

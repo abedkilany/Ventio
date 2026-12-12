@@ -87,7 +87,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   Map<String, String> _actionLabels = const {};
   Map<RuntimeReferenceKey, String> _referenceLabels = const {};
   VoidCallback? _invalidateBulkReferencePreview;
-  late final LocalAuthenticatedSessionListener _sessionListener = (session) {
+  late final LocalAuthenticatedSessionListener _sessionListener =
+      _handleAuthenticatedSessionChanged;
+
+  void _handleAuthenticatedSessionChanged(LocalWorkspaceSession? session) {
     if (!mounted) return;
     _invalidateGridProjection();
     if (session == null) {
@@ -111,7 +114,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       return;
     }
     _loadPage(reset: true);
-  };
+  }
 
   void _invalidateGridProjection() {
     _invalidateBulkReferencePreview?.call();
@@ -474,10 +477,12 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
 
   Future<void> _loadPage({bool reset = false}) async {
     if (!widget.definition.operations.contains('read')) {
-      if (mounted) setState(() {
-        _invalidateGridProjection();
-        _loading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _invalidateGridProjection();
+          _loading = false;
+        });
+      }
       return;
     }
     if (reset) {
@@ -1575,7 +1580,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         scope: widget.scope,
       );
       if (!mounted || generation != _generation ||
-          !identical(session, widget.store.authenticatedLocalSession)) return;
+          !identical(session, widget.store.authenticatedLocalSession)) {
+        return;
+      }
       if (current == null || current.documentStatus != 0 ||
           !widget.definition.operations.contains('update') ||
           _writableFields.isEmpty ||
@@ -1601,9 +1608,11 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         await _loadPage();
       }
     } on Object {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Record edit is unavailable.')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Record edit is unavailable.')),
+        );
+      }
     }
   }
 

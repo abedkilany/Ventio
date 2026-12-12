@@ -635,8 +635,11 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
   String _draftFingerprint() {
     final input = <String, Object?>{};
     for (final field in _formFields) {
-      if (field.readOnly || field.calculation != null ||
-          widget.definition.namingSeries?.field == field.name) continue;
+      if (field.readOnly ||
+          field.calculation != null ||
+          widget.definition.namingSeries?.field == field.name) {
+        continue;
+      }
       if (field.childDocType != null) {
         final derived = field.childDocType!.fields
             .where((child) => child.calculation != null)
@@ -695,8 +698,11 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     } finally {
       _leaveDialogOpen = false;
     }
-    if (!mounted || generation != _projectionGeneration ||
-        route?.isCurrent != true) return false;
+    if (!mounted ||
+        generation != _projectionGeneration ||
+        route?.isCurrent != true) {
+      return false;
+    }
     if (choice == 'discard') {
       Navigator.of(context).pop(false);
       return true;
@@ -1357,7 +1363,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
               if (!isCurrent()) return;
               _references[reference.key] = [
                 ...records,
-                if (selectedRecord != null) selectedRecord,
+                ?selectedRecord,
               ];
             } on Object {
               if (!isCurrent()) return;
