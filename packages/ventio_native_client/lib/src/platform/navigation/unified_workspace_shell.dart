@@ -149,6 +149,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
   static const double _headerHeight = 60;
   static const double _sidebarWidth = 244;
   final _scaffoldKey = GlobalKey<ScaffoldState>();
+  final _workspaceFocus = FocusNode(debugLabel: 'Workspace shell');
   final _navigationFocus = FocusNode(debugLabel: 'Workspace navigation');
   final _menuFocus = FocusNode(debugLabel: 'Open navigation');
   bool _pinned = false;
@@ -492,8 +493,8 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
       _pinned = value;
       _sidebarVisibility.value = false;
     });
-    if (!value && _navigationFocus.hasFocus) {
-      _menuFocus.requestFocus();
+    if (!value && (_navigationFocus.hasFocus || _menuFocus.hasFocus)) {
+      _workspaceFocus.requestFocus();
     }
     final scope = widget.sidebarPreferenceScope;
     if (scope == null) return;
@@ -527,8 +528,11 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
   void _closeSidebar() {
     if (!mounted || !_sidebarOpen) return;
     _sidebarVisibility.value = false;
-    if (_navigationFocus.hasFocus) {
-      _menuFocus.requestFocus();
+    if (_navigationFocus.hasFocus || _menuFocus.hasFocus) {
+      // Return keyboard focus to the shell rather than leave the menu
+      // button visually highlighted after dismissal. Tab and Ctrl+B
+      // remain available; a focused record control is left untouched.
+      _workspaceFocus.requestFocus();
     }
   }
 
@@ -554,6 +558,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _sidebarVisibility.dispose();
+    _workspaceFocus.dispose();
     _navigationFocus.dispose();
     _menuFocus.dispose();
     super.dispose();
@@ -1106,6 +1111,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
               _toggleNavigation(drawer, pinned),
         },
         child: Focus(
+          focusNode: _workspaceFocus,
           autofocus: true,
           skipTraversal: true,
           onKeyEvent: (_, event) {
