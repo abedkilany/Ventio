@@ -59,6 +59,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   final _filterController = TextEditingController();
   final _gridVerticalController = ScrollController();
   final Map<String, FocusNode> _focusNodes = {};
+  final _editorFocus = FocusNode(debugLabel: 'local-record-grid-editor');
   final Set<FocusNode> _retiredFocusNodes = {};
   final Set<TextEditingController> _retiredEditors = {};
   int _projectionEpoch = 0;
@@ -86,6 +87,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   String? _editingRecordId;
   String? _editingField;
   String? _editingInitialText;
+  int? _editingRevision;
   String? _editError;
   TextEditingController? _editController;
   Route<dynamic>? _leaveGuardRoute;
@@ -259,6 +261,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     _searchController.dispose();
     _filterController.dispose();
     _gridVerticalController.dispose();
+    _editorFocus.dispose();
     _editController?.dispose();
     _editController = null;
     for (final controller in _retiredEditors) {
@@ -299,6 +302,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     String placement, {
     LocalExtensionRecord? record,
   }) async {
+    if (_editingField != null || _saving) return;
     final dispatcher = LocalUiActionDispatcher(widget.store, widget.scope);
     try {
       await dispatcher.run<void>(
@@ -436,6 +440,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   void _setSortField(int index, String? fieldName) {
+    if (_editingField != null || _saving) return;
     final nextFields = List<String?>.of(_sortFieldSelections);
     final nextDirections = List<bool>.of(_sortAscending);
     if (fieldName == null) {
@@ -465,6 +470,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   void _addSortField() {
+    if (_editingField != null || _saving) return;
     if (_sortFieldSelections.length >= 3) return;
     setState(() {
       _sortFieldSelections = List.unmodifiable([..._sortFieldSelections, null]);
@@ -473,6 +479,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   void _toggleSortDirection(int index) {
+    if (_editingField != null || _saving) return;
     if (index >= _sortFieldSelections.length ||
         _sortFieldSelections[index] == null) {
       return;
@@ -487,6 +494,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   void _toggleHeaderSort(String fieldName) {
+    if (_editingField != null || _saving) return;
     if (!_readableScalarFields.any((field) => field.name == fieldName)) return;
     final existing = _sortFieldSelections.indexOf(fieldName);
     if (existing >= 0) {
@@ -525,7 +533,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   Future<void> _loadPage({bool reset = false}) async {
-    if (!mounted || _sessionInvalidated) return;
+    if (!mounted || _sessionInvalidated || _editingField != null || _saving) {
+      return;
+    }
     if (!widget.definition.operations.contains('read')) {
       if (mounted) {
         setState(() {
@@ -846,16 +856,32 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     String fieldName,
     KeyEvent event,
   ) {
-    if (event is! KeyDownEvent || _editingField != null || _loading) {
+    if (event is! KeyDownEvent || _loading) {
       return KeyEventResult.ignored;
     }
     final key = event.logicalKey;
+    if (_editingField != null) {
+      if (key == LogicalKeyboardKey.escape) {
+        _cancelEdit();
+        return KeyEventResult.handled;
+      }
+      if (key == LogicalKeyboardKey.enter ||
+          key == LogicalKeyboardKey.numpadEnter) {
+        unawaited(_commitEdit());
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    }
     final backwards = HardwareKeyboard.instance.isShiftPressed;
     if (key == LogicalKeyboardKey.tab) {
       _moveSelection(backwards: backwards);
       return KeyEventResult.handled;
     }
-    if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.f2) {
+    if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter) {
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.f2) {
       if (_writableFields.contains(fieldName)) {
         _beginEdit(recordId, fieldName);
         return KeyEventResult.handled;
@@ -902,7 +928,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         _loading ||
         _saving ||
         _editingField != null ||
+        !_readableFields.contains(fieldName) ||
         !_writableFields.contains(fieldName) ||
+        record.documentStatus != 0 ||
+        record.authorityState != 'LOCAL_ONLY' ||
         _field(fieldName).readOnly ||
         _field(fieldName).calculation != null) {
       return;
@@ -914,8 +943,23 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       _editingRecordId = recordId;
       _editingField = fieldName;
       _editingInitialText = value?.toString() ?? '';
+      _editingRevision = record.revision;
       _editError = null;
       _editController = TextEditingController(text: _editingInitialText);
+    });
+    _focusEditor();
+  }
+
+  void _focusEditor() {
+    final controller = _editController;
+    if (controller == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted &&
+          !_sessionInvalidated &&
+          identical(controller, _editController) &&
+          _editorFocus.context != null) {
+        _editorFocus.requestFocus();
+      }
     });
   }
 
@@ -932,6 +976,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     _editingRecordId = null;
     _editingField = null;
     _editingInitialText = null;
+    _editingRevision = null;
     _editError = null;
   }
 
@@ -1109,10 +1154,13 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     final recordId = _editingRecordId;
     final fieldName = _editingField;
     final controller = _editController;
-    if (_sessionInvalidated ||
+    final expectedRevision = _editingRevision;
+    if (!mounted ||
+        _sessionInvalidated ||
         recordId == null ||
         fieldName == null ||
         controller == null ||
+        expectedRevision == null ||
         _saving) {
       return;
     }
@@ -1130,6 +1178,11 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     if ((controller.text.trim().isNotEmpty && value == null) ||
         field.validate(value) != null) {
       setState(() => _editError = 'Enter a valid value.');
+      _focusEditor();
+      return;
+    }
+    if (!_hasMeaningfulInlineEdit(controller, fieldName, recordId)) {
+      _cancelEdit();
       return;
     }
     final epoch = _projectionEpoch;
@@ -1148,7 +1201,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         docTypeName: widget.definition.name,
         recordId: recordId,
         scope: widget.scope,
-        expectedRevision: record.revision,
+        expectedRevision: expectedRevision,
         values: {fieldName: value},
       );
       if (!isCurrent()) return;
@@ -1163,10 +1216,12 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         _saving = false;
         _editError = 'The value could not be saved.';
       });
+      _focusEditor();
     }
   }
 
   Future<void> _bulkEditSelected() async {
+    if (_editingField != null || _saving) return;
     final selected = [
       for (final record in _records)
         if (_bulkSelectedRevisions[record.recordId] == record.revision &&
@@ -1596,6 +1651,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   void _toggleBulkRow(LocalExtensionRecord record, bool selected) {
+    if (_editingField != null || _saving) return;
     setState(() {
       if (selected) {
         _bulkSelectedRevisions[record.recordId] = record.revision;
@@ -1606,6 +1662,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   Future<void> _changePage(int delta) async {
+    if (_editingField != null || _saving) return;
     if (_loading) return;
     final next = _pageIndex + delta;
     if (next < 0 || next >= _gridMaximumRecords ~/ _gridPageSize) return;
@@ -1637,6 +1694,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   Future<void> _adjustColumn(String name, String action) async {
+    if (_editingField != null || _saving) return;
     final current = _visibleColumns.toList();
     final index = current.indexWhere((column) => column.fieldName == name);
     if (index < 0) return;
@@ -1660,6 +1718,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   Future<void> _openRecord(LocalExtensionRecord record) async {
+    if (_editingField != null || _saving) return;
     if (_sessionInvalidated || _loading) return;
     final epoch = _projectionEpoch;
     final changed = await Navigator.of(context).push<bool>(
@@ -1742,6 +1801,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   Future<void> _createRecord() async {
+    if (_editingField != null || _saving) return;
     if (_sessionInvalidated) return;
     final epoch = _projectionEpoch;
     final changed = await Navigator.of(context).push<bool>(
@@ -1764,6 +1824,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   Future<void> _importCsv() async {
+    if (_editingField != null || _saving) return;
     if (_sessionInvalidated) return;
     final epoch = _projectionEpoch;
     final committed = await showDialog<bool>(
@@ -1849,6 +1910,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   Future<void> _exportCsv() async {
+    if (_editingField != null || _saving) return;
     if (_exporting || _loading) return;
     final exportStore = widget.store;
     final exportService = _applications;
@@ -2030,8 +2092,17 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                           's050-grid-editor:${record.recordId}:$fieldName',
                         ),
                         controller: _editController,
+                        focusNode: _editorFocus,
                         autofocus: true,
-                        enabled: !_saving,
+                        readOnly: _saving,
+                        onTapOutside: (event) {
+                          if (event.kind == PointerDeviceKind.mouse &&
+                              event.buttons == kPrimaryMouseButton &&
+                              !_leaveDialogOpen &&
+                              ModalRoute.of(context)?.isCurrent == true) {
+                            unawaited(_commitEdit());
+                          }
+                        },
                         keyboardType:
                             field.type == 'integer' || field.type == 'decimal'
                             ? const TextInputType.numberWithOptions(
@@ -2094,6 +2165,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
 
   Widget _searchField(BuildContext context) => TextField(
     controller: _searchController,
+    readOnly: _editingField != null || _saving,
     decoration: InputDecoration(
       labelText: context.ventioText('native.ui.search_records'),
       helperText: context.ventioText('native.ui.grid_search_stored_values'),
@@ -2103,6 +2175,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
           : IconButton(
               tooltip: context.ventioText('native.ui.grid_clear_search'),
               onPressed: () {
+                if (_editingField != null || _saving) return;
                 _searchController.clear();
                 setState(() => _pageIndex = 0);
                 _loadPage(reset: true);
@@ -2138,6 +2211,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
               ),
         ],
         onChanged: (value) {
+          if (_editingField != null || _saving) return;
           setState(() {
             _filterField = value;
             _pageIndex = 0;
@@ -2149,6 +2223,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   Widget _filterValueField(BuildContext context) => TextField(
     controller: _filterController,
     enabled: _filterField != null,
+    readOnly: _editingField != null || _saving,
     decoration: InputDecoration(
       labelText: context.ventioText('native.ui.grid_filter_contains'),
       helperText: _filterField == null
@@ -2166,6 +2241,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   );
 
   void _clearFilter() {
+    if (_editingField != null || _saving) return;
     setState(() {
       _filterField = null;
       _filterController.clear();
@@ -2219,6 +2295,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   );
 
   void _clearBulkSelection() {
+    if (_editingField != null || _saving) return;
     if (_bulkSelectedRevisions.isEmpty) return;
     setState(_bulkSelectedRevisions.clear);
   }
@@ -2583,6 +2660,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                   ),
                               ],
                               onChanged: (value) {
+                                if (_editingField != null || _saving) return;
                                 setState(() {
                                   _groupBy = value;
                                   _pageIndex = 0;
@@ -2599,6 +2677,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                             'native.ui.grid_clear_grouping',
                           ),
                           onPressed: () {
+                            if (_editingField != null || _saving) return;
                             setState(() {
                               _groupBy = null;
                               _pageIndex = 0;

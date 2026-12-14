@@ -347,11 +347,14 @@ void main() {
       await tester.tap(nameCell, kind: PointerDeviceKind.mouse);
       await tester.pump();
       expect(tester.widget<Focus>(nameCell).focusNode!.hasFocus, isTrue);
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pumpAndSettle();
       final nameEditor = find.byKey(
         const ValueKey('s050-grid-editor:asset-edit-001:name'),
       );
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(nameEditor, findsNothing, reason: 'Enter does not start editing');
+      await tester.sendKeyEvent(LogicalKeyboardKey.f2);
+      await tester.pumpAndSettle();
       expect(nameEditor, findsOneWidget);
       await tester.enterText(nameEditor, 'Updated from grid');
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -371,7 +374,7 @@ void main() {
       await tester.tap(quantityCell, kind: PointerDeviceKind.mouse);
       await tester.pump();
       expect(tester.widget<Focus>(quantityCell).focusNode!.hasFocus, isTrue);
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyEvent(LogicalKeyboardKey.f2);
       await tester.pumpAndSettle();
       final quantityEditor = find.byKey(
         const ValueKey('s050-grid-editor:asset-edit-001:quantity'),
@@ -408,8 +411,9 @@ void main() {
       );
 
       await tester.enterText(quantityEditor, '7');
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.tap(nameCell, kind: PointerDeviceKind.mouse);
       await tester.pumpAndSettle();
+      expect(quantityEditor, findsNothing);
       persisted = (await store.getRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
