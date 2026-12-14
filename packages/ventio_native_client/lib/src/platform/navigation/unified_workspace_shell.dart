@@ -154,7 +154,6 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
   final _menuFocus = FocusNode(debugLabel: 'Open navigation');
   bool _pinned = false;
   bool _sidebarOpen = false;
-  bool _keepSidebar = false;
   int _preferenceGeneration = 0;
   Future<void> _preferenceWrites = Future<void>.value();
   bool _appExitRequestInProgress = false;
@@ -481,7 +480,6 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
       if (!mounted || generation != _preferenceGeneration) return;
       setState(() {
         _pinned = pinned;
-        if (pinned) _keepSidebar = true;
       });
     } catch (_) {
       // An unreadable optional preference must not block workspace access.
@@ -493,7 +491,6 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
     setState(() {
       _pinned = value;
       _sidebarOpen = false;
-      _keepSidebar = true;
     });
     if (!value && _navigationFocus.hasFocus) {
       _menuFocus.requestFocus();
@@ -521,7 +518,6 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
     if (!mounted || _authorizationBlocked) return;
     setState(() {
       _sidebarOpen = true;
-      _keepSidebar = true;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _sidebarOpen && !_authorizationBlocked) {
@@ -740,7 +736,6 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
     if (oldWidget.sidebarPreferenceScope != widget.sidebarPreferenceScope) {
       _pinned = false;
       _sidebarOpen = false;
-      _keepSidebar = false;
       _loadSidebarPreference();
     }
     final removed =
@@ -1209,13 +1204,10 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
                     top: 0,
                     bottom: 0,
                     width: _sidebarWidth,
-                    onEnd: () {
-                      if (mounted && !visible && _keepSidebar) {
-                        setState(() => _keepSidebar = false);
-                      }
-                    },
                     child: Offstage(
-                      offstage: drawer || (!visible && !_keepSidebar),
+                      // Hide immediately on dismissal; only the opening
+                      // transition needs to be visible to the user.
+                      offstage: !visible,
                       child: IgnorePointer(
                         ignoring: !visible,
                         child: ExcludeSemantics(
