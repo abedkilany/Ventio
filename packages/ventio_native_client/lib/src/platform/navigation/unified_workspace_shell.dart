@@ -1233,38 +1233,43 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
                       Positioned.fill(
                         child: ColoredBox(
                           color: colors.surface,
-                          child: Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(24),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const VentioText(
-                                    'native.ui.navigation_recheck_failed',
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  const SizedBox(height: 16),
-                                  FilledButton.icon(
-                                    key: const ValueKey(
-                                      'workspace-retry-authorization',
+                          // Keep the security cover opaque until the live
+                          // check completes, but show a failure and Retry
+                          // only when authorization actually fails.
+                          child: _authorizationCheckRunning
+                              ? const Center(
+                                  child: SizedBox.square(
+                                    dimension: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
                                     ),
-                                    onPressed: _authorizationCheckRunning
-                                        ? null
-                                        : _refreshWorkspace,
-                                    icon: _authorizationCheckRunning
-                                        ? const SizedBox.square(
-                                            dimension: 18,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                            ),
-                                          )
-                                        : const Icon(Icons.refresh),
-                                    label: const VentioText('native.ui.retry'),
                                   ),
-                                ],
-                              ),
-                            ),
-                          ),
+                                )
+                              : Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(24),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const VentioText(
+                                          'native.ui.navigation_recheck_failed',
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        const SizedBox(height: 16),
+                                        FilledButton.icon(
+                                          key: const ValueKey(
+                                            'workspace-retry-authorization',
+                                          ),
+                                          onPressed: _refreshWorkspace,
+                                          icon: const Icon(Icons.refresh),
+                                          label: const VentioText(
+                                            'native.ui.retry',
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
                         ),
                       ),
                   ],
