@@ -108,6 +108,8 @@ class VentioWorkspaceShell extends StatefulWidget {
     this.authorizationRevision,
     this.navigationRevision,
     this.shouldResetAfterAuthorizationFailure,
+    this.authorizeResumedSection,
+    this.onResumeRecheckFinished,
     this.sidebarPreferenceScope,
     this.sidebarPreferences = const _FileSidebarPreferences(),
     super.key,
@@ -124,6 +126,8 @@ class VentioWorkspaceShell extends StatefulWidget {
   final String? authorizationRevision;
   final String? navigationRevision;
   final bool Function(Object error)? shouldResetAfterAuthorizationFailure;
+  final Future<void> Function(String sectionId)? authorizeResumedSection;
+  final VoidCallback? onResumeRecheckFinished;
   final String? sidebarPreferenceScope;
   final VentioSidebarPreferences sidebarPreferences;
 
@@ -171,7 +175,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
       return true;
     }());
     if (state == AppLifecycleState.resumed) {
-      unawaited(_recheckCurrentSection());
+      unawaited(_recheckCurrentSection(fromResume: true));
     }
   }
 
@@ -183,7 +187,8 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
     return _current.id;
   }
 
-  Future<void> _recheckCurrentSection() async {
+  Future<void> _recheckCurrentSection({bool fromResume = false}) async {
+    final stopwatch = Stopwatch()..start();
     assert(() {
       debugPrint('[VENTIO-FOCUS] shell recheck start');
       return true;
@@ -199,9 +204,15 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
       });
     }
     try {
-      await widget.authorizeSection(sectionId);
+      final authorize = fromResume
+          ? widget.authorizeResumedSection ?? widget.authorizeSection
+          : widget.authorizeSection;
+      await authorize(sectionId);
       assert(() {
-        debugPrint('[VENTIO-FOCUS] shell authorization accepted');
+        debugPrint(
+          '[VENTIO-FOCUS] shell authorization accepted '
+          'elapsedMs=${stopwatch.elapsedMilliseconds}',
+        );
         return true;
       }());
     } on Object catch (error) {
@@ -216,7 +227,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
           _authorizationBlocked = false;
           _authorizationCheckRunning = false;
         });
-        unawaited(_recheckCurrentSection());
+        unawaited(_recheckCurrentSection(fromResume: fromResume));
         return;
       }
       if (_shouldResetAfterAuthorizationFailure(error)) {
@@ -227,6 +238,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
           _authorizationCheckRunning = false;
         });
       }
+      _finishResumeRecheck(fromResume);
       return;
     }
     if (!mounted ||
@@ -239,7 +251,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
         _authorizationBlocked = false;
         _authorizationCheckRunning = false;
       });
-      unawaited(_recheckCurrentSection());
+      unawaited(_recheckCurrentSection(fromResume: fromResume));
       return;
     }
     if (mounted) {
@@ -247,7 +259,23 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
         _authorizationBlocked = false;
         _authorizationCheckRunning = false;
       });
+      _finishResumeRecheck(fromResume);
     }
+  }
+
+  void _finishResumeRecheck(bool fromResume) {
+    if (!fromResume || !mounted) return;
+    final generation = _authorizationCheckGeneration;
+    // Paint the result of the live access check before starting optional
+    // workspace refresh and housekeeping, which can contend for local I/O.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted &&
+          generation == _authorizationCheckGeneration &&
+          !_authorizationCheckRunning &&
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+        widget.onResumeRecheckFinished?.call();
+      }
+    });
   }
 
   Future<void> _refreshWorkspace() async {

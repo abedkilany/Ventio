@@ -580,10 +580,9 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && widget.standaloneMode) {
-      unawaited(_load());
-      _startForegroundScheduleDispatch();
-    } else if (state != AppLifecycleState.resumed) {
+    // The child workspace shell owns the live resume authorization gate.
+    // Start the full local refresh only after that gate has finished.
+    if (state != AppLifecycleState.resumed) {
       _scheduleDispatchTimer?.cancel();
       _scheduleDispatchTimer = null;
     }
@@ -926,11 +925,25 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
     );
   }
 
-  Future<void> _authorizeSection(String sectionId) async {
+  Future<void> _authorizeSection(
+    String sectionId, {
+    bool fromResume = false,
+  }) async {
+    var catalogChecked = false;
+    Future<List<LocalApplicationNavigationTarget>> readCatalog({
+      bool forDisplay = false,
+    }) async {
+      final entries = forDisplay
+          ? await _loadNavigationEntriesForDisplay()
+          : await _navigationCatalog.loadEntries();
+      catalogChecked = true;
+      return entries;
+    }
+
     try {
       if (sectionId.startsWith(_applicationPagePrefix)) {
         final routeId = sectionId.substring(_applicationPagePrefix.length);
-        final entries = await _navigationCatalog.loadEntries();
+        final entries = await readCatalog();
         _setApplicationNavigationEntries(entries);
         LocalApplicationNavigationTarget? target;
         for (final entry in entries) {
@@ -942,7 +955,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         if (target == null) throw _unavailableApplicationTarget();
       } else if (sectionId.startsWith(_applicationGroupPrefix)) {
         final moduleId = sectionId.substring(_applicationGroupPrefix.length);
-        final entries = await _navigationCatalog.loadEntries();
+        final entries = await readCatalog();
         _setApplicationNavigationEntries(entries);
         if (!entries.any((entry) => entry.moduleId == moduleId)) {
           throw _unavailableApplicationTarget();
@@ -952,7 +965,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         if (service == null) throw _unavailableApplicationTarget();
         await widget.store.requireLocalPermission('platform.extensions.read');
         await widget.store.requireLocalPermission('platform.records.read');
-        final entries = await _navigationCatalog.loadEntries();
+        final entries = await readCatalog();
         _setApplicationNavigationEntries(entries);
         final preferences = await service.read(targets: entries);
         if (mounted) setState(() => _localWorkspacePreferences = preferences);
@@ -961,7 +974,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         if (service == null) throw _unavailableApplicationTarget();
         await widget.store.requireLocalPermission('platform.extensions.read');
         await widget.store.requireLocalPermission('platform.records.read');
-        final entries = await _navigationCatalog.loadEntries();
+        final entries = await readCatalog();
         _setApplicationNavigationEntries(entries);
         final preferences = await service.read(targets: entries);
         if (mounted) setState(() => _localWorkspacePreferences = preferences);
@@ -995,15 +1008,24 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         await widget.store.requireLocalPermission('platform.extensions.read');
         if (widget.standaloneMode) {
           _setApplicationNavigationEntries(
-            await _loadNavigationEntriesForDisplay(),
+            await readCatalog(forDisplay: true),
           );
         }
       } else if (widget.standaloneMode && sectionId == 'global-search') {
         await widget.store.requireLocalPermission('platform.extensions.read');
         await widget.store.requireLocalPermission('platform.records.read');
         _setApplicationNavigationEntries(
-          await _loadNavigationEntriesForDisplay(),
+          await readCatalog(forDisplay: true),
         );
+      }
+      // Home and other non-application sections can have application routes
+      // nested above them. Validate their live catalog before uncovering
+      // those routes, even when the selected section itself needs no catalog.
+      if (fromResume &&
+          widget.standaloneMode &&
+          !catalogChecked &&
+          (_workspaceNavigator.currentState?.canPop() ?? false)) {
+        _setApplicationNavigationEntries(await readCatalog(forDisplay: true));
       }
     } on Object catch (error, stackTrace) {
       _recordNavigationFailure(error, stackTrace);
@@ -3062,6 +3084,12 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
       onRefresh: _load,
       onSignOut: widget.onSignOut == null ? null : _signOutWorkspace,
       authorizeSection: _authorizeSection,
+      authorizeResumedSection: widget.standaloneMode
+          ? (sectionId) => _authorizeSection(sectionId, fromResume: true)
+          : null,
+      onResumeRecheckFinished: widget.standaloneMode
+          ? () => unawaited(_load())
+          : null,
       sections: [
         VentioWorkspaceSection(
           id: 'home',
