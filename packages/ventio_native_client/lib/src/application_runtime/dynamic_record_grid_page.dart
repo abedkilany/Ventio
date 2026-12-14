@@ -2045,6 +2045,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
           },
           child: InkWell(
             canRequestFocus: false,
+            // A spreadsheet cell has one explicit selection state. Do not
+            // paint separate Material hover/press/focus ink highlights.
+            splashFactory: NoSplash.splashFactory,
+            overlayColor: const WidgetStatePropertyAll(Colors.transparent),
             // Keep recognizers installed throughout editing. Removing the
             // double-tap recognizer during a rebuild can release a pending
             // single tap into an InkResponse that is still building.
@@ -2063,12 +2067,16 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
               alignment: numeric ? Alignment.centerRight : Alignment.centerLeft,
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
               decoration: BoxDecoration(
+                color: selected
+                    ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.07)
+                    : null,
                 border: Border(
                   right: BorderSide(color: Theme.of(context).dividerColor),
                   bottom: BorderSide(
                     color: selected
                         ? Theme.of(context).colorScheme.primary
                         : Theme.of(context).dividerColor,
+                    width: selected ? 2 : 1,
                   ),
                 ),
               ),
