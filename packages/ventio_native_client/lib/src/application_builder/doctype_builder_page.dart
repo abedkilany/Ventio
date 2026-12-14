@@ -7397,8 +7397,26 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
   int _localPageIndex = 0;
   bool _localHasNextPage = false;
 
-  DocTypeDefinition get _definition =>
-      DocTypeDefinition.fromJson(widget.metadata);
+  // Route builders can run again when the desktop window regains focus.
+  // Keep definition identity stable for equivalent metadata so the record
+  // grid does not invalidate its projection and clear active field masks,
+  // selection, sorting, or editors on an ordinary rebuild. Compare the
+  // complete metadata, not just the schema version: real changes must
+  // still produce a new definition and trigger the existing security checks.
+  String? _definitionFingerprint;
+  DocTypeDefinition? _cachedDefinition;
+
+  DocTypeDefinition get _definition {
+    final fingerprint = canonicalJson(widget.metadata);
+    final cached = _cachedDefinition;
+    if (cached != null && _definitionFingerprint == fingerprint) {
+      return cached;
+    }
+    final definition = DocTypeDefinition.fromJson(widget.metadata);
+    _cachedDefinition = definition;
+    _definitionFingerprint = fingerprint;
+    return definition;
+  }
 
   RecordScope get _recordScope {
     final profile = widget.hostProfile;
