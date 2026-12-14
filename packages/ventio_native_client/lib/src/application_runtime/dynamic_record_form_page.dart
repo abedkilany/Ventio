@@ -527,16 +527,37 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    _traceFocusProjection('lifecycle $state');
     if (state != AppLifecycleState.resumed) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _traceFocusProjection('resumed frame');
+    });
     _loadActiveDataMappings();
     _reloadReferencePresentation();
     if (_hasLocalFieldConditions) _refreshConditionAuthorization();
     if (mounted) setState(() {});
   }
 
+  void _traceFocusProjection(String event) {
+    assert(() {
+      final session = widget.store.authenticatedLocalSession;
+      debugPrint(
+        '[VENTIO-FOCUS] form $event '
+        'sessionPresent=${session != null} '
+        'permissionSessionMatch=${identical(widget.record?.localFormPermissionSession, session)} '
+        'localProjection=$_usesLocalEditProjection '
+        'invalidated=$_authorizationInvalidated '
+        'readable=${_effectiveReadableFields.length} '
+        'writable=${_effectiveWritableFields.length}',
+      );
+      return true;
+    }());
+  }
+
   @override
   void didUpdateWidget(covariant DynamicRecordFormPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _traceFocusProjection('widget updated');
     if (_sameAuthorizedProjectionInputs(oldWidget, widget)) {
       _refreshConditionAuthorization();
       return;
@@ -747,6 +768,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
   }
 
   void _resetProjectionState() {
+    _traceFocusProjection('reset projection');
     _projectionGeneration++;
     _referenceLoadGeneration++;
     _authorizationInvalidated = false;
@@ -784,6 +806,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
   }
 
   void _clearAuthorizationProjection() {
+    _traceFocusProjection('clear authorization projection');
     _projectionGeneration++;
     _referenceLoadGeneration++;
     _authorizationInvalidated = true;

@@ -98,6 +98,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
 
   void _handleAuthenticatedSessionChanged(LocalWorkspaceSession? session) {
     if (!mounted) return;
+    assert(() {
+      debugPrint('[VENTIO-FOCUS] grid session notification present=${session != null}');
+      return true;
+    }());
     _sessionInvalidated = session == null;
     _invalidateGridProjection();
     _actionLabels = const {};
@@ -124,6 +128,14 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   void _invalidateGridProjection() {
+    assert(() {
+      debugPrint(
+        '[VENTIO-FOCUS] grid projection invalidated '
+        'selected=${_bulkSelectedRevisions.length} '
+        'editing=${_editingField != null}',
+      );
+      return true;
+    }());
     _invalidateBulkReferencePreview?.call();
     _generation++;
     _projectionEpoch++;
@@ -204,6 +216,16 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   @override
   void didUpdateWidget(covariant DynamicRecordGridPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    assert(() {
+      debugPrint(
+        '[VENTIO-FOCUS] grid widget updated '
+        'storeChanged=${oldWidget.store != widget.store} '
+        'serviceChanged=${!identical(oldWidget.applicationService, widget.applicationService)} '
+        'definitionIdentityChanged=${!identical(oldWidget.definition, widget.definition)} '
+        'scopeChanged=${oldWidget.scope != widget.scope}',
+      );
+      return true;
+    }());
     if (oldWidget.store != widget.store) {
       oldWidget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
       widget.store.addAuthenticatedLocalSessionListener(_sessionListener);

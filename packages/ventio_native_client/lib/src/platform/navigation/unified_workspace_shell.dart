@@ -166,6 +166,10 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    assert(() {
+      debugPrint('[VENTIO-FOCUS] shell lifecycle=$state');
+      return true;
+    }());
     if (state == AppLifecycleState.resumed) {
       unawaited(_recheckCurrentSection());
     }
@@ -180,6 +184,10 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
   }
 
   Future<void> _recheckCurrentSection() async {
+    assert(() {
+      debugPrint('[VENTIO-FOCUS] shell recheck start');
+      return true;
+    }());
     final sectionId = _authorizationTarget;
     final generation = _navigationGeneration;
     final checkGeneration = ++_authorizationCheckGeneration;
@@ -192,7 +200,15 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
     }
     try {
       await widget.authorizeSection(sectionId);
+      assert(() {
+        debugPrint('[VENTIO-FOCUS] shell authorization accepted');
+        return true;
+      }());
     } on Object catch (error) {
+      assert(() {
+        debugPrint('[VENTIO-FOCUS] shell authorization failed type=${error.runtimeType}');
+        return true;
+      }());
       if (!mounted || checkGeneration != _authorizationCheckGeneration) return;
       if (generation != _navigationGeneration) return;
       if (sectionId != _authorizationTarget) {
