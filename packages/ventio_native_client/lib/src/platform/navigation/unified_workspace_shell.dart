@@ -109,6 +109,7 @@ class VentioWorkspaceShell extends StatefulWidget {
     this.navigationRevision,
     this.shouldResetAfterAuthorizationFailure,
     this.authorizeResumedSection,
+    this.tryAuthorizeUnchangedResume,
     this.onResumeRecheckFinished,
     this.sidebarPreferenceScope,
     this.sidebarPreferences = const _FileSidebarPreferences(),
@@ -127,6 +128,7 @@ class VentioWorkspaceShell extends StatefulWidget {
   final String? navigationRevision;
   final bool Function(Object error)? shouldResetAfterAuthorizationFailure;
   final Future<void> Function(String sectionId)? authorizeResumedSection;
+  final bool Function(String sectionId)? tryAuthorizeUnchangedResume;
   final VoidCallback? onResumeRecheckFinished;
   final String? sidebarPreferenceScope;
   final VentioSidebarPreferences sidebarPreferences;
@@ -175,6 +177,27 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
       return true;
     }());
     if (state == AppLifecycleState.resumed) {
+      // A synchronous positive proof of unchanged session and database
+      // state can preserve the already-authorized frame. Never unmask a
+      // blocked workspace or skip a pending authorization check.
+      var unchanged = false;
+      if (!_authorizationBlocked && !_authorizationCheckRunning && !_switching) {
+        try {
+          unchanged = widget.tryAuthorizeUnchangedResume?.call(
+            _authorizationTarget,
+          ) ?? false;
+        } on Object {
+          unchanged = false;
+        }
+      }
+      if (unchanged) {
+        assert(() {
+          debugPrint('[VENTIO-FOCUS] synchronous resume accepted; no cover');
+          return true;
+        }());
+        widget.onResumeRecheckFinished?.call();
+        return;
+      }
       unawaited(_recheckCurrentSection(fromResume: true));
     }
   }

@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_common/sqlite_api.dart';
+import 'package:sqlite3/sqlite3.dart' as native_sqlite;
 import 'package:ventio_core/ventio_core.dart';
 
 import 'local_customization_package.dart';
@@ -798,6 +799,8 @@ class LocalExtensionStore
   }
 
   final Database _database;
+  native_sqlite.Database? _navigationChangeReader;
+  int _navigationChangeReaderGeneration = 0;
   final LocalStoreTransactionCoordinator _transactions;
   final DatabaseFactory _factory;
   final DateTime Function() _clock;
@@ -2584,6 +2587,48 @@ class LocalExtensionStore
   @override
   Future<void> requireLocalPermission(String permission) =>
       _identity.requireLocalPermission(permission);
+
+  /// Windows-only read-only connection. Its data_version changes when any
+  /// other connection commits, including the store's own write connection.
+  /// A synchronous probe avoids a pending authorization frame on focus restore.
+  /// Never wait for a SQLite lock: fall back to the ordinary live check.
+  (int, int)? readWindowsNavigationVersion({bool initialize = false}) {
+    if (!Platform.isWindows || !enforceLocalIdentity) return null;
+    try {
+      _ensureOpen();
+      if (_database.path == ':memory:' ||
+          _identity.authenticatedLocalSession == null) {
+        return null;
+      }
+      var reader = _navigationChangeReader;
+      if (reader == null) {
+        if (!initialize) return null;
+        reader = native_sqlite.sqlite3.open(
+          _database.path,
+          mode: native_sqlite.OpenMode.readOnly,
+        );
+        _navigationChangeReader = reader;
+        _navigationChangeReaderGeneration++;
+        reader.execute('PRAGMA busy_timeout = 0');
+      }
+      final version = reader.select('PRAGMA data_version').single['data_version'];
+      if (version is! int) return null;
+      return (_navigationChangeReaderGeneration, version);
+    } on Object {
+      _closeNavigationChangeReader();
+      return null;
+    }
+  }
+
+  void _closeNavigationChangeReader() {
+    final reader = _navigationChangeReader;
+    _navigationChangeReader = null;
+    try {
+      reader?.close();
+    } on Object {
+      // A failed probe is never reused.
+    }
+  }
 
   /// An opaque change stamp for a previously validated navigation snapshot.
   /// data_version detects commits by other SQLite connections; total_changes
@@ -8327,6 +8372,7 @@ class LocalExtensionStore
   }
 
   Future<void> close() async {
+    _closeNavigationChangeReader();
     _identity.signOutLocalOwner();
     await _transactions.close();
   }

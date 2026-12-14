@@ -132,6 +132,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
     LocalExtensionStore store,
     LocalWorkspaceSession session,
     (int, int, int) stamp,
+    (int, int)? windowsVersion,
     List<LocalApplicationNavigationTarget> entries,
   })? _validatedResumeCatalog;
   bool _resumeRequiresFullRefresh = true;
@@ -266,12 +267,14 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
 
     if (allowCached) _resumeRequiresFullRefresh = true;
     _validatedResumeCatalog = null;
+    final windowsBefore = store.readWindowsNavigationVersion(initialize: true);
     try {
       // Only a complete, successfully authorized live catalog can seed the
       // fast path. Permission-denied display fallbacks are never cached.
       final entries = await LocalApplicationNavigationCatalog(store)
           .loadEntries();
       final after = await store.readLocalNavigationChangeStamp();
+      final windowsAfter = store.readWindowsNavigationVersion();
       if (mounted &&
           identical(widget.store, store) &&
           session != null &&
@@ -282,6 +285,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
           store: store,
           session: session,
           stamp: before,
+          windowsVersion: windowsBefore == windowsAfter ? windowsBefore : null,
           entries: entries,
         );
       }
@@ -292,6 +296,44 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
       }
       rethrow;
     }
+  }
+
+  bool _tryAuthorizeUnchangedWindowsResume(String sectionId) {
+    // Only routes whose existing resume authorization consists of the
+    // validated local catalog may use this synchronous shortcut. Other
+    // routes keep their individual live permission checks.
+    if (!widget.standaloneMode || !Platform.isWindows) return false;
+    final cached = _validatedResumeCatalog;
+    final store = widget.store;
+    if (cached == null ||
+        cached.windowsVersion == null ||
+        !identical(cached.store, store) ||
+        !identical(cached.session, store.authenticatedLocalSession) ||
+        _localSessionFingerprint(cached.session) != _localAuthorizationRevision ||
+        _navigationRevisionFor(cached.entries) != _applicationNavigationRevision) {
+      return false;
+    }
+    final bool targetAllowed;
+    if (sectionId.startsWith(_applicationPagePrefix)) {
+      final routeId = sectionId.substring(_applicationPagePrefix.length);
+      targetAllowed = cached.entries.any((entry) => entry.routeId == routeId);
+    } else if (sectionId.startsWith(_applicationGroupPrefix)) {
+      final moduleId = sectionId.substring(_applicationGroupPrefix.length);
+      targetAllowed = cached.entries.any((entry) => entry.moduleId == moduleId);
+    } else if (sectionId == 'home' && _openCatalogModules.isNotEmpty) {
+      targetAllowed = _openCatalogModules.values.every(
+        (moduleId) => cached.entries.any((entry) => entry.moduleId == moduleId),
+      );
+    } else {
+      return false;
+    }
+    if (!targetAllowed ||
+        store.readWindowsNavigationVersion() != cached.windowsVersion ||
+        !identical(cached.session, store.authenticatedLocalSession)) {
+      return false;
+    }
+    _resumeRequiresFullRefresh = false;
+    return true;
   }
 
   void _resumeForegroundWork() {
@@ -3153,6 +3195,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
       authorizeResumedSection: widget.standaloneMode
           ? (sectionId) => _authorizeSection(sectionId, fromResume: true)
           : null,
+      tryAuthorizeUnchangedResume: _tryAuthorizeUnchangedWindowsResume,
       onResumeRecheckFinished: widget.standaloneMode
           ? _resumeForegroundWork
           : null,
