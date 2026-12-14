@@ -148,12 +148,12 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
   int _navigationGeneration = 0;
   static const double _headerHeight = 60;
   static const double _sidebarWidth = 244;
-  static const Duration _slideDuration = Duration(milliseconds: 180);
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   final _navigationFocus = FocusNode(debugLabel: 'Workspace navigation');
   final _menuFocus = FocusNode(debugLabel: 'Open navigation');
   bool _pinned = false;
-  bool _sidebarOpen = false;
+  final ValueNotifier<bool> _sidebarVisibility = ValueNotifier(false);
+  bool get _sidebarOpen => _sidebarVisibility.value;
   int _preferenceGeneration = 0;
   Future<void> _preferenceWrites = Future<void>.value();
   bool _appExitRequestInProgress = false;
@@ -490,7 +490,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
     ++_preferenceGeneration;
     setState(() {
       _pinned = value;
-      _sidebarOpen = false;
+      _sidebarVisibility.value = false;
     });
     if (!value && _navigationFocus.hasFocus) {
       _menuFocus.requestFocus();
@@ -516,9 +516,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
 
   void _openSidebar() {
     if (!mounted || _authorizationBlocked) return;
-    setState(() {
-      _sidebarOpen = true;
-    });
+    _sidebarVisibility.value = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _sidebarOpen && !_authorizationBlocked) {
         _navigationFocus.requestFocus();
@@ -528,9 +526,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
 
   void _closeSidebar() {
     if (!mounted || !_sidebarOpen) return;
-    setState(() {
-      _sidebarOpen = false;
-    });
+    _sidebarVisibility.value = false;
     if (_navigationFocus.hasFocus) {
       _menuFocus.requestFocus();
     }
@@ -557,6 +553,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _sidebarVisibility.dispose();
     _navigationFocus.dispose();
     _menuFocus.dispose();
     super.dispose();
@@ -735,7 +732,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.sidebarPreferenceScope != widget.sidebarPreferenceScope) {
       _pinned = false;
-      _sidebarOpen = false;
+      _sidebarVisibility.value = false;
       _loadSidebarPreference();
     }
     final removed =
@@ -1102,18 +1099,27 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
       final drawer = constraints.maxWidth < 720;
       final canPin = constraints.maxWidth >= 960;
       final pinned = canPin && _pinned;
-      final visible = !drawer && (pinned || _sidebarOpen);
       final colors = Theme.of(context).colorScheme;
       return CallbackShortcuts(
         bindings: {
           const SingleActivator(LogicalKeyboardKey.keyB, control: true): () =>
               _toggleNavigation(drawer, pinned),
-          if (!drawer && _sidebarOpen && !pinned)
-            const SingleActivator(LogicalKeyboardKey.escape): _closeSidebar,
         },
         child: Focus(
           autofocus: true,
           skipTraversal: true,
+          onKeyEvent: (_, event) {
+            if (event is KeyDownEvent &&
+                event.logicalKey == LogicalKeyboardKey.escape &&
+                !drawer &&
+                !pinned &&
+                _sidebarOpen &&
+                !_authorizationBlocked) {
+              _closeSidebar();
+              return KeyEventResult.handled;
+            }
+            return KeyEventResult.ignored;
+          },
           child: Scaffold(
             key: _scaffoldKey,
             drawer: drawer
@@ -1147,11 +1153,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
                         excluding: _authorizationBlocked,
                         child: Row(
                           children: [
-                            AnimatedContainer(
-                              duration: _slideDuration,
-                              curve: Curves.easeOutCubic,
-                              width: pinned ? _sidebarWidth : 0,
-                            ),
+                            SizedBox(width: pinned ? _sidebarWidth : 0),
                             Expanded(
                               key: const ValueKey('ventio-workspace-main'),
                               child: Column(
@@ -1188,57 +1190,67 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
                       ),
                     ),
                   ),
-                  if (!drawer && !pinned && _sidebarOpen)
-                    Positioned.fill(
-                      child: ModalBarrier(
-                        color: Colors.transparent,
-                        dismissible: true,
-                        semanticsLabel: 'Close navigation',
-                        onDismiss: _closeSidebar,
-                      ),
-                    ),
-                  AnimatedPositioned(
-                    duration: _slideDuration,
-                    curve: Curves.easeOutCubic,
-                    left: visible ? 0 : -_sidebarWidth - 16,
-                    top: 0,
-                    bottom: 0,
-                    width: _sidebarWidth,
-                    child: Offstage(
-                      // Hide immediately on dismissal; only the opening
-                      // transition needs to be visible to the user.
-                      offstage: !visible,
-                      child: IgnorePointer(
-                        ignoring: !visible,
-                        child: ExcludeSemantics(
-                          excluding: !visible,
-                          child: ExcludeFocus(
-                            excluding: !visible,
-                            child: Focus(
-                              focusNode: _navigationFocus,
-                              child: Material(
-                                elevation: pinned ? 0 : 8,
-                                color: colors.surface,
-                                child: DecoratedBox(
-                                  position: DecorationPosition.foreground,
-                                  decoration: BoxDecoration(
-                                    border: Border(
-                                      right: BorderSide(
-                                        color: colors.outlineVariant,
+                  // Visibility changes are local to the sidebar subtree.
+                  // Dismissal must not rebuild the record Navigator above.
+                  Positioned.fill(
+                    child: ValueListenableBuilder<bool>(
+                      valueListenable: _sidebarVisibility,
+                      builder: (context, open, _) {
+                        final visible = !drawer && (pinned || open);
+                        return Stack(
+                          children: [
+                            if (visible && !pinned)
+                              Positioned.fill(
+                                child: ModalBarrier(
+                                  color: Colors.transparent,
+                                  dismissible: true,
+                                  semanticsLabel: 'Close navigation',
+                                  onDismiss: _closeSidebar,
+                                ),
+                              ),
+                            Positioned(
+                              left: 0,
+                              top: 0,
+                              bottom: 0,
+                              width: _sidebarWidth,
+                              child: Offstage(
+                                offstage: !visible,
+                                child: IgnorePointer(
+                                  ignoring: !visible,
+                                  child: ExcludeSemantics(
+                                    excluding: !visible,
+                                    child: ExcludeFocus(
+                                      excluding: !visible,
+                                      child: Focus(
+                                        focusNode: _navigationFocus,
+                                        child: Material(
+                                          elevation: pinned ? 0 : 8,
+                                          color: colors.surface,
+                                          child: DecoratedBox(
+                                            position: DecorationPosition.foreground,
+                                            decoration: BoxDecoration(
+                                              border: Border(
+                                                right: BorderSide(
+                                                  color: colors.outlineVariant,
+                                                ),
+                                              ),
+                                            ),
+                                            child: _navigation(
+                                              context,
+                                              drawer: false,
+                                              canPin: canPin,
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  child: _navigation(
-                                    context,
-                                    drawer: false,
-                                    canPin: canPin,
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        ),
-                      ),
+                          ],
+                        );
+                      },
                     ),
                   ),
                   if (_authorizationBlocked)
