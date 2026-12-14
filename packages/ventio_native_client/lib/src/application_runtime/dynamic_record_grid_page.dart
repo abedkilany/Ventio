@@ -57,6 +57,12 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       LocalGridPreferencesService(widget.store);
   final _searchController = TextEditingController();
   final _filterController = TextEditingController();
+  final _searchFocus = FocusNode(debugLabel: 'grid-search');
+  final _filterFocus = FocusNode(debugLabel: 'grid-filter');
+  Timer? _queryDebounce;
+  bool _hasLoadedProjection = false;
+  bool _retainProjectionWhileLoading = false;
+  String? _loadedGroupBy;
   final _gridVerticalController = ScrollController();
   final Map<String, FocusNode> _focusNodes = {};
   final _editorFocus = FocusNode(debugLabel: 'local-record-grid-editor');
@@ -130,6 +136,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   void _invalidateGridProjection() {
+    _queryDebounce?.cancel();
+    _hasLoadedProjection = false;
+    _retainProjectionWhileLoading = false;
+    _loadedGroupBy = null;
     assert(() {
       debugPrint(
         '[VENTIO-FOCUS] grid projection invalidated '
@@ -258,6 +268,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       WorkspaceRouteLeaveGuard.unregister(_leaveGuardRoute!);
     }
     widget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
+    _queryDebounce?.cancel();
+    _searchFocus.dispose();
+    _filterFocus.dispose();
     _searchController.dispose();
     _filterController.dispose();
     _gridVerticalController.dispose();
@@ -302,7 +315,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     String placement, {
     LocalExtensionRecord? record,
   }) async {
-    if (_editingField != null || _saving) return;
+    if (_editingField != null || _saving || _loading) return;
     final dispatcher = LocalUiActionDispatcher(widget.store, widget.scope);
     try {
       await dispatcher.run<void>(
@@ -466,7 +479,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       _sortAscending = List.unmodifiable(nextDirections);
       _pageIndex = 0;
     });
-    _loadPage(reset: true);
+    _loadPage(reset: true, retainProjection: true);
   }
 
   void _addSortField() {
@@ -490,7 +503,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       _sortAscending = List.unmodifiable(nextDirections);
       _pageIndex = 0;
     });
-    _loadPage(reset: true);
+    _loadPage(reset: true, retainProjection: true);
   }
 
   void _toggleHeaderSort(String fieldName) {
@@ -529,13 +542,34 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       _sortAscending = List.unmodifiable(uniqueDirections);
       _pageIndex = 0;
     });
-    _loadPage(reset: true);
+    _loadPage(reset: true, retainProjection: true);
   }
 
-  Future<void> _loadPage({bool reset = false}) async {
+  void _queueQueryRefresh() {
     if (!mounted || _sessionInvalidated || _editingField != null || _saving) {
       return;
     }
+    _queryDebounce?.cancel();
+    // Reject any older response as soon as the user changes the query.
+    ++_generation;
+    setState(() {
+      _pageIndex = 0;
+      _loading = true;
+      _retainProjectionWhileLoading = _hasLoadedProjection;
+    });
+    _queryDebounce = Timer(const Duration(milliseconds: 250), () {
+      if (mounted) unawaited(_loadPage(reset: true, retainProjection: true));
+    });
+  }
+
+  Future<void> _loadPage({
+    bool reset = false,
+    bool retainProjection = false,
+  }) async {
+    if (!mounted || _sessionInvalidated || _editingField != null || _saving) {
+      return;
+    }
+    _queryDebounce?.cancel();
     if (!widget.definition.operations.contains('read')) {
       if (mounted) {
         setState(() {
@@ -569,7 +603,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
 
     if (!isCurrent()) return;
     setState(() {
-      _referenceLabels = const {};
+      _retainProjectionWhileLoading =
+          retainProjection && _hasLoadedProjection;
+      if (!_retainProjectionWhileLoading) _referenceLabels = const {};
       _loading = true;
       _error = null;
       _hasNextPage = false;
@@ -663,7 +699,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       if (!isCurrent()) return;
       if (loaded.isEmpty && _pageIndex > 0) {
         _pageIndex--;
-        await _loadPage();
+        await _loadPage(retainProjection: retainProjection);
         return;
       }
       final hasMore = loaded.length > _gridPageSize;
@@ -705,12 +741,15 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         _sortAscending = List.unmodifiable(effectiveDirections);
         _groupBy = group;
         _groupCounts = result.groupCounts;
+        _loadedGroupBy = group;
         if (queryTermsChanged) _pageIndex = 0;
         _columns = preferences.columns;
         _records = visible;
         _referenceLabels = referenceLabels;
         _hasNextPage = hasMore && canLookAhead;
         _limitReached = hasMore && !canLookAhead;
+        _hasLoadedProjection = true;
+        _retainProjectionWhileLoading = false;
         _loading = false;
         _error = null;
         if (_editingField != null &&
@@ -737,6 +776,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         _groupCounts = const [];
         _selectedField = null;
         _selectedRecordId = null;
+        _hasLoadedProjection = false;
+        _retainProjectionWhileLoading = false;
+        _loadedGroupBy = null;
         _loading = false;
         _error = context.ventioText('native.ui.records_could_not_be_loaded');
       });
@@ -809,6 +851,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       if (!mounted ||
           _sessionInvalidated ||
           _loading ||
+          _searchFocus.hasFocus ||
+          _filterFocus.hasFocus ||
           generation != _generation ||
           _editingField != null ||
           _selectedRecordId != recordId ||
@@ -1237,7 +1281,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   Future<void> _bulkEditSelected() async {
-    if (_editingField != null || _saving) return;
+    if (_editingField != null || _saving || _loading) return;
     final selected = [
       for (final record in _records)
         if (_bulkSelectedRevisions[record.recordId] == record.revision &&
@@ -1674,7 +1718,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     _clearEditor();
     _bulkSelectedRevisions.clear();
     setState(() => _pageIndex = next);
-    await _loadPage();
+    await _loadPage(retainProjection: true);
     _reconcileSelection();
   }
 
@@ -1805,7 +1849,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   Future<void> _createRecord() async {
-    if (_editingField != null || _saving) return;
+    if (_editingField != null || _saving || _loading) return;
     if (_sessionInvalidated) return;
     final epoch = _projectionEpoch;
     final changed = await Navigator.of(context).push<bool>(
@@ -1828,7 +1872,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   Future<void> _importCsv() async {
-    if (_editingField != null || _saving) return;
+    if (_editingField != null || _saving || _loading) return;
     if (_sessionInvalidated) return;
     final epoch = _projectionEpoch;
     final committed = await showDialog<bool>(
@@ -2177,6 +2221,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
 
   Widget _searchField(BuildContext context) => TextField(
     controller: _searchController,
+    focusNode: _searchFocus,
     readOnly: _editingField != null || _saving,
     decoration: InputDecoration(
       labelText: context.ventioText('native.ui.search_records'),
@@ -2190,17 +2235,14 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                 if (_editingField != null || _saving) return;
                 _searchController.clear();
                 setState(() => _pageIndex = 0);
-                _loadPage(reset: true);
+                _loadPage(reset: true, retainProjection: true);
               },
               icon: const Icon(Icons.clear),
             ),
     ),
-    onChanged: (_) {
-      setState(() {
-        if (_pageIndex != 0) _pageIndex = 0;
-      });
-    },
-    onSubmitted: (_) => _loadPage(reset: true),
+    onChanged: (_) => _queueQueryRefresh(),
+    onSubmitted: (_) =>
+        _loadPage(reset: true, retainProjection: true),
   );
 
   Widget _filterFieldDropdown(BuildContext context) =>
@@ -2228,12 +2270,13 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
             _filterField = value;
             _pageIndex = 0;
           });
-          _loadPage(reset: true);
+          _loadPage(reset: true, retainProjection: true);
         },
       );
 
   Widget _filterValueField(BuildContext context) => TextField(
     controller: _filterController,
+    focusNode: _filterFocus,
     enabled: _filterField != null,
     readOnly: _editingField != null || _saving,
     decoration: InputDecoration(
@@ -2244,12 +2287,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
           ? context.ventioText('native.ui.grid_reference_filter_by_id')
           : null,
     ),
-    onChanged: (_) {
-      setState(() {
-        if (_pageIndex != 0) _pageIndex = 0;
-      });
-    },
-    onSubmitted: (_) => _loadPage(reset: true),
+    onChanged: (_) => _queueQueryRefresh(),
+    onSubmitted: (_) =>
+        _loadPage(reset: true, retainProjection: true),
   );
 
   void _clearFilter() {
@@ -2259,7 +2299,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       _filterController.clear();
       _pageIndex = 0;
     });
-    _loadPage(reset: true);
+    _loadPage(reset: true, retainProjection: true);
   }
 
   Widget _queryToolbar(BuildContext context) => LayoutBuilder(
@@ -2492,7 +2532,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                   const LinearProgressIndicator(
                     key: ValueKey('s069-local-csv-export-progress'),
                   ),
-                if (_loading) _searchField(context) else _queryToolbar(context),
+                _queryToolbar(context),
                 if (_bulkSelectedRevisions.isNotEmpty && canBulkEdit)
                   Card(
                     color: Theme.of(context).colorScheme.secondaryContainer,
@@ -2535,7 +2575,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                       ),
                     ),
                   ),
-                if (!_loading && _readableScalarFields.isNotEmpty)
+                if (_readableScalarFields.isNotEmpty)
                   Wrap(
                     spacing: 12,
                     runSpacing: 8,
@@ -2677,7 +2717,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                   _groupBy = value;
                                   _pageIndex = 0;
                                 });
-                                _loadPage(reset: true);
+                                _loadPage(reset: true, retainProjection: true);
                               },
                             ),
                           ),
@@ -2694,19 +2734,21 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                               _groupBy = null;
                               _pageIndex = 0;
                             });
-                            _loadPage(reset: true);
+                            _loadPage(reset: true, retainProjection: true);
                           },
                           icon: const Icon(Icons.close),
                         ),
                     ],
                   ),
-                if (!_loading && _groupBy != null)
+                if (_groupBy != null)
                   SizedBox(
                     height: 48,
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
                       key: const ValueKey('s053-group-counts'),
-                      itemCount: _groupCounts.length,
+                      itemCount: _loadedGroupBy == _groupBy
+                          ? _groupCounts.length
+                          : 0,
                       itemBuilder: (context, index) => Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: Chip(
@@ -2718,11 +2760,18 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                       ),
                     ),
                   ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
+                SizedBox(
+                  height: 3,
+                  child: _loading && _retainProjectionWhileLoading
+                      ? const LinearProgressIndicator()
+                      : null,
+                ),
+                const SizedBox(height: 4),
                 if (_error != null)
                   Text(_error!, key: const ValueKey('s050-grid-error')),
                 Expanded(
-                  child: _loading
+                  child: _loading && !_retainProjectionWhileLoading
                       ? const Center(
                           key: ValueKey('s050-grid-loading'),
                           child: CircularProgressIndicator(),
@@ -2760,7 +2809,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                             ],
                           ),
                         )
-                      : Scrollbar(
+                      : IgnorePointer(
+                          ignoring: _loading,
+                          child: Scrollbar(
                           key: const ValueKey('s050-grid-vertical-scrollbar'),
                           controller: _gridVerticalController,
                           thumbVisibility: true,
@@ -3036,6 +3087,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                               ),
                             ),
                           ),
+                        ),
                         ),
                 ),
                 if (_limitReached)
