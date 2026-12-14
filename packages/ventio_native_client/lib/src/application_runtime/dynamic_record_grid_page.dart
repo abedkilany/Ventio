@@ -1099,17 +1099,30 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       'code',
       'barcode',
     };
+    final titleField = widget.definition.titleField;
     final candidates = [
       ...widget.definition.fields.where(
-        (field) => preferredNames.contains(field.name),
+        (field) => field.name == titleField,
       ),
       ...widget.definition.fields.where(
-        (field) => !preferredNames.contains(field.name),
+        (field) =>
+            field.name != titleField &&
+            field.name != changingFieldName &&
+            preferredNames.contains(field.name),
+      ),
+      ...widget.definition.fields.where(
+        (field) =>
+            field.name != titleField &&
+            field.name != changingFieldName &&
+            !preferredNames.contains(field.name),
+      ),
+      // A single-field record can still be identified by its current value.
+      ...widget.definition.fields.where(
+        (field) => field.name == changingFieldName && field.name != titleField,
       ),
     ];
     for (final field in candidates) {
-      if (field.name == changingFieldName ||
-          !_readableFields.contains(field.name) ||
+      if (!_readableFields.contains(field.name) ||
           (record.readableFields != null &&
               !record.readableFields!.contains(field.name))) {
         continue;
@@ -1124,6 +1137,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
             r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
           ).hasMatch(display)) {
         continue;
+      }
+      if (field.name == titleField || field.name == changingFieldName) {
+        return display;
       }
       final label = context.extensionMetadataText(field.labelKey, field.label);
       return '$label: $display';
@@ -1517,12 +1533,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                           key: const ValueKey('s067-bulk-reference-preview'),
                         ),
                     ],
-                    const SizedBox(height: 12),
-                    VentioText(
-                      'native.ui.bulk_edit_preview_records',
-                      params: {'count': selected.length},
-                    ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 16),
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxHeight: 280),
                       child: SingleChildScrollView(
@@ -1531,7 +1542,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                           children: [
                             for (
                               var index = 0;
-                              index < selected.length && index < 12;
+                              index < selected.length;
                               index++
                             )
                               ListTile(
@@ -1549,13 +1560,6 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                   '${_gridDisplayValue(field, selected[index].values[field.name])} → '
                                   '$replacementValue',
                                   softWrap: true,
-                                ),
-                              ),
-                            if (selected.length > 12)
-                              Text(
-                                context.ventioText(
-                                  'native.ui.bulk_preview_more_records',
-                                  params: {'count': selected.length - 12},
                                 ),
                               ),
                           ],
