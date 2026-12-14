@@ -2585,6 +2585,37 @@ class LocalExtensionStore
   Future<void> requireLocalPermission(String permission) =>
       _identity.requireLocalPermission(permission);
 
+  /// An opaque change stamp for a previously validated navigation snapshot.
+  /// data_version detects commits by other SQLite connections; total_changes
+  /// detects writes on this connection; schema_version covers local DDL.
+  /// The stamp is comparable only on this store's existing database handle.
+  /// A missing stamp is never an authorization grant.
+  Future<(int, int, int)?> readLocalNavigationChangeStamp() async {
+    _ensureOpen();
+    try {
+      final session = _identity.authenticatedLocalSession;
+      if (session == null) return null;
+      final rows = await _database.rawQuery(
+        'SELECT data_version, schema_version, '
+        'total_changes() AS local_changes '
+        'FROM pragma_data_version, pragma_schema_version',
+      );
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        return null;
+      }
+      final row = rows.single;
+      return (
+        row['data_version'] as int,
+        row['schema_version'] as int,
+        row['local_changes'] as int,
+      );
+    } on Object {
+      // Unsupported PRAGMA, closed storage, or a lost session all require
+      // the ordinary live authorization path, never a cached allow.
+      return null;
+    }
+  }
+
   /// Internal owner-only policy management for the S042 verification boundary.
   /// This is intentionally not wired to any application or UI control.
   Future<void> setLocalRecordPolicy({

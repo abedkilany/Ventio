@@ -485,7 +485,9 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     final generation = ++_activeDataMappingGeneration;
     _activeDataMappings = const [];
     _activeDataMappingsUnavailable = false;
-    _loadingActiveDataMappings = _canUseLocalMappingAction;
+    _loadingActiveDataMappings =
+        _canUseLocalMappingAction &&
+        _formFields.any((field) => field.type == 'reference');
     if (!_loadingActiveDataMappings) return;
     final applications = _applications;
     final moduleId = widget.moduleId;
@@ -532,10 +534,27 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _traceFocusProjection('resumed frame');
     });
-    _loadActiveDataMappings();
-    _reloadReferencePresentation();
+    final hasReferences = _formFields.any(
+      (field) =>
+          field.type == 'reference' ||
+          (field.type == 'table' &&
+              (field.childDocType?.fields.any(
+                    (child) => child.type == 'reference',
+                  ) ??
+                  false)),
+    );
+    if (hasReferences) {
+      _loadActiveDataMappings();
+      _reloadReferencePresentation();
+    }
     if (_hasLocalFieldConditions) _refreshConditionAuthorization();
-    if (mounted) setState(() {});
+    // Even a plain form must repaint if its bound session is no longer valid.
+    if (mounted &&
+        (hasReferences ||
+            _hasLocalFieldConditions ||
+            (_usesLocalEditProjection && _localEditPermissions == null))) {
+      setState(() {});
+    }
   }
 
   void _traceFocusProjection(String event) {

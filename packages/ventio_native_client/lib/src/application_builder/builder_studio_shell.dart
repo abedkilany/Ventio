@@ -128,6 +128,13 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
   LocalWorkspacePreferences? _localWorkspacePreferences;
   String _applicationNavigationRevision = '[]';
   int _catalogSecurityRevision = 0;
+  ({
+    LocalExtensionStore store,
+    LocalWorkspaceSession session,
+    (int, int, int) stamp,
+    List<LocalApplicationNavigationTarget> entries,
+  })? _validatedResumeCatalog;
+  bool _resumeRequiresFullRefresh = true;
   // Direct application routes (including Home shortcuts and saved views)
   // keep their owning module until the route and its nested pages leave.
   final Map<Object, String> _openCatalogModules = {};
@@ -230,15 +237,73 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
   }
 
   Future<List<LocalApplicationNavigationTarget>>
-  _loadNavigationEntriesForDisplay() async {
+  _loadNavigationEntriesForDisplay() => _readNavigationCatalog(
+    forDisplay: true,
+  );
+
+  Future<List<LocalApplicationNavigationTarget>> _readNavigationCatalog({
+    bool forDisplay = false,
+    bool allowCached = false,
+  }) async {
+    final store = widget.store;
+    final session = store.authenticatedLocalSession;
+    final before = await store.readLocalNavigationChangeStamp();
+    final cached = _validatedResumeCatalog;
+    if (allowCached &&
+        session != null &&
+        before != null &&
+        cached != null &&
+        identical(cached.store, store) &&
+        identical(cached.session, session) &&
+        identical(store.authenticatedLocalSession, session) &&
+        before == cached.stamp) {
+      assert(() {
+        debugPrint('[VENTIO-FOCUS] navigation snapshot unchanged');
+        return true;
+      }());
+      return cached.entries;
+    }
+
+    if (allowCached) _resumeRequiresFullRefresh = true;
+    _validatedResumeCatalog = null;
     try {
-      return await _navigationCatalog.loadEntries();
+      // Only a complete, successfully authorized live catalog can seed the
+      // fast path. Permission-denied display fallbacks are never cached.
+      final entries = await LocalApplicationNavigationCatalog(store)
+          .loadEntries();
+      final after = await store.readLocalNavigationChangeStamp();
+      if (mounted &&
+          identical(widget.store, store) &&
+          session != null &&
+          identical(store.authenticatedLocalSession, session) &&
+          before != null &&
+          before == after) {
+        _validatedResumeCatalog = (
+          store: store,
+          session: session,
+          stamp: before,
+          entries: entries,
+        );
+      }
+      return entries;
     } on ExtensionStoreException catch (error) {
-      // Keep the local Studio available with extension metadata access while
-      // omitting record pages when the existing records-read grant is absent.
-      if (error.code == 'LOCAL_PERMISSION_DENIED') return const [];
+      if (forDisplay && error.code == 'LOCAL_PERMISSION_DENIED') {
+        return const [];
+      }
       rethrow;
     }
+  }
+
+  void _resumeForegroundWork() {
+    if (_resumeRequiresFullRefresh) {
+      unawaited(_load());
+      return;
+    }
+    assert(() {
+      debugPrint('[VENTIO-FOCUS] unchanged workspace; full refresh skipped');
+      return true;
+    }());
+    _startForegroundScheduleDispatch();
   }
 
   Widget _localApplicationGroupPage(
@@ -929,13 +994,15 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
     String sectionId, {
     bool fromResume = false,
   }) async {
+    if (fromResume) _resumeRequiresFullRefresh = false;
     var catalogChecked = false;
     Future<List<LocalApplicationNavigationTarget>> readCatalog({
       bool forDisplay = false,
     }) async {
-      final entries = forDisplay
-          ? await _loadNavigationEntriesForDisplay()
-          : await _navigationCatalog.loadEntries();
+      final entries = await _readNavigationCatalog(
+        forDisplay: forDisplay,
+        allowCached: fromResume,
+      );
       catalogChecked = true;
       return entries;
     }
@@ -1021,13 +1088,11 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
       // Home and other non-application sections can have application routes
       // nested above them. Validate their live catalog before uncovering
       // those routes, even when the selected section itself needs no catalog.
-      if (fromResume &&
-          widget.standaloneMode &&
-          !catalogChecked &&
-          (_workspaceNavigator.currentState?.canPop() ?? false)) {
+      if (fromResume && widget.standaloneMode && !catalogChecked) {
         _setApplicationNavigationEntries(await readCatalog(forDisplay: true));
       }
     } on Object catch (error, stackTrace) {
+      if (fromResume) _resumeRequiresFullRefresh = true;
       _recordNavigationFailure(error, stackTrace);
       if (_isNavigationSecurityFailure(error) &&
           (error is! ExtensionStoreException ||
@@ -1040,6 +1105,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         widget.store.authenticatedLocalSession,
       );
       if (revision != _localAuthorizationRevision) {
+        if (fromResume) _resumeRequiresFullRefresh = true;
         _localAuthorizationRevision = revision;
         if (mounted) setState(() {});
       }
@@ -3088,7 +3154,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
           ? (sectionId) => _authorizeSection(sectionId, fromResume: true)
           : null,
       onResumeRecheckFinished: widget.standaloneMode
-          ? () => unawaited(_load())
+          ? _resumeForegroundWork
           : null,
       sections: [
         VentioWorkspaceSection(
