@@ -667,6 +667,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.add_child_row': 'Add row',
   'native.ui.child_row_count': '{count} rows',
   'native.ui.local_record_group_count': '{count} records',
+  'native.ui.grid_group_single_record': '1 record',
   'native.ui.grid_group_page_count': '{shown} of {count} records on this page',
   'native.ui.grid_expand_group': 'Expand group',
   'native.ui.grid_collapse_group': 'Collapse group',
