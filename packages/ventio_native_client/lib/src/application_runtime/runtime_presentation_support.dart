@@ -109,6 +109,15 @@ Future<Map<RuntimeReferenceKey, String>> loadRuntimeReferenceLabels({
   final metadataAvailableTypes = <(String, String)>{};
   final explicitTitleTypes = <(String, String)>{};
   final resolvedTitleTypes = <(String, String)>{};
+  // Debug-only aggregate diagnostics: never print record IDs, values, or
+  // exception messages, and keep the same fail-closed display behavior.
+  final unresolvedReasons = <String, int>{};
+  void noteUnresolved(String reason) {
+    assert(() {
+      unresolvedReasons.update(reason, (count) => count + 1, ifAbsent: () => 1);
+      return true;
+    }());
+  }
   for (final key in references) {
     if (!isCurrent()) return const {};
     try {
@@ -145,6 +154,7 @@ Future<Map<RuntimeReferenceKey, String>> loadRuntimeReferenceLabels({
         if (target.moduleId != key.$1 ||
             target.docTypeName != key.$2 ||
             target.recordId != key.$3) {
+          noteUnresolved('identityMismatch');
           continue;
         }
         final titleMetadataMatchesRecord =
@@ -159,13 +169,32 @@ Future<Map<RuntimeReferenceKey, String>> loadRuntimeReferenceLabels({
               explicitTitleTypes.contains(targetType) ||
               !titleMetadataMatchesRecord,
         );
-        if (label != null) labels[key] = label;
+        if (label != null) {
+          labels[key] = label;
+        } else if (!metadataAvailableTypes.contains(targetType)) {
+          noteUnresolved('metadataUnavailable');
+        } else if (!titleMetadataMatchesRecord) {
+          noteUnresolved('schemaVersionMismatch');
+        } else {
+          noteUnresolved('titleUnavailable');
+        }
+      } else {
+        noteUnresolved('targetNotReturned');
       }
     } on Object {
       // An inaccessible, missing, or invalid target has the same presentation.
+      noteUnresolved('targetReadFailed');
     }
   }
-  return isCurrent() ? Map.unmodifiable(labels) : const {};
+  final current = isCurrent();
+  assert(() {
+    if (current && unresolvedReasons.isNotEmpty) {
+      debugPrint('[VENTIO-REFERENCE] requested=${references.length} '
+          'resolved=${labels.length} reasons=$unresolvedReasons');
+    }
+    return true;
+  }());
+  return current ? Map.unmodifiable(labels) : const {};
 }
 
 String runtimeReferenceDisplayValue(
