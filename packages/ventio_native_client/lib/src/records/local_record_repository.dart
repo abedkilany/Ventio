@@ -5190,6 +5190,7 @@ class LocalRecordRepository
     );
     _schema.requireOperation(definition, 'read');
     final fieldPermissionEnabled = fieldPermissions != null;
+    final querySession = _identity.authenticatedLocalSession;
     final accessibleFields = <String>{};
     if (fieldPermissionEnabled) {
       await _transactions.withDatabaseExecutor((executor) async {
@@ -5368,6 +5369,11 @@ class LocalRecordRepository
         );
       }
       final visible = <(Map<String, Object?>, LocalExtensionRecord)>[];
+      // Only the canonical transaction-bound metadata path can reuse the
+      // already evaluated top-level field rights. Row authorization, child
+      // rights and Host masks still run through their original checks.
+      final reuseFieldRights = querySession != null &&
+          _transactionMetadataCache?.isBoundTo(executor) == true;
       for (final row in candidates) {
         final record = decodeRecordRow(row);
         try {
@@ -5380,12 +5386,21 @@ class LocalRecordRepository
           if (error.code == 'LOCAL_RECORD_PERMISSION_DENIED') continue;
           rethrow;
         }
+        if (reuseFieldRights &&
+            !identical(querySession, _identity.authenticatedLocalSession)) {
+          throw const ExtensionStoreException(
+            'LOCAL_SESSION_CHANGED',
+            'The authenticated local session changed during execution.',
+          );
+        }
         final projected = fieldPermissionEnabled
             ? await _projectRecord(
                 executor,
                 record,
                 definition,
                 additionalReadMask: readableFields,
+                snapshotReadableFields:
+                    reuseFieldRights ? accessibleFields : null,
               )
             : _projectLegacyRecord(record, accessibleFields);
         if (fieldPermissionEnabled &&
@@ -8137,6 +8152,7 @@ class LocalRecordRepository
     LocalExtensionRecord record,
     DocTypeDefinition definition, {
     Set<String>? additionalReadMask,
+    Set<String>? snapshotReadableFields,
     LocalWorkspaceSession? formSession,
   }) async {
     if (fieldPermissions == null) return record;
@@ -8152,6 +8168,7 @@ class LocalRecordRepository
       docTypeName: record.docTypeName,
       prefix: '',
       additionalReadMask: additionalReadMask,
+      snapshotReadableFields: snapshotReadableFields,
       hostMask: hostMask,
       localFormSession: record.authorityState == 'LOCAL_ONLY'
           ? formSession
@@ -8168,6 +8185,7 @@ class LocalRecordRepository
             docTypeName: record.docTypeName,
             prefix: '',
             additionalReadMask: additionalReadMask,
+            snapshotReadableFields: snapshotReadableFields,
             hostMask: hostMask,
           );
     final localFormPermissions =
@@ -8220,6 +8238,7 @@ class LocalRecordRepository
     required String docTypeName,
     required String prefix,
     Set<String>? additionalReadMask,
+    Set<String>? snapshotReadableFields,
     Set<String>? hostMask,
     LocalWorkspaceSession? localFormSession,
   }) async {
@@ -8235,17 +8254,18 @@ class LocalRecordRepository
         continue;
       }
       final fieldPath = prefix.isEmpty ? field.name : '$prefix.${field.name}';
-      if (!await _fieldReadable(
-        executor,
-        definition,
-        fieldPath,
-        field,
-        moduleId: moduleId,
-        docTypeName: docTypeName,
-        visiting: <String>{},
-      )) {
-        continue;
-      }
+      final readable = prefix.isEmpty && snapshotReadableFields != null
+          ? snapshotReadableFields.contains(field.name)
+          : await _fieldReadable(
+              executor,
+              definition,
+              fieldPath,
+              field,
+              moduleId: moduleId,
+              docTypeName: docTypeName,
+              visiting: <String>{},
+            );
+      if (!readable) continue;
       final value = raw[field.name];
       if (field.childDocType != null && value is List) {
         final projectedRows = <Map<String, dynamic>>[];
