@@ -2621,14 +2621,16 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       final colors = Theme.of(context).colorScheme;
       final count = groupTotals[key] ?? rows.length;
       final countLabel = count == rows.length
-          ? context.ventioText('native.ui.local_record_group_count', params: {'count': count})
+          ? (count == 1
+              ? context.ventioText('native.ui.grid_group_single_record')
+              : context.ventioText('native.ui.local_record_group_count', params: {'count': count}))
           : context.ventioText('native.ui.grid_group_page_count', params: {'shown': rows.length, 'count': count});
       final label = _displayGroupValue(context, value);
       return SizedBox(
         key: ValueKey('grid-group:$key'),
         width: tableWidth,
         child: Material(
-          color: colors.surfaceContainerHighest,
+          color: Color.alphaBlend(colors.primary.withValues(alpha: 0.07), colors.surface),
           child: InkWell(
             onTap: canToggle ? () {
               if (_loading || _saving || _editingField != null) return;
@@ -2646,10 +2648,13 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
               });
             } : null,
             child: Container(
-              constraints: const BoxConstraints(minHeight: 42),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              constraints: const BoxConstraints(minHeight: 36),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: Theme.of(context).dividerColor)),
+                border: Border(
+                  left: BorderSide(color: colors.primary, width: 3),
+                  bottom: BorderSide(color: colors.outlineVariant),
+                ),
               ),
               child: Row(
                 children: [
@@ -2657,15 +2662,24 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                     message: context.ventioText(hasSelection && !collapsed
                         ? 'native.ui.grid_group_selection_hint'
                         : collapsed ? 'native.ui.grid_expand_group' : 'native.ui.grid_collapse_group'),
-                    child: Icon(collapsed ? Icons.chevron_right : Icons.expand_more, size: 20),
+                    child: Icon(collapsed ? Icons.chevron_right : Icons.expand_more, size: 18, color: colors.primary),
                   ),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(label, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                        style: TextStyle(fontWeight: FontWeight.w600, color: colors.onSurface)),
                   ),
-                  const SizedBox(width: 12),
-                  Text(countLabel, style: TextStyle(color: colors.onSurfaceVariant)),
+                  const SizedBox(width: 10),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      child: Text(countLabel, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
+                    ),
+                  ),
                 ],
               ),
             ),
