@@ -64,6 +64,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   Timer? _queryProgressDelay;
   Future<void>? _activeTextQuery;
   bool _showQueryProgress = false;
+  bool _retainTextTable = false;
+  Widget? _lastTable;
   (int, int)? _queryMetadataVersion;
   LocalWorkspaceSession? _queryMetadataSession;
   bool _hasLoadedProjection = false;
@@ -142,6 +144,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   void _invalidateGridProjection() {
+    _retainTextTable = false;
+    _lastTable = null;
     _queryDebounce?.cancel();
     _queryProgressDelay?.cancel();
     _showQueryProgress = false;
@@ -565,12 +569,18 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     // Invalidate older results immediately, but do not queue another database
     // read for every keystroke while a previous text query is still running.
     final requestedGeneration = ++_generation;
-    setState(() {
-      _pageIndex = 0;
-      _loading = true;
-      _showQueryProgress = false;
-      _retainProjectionWhileLoading = _hasLoadedProjection;
-    });
+    final retainTable = _hasLoadedProjection && _bulkSelectedRevisions.isEmpty;
+    if (!_loading || _pageIndex != 0 || _showQueryProgress ||
+        _retainProjectionWhileLoading != _hasLoadedProjection ||
+        _retainTextTable != retainTable || _error != null) {
+      setState(() {
+        _pageIndex = 0;
+        _loading = true;
+        _showQueryProgress = false;
+        _retainTextTable = retainTable;
+        _retainProjectionWhileLoading = _hasLoadedProjection;
+      });
+    }
     _queryDebounce = Timer(
       immediate ? Duration.zero : const Duration(milliseconds: 100),
       () => unawaited(_runLatestTextQuery(requestedGeneration)),
@@ -585,7 +595,11 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         _editingField != null || _saving) {
       return;
     }
-    final running = _loadPage(reset: true, retainProjection: true);
+    final running = _loadPage(
+      reset: true,
+      retainProjection: true,
+      retainTextTable: _retainTextTable,
+    );
     _activeTextQuery = running;
     try {
       await running;
@@ -597,6 +611,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   Future<void> _loadPage({
     bool reset = false,
     bool retainProjection = false,
+    bool retainTextTable = false,
   }) async {
     if (!mounted || _sessionInvalidated || _editingField != null || _saving) {
       return;
@@ -641,13 +656,18 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     // Text input already put the grid into a guarded loading state. Do not
     // rebuild the entire grid a second time if its visible state is unchanged.
     if (!_loading || _showQueryProgress ||
+        _retainTextTable != (retain && retainTextTable) ||
         _retainProjectionWhileLoading != retain || _error != null ||
         _hasNextPage || _limitReached || previousPageIndex != _pageIndex ||
         (reset && hadBulkSelection) || (!retain && _referenceLabels.isNotEmpty)) {
       setState(() {
         _showQueryProgress = false;
+        _retainTextTable = retain && retainTextTable;
         _retainProjectionWhileLoading = retain;
-        if (!retain) _referenceLabels = const {};
+        if (!retain) {
+          _lastTable = null;
+          _referenceLabels = const {};
+        }
         _loading = true;
         _error = null;
         _hasNextPage = false;
@@ -835,6 +855,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       _queryProgressDelay?.cancel();
       setState(() {
         _showQueryProgress = false;
+        _retainTextTable = false;
+        _lastTable = null;
         _readableFields = readable;
         _writableFields = writable.intersection(readable);
         _sortFieldSelections = List.unmodifiable(effectiveSelections);
@@ -866,6 +888,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       _queryProgressDelay?.cancel();
       setState(() {
         _showQueryProgress = false;
+        _retainTextTable = false;
+        _lastTable = null;
         _records = const [];
         _referenceLabels = const {};
         _columns = const [];
@@ -2352,17 +2376,20 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       ),
       prefixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 36),
       suffixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-      suffixIcon: _searchController.text.isEmpty
-          ? null
-          : IconButton(
-              tooltip: context.ventioText('native.ui.grid_clear_search'),
-              onPressed: () {
-                if (_editingField != null || _saving) return;
-                _searchController.clear();
-                _queueQueryRefresh(immediate: true);
-              },
-              icon: const Icon(Icons.clear),
-            ),
+      suffixIcon: ValueListenableBuilder<TextEditingValue>(
+        valueListenable: _searchController,
+        builder: (context, value, _) => value.text.isEmpty
+            ? const SizedBox.shrink()
+            : IconButton(
+                tooltip: context.ventioText('native.ui.grid_clear_search'),
+                onPressed: () {
+                  if (_editingField != null || _saving) return;
+                  _searchController.clear();
+                  _queueQueryRefresh(immediate: true);
+                },
+                icon: const Icon(Icons.clear),
+              ),
+      ),
     ),
     onChanged: (_) => _queueQueryRefresh(),
     onSubmitted: (_) => _queueQueryRefresh(immediate: true),
@@ -2475,6 +2502,19 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   bool get _hasActiveQuery =>
       _searchController.text.trim().isNotEmpty ||
       (_filterField != null && _filterController.text.trim().isNotEmpty);
+
+  // A text query keeps the previous authorized projection visible, but
+  // non-interactive, until a fresh result arrives. Reuse that widget tree
+  // rather than rebuilding all cells for the temporary loading state.
+  Widget _tableForBuild(Widget Function() create) {
+    if (_loading && _retainTextTable && _retainProjectionWhileLoading &&
+        _lastTable != null) {
+      return _lastTable!;
+    }
+    final table = create();
+    _lastTable = _loading ? null : table;
+    return table;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -2896,7 +2936,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                         )
                       : IgnorePointer(
                           ignoring: _loading,
-                          child: Scrollbar(
+                          child: _tableForBuild(() => Scrollbar(
                           key: const ValueKey('s050-grid-vertical-scrollbar'),
                           controller: _gridVerticalController,
                           thumbVisibility: true,
@@ -3172,7 +3212,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                               ),
                             ),
                           ),
-                        ),
+                        )),
                         ),
                 ),
                 if (_limitReached)
