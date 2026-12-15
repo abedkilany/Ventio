@@ -9,12 +9,18 @@ class VentioFieldMenu<T> extends StatelessWidget {
     required this.value,
     required this.items,
     required this.onChanged,
+    this.onOpen,
+    this.onClose,
+    this.showLabelPrefix = true,
   });
 
   final String label;
   final T? value;
   final List<VentioFieldMenuItem<T>> items;
   final ValueChanged<T>? onChanged;
+  final VoidCallback? onOpen;
+  final VoidCallback? onClose;
+  final bool showLabelPrefix;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +34,8 @@ class VentioFieldMenu<T> extends StatelessWidget {
         return SizedBox(
           width: width,
           child: MenuAnchor(
+            onOpen: onOpen,
+            onClose: onClose,
             alignmentOffset: const Offset(0, 4),
             crossAxisUnconstrained: false,
             style: MenuStyle(
@@ -109,7 +117,7 @@ class VentioFieldMenu<T> extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        selected == null ? label : '$label: ${selected.label}',
+                        selected == null ? label : showLabelPrefix ? '$label: ${selected.label}' : selected.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
