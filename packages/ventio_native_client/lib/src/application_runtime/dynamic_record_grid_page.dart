@@ -1650,7 +1650,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                   children: [
                     VentioFieldMenu<String>(
                       key: const ValueKey('s067-bulk-update-field'),
-                      label: context.ventioText('native.ui.filter_field'),
+                      label: context.ventioText('native.ui.grid_bulk_edit_field'),
                       value: fieldName,
                       items: [
                         for (final item in fields)
@@ -1676,7 +1676,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                       VentioFieldMenu<String>(
                         key: const ValueKey('s067-bulk-update-value'),
                         label: choicesLoading
-                            ? context.ventioText('native.ui.report_value_unavailable')
+                            ? context.ventioText('native.ui.grid_loading_references')
                             : context.ventioText('native.ui.grid_select_reference'),
                         value: controller.text,
                         items: [
