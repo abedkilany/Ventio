@@ -1489,30 +1489,21 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     Route<dynamic>? dialogRoute;
     NavigatorState? dialogNavigator;
     var referencePreviewGeneration = 0;
-    var referencePreviewLoading = false;
-    var referencePreviewUnavailable = false;
-    String? referencePreviewFor;
-    String? referencePreviewLabel;
+    Map<String, String> referenceChoices = const {};
+    String? choicesField;
+    bool choicesLoading = false;
 
     void clearReferencePreview() {
       referencePreviewGeneration++;
-      referencePreviewLoading = false;
-      referencePreviewUnavailable = false;
-      referencePreviewFor = null;
-      referencePreviewLabel = null;
+      referenceChoices = const {};
+      choicesField = null;
+      choicesLoading = false;
     }
 
     void invalidateReferencePreview() {
       if (!dialogOpen || !mounted) return;
       dialogInvalidated = true;
       referencePreviewGeneration++;
-      final currentField = fields.firstWhere((item) => item.name == fieldName);
-      final referenceId = controller.text.trim();
-      if (currentField.type != 'reference' || referenceId.isEmpty) return;
-      referencePreviewLoading = false;
-      referencePreviewUnavailable = true;
-      referencePreviewFor = referenceId;
-      referencePreviewLabel = null;
       final route = dialogRoute;
       final navigator = dialogNavigator;
       if (route != null && navigator != null && route.isActive) {
@@ -1534,50 +1525,53 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         widget.scope == dialogScope &&
         identical(dialogSession, dialogStore.authenticatedLocalSession);
 
-    Future<void> previewReference(FieldDefinition field) async {
-      final referenceId = controller.text.trim();
-      if (field.type != 'reference' ||
-          field.referenceTo == null ||
-          referenceId.isEmpty) {
-        return;
+    Future<void> loadReferenceChoices(FieldDefinition field) async {
+      if (field.referenceTo == null || !dialogContextIsCurrent()) return;
+      final request = ++referencePreviewGeneration;
+      final module = field.referenceModuleId ?? dialogModuleId;
+      bool isCurrent() => dialogOpen && dialogContextIsCurrent() &&
+          request == referencePreviewGeneration && fieldName == field.name;
+      try {
+        final raw = await _applications.getDocType(module, field.referenceTo!);
+        if (!isCurrent() || raw == null) return;
+        final definition = DocTypeDefinition.fromJson(raw);
+        if (definition.moduleId != module || definition.name != field.referenceTo) return;
+        final ui = raw['ui'];
+        final explicitTitle = ui is Map && ui['titleField'] != null;
+        final records = await _applications.listRecords(
+          moduleId: module, docTypeName: field.referenceTo!,
+          scope: dialogScope, limit: 500,
+        );
+        if (!isCurrent()) return;
+        final choices = <String, String>{};
+        for (final record in records) {
+          if (record.moduleId != module || record.docTypeName != field.referenceTo) continue;
+          final matches = record.schemaVersion == definition.schemaVersion;
+          if (explicitTitle && !matches) continue;
+          final label = runtimeRecordTitle(record,
+            preferredField: matches ? definition.titleField : null,
+            requirePreferredField: explicitTitle);
+          if (label != null) choices[record.recordId] = label;
+        }
+        final currentId = controller.text.trim();
+        if (currentId.isNotEmpty && !choices.containsKey(currentId)) {
+          final key = (module, field.referenceTo!, currentId);
+          final labels = await loadRuntimeReferenceLabels(
+            applications: _applications, moduleId: dialogModuleId,
+            scope: dialogScope, fields: const [], records: const [],
+            isCurrent: isCurrent, additionalReferences: [key]);
+          if (!isCurrent()) return;
+          if (labels[key] case final label?) choices[currentId] = label;
+        }
+        referenceChoices = Map.unmodifiable(choices);
+      } on Object {
+        if (isCurrent()) referenceChoices = const {};
+      } finally {
+        if (isCurrent()) {
+          choicesLoading = false;
+          updateDialog?.call(() {});
+        }
       }
-      final requestSession = dialogStore.authenticatedLocalSession;
-      if (requestSession == null || !identical(requestSession, dialogSession)) {
-        invalidateReferencePreview();
-        return;
-      }
-      final requestGeneration = ++referencePreviewGeneration;
-      final requestFieldName = field.name;
-      final targetModuleId = field.referenceModuleId ?? widget.moduleId;
-      final referenceKey = (targetModuleId, field.referenceTo!, referenceId);
-      bool isCurrent() =>
-          mounted &&
-          dialogOpen &&
-          requestGeneration == referencePreviewGeneration &&
-          fieldName == requestFieldName &&
-          controller.text.trim() == referenceId &&
-          dialogContextIsCurrent() &&
-          identical(requestSession, dialogStore.authenticatedLocalSession);
-
-      referencePreviewLoading = true;
-      referencePreviewUnavailable = false;
-      referencePreviewFor = referenceId;
-      referencePreviewLabel = null;
-      updateDialog?.call(() {});
-      final labels = await loadRuntimeReferenceLabels(
-        applications: _applications,
-        moduleId: widget.moduleId,
-        scope: widget.scope,
-        fields: const [],
-        records: const [],
-        isCurrent: isCurrent,
-        additionalReferences: [referenceKey],
-      );
-      if (!isCurrent()) return;
-      referencePreviewLoading = false;
-      referencePreviewLabel = labels[referenceKey];
-      referencePreviewUnavailable = referencePreviewLabel == null;
-      updateDialog?.call(() {});
     }
 
     _invalidateBulkReferencePreview = invalidationCallback;
@@ -1614,30 +1608,29 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
               );
             }
             final field = fields.firstWhere((item) => item.name == fieldName);
+            if (field.type == 'reference' && choicesField != field.name) {
+              choicesField = field.name;
+              choicesLoading = true;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (dialogOpen && dialogContextIsCurrent() && fieldName == field.name) {
+                  unawaited(loadReferenceChoices(field));
+                }
+              });
+            }
             final parsed = _parseValue(field, controller.text);
             final valid =
                 (controller.text.trim().isEmpty || parsed != null) &&
-                field.validate(parsed) == null;
+                field.validate(parsed) == null &&
+                (field.type != 'reference' || (!choicesLoading &&
+                    (parsed == null || referenceChoices.containsKey(parsed))));
             final contextIsCurrent = dialogContextIsCurrent();
             String replacementValue;
             if (field.type == 'reference') {
-              final referenceId = parsed is String ? parsed : '';
-              final key = field.referenceTo == null || referenceId.isEmpty
-                  ? null
-                  : (
-                      field.referenceModuleId ?? widget.moduleId,
-                      field.referenceTo!,
-                      referenceId,
-                    );
-              final cachedLabel = key == null ? null : _referenceLabels[key];
-              final previewLabel = referencePreviewFor == referenceId
-                  ? referencePreviewLabel
-                  : null;
-              replacementValue = contextIsCurrent
-                  ? previewLabel ??
-                        cachedLabel ??
-                        context.ventioText('native.ui.report_value_unavailable')
-                  : context.ventioText('native.ui.report_value_unavailable');
+              replacementValue = parsed == null
+                  ? context.ventioText('native.ui.not_set')
+                  : contextIsCurrent
+                      ? referenceChoices[parsed] ?? context.ventioText('native.ui.report_value_unavailable')
+                      : context.ventioText('native.ui.report_value_unavailable');
             } else {
               replacementValue = _gridDisplayValue(field, parsed);
             }
@@ -1655,87 +1648,60 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    DropdownButton<String>(
+                    VentioFieldMenu<String>(
                       key: const ValueKey('s067-bulk-update-field'),
+                      label: context.ventioText('native.ui.filter_field'),
                       value: fieldName,
                       items: [
                         for (final item in fields)
-                          DropdownMenuItem(
+                          VentioFieldMenuItem(
                             value: item.name,
-                            child: Text(
-                              context.extensionMetadataText(
-                                item.labelKey,
-                                item.label,
-                              ),
-                            ),
+                            label: context.extensionMetadataText(item.labelKey, item.label),
                           ),
                       ],
                       onChanged: (value) {
-                        if (value == null) return;
                         setDialogState(() {
                           clearReferencePreview();
                           fieldName = value;
-                          controller.text =
-                              selected.first.values[fieldName]?.toString() ??
-                              '';
+                          controller.text = selected.first.values[fieldName]?.toString() ?? '';
                         });
                       },
                     ),
-                    TextField(
-                      key: const ValueKey('s067-bulk-update-value'),
-                      controller: controller,
-                      decoration: InputDecoration(
-                        labelText: context.ventioText(
-                          'native.ui.grid_new_field_value',
-                          params: {
-                            'field': context.extensionMetadataText(
-                              field.labelKey,
-                              field.label,
-                            ),
-                          },
-                        ),
-                        errorText: valid
-                            ? null
-                            : context.ventioText(
-                                'native.ui.grid_enter_valid_value',
-                              ),
-                      ),
-                      onChanged: (_) => setDialogState(clearReferencePreview),
-                    ),
+                    const SizedBox(height: 12),
                     if (field.type == 'reference') ...[
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                          onPressed:
-                              referencePreviewLoading ||
-                                  controller.text.trim().isEmpty ||
-                                  field.referenceTo == null ||
-                                  !identical(
-                                    dialogSession,
-                                    widget.store.authenticatedLocalSession,
-                                  )
-                              ? null
-                              : () => previewReference(field),
-                          icon: referencePreviewLoading
-                              ? const SizedBox.square(
-                                  dimension: 16,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Icon(Icons.search),
-                          label: const VentioText('native.ui.preview'),
-                        ),
+                      Text(context.ventioText('native.ui.grid_new_field_value', params: {
+                        'field': context.extensionMetadataText(field.labelKey, field.label),
+                      })),
+                      const SizedBox(height: 6),
+                      VentioFieldMenu<String>(
+                        key: const ValueKey('s067-bulk-update-value'),
+                        label: choicesLoading
+                            ? context.ventioText('native.ui.report_value_unavailable')
+                            : context.ventioText('native.ui.grid_select_reference'),
+                        value: controller.text,
+                        items: [
+                          if (!field.required)
+                            VentioFieldMenuItem(value: '', label: context.ventioText('native.ui.not_set')),
+                          for (final entry in referenceChoices.entries)
+                            VentioFieldMenuItem(value: entry.key, label: entry.value),
+                        ],
+                        onChanged: choicesLoading ? null : (value) => setDialogState(() {
+                          controller.text = value;
+                        }),
                       ),
-                      if (referencePreviewFor == controller.text.trim() &&
-                          (referencePreviewLabel != null ||
-                              referencePreviewUnavailable))
-                        Text(
-                          '${context.extensionMetadataText(field.labelKey, field.label)}: '
-                          '${referencePreviewLabel ?? context.ventioText('native.ui.report_value_unavailable')}',
-                          key: const ValueKey('s067-bulk-reference-preview'),
+                      if (choicesLoading) const LinearProgressIndicator(),
+                    ] else
+                      TextField(
+                        key: const ValueKey('s067-bulk-update-value'),
+                        controller: controller,
+                        decoration: InputDecoration(
+                          labelText: context.ventioText('native.ui.grid_new_field_value', params: {
+                            'field': context.extensionMetadataText(field.labelKey, field.label),
+                          }),
+                          errorText: valid ? null : context.ventioText('native.ui.grid_enter_valid_value'),
                         ),
-                    ],
+                        onChanged: (_) => setDialogState(() {}),
+                      ),
                     const SizedBox(height: 16),
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxHeight: 280),
@@ -2573,6 +2539,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     final canBulkEdit =
         widget.definition.operations.contains('update') &&
         _writableFields.isNotEmpty;
+    final selectableRows = _displayedRecords.where((record) => record.documentStatus == 0).toList(growable: false);
+    final selectedVisibleCount = selectableRows.where((record) => _bulkSelectedRevisions[record.recordId] == record.revision).length;
+    final allVisibleSelected = selectableRows.isNotEmpty && selectedVisibleCount == selectableRows.length;
     final canApplyBulkSelection =
         _bulkSelectedRevisions.isNotEmpty &&
         _bulkSelectedRevisions.entries.every((entry) {
@@ -3215,6 +3184,32 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                               ),
                                             ),
                                           ),
+                                          child: canBulkEdit
+                                              ? Row(children: [
+                                                  SizedBox(
+                                                    width: 44,
+                                                    child: Tooltip(
+                                                      message: context.ventioText('native.ui.grid_select_all_visible'),
+                                                      child: Checkbox(
+                                                        key: const ValueKey('grid-select-all-visible'),
+                                                        tristate: true,
+                                                        value: allVisibleSelected ? true : selectedVisibleCount == 0 ? false : null,
+                                                        onChanged: _loading || _saving || _editingField != null || selectableRows.isEmpty
+                                                            ? null
+                                                            : (_) => setState(() {
+                                                                for (final record in selectableRows) {
+                                                                  if (allVisibleSelected) {
+                                                                    _bulkSelectedRevisions.remove(record.recordId);
+                                                                  } else {
+                                                                    _bulkSelectedRevisions[record.recordId] = record.revision;
+                                                                  }
+                                                                }
+                                                              }),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ])
+                                              : null,
                                         ),
                                         for (final column in columns)
                                           Container(
