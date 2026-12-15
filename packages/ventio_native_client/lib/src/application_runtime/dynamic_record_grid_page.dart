@@ -60,6 +60,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   final _searchFocus = FocusNode(debugLabel: 'grid-search');
   final _filterFocus = FocusNode(debugLabel: 'grid-filter');
   Timer? _queryDebounce;
+  (int, int)? _queryMetadataVersion;
+  LocalWorkspaceSession? _queryMetadataSession;
   bool _hasLoadedProjection = false;
   bool _retainProjectionWhileLoading = false;
   String? _loadedGroupBy;
@@ -137,6 +139,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
 
   void _invalidateGridProjection() {
     _queryDebounce?.cancel();
+    _queryMetadataVersion = null;
+    _queryMetadataSession = null;
     _hasLoadedProjection = false;
     _retainProjectionWhileLoading = false;
     _loadedGroupBy = null;
@@ -557,7 +561,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       _loading = true;
       _retainProjectionWhileLoading = _hasLoadedProjection;
     });
-    _queryDebounce = Timer(const Duration(milliseconds: 250), () {
+    _queryDebounce = Timer(const Duration(milliseconds: 100), () {
       if (mounted) unawaited(_loadPage(reset: true, retainProjection: true));
     });
   }
@@ -611,22 +615,41 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       _hasNextPage = false;
       _limitReached = false;
     });
+    final stopwatch = Stopwatch()..start();
     try {
-      final readable = await _applications.listReadableLocalFields(
-        moduleId: widget.moduleId,
-        docTypeName: widget.definition.name,
-      );
+      // Reuse only presentation metadata from a previously validated,
+      // unchanged database and identical live session. Every record query
+      // still passes through the trusted read boundary below.
+      final versionBefore = store.readWindowsNavigationVersion(initialize: true);
+      final reuseMetadata =
+          retainProjection &&
+          _hasLoadedProjection &&
+          session != null &&
+          identical(session, _queryMetadataSession) &&
+          versionBefore != null &&
+          versionBefore == _queryMetadataVersion;
+      final readable = reuseMetadata
+          ? _readableFields
+          : await _applications.listReadableLocalFields(
+              moduleId: widget.moduleId,
+              docTypeName: widget.definition.name,
+            );
       if (!isCurrent()) return;
-      final writable = await store.writableLocalGridFieldNames(
-        moduleId: widget.moduleId,
-        docTypeName: widget.definition.name,
-      );
+      final writable = reuseMetadata
+          ? _writableFields
+          : await store.writableLocalGridFieldNames(
+              moduleId: widget.moduleId,
+              docTypeName: widget.definition.name,
+            );
       if (!isCurrent()) return;
-      final preferences = await _preferences.read(
-        moduleId: widget.moduleId,
-        docTypeName: widget.definition.name,
-      );
+      final columns = reuseMetadata
+          ? _columns
+          : (await _preferences.read(
+              moduleId: widget.moduleId,
+              docTypeName: widget.definition.name,
+            )).columns;
       if (!isCurrent()) return;
+      final metadataMs = stopwatch.elapsedMilliseconds;
       final scalarFieldNames = widget.definition.fields
           .where(
             (field) =>
@@ -695,6 +718,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         offset: queryTermsChanged ? 0 : _pageIndex * _gridPageSize,
         limit: _gridPageSize + 1,
       );
+      final queryMs = stopwatch.elapsedMilliseconds - metadataMs;
       final loaded = result.records;
       if (!isCurrent()) return;
       if (loaded.isEmpty && _pageIndex > 0) {
@@ -732,6 +756,29 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         additionalReferences: groupReferences,
       );
       if (!isCurrent()) return;
+      final versionAfter = store.readWindowsNavigationVersion();
+      if (reuseMetadata && versionAfter != versionBefore) {
+        // A write or failed probe during the query invalidates the metadata.
+        // Never publish results using that cached projection.
+        _queryMetadataVersion = null;
+        _queryMetadataSession = null;
+        await _loadPage(retainProjection: false);
+        return;
+      }
+      _queryMetadataVersion =
+          versionBefore != null && versionBefore == versionAfter
+              ? versionAfter
+              : null;
+      _queryMetadataSession =
+          _queryMetadataVersion == null ? null : session;
+      assert(() {
+        debugPrint(
+          '[VENTIO-GRID] query metadataCached=$reuseMetadata '
+          'metadataMs=$metadataMs queryMs=$queryMs '
+          'totalMs=${stopwatch.elapsedMilliseconds} rows=${visible.length}',
+        );
+        return true;
+      }());
       final canLookAhead =
           (_pageIndex + 1) * _gridPageSize < _gridMaximumRecords;
       setState(() {
@@ -743,7 +790,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         _groupCounts = result.groupCounts;
         _loadedGroupBy = group;
         if (queryTermsChanged) _pageIndex = 0;
-        _columns = preferences.columns;
+        _columns = columns;
         _records = visible;
         _referenceLabels = referenceLabels;
         _hasNextPage = hasMore && canLookAhead;
@@ -776,6 +823,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         _groupCounts = const [];
         _selectedField = null;
         _selectedRecordId = null;
+        _queryMetadataVersion = null;
+        _queryMetadataSession = null;
         _hasLoadedProjection = false;
         _retainProjectionWhileLoading = false;
         _loadedGroupBy = null;
@@ -1733,7 +1782,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
             column.fieldName: column.widthLogicalPixels,
         },
       );
-      if (mounted) setState(() => _columns = saved.columns);
+      if (mounted) {
+        _queryMetadataVersion = null;
+        setState(() => _columns = saved.columns);
+      }
     } on Object {
       if (mounted) {
         setState(() => _error = 'Grid preferences could not be saved.');
@@ -2219,14 +2271,26 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     return value.toString();
   }
 
+  InputDecoration _compactQueryDecoration(String label) => InputDecoration(
+    labelText: label,
+    isDense: true,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+  );
+
   Widget _searchField(BuildContext context) => TextField(
     controller: _searchController,
     focusNode: _searchFocus,
     readOnly: _editingField != null || _saving,
-    decoration: InputDecoration(
-      labelText: context.ventioText('native.ui.search_records'),
-      helperText: context.ventioText('native.ui.grid_search_stored_values'),
-      prefixIcon: const Icon(Icons.search),
+    decoration: _compactQueryDecoration(
+      context.ventioText('native.ui.search_records'),
+    ).copyWith(
+      prefixIcon: Tooltip(
+        message: context.ventioText('native.ui.grid_search_stored_values'),
+        child: const Icon(Icons.search, size: 19),
+      ),
+      prefixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+      suffixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 36),
       suffixIcon: _searchController.text.isEmpty
           ? null
           : IconButton(
@@ -2247,10 +2311,14 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
 
   Widget _filterFieldDropdown(BuildContext context) =>
       DropdownButtonFormField<String?>(
+        key: ValueKey('grid-filter-field:$_filterField'),
         initialValue: _filterField,
         isExpanded: true,
-        decoration: InputDecoration(
-          labelText: context.ventioText('native.ui.filter_field'),
+        isDense: true,
+        borderRadius: BorderRadius.circular(8),
+        menuMaxHeight: 320,
+        decoration: _compactQueryDecoration(
+          context.ventioText('native.ui.filter_field'),
         ),
         items: [
           for (final field in widget.definition.fields)
@@ -2279,13 +2347,16 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     focusNode: _filterFocus,
     enabled: _filterField != null,
     readOnly: _editingField != null || _saving,
-    decoration: InputDecoration(
-      labelText: context.ventioText('native.ui.grid_filter_contains'),
-      helperText: _filterField == null
-          ? context.ventioText('native.ui.grid_choose_filter_field')
-          : _field(_filterField!).type == 'reference'
-          ? context.ventioText('native.ui.grid_reference_filter_by_id')
+    decoration: _compactQueryDecoration(
+      context.ventioText('native.ui.grid_filter_contains'),
+    ).copyWith(
+      suffixIcon: _filterField != null && _field(_filterField!).type == 'reference'
+          ? Tooltip(
+              message: context.ventioText('native.ui.grid_reference_filter_by_id'),
+              child: const Icon(Icons.info_outline, size: 18),
+            )
           : null,
+      suffixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 36),
     ),
     onChanged: (_) => _queueQueryRefresh(),
     onSubmitted: (_) =>
@@ -2307,11 +2378,11 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       if (constraints.maxWidth >= 850) {
         return Row(
           children: [
-            Expanded(flex: 4, child: _searchField(context)),
+            SizedBox(width: 300, child: _searchField(context)),
             const SizedBox(width: 12),
-            Expanded(flex: 2, child: _filterFieldDropdown(context)),
+            SizedBox(width: 210, child: _filterFieldDropdown(context)),
             const SizedBox(width: 12),
-            Expanded(flex: 3, child: _filterValueField(context)),
+            SizedBox(width: 250, child: _filterValueField(context)),
             IconButton(
               tooltip: context.ventioText('native.ui.grid_clear_filter'),
               onPressed: _filterField == null && _filterController.text.isEmpty
@@ -2533,6 +2604,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                     key: ValueKey('s069-local-csv-export-progress'),
                   ),
                 _queryToolbar(context),
+                const SizedBox(height: 12),
                 if (_bulkSelectedRevisions.isNotEmpty && canBulkEdit)
                   Card(
                     color: Theme.of(context).colorScheme.secondaryContainer,
@@ -2577,7 +2649,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                   ),
                 if (_readableScalarFields.isNotEmpty)
                   Wrap(
-                    spacing: 12,
+                    spacing: 8,
                     runSpacing: 8,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
@@ -2590,22 +2662,18 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                         index++
                       ) ...[
                         ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 260),
+                          constraints: const BoxConstraints(maxWidth: 220),
                           child: InputDecorator(
-                            decoration: InputDecoration(
-                              isDense: true,
-                              labelText: context.ventioText(
-                                'native.ui.sort_by',
-                              ),
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 4,
-                              ),
+                            decoration: _compactQueryDecoration(
+                              context.ventioText('native.ui.sort_by'),
                             ),
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton<String?>(
                                 key: ValueKey('s053-sort-field:$index'),
                                 isExpanded: true,
+                                isDense: true,
+                                borderRadius: BorderRadius.circular(8),
+                                menuMaxHeight: 320,
                                 value: index < _sortFieldSelections.length
                                     ? _sortFieldSelections[index]
                                     : null,
@@ -2674,22 +2742,18 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                           icon: const Icon(Icons.add),
                         ),
                       ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 260),
+                        constraints: const BoxConstraints(maxWidth: 220),
                         child: InputDecorator(
-                          decoration: InputDecoration(
-                            isDense: true,
-                            labelText: context.ventioText(
-                              'native.ui.group_by_field',
+                          decoration: _compactQueryDecoration(
+                              context.ventioText('native.ui.group_by_field'),
                             ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 4,
-                            ),
-                          ),
                           child: DropdownButtonHideUnderline(
                             child: DropdownButton<String?>(
                               key: const ValueKey('s053-group-field'),
                               isExpanded: true,
+                              isDense: true,
+                              borderRadius: BorderRadius.circular(8),
+                              menuMaxHeight: 320,
                               value: _groupBy,
                               items: [
                                 for (final field in _readableScalarFields)
