@@ -15,6 +15,7 @@ import '../platform/applications/local_application_service.dart';
 import '../platform/applications/local_csv_export_service.dart';
 import '../platform/applications/local_ui_action_dispatcher.dart';
 import '../platform/applications/local_grid_preferences_service.dart';
+import '../platform/appearance/ventio_field_menu.dart';
 import '../platform/attachments/local_record_attachment_service.dart';
 import '../platform/localization/app_localization.dart';
 import '../platform/navigation/unified_workspace_shell.dart';
@@ -2275,7 +2276,13 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     labelText: label,
     isDense: true,
     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+    filled: true,
+    fillColor: Theme.of(context).colorScheme.surface,
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(6),
+      borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+    ),
   );
 
   Widget _searchField(BuildContext context) => TextField(
@@ -2310,36 +2317,27 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   );
 
   Widget _filterFieldDropdown(BuildContext context) =>
-      DropdownButtonFormField<String?>(
-        key: ValueKey('grid-filter-field:$_filterField'),
-        initialValue: _filterField,
-        isExpanded: true,
-        isDense: true,
-        borderRadius: BorderRadius.circular(8),
-        menuMaxHeight: 320,
-        decoration: _compactQueryDecoration(
-          context.ventioText('native.ui.filter_field'),
-        ),
+      VentioFieldMenu<String>(
+        label: context.ventioText('native.ui.filter_field'),
+        value: _filterField,
         items: [
           for (final field in widget.definition.fields)
             if (_readableFields.contains(field.name))
-              DropdownMenuItem<String?>(
+              VentioFieldMenuItem(
                 value: field.name,
-                child: Text(
-                  context.extensionMetadataText(field.labelKey, field.label),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                label: context.extensionMetadataText(field.labelKey, field.label),
               ),
         ],
-        onChanged: (value) {
-          if (_editingField != null || _saving) return;
-          setState(() {
-            _filterField = value;
-            _pageIndex = 0;
-          });
-          _loadPage(reset: true, retainProjection: true);
-        },
+        onChanged: _editingField != null || _saving
+            ? null
+            : (value) {
+                if (!_readableFields.contains(value)) return;
+                setState(() {
+                  _filterField = value;
+                  _pageIndex = 0;
+                });
+                _loadPage(reset: true, retainProjection: true);
+              },
       );
 
   Widget _filterValueField(BuildContext context) => TextField(
@@ -2661,51 +2659,38 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                 : _sortFieldSelections.length);
                         index++
                       ) ...[
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 220),
-                          child: InputDecorator(
-                            decoration: _compactQueryDecoration(
-                              context.ventioText('native.ui.sort_by'),
-                            ),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton<String?>(
-                                key: ValueKey('s053-sort-field:$index'),
-                                isExpanded: true,
-                                isDense: true,
-                                borderRadius: BorderRadius.circular(8),
-                                menuMaxHeight: 320,
-                                value: index < _sortFieldSelections.length
-                                    ? _sortFieldSelections[index]
-                                    : null,
-                                items: [
-                                  for (final field in _readableScalarFields)
-                                    if (!_sortFieldSelections
-                                        .asMap()
-                                        .entries
-                                        .any(
-                                          (entry) =>
-                                              entry.key != index &&
-                                              entry.value == field.name,
-                                        ))
-                                      DropdownMenuItem<String?>(
-                                        key: ValueKey(
-                                          's053-sort-option:$index:${field.name}',
-                                        ),
-                                        value: field.name,
-                                        child: Text(
-                                          _queryFieldLabel(context, field),
-                                          key: ValueKey(
-                                            's053-sort-option-label:$index:${field.name}',
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                ],
-                                onChanged: (value) =>
-                                    _setSortField(index, value),
-                              ),
-                            ),
+                        SizedBox(
+                          width: 220,
+                          child: VentioFieldMenu<String>(
+                            key: ValueKey('s053-sort-field:$index'),
+                            label: context.ventioText('native.ui.sort_by'),
+                            value: index < _sortFieldSelections.length
+                                ? _sortFieldSelections[index]
+                                : null,
+                            items: [
+                              for (final field in _readableScalarFields)
+                                if (!_sortFieldSelections
+                                    .asMap()
+                                    .entries
+                                    .any(
+                                      (entry) =>
+                                          entry.key != index &&
+                                          entry.value == field.name,
+                                    ))
+                                  VentioFieldMenuItem(
+                                    key: ValueKey('s053-sort-option:$index:${field.name}'),
+                                    labelKey: ValueKey('s053-sort-option-label:$index:${field.name}'),
+                                    value: field.name,
+                                    label: _queryFieldLabel(context, field),
+                                  ),
+                            ],
+                            onChanged: _editingField != null || _saving
+                                ? null
+                                : (value) {
+                                    if (_readableScalarFields.any((field) => field.name == value)) {
+                                      _setSortField(index, value);
+                                    }
+                                  },
                           ),
                         ),
                         if (index < _sortFieldSelections.length &&
@@ -2741,50 +2726,34 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                           onPressed: _addSortField,
                           icon: const Icon(Icons.add),
                         ),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 220),
-                        child: InputDecorator(
-                          decoration: _compactQueryDecoration(
-                              context.ventioText('native.ui.group_by_field'),
-                            ),
-                          child: DropdownButtonHideUnderline(
-                            child: DropdownButton<String?>(
-                              key: const ValueKey('s053-group-field'),
-                              isExpanded: true,
-                              isDense: true,
-                              borderRadius: BorderRadius.circular(8),
-                              menuMaxHeight: 320,
-                              value: _groupBy,
-                              items: [
-                                for (final field in _readableScalarFields)
-                                  DropdownMenuItem<String?>(
-                                    key: ValueKey(
-                                      's053-group-option:${field.name}',
-                                    ),
-                                    value: field.name,
-                                    child: Text(
-                                      context.extensionMetadataText(
-                                        field.labelKey,
-                                        field.label,
-                                      ),
-                                      key: ValueKey(
-                                        's053-group-option-label:${field.name}',
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                              ],
-                              onChanged: (value) {
-                                if (_editingField != null || _saving) return;
-                                setState(() {
-                                  _groupBy = value;
-                                  _pageIndex = 0;
-                                });
-                                _loadPage(reset: true, retainProjection: true);
-                              },
-                            ),
-                          ),
+                      SizedBox(
+                        width: 220,
+                        child: VentioFieldMenu<String>(
+                          key: const ValueKey('s053-group-field'),
+                          label: context.ventioText('native.ui.group_by_field'),
+                          value: _groupBy,
+                          items: [
+                            for (final field in _readableScalarFields)
+                              VentioFieldMenuItem(
+                                key: ValueKey('s053-group-option:${field.name}'),
+                                labelKey: ValueKey('s053-group-option-label:${field.name}'),
+                                value: field.name,
+                                label: context.extensionMetadataText(
+                                  field.labelKey,
+                                  field.label,
+                                ),
+                              ),
+                          ],
+                          onChanged: _editingField != null || _saving
+                              ? null
+                              : (value) {
+                                  if (!_readableScalarFields.any((field) => field.name == value)) return;
+                                  setState(() {
+                                    _groupBy = value;
+                                    _pageIndex = 0;
+                                  });
+                                  _loadPage(reset: true, retainProjection: true);
+                                },
                         ),
                       ),
                       if (_groupBy != null)
