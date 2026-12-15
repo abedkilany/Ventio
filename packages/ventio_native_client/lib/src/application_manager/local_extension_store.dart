@@ -9517,31 +9517,37 @@ extension LocalExtensionStoreInternalFieldChoices on LocalExtensionStore {
     required String docTypeName,
   }) async {
     _transactions.ensureOpen();
-    await _identity.requireLocalPermission('platform.records.read');
-    final definition = await _transactions.withDatabaseExecutor(
-      (executor) async => DocTypeDefinition.fromJson(
-        await _schema.loadActiveDocType(executor, moduleId, docTypeName),
-      ),
-    );
-    final readable = <String>{};
-    for (final field in definition.fields) {
-      if (field.childDocType != null) continue;
+    return _readAuthorizedSnapshot((transaction) async {
+      final definition = DocTypeDefinition.fromJson(
+        await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
+      );
+      final cache = _recordFieldPermissions.enableTransactionMetadataCache
+          ? LocalRecordFieldMetadataCache(transaction)
+          : null;
       try {
-        if (await _recordFieldPermissions.allowsField(
-          moduleId: moduleId,
-          docTypeName: docTypeName,
-          fieldPath: field.name,
-          operation: 'read',
-        )) {
-          readable.add(field.name);
+        final readable = <String>{};
+        for (final field in definition.fields) {
+          if (field.childDocType != null) continue;
+          try {
+            if (await _recordFieldPermissions.allowsFieldWithin(
+              transaction,
+              moduleId: moduleId,
+              docTypeName: docTypeName,
+              fieldPath: field.name,
+              operation: 'read',
+              metadataCache: cache,
+            )) {
+              readable.add(field.name);
+            }
+          } on Object {
+            return const <String>{};
+          }
         }
-      } on Object {
-        // A permission/session failure must not leave an enabled choice.
-        readable.clear();
-        break;
+        return Set<String>.unmodifiable(readable);
+      } finally {
+        cache?.dispose();
       }
-    }
-    return Set.unmodifiable(readable);
+    });
   }
 
   /// Current read-authorized scalar and child-field paths used by the S090
@@ -9652,32 +9658,51 @@ extension LocalExtensionStoreInternalGridFieldChoices on LocalExtensionStore {
     required String docTypeName,
   }) async {
     _transactions.ensureOpen();
+    final session = _identity.authenticatedLocalSession;
+    if (session == null) return const <String>{};
     try {
-      await _identity.requireLocalPermission('platform.records.update');
-      final definition = await _transactions.withDatabaseExecutor(
-        (executor) async => DocTypeDefinition.fromJson(
-          await _schema.loadActiveDocType(executor, moduleId, docTypeName),
-        ),
-      );
-      if (!definition.operations.contains('update')) return const <String>{};
-      final writable = <String>{};
-      for (final field in definition.fields) {
-        if (field.type == 'table' ||
-            field.childDocType != null ||
-            field.readOnly ||
-            field.calculation != null) {
-          continue;
+      final result = await _transactions.runReadTransaction((transaction) async {
+        await _identity.requireLocalPermissionWithin(
+          transaction, 'platform.records.update',
+        );
+        if (!identical(session, _identity.authenticatedLocalSession)) {
+          return const <String>{};
         }
-        if (await _recordFieldPermissions.allowsField(
-          moduleId: moduleId,
-          docTypeName: docTypeName,
-          fieldPath: field.name,
-          operation: 'update',
-        )) {
-          writable.add(field.name);
+        final definition = DocTypeDefinition.fromJson(
+          await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
+        );
+        if (!definition.operations.contains('update')) return const <String>{};
+        final cache = _recordFieldPermissions.enableTransactionMetadataCache
+            ? LocalRecordFieldMetadataCache(transaction)
+            : null;
+        try {
+          final writable = <String>{};
+          for (final field in definition.fields) {
+            if (field.type == 'table' ||
+                field.childDocType != null ||
+                field.readOnly ||
+                field.calculation != null) {
+              continue;
+            }
+            if (await _recordFieldPermissions.allowsFieldWithin(
+              transaction,
+              moduleId: moduleId,
+              docTypeName: docTypeName,
+              fieldPath: field.name,
+              operation: 'update',
+              metadataCache: cache,
+            )) {
+              writable.add(field.name);
+            }
+          }
+          return Set<String>.unmodifiable(writable);
+        } finally {
+          cache?.dispose();
         }
-      }
-      return Set.unmodifiable(writable);
+      });
+      return identical(session, _identity.authenticatedLocalSession)
+          ? result
+          : const <String>{};
     } on Object {
       return const <String>{};
     }
