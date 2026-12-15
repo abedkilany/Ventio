@@ -22,6 +22,7 @@ import 'src/platform/onboarding/local_workspace_gate_page.dart';
 import 'src/platform/workspaces/local_workspace_service.dart';
 import 'src/platform/applications/local_application_service.dart';
 import 'src/host/host_credentials.dart';
+import 'host_credentials_flutter.dart';
 import 'src/administration/account_sign_in.dart';
 import 'src/host/host_setup_windows.dart';
 import 'src/host/host_setup.dart';
@@ -235,6 +236,12 @@ class _VentioClientAppState extends State<VentioClientApp> {
       widget.localizations ?? VentioLocalizationController();
   late bool _showHostSetup = widget.forceHostSetup;
   LocalWorkspaceSession? _localSession;
+  late final HostCredentialBackend _localRememberStorage =
+      PlatformHostCredentialBackend();
+  bool get _supportsRememberedLocalOwner => Platform.isWindows;
+  String _localRememberKey(String workspaceId) =>
+      'ventio.local.owner.remember.v1.$workspaceId';
+  bool _localSignOutPending = false;
   bool _showFirstRun = false;
   bool _startupReady = false;
 
@@ -243,7 +250,11 @@ class _VentioClientAppState extends State<VentioClientApp> {
     super.initState();
     unawaited(_loadAppearance());
     if (widget.standaloneMode) {
-      _startupReady = true;
+      if (_supportsRememberedLocalOwner) {
+        unawaited(_restoreRememberedLocalOwner());
+      } else {
+        _startupReady = true;
+      }
     } else {
       accountSessionInvalidated.addListener(_signOut);
       _enrollmentChanges = widget.credentialVault?.authorizationInvalidations
@@ -275,13 +286,142 @@ class _VentioClientAppState extends State<VentioClientApp> {
     }
   }
 
+  Future<void> _restoreRememberedLocalOwner() async {
+    LocalWorkspaceSession? restored;
+    final store = widget.extensionStore;
+    try {
+      final workspace = await store.getLocalWorkspaceInfo();
+      if (workspace != null) {
+        final key = _localRememberKey(workspace.workspaceId);
+        final token = await _localRememberStorage.read(key);
+        if (token != null) {
+          restored = await store.restoreRememberedOwnerGrant(token);
+          if (restored == null) {
+            try {
+              await _localRememberStorage.delete(key);
+            } on Object {
+              // A rejected grant cannot authenticate, even if cleanup fails.
+            }
+          }
+        }
+      }
+    } on Object {
+      // Secure storage or grant restoration failure falls back to sign-in.
+      restored = null;
+    }
+    if (!mounted) return;
+    setState(() {
+      _localSession = restored != null &&
+              identical(restored, store.authenticatedLocalSession)
+          ? restored
+          : null;
+      _startupReady = true;
+    });
+  }
+
+  Future<bool> _forgetRememberedLocalOwner(String workspaceId) async {
+    final key = _localRememberKey(workspaceId);
+    final store = widget.extensionStore;
+    var revoked = false;
+    var removed = false;
+    try {
+      await store.forgetRememberedOwnerForCurrentSession();
+      revoked = true;
+    } on Object {
+      try {
+        final token = await _localRememberStorage.read(key);
+        if (token != null) {
+          await store.revokeRememberedOwnerGrant(token);
+        }
+        revoked = true;
+      } on Object {
+        // Still attempt removal from device storage.
+      }
+    }
+    try {
+      await _localRememberStorage.delete(key);
+      removed = true;
+    } on Object {
+      // A successfully revoked database grant is no longer usable.
+    }
+    return revoked && removed;
+  }
+
+  Future<bool> _rememberLocalOwner(bool remember) async {
+    final store = widget.extensionStore;
+    final session = store.authenticatedLocalSession;
+    if (!_supportsRememberedLocalOwner || session == null) return false;
+    if (!remember) return _forgetRememberedLocalOwner(session.workspaceId);
+    final key = _localRememberKey(session.workspaceId);
+    String? token;
+    try {
+      token = await store.issueRememberedOwnerGrant();
+      if (!identical(session, store.authenticatedLocalSession)) {
+        await store.revokeRememberedOwnerGrant(token);
+        return false;
+      }
+      await _localRememberStorage.write(key, token);
+      if (!identical(session, store.authenticatedLocalSession)) {
+        await store.revokeRememberedOwnerGrant(token);
+        await _localRememberStorage.delete(key);
+        return false;
+      }
+      return true;
+    } on Object {
+      if (token != null) {
+        try {
+          await store.revokeRememberedOwnerGrant(token);
+        } on Object {
+          // Never log the bearer credential.
+        }
+      }
+      try {
+        await _localRememberStorage.delete(key);
+      } on Object {
+        // Password authentication remains available.
+      }
+      return false;
+    }
+  }
+
   void _signedInLocally(LocalWorkspaceSession session) {
+    if (!mounted ||
+        !identical(session, widget.extensionStore.authenticatedLocalSession)) return;
     setState(() => _localSession = session);
   }
 
   void _signOutLocally() {
+    if (_localSignOutPending) return;
+    final workspaceId = _localSession?.workspaceId;
+    // Start revocation while the authenticated owner is still available.
+    final cleanup = _supportsRememberedLocalOwner && workspaceId != null
+        ? _forgetRememberedLocalOwner(workspaceId)
+        : Future<bool>.value(true);
     LocalWorkspaceService(widget.extensionStore).signOut();
-    setState(() => _localSession = null);
+    setState(() {
+      _localSession = null;
+      _localSignOutPending = true;
+      _startupReady = false;
+    });
+    unawaited(() async {
+      final success = await cleanup;
+      if (!mounted) return;
+      setState(() {
+        _localSignOutPending = false;
+        _startupReady = true;
+      });
+      if (!success) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          final navigatorContext = _accountNavigatorKey.currentContext;
+          if (navigatorContext != null) {
+            ScaffoldMessenger.maybeOf(navigatorContext)?.showSnackBar(
+              const SnackBar(content: VentioText('native.ui.local_remember_session_failed')),
+            );
+          }
+        });
+      }
+    }());
   }
 
   Future<void> _loadStartupState() async {
@@ -598,6 +738,7 @@ class _VentioClientAppState extends State<VentioClientApp> {
                       ),
                       diagnosticEventSource: widget.diagnosticEventSource,
                       onAuthenticated: _signedInLocally,
+                      rememberSession: _supportsRememberedLocalOwner ? _rememberLocalOwner : null,
                     )
                   : ExtensionStudioPage(
                       store: widget.extensionStore,
