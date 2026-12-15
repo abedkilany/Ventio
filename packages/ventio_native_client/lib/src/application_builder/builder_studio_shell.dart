@@ -320,7 +320,11 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
     } else if (sectionId.startsWith(_applicationGroupPrefix)) {
       final moduleId = sectionId.substring(_applicationGroupPrefix.length);
       targetAllowed = cached.entries.any((entry) => entry.moduleId == moduleId);
-    } else if (sectionId == 'home' && _openCatalogModules.isNotEmpty) {
+    } else if ((sectionId == 'home' || sectionId == 'applications') &&
+        _openCatalogModules.isNotEmpty) {
+      // The standalone Applications section can host nested record routes.
+      // The cached catalog already required both extension and record read
+      // permissions; retain the same session/version/module proof as Home.
       targetAllowed = _openCatalogModules.values.every(
         (moduleId) => cached.entries.any((entry) => entry.moduleId == moduleId),
       );
