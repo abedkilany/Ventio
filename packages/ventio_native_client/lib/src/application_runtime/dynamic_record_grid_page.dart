@@ -73,6 +73,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   bool _retainProjectionWhileLoading = false;
   String? _loadedGroupBy;
   final _gridVerticalController = ScrollController();
+  final _gridHorizontalController = ScrollController();
   final Map<String, FocusNode> _focusNodes = {};
   final _editorFocus = FocusNode(debugLabel: 'local-record-grid-editor');
   final Set<FocusNode> _retiredFocusNodes = {};
@@ -320,6 +321,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     _searchController.dispose();
     _filterController.dispose();
     _gridVerticalController.dispose();
+    _gridHorizontalController.dispose();
     _editorFocus.dispose();
     _editController?.dispose();
     _editController = null;
@@ -1926,6 +1928,45 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     }
   }
 
+  // Fit uses only the currently authorized page and never saves data values.
+  Future<void> _fitColumns() async {
+    if (_loading || _saving || _editingField != null || _sessionInvalidated) return;
+    final columns = _visibleColumns;
+    if (columns.isEmpty) return;
+    final theme = Theme.of(context);
+    final direction = Directionality.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    double measure(String text, TextStyle? style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: direction,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    }
+    final fitted = <LocalGridColumnPreference>[];
+    for (final column in columns) {
+      final field = _field(column.fieldName);
+      final label = context.extensionMetadataText(field.labelKey, field.label);
+      var width = measure(label, theme.textTheme.labelLarge?.copyWith(
+        fontWeight: FontWeight.w600)) + 72;
+      for (final record in _records) {
+        final display = _gridDisplayValue(field, record.values[field.name]);
+        final candidate = measure(display, theme.textTheme.bodyMedium) + 28;
+        if (candidate > width) width = candidate;
+      }
+      // Keep narrow fields usable and unusually long text scroll-friendly.
+      fitted.add(LocalGridColumnPreference(
+        fieldName: column.fieldName,
+        widthLogicalPixels: width.ceil().clamp(100, 600).toInt(),
+      ));
+    }
+    await _saveColumnOrder(fitted);
+  }
+
   Future<void> _adjustColumn(String name, String action) async {
     if (_editingField != null || _saving) return;
     final current = _visibleColumns.toList();
@@ -2246,7 +2287,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   double _recordRowHeight(LocalExtensionRecord record) =>
       _editingRecordId == record.recordId ? 68 : 48;
 
-  Widget _cell(LocalExtensionRecord record, LocalGridColumnPreference column) {
+  Widget _cell(LocalExtensionRecord record, LocalGridColumnPreference column, Color rowColor) {
     final fieldName = column.fieldName;
     final field = _field(fieldName);
     final numeric = const {'integer', 'decimal'}.contains(field.type);
@@ -2305,13 +2346,13 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
               decoration: BoxDecoration(
                 color: selected
                     ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.07)
-                    : Theme.of(context).colorScheme.surface,
+                    : rowColor,
                 border: Border(
-                  right: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5)),
+                  right: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.45)),
                   bottom: BorderSide(
                     color: selected
                         ? Theme.of(context).colorScheme.primary
-                        : Theme.of(context).dividerColor,
+                        : Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.65),
                     width: selected ? 2 : 1,
                   ),
                 ),
@@ -2418,6 +2459,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                       child: Text(
                         displayValue,
                         textAlign: numeric ? TextAlign.right : TextAlign.left,
+                        style: Theme.of(context).textTheme.bodyMedium,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -2689,23 +2731,58 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         for (final count in _groupCounts)
           localRecordGroupIdentity(groupField, count.value): count.count,
     };
-    final tableWidth = columns.fold<double>(
-      rowActionsWidth,
-      (width, column) => width + column.widthLogicalPixels.toDouble(),
-    ).clamp(240.0, double.infinity).toDouble();
+    final colors = Theme.of(context).colorScheme;
+    final rowOrdinals = <String, int>{
+      for (var index = 0; index < _records.length; index++)
+        _records[index].recordId: index,
+    };
+    Color recordColor(LocalExtensionRecord record) {
+      if (_bulkSelectedRevisions.containsKey(record.recordId)) {
+        return Color.alphaBlend(colors.primary.withValues(alpha: 0.055), colors.surface);
+      }
+      return (rowOrdinals[record.recordId] ?? 0).isOdd
+          ? Color.alphaBlend(colors.onSurface.withValues(alpha: 0.025), colors.surface)
+          : colors.surface;
+    }
+    // Saved column widths are minimums. Share spare viewport space across
+    // text/reference columns without altering the user's saved preferences.
+    List<LocalGridColumnPreference> viewportColumns(double width) {
+      final base = columns.fold<double>(rowActionsWidth,
+        (total, column) => total + column.widthLogicalPixels);
+      final spare = (width - base).floor();
+      if (spare <= 0 || columns.isEmpty) return columns;
+      final flexible = columns.where((column) => const {
+        'text', 'long_text', 'reference', 'enum'
+      }.contains(_field(column.fieldName).type)).map((column) => column.fieldName).toSet();
+      final recipients = flexible.isEmpty
+          ? columns.map((column) => column.fieldName).toSet() : flexible;
+      var remainder = spare % recipients.length;
+      final share = spare ~/ recipients.length;
+      return [
+        for (final column in columns)
+          if (recipients.contains(column.fieldName))
+            LocalGridColumnPreference(
+              fieldName: column.fieldName,
+              widthLogicalPixels: column.widthLogicalPixels + share +
+                  (remainder-- > 0 ? 1 : 0),
+            )
+          else column,
+      ];
+    }
     Widget buildColumnHeader(LocalGridColumnPreference column) {
       final field = _field(column.fieldName);
       final colors = Theme.of(context).colorScheme;
       final label = context.extensionMetadataText(field.labelKey, field.label);
       final sortIndex = _sortFieldSelections.indexOf(column.fieldName);
+      final numeric = const {'integer', 'decimal'}.contains(field.type);
       return Container(
         width: column.widthLogicalPixels.toDouble(),
         height: 44,
         decoration: BoxDecoration(
-          color: colors.surfaceContainerHigh,
+          color: colors.surfaceContainerHighest,
           border: Border(
             right: BorderSide(color: colors.outlineVariant),
-            bottom: BorderSide(color: colors.outline),
+            bottom: BorderSide(color: colors.outlineVariant),
           ),
         ),
         child: Row(children: [
@@ -2718,6 +2795,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                   padding: const EdgeInsetsDirectional.only(start: 12, end: 2),
                   child: Row(children: [
                     Expanded(child: Text(label,
+                      textAlign: numeric ? TextAlign.right : TextAlign.left,
                       maxLines: 2, overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
                         fontWeight: FontWeight.w600, color: colors.onSurface))),
@@ -2750,7 +2828,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         ]),
       );
     }
-    Widget buildGroupHeader(String key, Object? value, List<LocalExtensionRecord> rows) {
+    Widget buildGroupHeader(String key, Object? value, List<LocalExtensionRecord> rows, double tableWidth) {
       final collapsed = _collapsedGroups.contains(key);
       final hasSelection = rows.any((row) => _bulkSelectedRevisions.containsKey(row.recordId));
       final canToggle = !_loading && !_saving && _editingField == null &&
@@ -2826,15 +2904,18 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         ),
       );
     }
-    Widget buildRecordRow(LocalExtensionRecord record) => Row(
+    Widget buildRecordRow(LocalExtensionRecord record, List<LocalGridColumnPreference> displayColumns) => Row(
     key: ValueKey('grid-row:${record.recordId}'),
     children: [
       Container(
         width: rowActionsWidth,
         height: _recordRowHeight(record),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          border: Border(bottom: BorderSide(color: Theme.of(context).dividerColor)),
+          color: recordColor(record),
+          border: Border(
+            right: BorderSide(color: colors.outlineVariant),
+            bottom: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.65)),
+          ),
         ),
         child: Row(
           children: [
@@ -2956,8 +3037,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
           ],
         ),
       ),
-      for (final column in columns)
-        _cell(record, column),
+      for (final column in displayColumns)
+        _cell(record, column, recordColor(record)),
     ],
   );
     return PopScope<Object?>(
@@ -3254,6 +3335,13 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                 },
                         ),
                       ),
+                      TextButton.icon(
+                        key: const ValueKey('grid-fit-columns'),
+                        onPressed: _loading || _saving || _editingField != null || columns.isEmpty
+                            ? null : _fitColumns,
+                        icon: const Icon(Icons.view_column_outlined, size: 18),
+                        label: const VentioText('native.ui.grid_fit_columns'),
+                      ),
                       if (_groupBy != null)
                         IconButton(
                           tooltip: context.ventioText(
@@ -3323,22 +3411,38 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                         )
                       : IgnorePointer(
                           ignoring: _loading,
-                          child: _tableForBuild(() => Scrollbar(
-                          key: const ValueKey('s050-grid-vertical-scrollbar'),
-                          controller: _gridVerticalController,
-                          thumbVisibility: true,
-                          child: SingleChildScrollView(
-                            controller: _gridVerticalController,
-                            primary: false,
-                            child: SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  minWidth: 640,
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
+                          child: _tableForBuild(() => DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: colors.surface,
+                              border: Border.all(color: colors.outlineVariant),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(1),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(7),
+                                child: LayoutBuilder(
+                                  builder: (context, constraints) {
+                                    final displayColumns = viewportColumns(constraints.maxWidth);
+                                    final contentWidth = displayColumns.fold<double>(
+                                      rowActionsWidth, (total, column) => total + column.widthLogicalPixels);
+                                    final tableWidth = contentWidth < constraints.maxWidth
+                                        ? constraints.maxWidth : contentWidth;
+                                    return Scrollbar(
+                                      controller: _gridHorizontalController,
+                                      thumbVisibility: true,
+                                      notificationPredicate: (notification) =>
+                                          notification.metrics.axis == Axis.horizontal,
+                                      child: SingleChildScrollView(
+                                        controller: _gridHorizontalController,
+                                        scrollDirection: Axis.horizontal,
+                                        primary: false,
+                                        child: SizedBox(
+                                          width: tableWidth,
+                                          height: constraints.maxHeight,
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
                                     Row(
                                       children: [
                                         Container(
@@ -3347,12 +3451,12 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                           decoration: BoxDecoration(
                                             color: Theme.of(context)
                                                 .colorScheme
-                                                .surfaceContainerHigh,
+                                                .surfaceContainerHighest,
                                             border: Border(
                                               bottom: BorderSide(
                                                 color: Theme.of(
                                                   context,
-                                                ).colorScheme.outline,
+                                                ).colorScheme.outlineVariant,
                                               ),
                                             ),
                                           ),
@@ -3383,27 +3487,47 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                                 ])
                                               : null,
                                         ),
-                                        for (final column in columns)
+                                        for (final column in displayColumns)
                                           buildColumnHeader(column),
 
                                       ],
                                     ),
-                                    if (_loadedGroupBy == null)
-                                      for (final record in _records)
-                                        buildRecordRow(record)
-                                    else
-                                      for (final entry in groups.entries) ...[
-                                        buildGroupHeader(entry.key, entry.value.$1, entry.value.$2),
-                                        if (!_collapsedGroups.contains(entry.key))
-                                          for (final record in entry.value.$2)
-                                            buildRecordRow(record),
-                                      ],
-                                  ],
+                                              Expanded(
+                                                child: Scrollbar(
+                                                  key: const ValueKey('s050-grid-vertical-scrollbar'),
+                                                  controller: _gridVerticalController,
+                                                  thumbVisibility: true,
+                                                  child: SingleChildScrollView(
+                                                    controller: _gridVerticalController,
+                                                    primary: false,
+                                                    child: Column(
+                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                      children: [
+                                                        if (_loadedGroupBy == null)
+                                                          for (final record in _records)
+                                                            buildRecordRow(record, displayColumns)
+                                                        else
+                                                          for (final entry in groups.entries) ...[
+                                                            buildGroupHeader(entry.key, entry.value.$1, entry.value.$2, tableWidth),
+                                                            if (!_collapsedGroups.contains(entry.key))
+                                                              for (final record in entry.value.$2)
+                                                                buildRecordRow(record, displayColumns),
+                                                          ],
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 ),
                               ),
                             ),
-                          ),
-                        )),
+                          )),
                         ),
                 ),
                 if (_limitReached)
