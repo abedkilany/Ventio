@@ -942,6 +942,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.bulk_edit_preview_records': 'Changes to {count} selected records',
   'native.ui.bulk_preview_more_records': 'and {count} more selected records',
   'native.ui.grid_fit_columns': 'Fit columns',
+  'native.ui.grid_resize_column': 'Drag to resize column',
   'native.ui.grid_column_options': 'Column options',
   'native.ui.grid_column_move_left': 'Move left',
   'native.ui.grid_column_move_right': 'Move right',
