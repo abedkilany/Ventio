@@ -16,12 +16,14 @@ class LocalWorkspaceGatePage extends StatefulWidget {
     required this.service,
     this.diagnosticEventSource,
     required this.onAuthenticated,
+    this.rememberSession,
     super.key,
   });
 
   final LocalWorkspaceService service;
   final DiagnosticEventSource? diagnosticEventSource;
   final ValueChanged<LocalWorkspaceSession> onAuthenticated;
+  final Future<bool> Function(bool remember)? rememberSession;
 
   @override
   State<LocalWorkspaceGatePage> createState() => _LocalWorkspaceGatePageState();
@@ -37,6 +39,7 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
   LocalWorkspaceInfo? _workspace;
   bool _loading = true;
   bool _submitting = false;
+  bool _rememberMe = false;
   bool _reauthenticationRequired = false;
   LocalPasswordPolicy? _passwordPolicy;
   String? _error;
@@ -163,6 +166,22 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
       }
       if (recoveryCode != null && mounted) {
         await _showRecoveryCode(recoveryCode);
+      }
+      if (!mounted) return;
+      final remember = widget.rememberSession;
+      if (remember != null) {
+        var saved = false;
+        try {
+          saved = await remember(_rememberMe && !_isSetup && !_isReauthentication);
+        } on Object {
+          // Optional device convenience must never prevent password sign-in.
+        }
+        if (!mounted) return;
+        if (!saved) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: VentioText('native.ui.local_remember_session_failed')),
+          );
+        }
       }
       if (mounted) widget.onAuthenticated(session);
     } catch (error) {
@@ -523,6 +542,16 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                                 ),
                               ],
                               if (!_isSetup && !_isReauthentication) ...[
+                                if (widget.rememberSession != null)
+                                  CheckboxListTile(
+                                    key: const ValueKey('local-remember-me'),
+                                    contentPadding: EdgeInsets.zero,
+                                    controlAffinity: ListTileControlAffinity.leading,
+                                    value: _rememberMe,
+                                    onChanged: _submitting ? null : (value) => setState(() => _rememberMe = value ?? false),
+                                    title: const VentioText('native.ui.local_remember_me'),
+                                    subtitle: const VentioText('native.ui.local_remember_me_hint'),
+                                  ),
                                 TextButton(
                                   onPressed: _submitting ? null : _recoverOwner,
                                   child: const Text('Forgot owner password?'),
