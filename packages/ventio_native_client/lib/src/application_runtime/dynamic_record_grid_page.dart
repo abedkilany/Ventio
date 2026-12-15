@@ -1325,7 +1325,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     ];
     for (final field in candidates) {
       if (!_readableFields.contains(field.name) ||
-          (record.readableFields != null &&
+          (record.authorityState != 'LOCAL_ONLY' &&
+              record.readableFields != null &&
               !record.readableFields!.contains(field.name))) {
         continue;
       }
@@ -2612,7 +2613,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     final tableWidth = columns.fold<double>(
       rowActionsWidth,
       (width, column) => width + column.widthLogicalPixels.toDouble(),
-    ).clamp(640.0, double.infinity).toDouble();
+    ).clamp(240.0, double.infinity).toDouble();
     Widget buildGroupHeader(String key, Object? value, List<LocalExtensionRecord> rows) {
       final collapsed = _collapsedGroups.contains(key);
       final hasSelection = rows.any((row) => _bulkSelectedRevisions.containsKey(row.recordId));
@@ -2670,14 +2671,16 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                         style: TextStyle(fontWeight: FontWeight.w600, color: colors.onSurface)),
                   ),
                   const SizedBox(width: 10),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: colors.surface,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      child: Text(countLabel, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
+                  Flexible(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        child: Text(countLabel, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
+                      ),
                     ),
                   ),
                 ],
