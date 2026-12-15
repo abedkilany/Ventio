@@ -8761,7 +8761,7 @@ List<LocalRecordGroupCount> _countGroups(
     if (value != null && field.validate(value) != null) {
       throw _invalidRecordQuery();
     }
-    final identity = _groupIdentity(field, value);
+    final identity = localRecordGroupIdentity(field, value);
     final accumulator = byIdentity[identity];
     if (accumulator == null) {
       byIdentity[identity] = _RecordGroupAccumulator(value);
@@ -8779,7 +8779,9 @@ List<LocalRecordGroupCount> _countGroups(
   return List.unmodifiable(groups);
 }
 
-String _groupIdentity(FieldDefinition field, Object? value) {
+/// Canonical grouping identity shared by the authorized query and grid.
+/// Call only for values already validated by the record projection.
+String localRecordGroupIdentity(FieldDefinition field, Object? value) {
   if (value == null) return '${field.type}:null';
   final canonical = switch (field.type) {
     'decimal' => _canonicalDecimal(value as num),
