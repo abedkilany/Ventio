@@ -398,6 +398,63 @@ final class LocalRecordFieldPermissionsRepository
     );
   }
 
+  /// Evaluates a bounded set of field choices in one caller-owned snapshot.
+  /// Operation permission is checked once for the batch; every field still
+  /// passes canonical path validation and its own live snapshot policy.
+  /// No permission result survives this method or its transaction.
+  Future<Set<String>> allowedFieldPathsWithin(
+    Transaction transaction, {
+    required String moduleId,
+    required String docTypeName,
+    required Iterable<String> fieldPaths,
+    required String operation,
+  }) async {
+    _transactions.ensureOpen();
+    if (!operations.contains(operation)) return const <String>{};
+    final session = _identity.authenticatedLocalSession;
+    await _identity.requireLocalPermissionWithin(
+      transaction, 'platform.records.$operation',
+    );
+    if (session == null ||
+        !identical(session, _identity.authenticatedLocalSession)) {
+      return const <String>{};
+    }
+    final cache = enableTransactionMetadataCache
+        ? LocalRecordFieldMetadataCache(transaction)
+        : null;
+    try {
+      final allowed = <String>{};
+      for (final path in fieldPaths) {
+        if (!identical(session, _identity.authenticatedLocalSession)) {
+          return const <String>{};
+        }
+        final permitted = cache == null
+            ? await allowsFieldWithin(
+                transaction,
+                moduleId: moduleId,
+                docTypeName: docTypeName,
+                fieldPath: path,
+                operation: operation,
+              )
+            : await _allowsField(
+                transaction,
+                moduleId: moduleId,
+                docTypeName: docTypeName,
+                fieldPath: path,
+                operation: operation,
+                metadataCache: cache,
+              );
+        if (permitted) allowed.add(path);
+      }
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        return const <String>{};
+      }
+      return Set<String>.unmodifiable(allowed);
+    } finally {
+      cache?.dispose();
+    }
+  }
+
   Future<bool> _allowsField(
     DatabaseExecutor executor, {
     required String moduleId,
