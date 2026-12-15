@@ -943,9 +943,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   void _pruneFocusNodes() {
+    final columns = _visibleColumns;
     final allowed = <String>{
       for (final record in _records)
-        for (final column in _visibleColumns)
+        for (final column in columns)
           _cellKey(record.recordId, column.fieldName),
     };
     final stale = _focusNodes.keys
@@ -2518,6 +2519,25 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
 
   @override
   Widget build(BuildContext context) {
+    Stopwatch? clock;
+    assert(() {
+      clock = Stopwatch()..start();
+      return true;
+    }());
+    try {
+      return _buildGrid(context);
+    } finally {
+      assert(() {
+        if (clock!.elapsedMicroseconds >= 8000) {
+          debugPrint('[VENTIO-PERF] gridWidgetBuildMs=${clock!.elapsedMilliseconds} '
+              'rows=${_records.length} loading=$_loading');
+        }
+        return true;
+      }());
+    }
+  }
+
+  Widget _buildGrid(BuildContext context) {
     final columns = _visibleColumns;
     final canCreate = widget.definition.operations.contains('create');
     final canBulkEdit =
