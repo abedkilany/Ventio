@@ -85,7 +85,13 @@ Future<Map<RuntimeReferenceKey, String>> loadRuntimeReferenceLabels({
   for (final field in fields) {
     if (field.type != 'reference' || field.referenceTo == null) continue;
     for (final record in records) {
-      if (record.readableFields != null &&
+      // Local records already contain only the fields authorized by the
+      // repository's current projection. readableFields is preserved Host
+      // metadata, not a local authorization mask; applying it again can
+      // hide fields added after that metadata was recorded. Host-backed
+      // records must still honor their explicit Host mask.
+      if (record.authorityState != 'LOCAL_ONLY' &&
+          record.readableFields != null &&
           !record.readableFields!.contains(field.name)) {
         continue;
       }
