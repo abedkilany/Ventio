@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui' show AppExitResponse;
+import 'dart:ui' show AppExitResponse, FrameTiming;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
@@ -166,7 +166,28 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    assert(() {
+      WidgetsBinding.instance.addTimingsCallback(_debugFrameTimings);
+      return true;
+    }());
     _loadSidebarPreference();
+  }
+
+  // Debug only: report bounded batches of slow frames, without data or IDs.
+  void _debugFrameTimings(List<FrameTiming> timings) {
+    if (!mounted) return;
+    final slow = timings.where((frame) =>
+        frame.buildDuration.inMicroseconds > 16667 ||
+        frame.rasterDuration.inMicroseconds > 16667 ||
+        frame.totalSpan.inMicroseconds > 33000).toList();
+    if (slow.isEmpty) return;
+    slow.sort((a, b) => b.totalSpan.compareTo(a.totalSpan));
+    for (final frame in slow.take(3)) {
+      debugPrint('[VENTIO-PERF] frame buildMs=${frame.buildDuration.inMilliseconds} '
+          'rasterMs=${frame.rasterDuration.inMilliseconds} '
+          'totalMs=${frame.totalSpan.inMilliseconds} '
+          'slowFrames=${slow.length}/${timings.length}');
+    }
   }
 
   @override
@@ -557,6 +578,10 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    assert(() {
+      WidgetsBinding.instance.removeTimingsCallback(_debugFrameTimings);
+      return true;
+    }());
     _sidebarVisibility.dispose();
     _workspaceFocus.dispose();
     _navigationFocus.dispose();
@@ -602,9 +627,31 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
     }
     _switching = true;
     final generation = _navigationGeneration;
-    try {
+    Stopwatch? navigationClock;
+    var authorizationMs = 0;
+    var authorizationCalls = 0;
+    var dispatched = false;
+    assert(() {
+      navigationClock = Stopwatch()..start();
+      return true;
+    }());
+    Future<void> authorize() async {
+      final clock = navigationClock;
+      if (clock == null) {
+        await widget.authorizeSection(id);
+        return;
+      }
+      final started = clock.elapsedMicroseconds;
+      authorizationCalls++;
       try {
         await widget.authorizeSection(id);
+      } finally {
+        authorizationMs += clock.elapsedMicroseconds - started;
+      }
+    }
+    try {
+      try {
+        await authorize();
       } on Object {
         await _recheckCurrentSection();
         return;
@@ -661,7 +708,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
           }
           // Recheck destination access before each route is removed.
           try {
-            await widget.authorizeSection(id);
+            await authorize();
           } on Object {
             if (mounted && generation == _navigationGeneration) {
               await _recheckCurrentSection();
@@ -696,7 +743,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
         return;
       }
       try {
-        await widget.authorizeSection(id);
+        await authorize();
       } on Object {
         if (mounted && generation == _navigationGeneration) {
           await _recheckCurrentSection();
@@ -727,7 +774,26 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
       });
       _closeSidebar();
       currentRequest.onOpen?.call();
+      dispatched = true;
+      assert(() {
+        final clock = navigationClock!;
+        final dispatchedGeneration = _navigationGeneration;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || dispatchedGeneration != _navigationGeneration) return;
+          debugPrint('[VENTIO-PERF] navigation firstFrameMs=${clock.elapsedMilliseconds} '
+              'authorizationMs=${authorizationMs / 1000} '
+              'authorizationCalls=$authorizationCalls');
+        });
+        return true;
+      }());
     } finally {
+      assert(() {
+        debugPrint('[VENTIO-PERF] navigation dispatched=$dispatched '
+            'dispatchMs=${navigationClock!.elapsedMilliseconds} '
+            'authorizationMs=${authorizationMs / 1000} '
+            'authorizationCalls=$authorizationCalls');
+        return true;
+      }());
       _switching = false;
     }
   }
@@ -1327,9 +1393,21 @@ class _WorkspaceRoot extends StatelessWidget {
     final section = context
         .dependOnInheritedWidgetOfExactType<_WorkspaceSectionScope>()!
         .section;
+    Stopwatch? clock;
+    assert(() {
+      clock = Stopwatch()..start();
+      return true;
+    }());
+    final child = section.builder(context);
+    assert(() {
+      if (clock!.elapsedMicroseconds >= 8000) {
+        debugPrint('[VENTIO-PERF] rootBuilderMs=${clock!.elapsedMilliseconds}');
+      }
+      return true;
+    }());
     return KeyedSubtree(
       key: ValueKey(section.id),
-      child: section.builder(context),
+      child: child,
     );
   }
 }
