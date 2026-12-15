@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show FontFeature;
 
 import 'package:flutter/gestures.dart'
     show kPrimaryMouseButton, PointerDeviceKind;
@@ -74,6 +75,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   String? _loadedGroupBy;
   final _gridVerticalController = ScrollController();
   final _gridHorizontalController = ScrollController();
+  List<LocalGridColumnPreference>? _resizeColumns;
+  String? _resizingColumn;
+  double _resizeWidth = 0;
+  bool _columnPreferenceSaving = false;
   final Map<String, FocusNode> _focusNodes = {};
   final _editorFocus = FocusNode(debugLabel: 'local-record-grid-editor');
   final Set<FocusNode> _retiredFocusNodes = {};
@@ -152,6 +157,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   void _invalidateGridProjection() {
     _retainTextTable = false;
     _lastTable = null;
+    _resizeColumns = null;
+    _resizingColumn = null;
+    _columnPreferenceSaving = false;
     _queryDebounce?.cancel();
     _queryProgressDelay?.cancel();
     _showQueryProgress = false;
@@ -1907,6 +1915,13 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   Future<void> _saveColumnOrder(List<LocalGridColumnPreference> columns) async {
+    if (_sessionInvalidated || _columnPreferenceSaving) return;
+    final epoch = _projectionEpoch;
+    final session = widget.store.authenticatedLocalSession;
+    bool current() => mounted && !_sessionInvalidated &&
+        epoch == _projectionEpoch &&
+        identical(session, widget.store.authenticatedLocalSession);
+    setState(() => _columnPreferenceSaving = true);
     try {
       final saved = await _preferences.save(
         moduleId: widget.moduleId,
@@ -1917,20 +1932,70 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
             column.fieldName: column.widthLogicalPixels,
         },
       );
-      if (mounted) {
+      if (current()) {
         _queryMetadataVersion = null;
         setState(() => _columns = saved.columns);
       }
     } on Object {
-      if (mounted) {
-        setState(() => _error = 'Grid preferences could not be saved.');
+      if (current()) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Grid preferences could not be saved.')),
+        );
       }
+    } finally {
+      if (current()) setState(() {
+        _columnPreferenceSaving = false;
+        _resizeColumns = null;
+        _resizingColumn = null;
+      });
     }
+  }
+
+  bool get _canResizeColumns => !_loading && !_saving &&
+      !_sessionInvalidated && _editingField == null && !_columnPreferenceSaving;
+
+  void _startColumnResize(
+    LocalGridColumnPreference column, List<LocalGridColumnPreference> displayed,
+  ) {
+    if (!_canResizeColumns || _resizingColumn != null) return;
+    setState(() {
+      _resizingColumn = column.fieldName;
+      _resizeWidth = column.widthLogicalPixels.toDouble();
+      _resizeColumns = List.of(displayed);
+    });
+  }
+
+  void _updateColumnResize(String field, double delta) {
+    if (_resizingColumn != field || !_canResizeColumns || _resizeColumns == null) return;
+    final direction = Directionality.of(context) == TextDirection.rtl ? -1 : 1;
+    _resizeWidth = (_resizeWidth + delta * direction).clamp(80.0, 600.0).toDouble();
+    setState(() {
+      _resizeColumns = [
+        for (final column in _resizeColumns!)
+          if (column.fieldName == field)
+            LocalGridColumnPreference(fieldName: field, widthLogicalPixels: _resizeWidth.round())
+          else column,
+      ];
+    });
+  }
+
+  void _finishColumnResize(String field, {bool cancel = false}) {
+    if (_resizingColumn != field || _resizeColumns == null) return;
+    final columns = _resizeColumns!;
+    if (cancel || !_canResizeColumns) {
+      setState(() {
+        _resizeColumns = null;
+        _resizingColumn = null;
+      });
+      return;
+    }
+    setState(() => _resizingColumn = null);
+    unawaited(_saveColumnOrder(columns));
   }
 
   // Fit uses only the currently authorized page and never saves data values.
   Future<void> _fitColumns() async {
-    if (_loading || _saving || _editingField != null || _sessionInvalidated) return;
+    if (!_canResizeColumns || _resizingColumn != null) return;
     final columns = _visibleColumns;
     if (columns.isEmpty) return;
     final theme = Theme.of(context);
@@ -1968,7 +2033,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   Future<void> _adjustColumn(String name, String action) async {
-    if (_editingField != null || _saving) return;
+    if (!_canResizeColumns || _resizingColumn != null) return;
     final current = _visibleColumns.toList();
     final index = current.indexWhere((column) => column.fieldName == name);
     if (index < 0) return;
@@ -2285,7 +2350,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   double _recordRowHeight(LocalExtensionRecord record) =>
-      _editingRecordId == record.recordId ? 68 : 48;
+      _editingRecordId == record.recordId ? 68 : 40;
 
   Widget _cell(LocalExtensionRecord record, LocalGridColumnPreference column, Color rowColor) {
     final fieldName = column.fieldName;
@@ -2342,13 +2407,13 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
             },
             child: Container(
               alignment: numeric ? Alignment.centerRight : Alignment.centerLeft,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
                 color: selected
-                    ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.07)
+                    ? Color.alphaBlend(Theme.of(context).colorScheme.primary.withValues(alpha: 0.10), rowColor)
                     : rowColor,
                 border: Border(
-                  right: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.45)),
+                  right: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.75)),
                   bottom: BorderSide(
                     color: selected
                         ? Theme.of(context).colorScheme.primary
@@ -2459,7 +2524,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                       child: Text(
                         displayValue,
                         textAlign: numeric ? TextAlign.right : TextAlign.left,
-                        style: Theme.of(context).textTheme.bodyMedium,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          fontFeatures: numeric ? const [FontFeature.tabularFigures()] : null,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -2598,49 +2665,16 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     _loadPage(reset: true, retainProjection: true);
   }
 
-  Widget _queryToolbar(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      if (constraints.maxWidth >= 850) {
-        return Row(
-          children: [
-            SizedBox(width: 300, child: _searchField(context)),
-            const SizedBox(width: 12),
-            SizedBox(width: 210, child: _filterFieldDropdown(context)),
-            const SizedBox(width: 12),
-            SizedBox(width: 250, child: _filterValueField(context)),
-            IconButton(
-              tooltip: context.ventioText('native.ui.grid_clear_filter'),
-              onPressed: _filterField == null && _filterController.text.isEmpty
-                  ? null
-                  : _clearFilter,
-              icon: const Icon(Icons.clear),
-            ),
-          ],
-        );
-      }
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _searchField(context),
-          const SizedBox(height: 8),
-          _filterFieldDropdown(context),
-          Row(
-            children: [
-              Expanded(child: _filterValueField(context)),
-              IconButton(
-                tooltip: context.ventioText('native.ui.grid_clear_filter'),
-                onPressed:
-                    _filterField == null && _filterController.text.isEmpty
-                    ? null
-                    : _clearFilter,
-                icon: const Icon(Icons.clear),
-              ),
-            ],
-          ),
-        ],
-      );
-    },
-  );
+  List<Widget> _queryControls(BuildContext context) => [
+    SizedBox(width: 248, child: _searchField(context)),
+    SizedBox(width: 180, child: _filterFieldDropdown(context)),
+    SizedBox(width: 195, child: _filterValueField(context)),
+    IconButton(
+      tooltip: context.ventioText('native.ui.grid_clear_filter'),
+      onPressed: _filterField == null && _filterController.text.isEmpty ? null : _clearFilter,
+      icon: const Icon(Icons.clear, size: 18),
+    ),
+  ];
 
   void _clearBulkSelection() {
     if (_editingField != null || _saving) return;
@@ -2715,10 +2749,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       (item) => item.placement == 'listRow',
     );
     final rowActionsWidth =
-        (canBulkEdit ? 44.0 : 0.0) +
-        48.0 +
-        (canEditRows ? 48.0 : 0.0) +
-        (hasListRowActions ? 48.0 : 0.0);
+        (canBulkEdit ? 36.0 : 0.0) +
+        36.0 +
+        (canEditRows ? 36.0 : 0.0) +
+        (hasListRowActions ? 36.0 : 0.0) + 1;
     final compactAppBar = MediaQuery.sizeOf(context).width < 900;
     final listToolbarActions = widget.definition.actions.where(
       (item) => item.placement == 'listToolbar',
@@ -2744,44 +2778,58 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
           ? Color.alphaBlend(colors.onSurface.withValues(alpha: 0.025), colors.surface)
           : colors.surface;
     }
-    // Saved column widths are minimums. Share spare viewport space across
-    // text/reference columns without altering the user's saved preferences.
+    // Older grids start at 180px for every field. Adapt this untouched
+    // default; explicit saved widths remain exact, including after resize.
     List<LocalGridColumnPreference> viewportColumns(double width) {
-      final base = columns.fold<double>(rowActionsWidth,
-        (total, column) => total + column.widthLogicalPixels);
-      final spare = (width - base).floor();
-      if (spare <= 0 || columns.isEmpty) return columns;
-      final flexible = columns.where((column) => const {
-        'text', 'long_text', 'reference', 'enum'
-      }.contains(_field(column.fieldName).type)).map((column) => column.fieldName).toSet();
-      final recipients = flexible.isEmpty
-          ? columns.map((column) => column.fieldName).toSet() : flexible;
-      var remainder = spare % recipients.length;
-      final share = spare ~/ recipients.length;
-      return [
-        for (final column in columns)
-          if (recipients.contains(column.fieldName))
-            LocalGridColumnPreference(
-              fieldName: column.fieldName,
-              widthLogicalPixels: column.widthLogicalPixels + share +
-                  (remainder-- > 0 ? 1 : 0),
-            )
-          else column,
-      ];
+      final resizing = _resizeColumns;
+      if (resizing != null) return resizing;
+      if (columns.isEmpty || columns.any((column) => column.widthLogicalPixels != 180)) return columns;
+      final result = <LocalGridColumnPreference>[];
+      for (final column in columns) {
+        final field = _field(column.fieldName);
+        final label = context.extensionMetadataText(field.labelKey, field.label);
+        var maxChars = 0;
+        for (final record in _records) {
+          final length = _gridDisplayValue(field, record.values[field.name]).length;
+          if (length > maxChars) maxChars = length;
+        }
+        final numeric = const {'integer', 'decimal', 'boolean'}.contains(field.type);
+        final minimum = numeric ? 110 : field.type == 'date' || field.type == 'datetime' ? 150 : 125;
+        final maximum = numeric ? 190 : 440;
+        final headerWidth = label.length * 8 + 46;
+        final valueWidth = maxChars * 8 + 24;
+        final natural = (headerWidth > valueWidth ? headerWidth : valueWidth)
+            .clamp(minimum, maximum).toInt();
+        result.add(LocalGridColumnPreference(fieldName: field.name, widthLogicalPixels: natural));
+      }
+      // Give only the most descriptive text field additional room. Avoid
+      // turning short IDs, categories and numeric values into oversized cells.
+      final textColumns = result.where((column) =>
+        const {'text', 'long_text'}.contains(_field(column.fieldName).type)).toList()
+        ..sort((a, b) => b.widthLogicalPixels.compareTo(a.widthLogicalPixels));
+      final total = result.fold<double>(rowActionsWidth, (sum, column) => sum + column.widthLogicalPixels);
+      if (textColumns.isNotEmpty && width > total) {
+        final candidate = textColumns.first;
+        final index = result.indexWhere((column) => column.fieldName == candidate.fieldName);
+        result[index] = LocalGridColumnPreference(
+          fieldName: candidate.fieldName,
+          widthLogicalPixels: (candidate.widthLogicalPixels + (width - total).floor())
+              .clamp(candidate.widthLogicalPixels, 440).toInt(),
+        );
+      }
+      return result;
     }
-    Widget buildColumnHeader(LocalGridColumnPreference column) {
+    Widget buildColumnHeader(LocalGridColumnPreference column, List<LocalGridColumnPreference> displayed) {
       final field = _field(column.fieldName);
       final colors = Theme.of(context).colorScheme;
       final label = context.extensionMetadataText(field.labelKey, field.label);
       final sortIndex = _sortFieldSelections.indexOf(column.fieldName);
-      final numeric = const {'integer', 'decimal'}.contains(field.type);
       return Container(
         width: column.widthLogicalPixels.toDouble(),
-        height: 44,
+        height: 40,
         decoration: BoxDecoration(
-          color: colors.surfaceContainerHighest,
+          color: colors.surfaceContainerHigh,
           border: Border(
-            right: BorderSide(color: colors.outlineVariant),
             bottom: BorderSide(color: colors.outlineVariant),
           ),
         ),
@@ -2792,10 +2840,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
               child: InkWell(
                 onTap: () => _toggleHeaderSort(column.fieldName),
                 child: Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 12, end: 2),
+                  padding: const EdgeInsetsDirectional.only(start: 10, end: 2),
                   child: Row(children: [
                     Expanded(child: Text(label,
-                      textAlign: numeric ? TextAlign.right : TextAlign.left,
+                      textAlign: TextAlign.start,
                       maxLines: 2, overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
                         fontWeight: FontWeight.w600, color: colors.onSurface))),
@@ -2811,11 +2859,12 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
             ),
           ),
           SizedBox(
-            width: 28,
+            width: 24,
             child: PopupMenuButton<String>(
               tooltip: context.ventioText('native.ui.grid_column_options'),
               padding: EdgeInsets.zero,
-              icon: Icon(Icons.more_vert, size: 17, color: colors.onSurfaceVariant),
+              icon: Icon(Icons.keyboard_arrow_down, size: 16, color: colors.onSurfaceVariant),
+              enabled: _canResizeColumns && _resizingColumn == null,
               onSelected: (action) => _adjustColumn(column.fieldName, action),
               itemBuilder: (context) => const [
                 PopupMenuItem(value: 'left', child: VentioText('native.ui.grid_column_move_left')),
@@ -2823,6 +2872,29 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                 PopupMenuItem(value: 'wider', child: VentioText('native.ui.grid_column_widen')),
                 PopupMenuItem(value: 'narrower', child: VentioText('native.ui.grid_column_narrow')),
               ],
+            ),
+          ),
+          MouseRegion(
+            cursor: _canResizeColumns ? SystemMouseCursors.resizeColumn : SystemMouseCursors.basic,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragStart: _canResizeColumns
+                  ? (_) => _startColumnResize(column, displayed) : null,
+              onHorizontalDragUpdate: _canResizeColumns
+                  ? (event) => _updateColumnResize(column.fieldName, event.delta.dx) : null,
+              onHorizontalDragEnd: (_) => _finishColumnResize(column.fieldName),
+              onHorizontalDragCancel: () => _finishColumnResize(column.fieldName, cancel: true),
+              child: Tooltip(
+                message: context.ventioText('native.ui.grid_resize_column'),
+                child: SizedBox(
+                  width: 8, height: 40,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Container(width: _resizingColumn == column.fieldName ? 2 : 1,
+                      color: _resizingColumn == column.fieldName ? colors.primary : colors.outlineVariant),
+                  ),
+                ),
+              ),
             ),
           ),
         ]),
@@ -2904,8 +2976,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         ),
       );
     }
-    Widget buildRecordRow(LocalExtensionRecord record, List<LocalGridColumnPreference> displayColumns) => Row(
+    Widget buildRecordRow(LocalExtensionRecord record, List<LocalGridColumnPreference> displayColumns) => ColoredBox(
     key: ValueKey('grid-row:${record.recordId}'),
+    color: recordColor(record),
+    child: Row(
     children: [
       Container(
         width: rowActionsWidth,
@@ -2921,7 +2995,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
           children: [
             if (canBulkEdit)
               SizedBox(
-                width: 44,
+                width: 36,
                 child: Checkbox(
                   key: ValueKey(
                     's067-bulk-select:${record.recordId}',
@@ -2944,6 +3018,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                 ),
               ),
             IconButton(
+              constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+              padding: EdgeInsets.zero,
+              iconSize: 18,
               key: ValueKey<String>(
                 's050-grid-open-record:${record.recordId}',
               ),
@@ -2965,6 +3042,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                 record.authorityState ==
                     'LOCAL_ONLY')
               IconButton(
+                constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+                padding: EdgeInsets.zero,
+                iconSize: 18,
                 key: ValueKey(
                   'grid-edit-record:${record.recordId}',
                 ),
@@ -2990,7 +3070,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                       item.placement ==
                       'listRow',
                 ))
-              PopupMenuButton<String>(
+              SizedBox(width: 36, child: PopupMenuButton<String>(
+                padding: EdgeInsets.zero,
+                iconSize: 18,
                 key: ValueKey(
                   's055-action-menu:${record.recordId}',
                 ),
@@ -3033,14 +3115,16 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                       ),
                     ),
                 ],
-              ),
+              )),
           ],
         ),
       ),
       for (final column in displayColumns)
         _cell(record, column, recordColor(record)),
+      Expanded(child: Container(height: _recordRowHeight(record),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.65)))))),
     ],
-  );
+  ));
     return PopScope<Object?>(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -3180,56 +3264,13 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                   const LinearProgressIndicator(
                     key: ValueKey('s069-local-csv-export-progress'),
                   ),
-                _queryToolbar(context),
-                const SizedBox(height: 12),
-                if (_bulkSelectedRevisions.isNotEmpty && canBulkEdit)
-                  Card(
-                    color: Theme.of(context).colorScheme.secondaryContainer,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 4,
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.checklist),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              context.ventioText(
-                                'native.ui.grid_selected_count',
-                                params: {
-                                  'count': _bulkSelectedRevisions.length,
-                                },
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: context.ventioText(
-                              'native.ui.grid_clear_selection',
-                            ),
-                            onPressed: _clearBulkSelection,
-                            icon: const Icon(Icons.close),
-                          ),
-                          FilledButton.icon(
-                            key: const ValueKey('s067-bulk-update-open'),
-                            onPressed:
-                                _loading || _saving || !canApplyBulkSelection
-                                ? null
-                                : _bulkEditSelected,
-                            icon: const Icon(Icons.edit_note),
-                            label: const VentioText('native.ui.bulk_edit'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                if (_readableScalarFields.isNotEmpty)
-                  Wrap(
+                Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
+                      ..._queryControls(context),
+                      if (_readableScalarFields.isNotEmpty) ...[
                       for (
                         var index = 0;
                         index <
@@ -3239,7 +3280,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                         index++
                       ) ...[
                         SizedBox(
-                          width: 220,
+                          width: 175,
                           child: VentioFieldMenu<String>(
                             key: ValueKey('s053-sort-field:$index'),
                             label: context.ventioText('native.ui.sort_by'),
@@ -3306,7 +3347,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                           icon: const Icon(Icons.add),
                         ),
                       SizedBox(
-                        width: 220,
+                        width: 175,
                         child: VentioFieldMenu<String>(
                           key: const ValueKey('s053-group-field'),
                           label: context.ventioText('native.ui.group_by_field'),
@@ -3337,7 +3378,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                       ),
                       TextButton.icon(
                         key: const ValueKey('grid-fit-columns'),
-                        onPressed: _loading || _saving || _editingField != null || columns.isEmpty
+                        onPressed: !_canResizeColumns || _resizingColumn != null || columns.isEmpty
                             ? null : _fitColumns,
                         icon: const Icon(Icons.view_column_outlined, size: 18),
                         label: const VentioText('native.ui.grid_fit_columns'),
@@ -3357,9 +3398,53 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                           },
                           icon: const Icon(Icons.close),
                         ),
+                      ],
                     ],
                   ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
+                if (_bulkSelectedRevisions.isNotEmpty && canBulkEdit)
+                  Card(
+                    color: Theme.of(context).colorScheme.secondaryContainer,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.checklist),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              context.ventioText(
+                                'native.ui.grid_selected_count',
+                                params: {
+                                  'count': _bulkSelectedRevisions.length,
+                                },
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: context.ventioText(
+                              'native.ui.grid_clear_selection',
+                            ),
+                            onPressed: _clearBulkSelection,
+                            icon: const Icon(Icons.close),
+                          ),
+                          FilledButton.icon(
+                            key: const ValueKey('s067-bulk-update-open'),
+                            onPressed:
+                                _loading || _saving || !canApplyBulkSelection
+                                ? null
+                                : _bulkEditSelected,
+                            icon: const Icon(Icons.edit_note),
+                            label: const VentioText('native.ui.bulk_edit'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 4),
                 SizedBox(
                   height: 3,
                   child: _loading && _retainProjectionWhileLoading &&
@@ -3443,15 +3528,17 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                           child: Column(
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
-                                    Row(
+                                    ColoredBox(
+                                      color: colors.surfaceContainerHigh,
+                                      child: Row(
                                       children: [
                                         Container(
                                           width: rowActionsWidth,
-                                          height: 44,
+                                          height: 40,
                                           decoration: BoxDecoration(
                                             color: Theme.of(context)
                                                 .colorScheme
-                                                .surfaceContainerHighest,
+                                                .surfaceContainerHigh,
                                             border: Border(
                                               bottom: BorderSide(
                                                 color: Theme.of(
@@ -3463,7 +3550,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                           child: canBulkEdit
                                               ? Row(children: [
                                                   SizedBox(
-                                                    width: 44,
+                                                    width: 36,
                                                     child: Tooltip(
                                                       message: context.ventioText('native.ui.grid_select_all_visible'),
                                                       child: Checkbox(
@@ -3488,10 +3575,11 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                               : null,
                                         ),
                                         for (final column in displayColumns)
-                                          buildColumnHeader(column),
-
+                                          buildColumnHeader(column, displayColumns),
+                                        Expanded(child: Container(height: 40,
+                                          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: colors.outlineVariant))))),
                                       ],
-                                    ),
+                                    )),
                                               Expanded(
                                                 child: Scrollbar(
                                                   key: const ValueKey('s050-grid-vertical-scrollbar'),
