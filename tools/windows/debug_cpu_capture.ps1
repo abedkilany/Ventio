@@ -1,5 +1,5 @@
-# Read-only sampling of an already-running local Flutter Debug VM.
-# No tests, builds, VM settings, source changes, or uploads.
+# Local Flutter Debug timeline capture; temporary tracing settings restored in finally.
+# No tests, builds, app source changes, or uploads.
 param([ValidateRange(5,30)][int]$Seconds = 15)
 $ErrorActionPreference = 'Stop'
 $raw = Read-Host 'Paste the local Dart VM Service URL from flutter run (not the DevTools URL)'
@@ -54,7 +54,17 @@ function Invoke-VMRpc([string]$Method, [hashtable]$Parameters = @{}) {
         $cts.Dispose()
     }
 }
+$oldStreams = @()
+$restoreStreams = $false
+$oldWidgetTracing = $null
+$restoreWidgetTracing = $false
+$isolateId = $null
+$target = Join-Path $env:TEMP 'ventio-debug-cpu-report.txt'
+$notes = New-Object 'System.Collections.Generic.List[string]'
+$rows = New-Object 'System.Collections.Generic.List[object]'
+$count = 0
 try {
+    if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Force }
     $connect = New-Object System.Threading.CancellationTokenSource
     $connect.CancelAfter(10000)
     try {
@@ -62,61 +72,84 @@ try {
     } finally { $connect.Dispose() }
     $vm = Invoke-VMRpc 'getVM'
     $isolate = @($vm.isolates | Where-Object { $_.name -eq 'main' })
-    if ($isolate.Count -ne 1) {
-        throw 'Could not identify exactly one main isolate; no capture was taken.'
-    }
+    if ($isolate.Count -ne 1) { throw 'Could not identify exactly one main isolate.' }
     $isolateId = $isolate[0].id
+    try {
+        $flags = Invoke-VMRpc 'getVMTimelineFlags'
+        $oldStreams = @($flags.recordedStreams | Where-Object { $_ })
+        $streams = @($oldStreams + @('Dart','Embedder','GC','Compiler') | Select-Object -Unique)
+        $restoreStreams = $true
+        Invoke-VMRpc 'setVMTimelineFlags' @{recordedStreams=$streams} | Out-Null
+    } catch { $notes.Add('Timeline stream configuration unavailable; using current streams.') }
+    try {
+        $prior = Invoke-VMRpc 'ext.flutter.profileUserWidgetBuilds' @{isolateId=$isolateId}
+        $oldWidgetTracing = [string]$prior.enabled
+        if ($oldWidgetTracing -in @('true','false')) {
+            $restoreWidgetTracing = $true
+            Invoke-VMRpc 'ext.flutter.profileUserWidgetBuilds' @{isolateId=$isolateId;enabled='true'} | Out-Null
+            $notes.Add('User-widget tracing enabled; tracing overhead affects durations.')
+        }
+    } catch { $notes.Add('User-widget tracing unavailable; framework timeline still requested.') }
+    try {
+        $pf = @((Invoke-VMRpc 'getFlagList').flags | Where-Object { $_.name -eq 'profiler' })
+        if ($pf.Count -eq 1) { $notes.Add('VM profiler flag=' + $pf[0].valueAsString) }
+    } catch { $notes.Add('VM profiler flag unavailable.') }
     Write-Host "Connected. For the next $Seconds seconds, switch to Ventio and reproduce the slow navigation/search."
     $start = [long](Invoke-VMRpc 'getVMTimelineMicros').timestamp
     Start-Sleep -Seconds $Seconds
     $finish = [long](Invoke-VMRpc 'getVMTimelineMicros').timestamp
-    $totals = @{}
-    $samples = 0L
-    $covered = 0L
-    # Read short chunks to bound JSON allocation in Windows PowerShell.
-    for ($origin = $start; $origin -lt $finish; $origin += 3000000L) {
-        $extent = [Math]::Min(3000000L, $finish - $origin)
-        $profile = Invoke-VMRpc 'getCpuSamples' @{
-            isolateId=$isolateId; timeOriginMicros=$origin; timeExtentMicros=$extent
+    Write-Host 'Collecting framework timeline...'
+    $timeline = Invoke-VMRpc 'getVMTimeline' @{timeOriginMicros=$start;timeExtentMicros=($finish-$start)}
+    $events = @($timeline.traceEvents | Where-Object { $_ })
+    $count = $events.Count
+    $stacks = @{}
+    foreach ($event in ($events | Sort-Object ts)) {
+        $thread = "$($event.pid):$($event.tid)"
+        if (-not $stacks.ContainsKey($thread)) {
+            $stacks[$thread] = New-Object System.Collections.Stack
         }
-        if ($profile.type -ne 'CpuSamples') { throw 'VM did not return CPU samples.' }
-        $samples += [long]$profile.sampleCount
-        $covered += [long]$profile.timeExtentMicros
-        foreach ($fn in $profile.functions) {
-            $name = [string]$fn.function.name
-            if ([string]::IsNullOrWhiteSpace($name)) { $name = '[unknown]' }
-            $source = [string]$fn.resolvedUrl
-            # Do not disclose local file paths or VM service credentials.
-            if ($source -notmatch '^(package:|dart:)') { $source = '' }
-            $key = "$name | $source"
-            if (-not $totals.ContainsKey($key)) {
-                $totals[$key] = [pscustomobject]@{Function=$name;Source=$source;Self=0L;Inclusive=0L}
-            }
-            $totals[$key].Self += [long]$fn.exclusiveTicks
-            $totals[$key].Inclusive += [long]$fn.inclusiveTicks
+        $stack = $stacks[$thread]
+        $name = [string]$event.name
+        $duration = 0L
+        if ($event.ph -eq 'B') {
+            $stack.Push($event)
+            continue
+        } elseif ($event.ph -eq 'E' -and $stack.Count -gt 0) {
+            $begin = $stack.Pop()
+            $name = [string]$begin.name
+            $duration = [long]$event.ts - [long]$begin.ts
+        } elseif ($event.ph -eq 'X') {
+            $duration = [long]$event.dur
+        }
+        # Do not export event arguments, widget properties or raw trace data.
+        if ($duration -ge 1000 -and $name -match '^[A-Za-z_][A-Za-z0-9_:. ()<>-]{0,100}$') {
+            $rows.Add([pscustomobject]@{Event=$name;DurationMs=[math]::Round($duration/1000,2);Thread=$thread})
         }
     }
-    if ($samples -eq 0) { throw 'No CPU samples returned; profiler may be unavailable or buffer empty.' }
-    $report = @(
-        'VENTIO DEBUG CPU SAMPLE REPORT'
-        ('requestedMs={0:N0} reportedCoverageMs={1:N0} samples={2}' -f (($finish-$start)/1000), ($covered/1000), $samples)
-        'Percentages are sample shares, not elapsed wall-clock duration.'
-        'TOP SELF (exclusive samples)'
-        ($totals.Values | Sort-Object Self -Descending | Select-Object -First 25 | Format-Table -AutoSize | Out-String -Width 240)
-        'TOP INCLUSIVE (samples in call stacks)'
-        ($totals.Values | Sort-Object Inclusive -Descending | Select-Object -First 35 | Format-Table -AutoSize | Out-String -Width 240)
-    )
-    $report | Write-Output
-    $target = Join-Path $env:TEMP 'ventio-debug-cpu-report.txt'
-    $report | Set-Content -LiteralPath $target -Encoding UTF8
-    Write-Host "Report saved to: $target"
+    if ($count -eq 0) { $notes.Add('No timeline events returned; capture cannot attribute latency.') }
 } catch {
-    # Avoid echoing the connection URL/token in network exceptions.
-    if ($_.Exception.Message -match '^(VM RPC|VM did not|No CPU|Could not identify|VM service closed|VM response exceeded)') {
-        Write-Error $_.Exception.Message -ErrorAction Continue
-    } else {
-        Write-Error ('Capture failed: ' + $_.Exception.GetType().Name) -ErrorAction Continue
+    $notes.Add('Capture failed: ' + $_.Exception.GetType().Name)
+    if ($_.Exception.Message -match '^VM RPC [a-zA-Z.]+ failed, code [-0-9]+\.') {
+        $notes.Add($Matches[0])
     }
 } finally {
+    if ($restoreWidgetTracing) {
+        try { Invoke-VMRpc 'ext.flutter.profileUserWidgetBuilds' @{isolateId=$isolateId;enabled=$oldWidgetTracing} | Out-Null }
+        catch { $notes.Add('Could not restore user-widget tracing.') }
+    }
+    if ($restoreStreams) {
+        try { Invoke-VMRpc 'setVMTimelineFlags' @{recordedStreams=$oldStreams} | Out-Null }
+        catch { $notes.Add('Could not restore timeline streams.') }
+    }
     $socket.Dispose()
 }
+$report = @(
+    'VENTIO DEBUG PERFORMANCE REPORT'
+    ('timelineEvents={0} timedEvents={1}' -f $count,$rows.Count)
+    ($notes -join [Environment]::NewLine)
+    'TOP TIMELINE EVENTS (nested durations overlap; not additive)'
+    ($rows | Sort-Object DurationMs -Descending | Select-Object -First 40 | Format-Table -AutoSize | Out-String -Width 180)
+)
+$report | Write-Output
+$report | Set-Content -LiteralPath $target -Encoding UTF8
+Write-Host "Report saved to: $target"
