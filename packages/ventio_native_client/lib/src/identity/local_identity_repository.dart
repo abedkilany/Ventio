@@ -2845,6 +2845,21 @@ String generateLocalIdentityId() {
         );
       });
 
+  // Capture the authenticated owner before awaiting database access so
+  // explicit sign-out can revoke the grant even if secure storage is offline.
+  Future<void> forgetRememberedOwnerForCurrentSession() async {
+    final session = authenticatedLocalSession;
+    if (!_enforceIdentity || session == null || !session.permissions.contains('*')) {
+      throw StateError('Local owner authentication is required.');
+    }
+    await _transactions.runRetryingWrite((tx) async {
+      await tx.delete(localRememberedOwnerTableName,
+        where: 'workspace_id = ? AND user_id = ?',
+        whereArgs: [session.workspaceId, session.userId],
+      );
+    });
+  }
+
   // Token possession is sufficient to revoke only that exact grant.
   Future<void> revokeRememberedOwnerGrant(String token) async {
     _transactions.ensureOpen();
