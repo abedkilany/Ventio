@@ -2017,7 +2017,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       final field = _field(column.fieldName);
       final label = context.extensionMetadataText(field.labelKey, field.label);
       var width = measure(label, theme.textTheme.labelLarge?.copyWith(
-        fontWeight: FontWeight.w600)) + 72;
+        fontWeight: FontWeight.w600)) + 52;
       for (final record in _records) {
         final display = _gridDisplayValue(field, record.values[field.name]);
         final candidate = measure(display, theme.textTheme.bodyMedium) + 28;
@@ -2032,9 +2032,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     await _saveColumnOrder(fitted);
   }
 
-  Future<void> _adjustColumn(String name, String action) async {
+  Future<void> _adjustColumn(String name, String action, List<LocalGridColumnPreference> displayed) async {
     if (!_canResizeColumns || _resizingColumn != null) return;
-    final current = _visibleColumns.toList();
+    final current = displayed.toList();
     final index = current.indexWhere((column) => column.fieldName == name);
     if (index < 0) return;
     if (action == 'left' && index > 0) {
@@ -2782,7 +2782,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     // default; explicit saved widths remain exact, including after resize.
     List<LocalGridColumnPreference> viewportColumns(double width) {
       final resizing = _resizeColumns;
-      if (resizing != null) return resizing;
+      if (resizing != null && resizing.length == columns.length &&
+          resizing.every((item) => columns.any((column) => column.fieldName == item.fieldName))) {
+        return resizing;
+      }
       if (columns.isEmpty || columns.any((column) => column.widthLogicalPixels != 180)) return columns;
       final result = <LocalGridColumnPreference>[];
       for (final column in columns) {
@@ -2865,7 +2868,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
               padding: EdgeInsets.zero,
               icon: Icon(Icons.keyboard_arrow_down, size: 16, color: colors.onSurfaceVariant),
               enabled: _canResizeColumns && _resizingColumn == null,
-              onSelected: (action) => _adjustColumn(column.fieldName, action),
+              onSelected: (action) => _adjustColumn(column.fieldName, action, displayed),
               itemBuilder: (context) => const [
                 PopupMenuItem(value: 'left', child: VentioText('native.ui.grid_column_move_left')),
                 PopupMenuItem(value: 'right', child: VentioText('native.ui.grid_column_move_right')),
@@ -2882,8 +2885,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                   ? (_) => _startColumnResize(column, displayed) : null,
               onHorizontalDragUpdate: _canResizeColumns
                   ? (event) => _updateColumnResize(column.fieldName, event.delta.dx) : null,
-              onHorizontalDragEnd: (_) => _finishColumnResize(column.fieldName),
-              onHorizontalDragCancel: () => _finishColumnResize(column.fieldName, cancel: true),
+              onHorizontalDragEnd: _canResizeColumns
+                  ? (_) => _finishColumnResize(column.fieldName) : null,
+              onHorizontalDragCancel: _canResizeColumns
+                  ? () => _finishColumnResize(column.fieldName, cancel: true) : null,
               child: Tooltip(
                 message: context.ventioText('native.ui.grid_resize_column'),
                 child: SizedBox(
