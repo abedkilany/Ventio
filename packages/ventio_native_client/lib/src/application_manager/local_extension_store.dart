@@ -2570,6 +2570,9 @@ class LocalExtensionStore
   Future<void> revokeRememberedOwnerGrant(String token) =>
       _identity.revokeRememberedOwnerGrant(token);
 
+  Future<void> forgetRememberedOwnerForCurrentSession() =>
+      _identity.forgetRememberedOwnerForCurrentSession();
+
   @override
   void signOutLocalOwner() => _identity.signOutLocalOwner();
 
