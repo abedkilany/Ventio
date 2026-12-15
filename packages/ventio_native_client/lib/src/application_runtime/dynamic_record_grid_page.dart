@@ -108,6 +108,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   TextEditingController? _editController;
   Map<String, String> _inlineReferenceChoices = const {};
   bool _inlineReferenceLoading = false;
+  bool _inlineReferenceMenuOpen = false;
   Route<dynamic>? _leaveGuardRoute;
   bool _leaveDialogOpen = false;
   Map<String, String> _actionLabels = const {};
@@ -248,6 +249,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   @override
   void initState() {
     super.initState();
+    HardwareKeyboard.instance.addHandler(_handleEditorEscape);
     widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
     _loadActionLabels();
     _loadPage(reset: true);
@@ -306,6 +308,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_handleEditorEscape);
     if (_leaveGuardRoute != null) {
       WorkspaceRouteLeaveGuard.unregister(_leaveGuardRoute!);
     }
@@ -1054,6 +1057,14 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     _select(cells[next].$1, cells[next].$2);
   }
 
+  bool _handleEditorEscape(KeyEvent event) {
+    if (!mounted || _editingField == null || _saving || _leaveDialogOpen ||
+        ModalRoute.of(context)?.isCurrent != true || event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape) return false;
+    _cancelEdit();
+    return true;
+  }
+
   KeyEventResult _handleCellKey(
     String recordId,
     String fieldName,
@@ -1151,6 +1162,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       _editError = null;
       _editController = TextEditingController(text: _editingInitialText);
       _inlineReferenceChoices = const {};
+      _inlineReferenceMenuOpen = false;
       _inlineReferenceLoading = _field(fieldName).type == 'reference';
     });
     if (_field(fieldName).type == 'reference') {
@@ -1243,6 +1255,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     _editingInitialText = null;
     _inlineReferenceChoices = const {};
     _inlineReferenceLoading = false;
+    _inlineReferenceMenuOpen = false;
     _editingRevision = null;
     _editError = null;
   }
@@ -1556,6 +1569,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     var dialogOpen = true;
     var dialogInvalidated = false;
     Route<dynamic>? dialogRoute;
+    TransitionRoute<dynamic>? closingDialogRoute;
     NavigatorState? dialogNavigator;
     var referencePreviewGeneration = 0;
     Map<String, String> referenceChoices = const {};
@@ -1621,6 +1635,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
           builder: (context, setDialogState) {
             updateDialog = setDialogState;
             dialogRoute = ModalRoute.of(context);
+            closingDialogRoute ??= ModalRoute.of(context);
             dialogNavigator = Navigator.of(context);
             final currentDialogRoute = dialogRoute;
             final currentDialogNavigator = dialogNavigator;
@@ -1716,6 +1731,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                             ? context.ventioText('native.ui.grid_loading_references')
                             : context.ventioText('native.ui.grid_select_reference'),
                         value: controller.text,
+                        showLabelPrefix: false,
                         items: [
                           if (!field.required)
                             VentioFieldMenuItem(value: '', label: context.ventioText('native.ui.not_set')),
@@ -1804,6 +1820,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       }
       dialogRoute = null;
       dialogNavigator = null;
+      // The dialog result completes before its reverse transition. Its
+      // TextField may still be mounted until the route overlay is removed.
+      await closingDialogRoute?.completed;
       controller.dispose();
     }
     if (patch == null || !mounted) return;
@@ -2224,6 +2243,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     }
   }
 
+  double _recordRowHeight(LocalExtensionRecord record) =>
+      _editingRecordId == record.recordId ? 68 : 48;
+
   Widget _cell(LocalExtensionRecord record, LocalGridColumnPreference column) {
     final fieldName = column.fieldName;
     final field = _field(fieldName);
@@ -2240,6 +2262,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     );
     return SizedBox(
       width: column.widthLogicalPixels.toDouble(),
+      height: _recordRowHeight(record),
       child: Focus(
         key: key,
         focusNode: _focusNode(record.recordId, fieldName),
@@ -2277,7 +2300,6 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
               }
             },
             child: Container(
-              constraints: const BoxConstraints(minHeight: 44),
               alignment: numeric ? Alignment.centerRight : Alignment.centerLeft,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               decoration: BoxDecoration(
@@ -2295,7 +2317,14 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                 ),
               ),
               child: isEditing && field.type == 'reference'
-                  ? Row(children: [
+                  ? TapRegion(
+                      onTapOutside: (event) {
+                        if (!_inlineReferenceMenuOpen && !_saving &&
+                            !_leaveDialogOpen && ModalRoute.of(context)?.isCurrent == true) {
+                          _cancelEdit();
+                        }
+                      },
+                      child: Row(children: [
                       Expanded(
                         child: VentioFieldMenu<String>(
                           key: ValueKey<String>('s050-grid-editor:${record.recordId}:$fieldName'),
@@ -2303,6 +2332,20 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                               ? context.ventioText('native.ui.grid_loading_references')
                               : context.ventioText('native.ui.grid_select_reference'),
                           value: _editController?.text,
+                          showLabelPrefix: false,
+                          onOpen: () => _inlineReferenceMenuOpen = true,
+                          onClose: () {
+                            _inlineReferenceMenuOpen = false;
+                            final controller = _editController;
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              if (mounted && controller != null &&
+                                  identical(controller, _editController) &&
+                                  !_inlineReferenceMenuOpen && !_saving &&
+                                  controller.text == _editingInitialText) {
+                                _cancelEdit();
+                              }
+                            });
+                          },
                           items: [
                             if (!field.required)
                               VentioFieldMenuItem(value: '', label: context.ventioText('native.ui.not_set')),
@@ -2322,7 +2365,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                         onPressed: _saving ? null : _cancelEdit,
                         icon: const Icon(Icons.close, size: 16),
                       ),
-                    ])
+                    ]))
                   : isEditing
                   ? Focus(
                       onKeyEvent: (node, event) {
@@ -2375,7 +2418,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                       child: Text(
                         displayValue,
                         textAlign: numeric ? TextAlign.right : TextAlign.left,
-                        maxLines: 2,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -2786,8 +2829,13 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     Widget buildRecordRow(LocalExtensionRecord record) => Row(
     key: ValueKey('grid-row:${record.recordId}'),
     children: [
-      SizedBox(
+      Container(
         width: rowActionsWidth,
+        height: _recordRowHeight(record),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          border: Border(bottom: BorderSide(color: Theme.of(context).dividerColor)),
+        ),
         child: Row(
           children: [
             if (canBulkEdit)
@@ -3304,7 +3352,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                               bottom: BorderSide(
                                                 color: Theme.of(
                                                   context,
-                                                ).dividerColor,
+                                                ).colorScheme.outline,
                                               ),
                                             ),
                                           ),
