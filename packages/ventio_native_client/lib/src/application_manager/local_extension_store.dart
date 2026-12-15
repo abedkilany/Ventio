@@ -2561,6 +2561,15 @@ class LocalExtensionStore
     required String userId,
   }) => _identity.resolveLocalUserPermissions(userId: userId);
 
+  Future<String> issueRememberedOwnerGrant() =>
+      _identity.issueRememberedOwnerGrant();
+
+  Future<LocalWorkspaceSession?> restoreRememberedOwnerGrant(String token) =>
+      _identity.restoreRememberedOwnerGrant(token);
+
+  Future<void> revokeRememberedOwnerGrant(String token) =>
+      _identity.revokeRememberedOwnerGrant(token);
+
   @override
   void signOutLocalOwner() => _identity.signOutLocalOwner();
 
@@ -4489,6 +4498,7 @@ class LocalExtensionStore
       await _createLocalRecordFieldPoliciesTable(transaction);
       await LocalAuditEventRepository.createTable(transaction);
       await _createLocalPasswordPolicyTable(transaction);
+      await LocalIdentityRepository.createRememberedOwnerTable(transaction);
       await LocalRecordRevisionHistoryRepository.createTable(transaction);
       await LocalGridPreferencesRepository.createTable(transaction);
       await LocalCalendarPreferencesRepository.createTable(transaction);
