@@ -160,15 +160,22 @@ Future<Map<RuntimeReferenceKey, String>> loadRuntimeReferenceLabels({
         final titleMetadataMatchesRecord =
             metadataAvailableTypes.contains(targetType) &&
             schemaVersionsByType[targetType] == target.schemaVersion;
-        final label = runtimeRecordTitle(
-          target,
-          preferredField: titleMetadataMatchesRecord
-              ? titleFieldsByType[targetType]
-              : null,
-          requirePreferredField:
-              explicitTitleTypes.contains(targetType) ||
-              !titleMetadataMatchesRecord,
-        );
+        // Match the authorized form's title policy. An older record may
+        // use the readable-field fallback only when current target metadata
+        // is available and does not declare an explicit title field.
+        // Missing metadata or a mismatched explicit title remains fail-closed.
+        final hasMetadata = metadataAvailableTypes.contains(targetType);
+        final explicitTitle = explicitTitleTypes.contains(targetType);
+        final label = !hasMetadata ||
+                (explicitTitle && !titleMetadataMatchesRecord)
+            ? null
+            : runtimeRecordTitle(
+                target,
+                preferredField: titleMetadataMatchesRecord
+                    ? titleFieldsByType[targetType]
+                    : null,
+                requirePreferredField: explicitTitle,
+              );
         if (label != null) {
           labels[key] = label;
         } else if (!metadataAvailableTypes.contains(targetType)) {
