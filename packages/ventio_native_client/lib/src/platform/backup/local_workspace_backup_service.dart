@@ -610,6 +610,12 @@ class LocalWorkspaceBackupService {
       if (recoveryTable.isNotEmpty) {
         await db.delete('local_owner_recovery');
       }
+      final rememberedTable = await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'local_remembered_owner'",
+      );
+      if (rememberedTable.isNotEmpty) {
+        await db.delete('local_remembered_owner');
+      }
       await db.delete('local_users');
       final attemptsTable = await db.rawQuery(
         "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'local_auth_attempts'",
