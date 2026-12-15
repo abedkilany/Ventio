@@ -11,6 +11,7 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/local_extension_store.dart';
 import '../records/local_record_models.dart';
+import '../records/local_record_repository.dart' show localRecordGroupIdentity;
 import '../platform/applications/local_application_service.dart';
 import '../platform/applications/local_csv_export_service.dart';
 import '../platform/applications/local_ui_action_dispatcher.dart';
@@ -86,6 +87,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   List<bool> _sortAscending = const [];
   String? _groupBy;
   List<LocalRecordGroupCount> _groupCounts = const [];
+  final Set<String> _collapsedGroups = {};
   String? _filterField;
   bool _loading = true;
   bool _saving = false;
@@ -154,6 +156,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     _hasLoadedProjection = false;
     _retainProjectionWhileLoading = false;
     _loadedGroupBy = null;
+    _collapsedGroups.clear();
     assert(() {
       debugPrint(
         '[VENTIO-FOCUS] grid projection invalidated '
@@ -190,8 +193,31 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         column,
   ];
 
+  // Group only the already-authorized records on the current page.
+  // The query's canonical identity also handles decimal and date/time values.
+  Map<String, (Object?, List<LocalExtensionRecord>)> _pageGroups() {
+    final fieldName = _loadedGroupBy;
+    if (fieldName == null || !_readableFields.contains(fieldName)) return {};
+    final field = _field(fieldName);
+    final groups = <String, (Object?, List<LocalExtensionRecord>)>{};
+    for (final record in _records) {
+      final value = record.values[fieldName];
+      final key = localRecordGroupIdentity(field, value);
+      groups.putIfAbsent(key, () => (value, <LocalExtensionRecord>[])).$2.add(record);
+    }
+    return groups;
+  }
+
+  List<LocalExtensionRecord> get _displayedRecords {
+    if (_loadedGroupBy == null) return _records;
+    return [
+      for (final entry in _pageGroups().entries)
+        if (!_collapsedGroups.contains(entry.key)) ...entry.value.$2,
+    ];
+  }
+
   List<(String, String)> get _editableCells => [
-    for (final record in _records)
+    for (final record in _displayedRecords)
       for (final column in _visibleColumns)
         if (_writableFields.contains(column.fieldName) &&
             _field(column.fieldName).calculation == null &&
@@ -864,6 +890,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         _groupBy = group;
         _groupCounts = result.groupCounts;
         _loadedGroupBy = group;
+        _collapsedGroups.clear();
         if (queryTermsChanged) _pageIndex = 0;
         _columns = columns;
         _records = visible;
@@ -907,6 +934,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         _hasLoadedProjection = false;
         _retainProjectionWhileLoading = false;
         _loadedGroupBy = null;
+        _collapsedGroups.clear();
         _loading = false;
         _error = context.ventioText('native.ui.records_could_not_be_loaded');
       });
@@ -1063,13 +1091,14 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     if (key == LogicalKeyboardKey.arrowDown ||
         key == LogicalKeyboardKey.arrowUp) {
       final cells = _editableCells;
-      final rowIndex = _records.indexWhere((row) => row.recordId == recordId);
+      final rows = _displayedRecords;
+      final rowIndex = rows.indexWhere((row) => row.recordId == recordId);
       final targetRow =
           rowIndex + (key == LogicalKeyboardKey.arrowDown ? 1 : -1);
-      if (targetRow >= 0 && targetRow < _records.length) {
+      if (rowIndex >= 0 && targetRow >= 0 && targetRow < rows.length) {
         final match = cells.where(
           (cell) =>
-              cell.$1 == _records[targetRow].recordId && cell.$2 == fieldName,
+              cell.$1 == rows[targetRow].recordId && cell.$2 == fieldName,
         );
         if (match.isNotEmpty) _select(match.first.$1, match.first.$2);
       }
@@ -2345,7 +2374,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     if (value is String && value.isEmpty) {
       return context.ventioText('native.ui.empty_text_value');
     }
-    if (_groupBy case final groupFieldName?) {
+    if (_loadedGroupBy case final groupFieldName?) {
       return _gridDisplayValue(_field(groupFieldName), value);
     }
     return value.toString();
@@ -2573,6 +2602,204 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       (item) => item.placement == 'listToolbar',
     );
     final canExport = !_loading && !_exporting && _visibleColumns.isNotEmpty;
+    final groups = _pageGroups();
+    final groupField = _loadedGroupBy == null ? null : _field(_loadedGroupBy!);
+    final groupTotals = <String, int>{
+      if (groupField != null)
+        for (final count in _groupCounts)
+          localRecordGroupIdentity(groupField, count.value): count.count,
+    };
+    final tableWidth = columns.fold<double>(
+      rowActionsWidth,
+      (width, column) => width + column.widthLogicalPixels.toDouble(),
+    ).clamp(640.0, double.infinity).toDouble();
+    Widget buildGroupHeader(String key, Object? value, List<LocalExtensionRecord> rows) {
+      final collapsed = _collapsedGroups.contains(key);
+      final hasSelection = rows.any((row) => _bulkSelectedRevisions.containsKey(row.recordId));
+      final canToggle = !_loading && !_saving && _editingField == null &&
+          (collapsed || !hasSelection);
+      final colors = Theme.of(context).colorScheme;
+      final count = groupTotals[key] ?? rows.length;
+      final countLabel = count == rows.length
+          ? context.ventioText('native.ui.local_record_group_count', params: {'count': count})
+          : context.ventioText('native.ui.grid_group_page_count', params: {'shown': rows.length, 'count': count});
+      final label = _displayGroupValue(context, value);
+      return SizedBox(
+        width: tableWidth,
+        child: Material(
+          color: colors.surfaceContainerHighest,
+          child: InkWell(
+            onTap: canToggle ? () {
+              if (_loading || _saving || _editingField != null) return;
+              if (!_collapsedGroups.contains(key) &&
+                  rows.any((row) => _bulkSelectedRevisions.containsKey(row.recordId))) return;
+              setState(() {
+                if (!_collapsedGroups.remove(key)) {
+                  _collapsedGroups.add(key);
+                  if (rows.any((row) => row.recordId == _selectedRecordId)) {
+                    _selectedRecordId = null;
+                    _selectedField = null;
+                  }
+                }
+                _lastTable = null;
+              });
+            } : null,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 42),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: Theme.of(context).dividerColor)),
+              ),
+              child: Row(
+                children: [
+                  Tooltip(
+                    message: context.ventioText(hasSelection && !collapsed
+                        ? 'native.ui.grid_group_selection_hint'
+                        : collapsed ? 'native.ui.grid_expand_group' : 'native.ui.grid_collapse_group'),
+                    child: Icon(collapsed ? Icons.chevron_right : Icons.expand_more, size: 20),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(label, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(countLabel, style: TextStyle(color: colors.onSurfaceVariant)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    Widget buildRecordRow(LocalExtensionRecord record) => Row(
+    children: [
+      SizedBox(
+        width: rowActionsWidth,
+        child: Row(
+          children: [
+            if (canBulkEdit)
+              SizedBox(
+                width: 44,
+                child: Checkbox(
+                  key: ValueKey(
+                    's067-bulk-select:${record.recordId}',
+                  ),
+                  value:
+                      _bulkSelectedRevisions
+                          .containsKey(
+                            record.recordId,
+                          ),
+                  onChanged:
+                      record.documentStatus ==
+                          0
+                      ? (value) =>
+                            _toggleBulkRow(
+                              record,
+                              value ??
+                                  false,
+                            )
+                      : null,
+                ),
+              ),
+            IconButton(
+              key: ValueKey<String>(
+                's050-grid-open-record:${record.recordId}',
+              ),
+              tooltip: context.ventioText(
+                'native.ui.grid_open_record',
+              ),
+              onPressed: () =>
+                  _openRecord(record),
+              icon: const Icon(
+                Icons.open_in_new,
+              ),
+            ),
+            if (widget.definition.operations
+                    .contains('update') &&
+                _writableFields
+                    .isNotEmpty &&
+                record.documentStatus ==
+                    0 &&
+                record.authorityState ==
+                    'LOCAL_ONLY')
+              IconButton(
+                key: ValueKey(
+                  'grid-edit-record:${record.recordId}',
+                ),
+                tooltip: context.ventioText(
+                  'native.ui.edit_record',
+                ),
+                onPressed:
+                    _saving ||
+                        _editingField !=
+                            null
+                    ? null
+                    : () =>
+                          _editRecordDirect(
+                            record,
+                          ),
+                icon: const Icon(
+                  Icons.edit_outlined,
+                ),
+              ),
+            if (widget.definition.actions
+                .any(
+                  (item) =>
+                      item.placement ==
+                      'listRow',
+                ))
+              PopupMenuButton<String>(
+                key: ValueKey(
+                  's055-action-menu:${record.recordId}',
+                ),
+                tooltip: context.ventioText(
+                  'native.ui.grid_record_actions',
+                ),
+                onSelected: (id) {
+                  final action = widget
+                      .definition
+                      .actions
+                      .where(
+                        (item) =>
+                            item.id == id,
+                      )
+                      .firstOrNull;
+                  if (action != null) {
+                    _invokeLocalAction(
+                      action,
+                      'listRow',
+                      record: record,
+                    );
+                  }
+                },
+                itemBuilder: (context) => [
+                  for (final action
+                      in widget.definition.actions.where(
+                        (item) =>
+                            item.placement ==
+                                'listRow' &&
+                            _actionLabels
+                                .containsKey(
+                                  item.labelKey,
+                                ),
+                      ))
+                    PopupMenuItem<String>(
+                      value: action.id,
+                      child: Text(
+                        _actionLabels[action
+                            .labelKey]!,
+                      ),
+                    ),
+                ],
+              ),
+          ],
+        ),
+      ),
+      for (final column in columns)
+        _cell(record, column),
+    ],
+  );
     return PopScope<Object?>(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -2884,26 +3111,6 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                         ),
                     ],
                   ),
-                if (_groupBy != null)
-                  SizedBox(
-                    height: 48,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      key: const ValueKey('s053-group-counts'),
-                      itemCount: _loadedGroupBy == _groupBy
-                          ? _groupCounts.length
-                          : 0,
-                      itemBuilder: (context, index) => Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: Chip(
-                          key: ValueKey('s053-group-count:$index'),
-                          label: Text(
-                            '${_displayGroupValue(context, _groupCounts[index].value)} · ${context.ventioText('native.ui.local_record_group_count', params: {'count': _groupCounts[index].count})}',
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
                 const SizedBox(height: 8),
                 SizedBox(
                   height: 3,
@@ -3098,135 +3305,16 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                           ),
                                       ],
                                     ),
-                                    for (final record in _records)
-                                      Row(
-                                        children: [
-                                          SizedBox(
-                                            width: rowActionsWidth,
-                                            child: Row(
-                                              children: [
-                                                if (canBulkEdit)
-                                                  SizedBox(
-                                                    width: 44,
-                                                    child: Checkbox(
-                                                      key: ValueKey(
-                                                        's067-bulk-select:${record.recordId}',
-                                                      ),
-                                                      value:
-                                                          _bulkSelectedRevisions
-                                                              .containsKey(
-                                                                record.recordId,
-                                                              ),
-                                                      onChanged:
-                                                          record.documentStatus ==
-                                                              0
-                                                          ? (value) =>
-                                                                _toggleBulkRow(
-                                                                  record,
-                                                                  value ??
-                                                                      false,
-                                                                )
-                                                          : null,
-                                                    ),
-                                                  ),
-                                                IconButton(
-                                                  key: ValueKey<String>(
-                                                    's050-grid-open-record:${record.recordId}',
-                                                  ),
-                                                  tooltip: context.ventioText(
-                                                    'native.ui.grid_open_record',
-                                                  ),
-                                                  onPressed: () =>
-                                                      _openRecord(record),
-                                                  icon: const Icon(
-                                                    Icons.open_in_new,
-                                                  ),
-                                                ),
-                                                if (widget.definition.operations
-                                                        .contains('update') &&
-                                                    _writableFields
-                                                        .isNotEmpty &&
-                                                    record.documentStatus ==
-                                                        0 &&
-                                                    record.authorityState ==
-                                                        'LOCAL_ONLY')
-                                                  IconButton(
-                                                    key: ValueKey(
-                                                      'grid-edit-record:${record.recordId}',
-                                                    ),
-                                                    tooltip: context.ventioText(
-                                                      'native.ui.edit_record',
-                                                    ),
-                                                    onPressed:
-                                                        _saving ||
-                                                            _editingField !=
-                                                                null
-                                                        ? null
-                                                        : () =>
-                                                              _editRecordDirect(
-                                                                record,
-                                                              ),
-                                                    icon: const Icon(
-                                                      Icons.edit_outlined,
-                                                    ),
-                                                  ),
-                                                if (widget.definition.actions
-                                                    .any(
-                                                      (item) =>
-                                                          item.placement ==
-                                                          'listRow',
-                                                    ))
-                                                  PopupMenuButton<String>(
-                                                    key: ValueKey(
-                                                      's055-action-menu:${record.recordId}',
-                                                    ),
-                                                    tooltip: context.ventioText(
-                                                      'native.ui.grid_record_actions',
-                                                    ),
-                                                    onSelected: (id) {
-                                                      final action = widget
-                                                          .definition
-                                                          .actions
-                                                          .where(
-                                                            (item) =>
-                                                                item.id == id,
-                                                          )
-                                                          .firstOrNull;
-                                                      if (action != null) {
-                                                        _invokeLocalAction(
-                                                          action,
-                                                          'listRow',
-                                                          record: record,
-                                                        );
-                                                      }
-                                                    },
-                                                    itemBuilder: (context) => [
-                                                      for (final action
-                                                          in widget.definition.actions.where(
-                                                            (item) =>
-                                                                item.placement ==
-                                                                    'listRow' &&
-                                                                _actionLabels
-                                                                    .containsKey(
-                                                                      item.labelKey,
-                                                                    ),
-                                                          ))
-                                                        PopupMenuItem<String>(
-                                                          value: action.id,
-                                                          child: Text(
-                                                            _actionLabels[action
-                                                                .labelKey]!,
-                                                          ),
-                                                        ),
-                                                    ],
-                                                  ),
-                                              ],
-                                            ),
-                                          ),
-                                          for (final column in columns)
-                                            _cell(record, column),
-                                        ],
-                                      ),
+                                    if (_loadedGroupBy == null)
+                                      for (final record in _records)
+                                        buildRecordRow(record)
+                                    else
+                                      for (final entry in groups.entries) ...[
+                                        buildGroupHeader(entry.key, entry.value.$1, entry.value.$2),
+                                        if (!_collapsedGroups.contains(entry.key))
+                                          for (final record in entry.value.$2)
+                                            buildRecordRow(record),
+                                      ],
                                   ],
                                 ),
                               ),
