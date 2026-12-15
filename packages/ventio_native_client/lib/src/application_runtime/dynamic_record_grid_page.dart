@@ -61,6 +61,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   final _searchFocus = FocusNode(debugLabel: 'grid-search');
   final _filterFocus = FocusNode(debugLabel: 'grid-filter');
   Timer? _queryDebounce;
+  Timer? _queryProgressDelay;
+  Future<void>? _activeTextQuery;
+  bool _showQueryProgress = false;
   (int, int)? _queryMetadataVersion;
   LocalWorkspaceSession? _queryMetadataSession;
   bool _hasLoadedProjection = false;
@@ -140,6 +143,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
 
   void _invalidateGridProjection() {
     _queryDebounce?.cancel();
+    _queryProgressDelay?.cancel();
+    _showQueryProgress = false;
     _queryMetadataVersion = null;
     _queryMetadataSession = null;
     _hasLoadedProjection = false;
@@ -274,6 +279,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     }
     widget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
     _queryDebounce?.cancel();
+    _queryProgressDelay?.cancel();
     _searchFocus.dispose();
     _filterFocus.dispose();
     _searchController.dispose();
@@ -550,21 +556,42 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     _loadPage(reset: true, retainProjection: true);
   }
 
-  void _queueQueryRefresh() {
+  void _queueQueryRefresh({bool immediate = false}) {
     if (!mounted || _sessionInvalidated || _editingField != null || _saving) {
       return;
     }
     _queryDebounce?.cancel();
-    // Reject any older response as soon as the user changes the query.
-    ++_generation;
+    _queryProgressDelay?.cancel();
+    // Invalidate older results immediately, but do not queue another database
+    // read for every keystroke while a previous text query is still running.
+    final requestedGeneration = ++_generation;
     setState(() {
       _pageIndex = 0;
       _loading = true;
+      _showQueryProgress = false;
       _retainProjectionWhileLoading = _hasLoadedProjection;
     });
-    _queryDebounce = Timer(const Duration(milliseconds: 100), () {
-      if (mounted) unawaited(_loadPage(reset: true, retainProjection: true));
-    });
+    _queryDebounce = Timer(
+      immediate ? Duration.zero : const Duration(milliseconds: 100),
+      () => unawaited(_runLatestTextQuery(requestedGeneration)),
+    );
+  }
+
+  Future<void> _runLatestTextQuery(int requestedGeneration) async {
+    final previous = _activeTextQuery;
+    if (previous != null) await previous;
+    if (!mounted || _sessionInvalidated ||
+        requestedGeneration != _generation ||
+        _editingField != null || _saving) {
+      return;
+    }
+    final running = _loadPage(reset: true, retainProjection: true);
+    _activeTextQuery = running;
+    try {
+      await running;
+    } finally {
+      if (identical(_activeTextQuery, running)) _activeTextQuery = null;
+    }
   }
 
   Future<void> _loadPage({
@@ -607,7 +634,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     }
 
     if (!isCurrent()) return;
+    _queryProgressDelay?.cancel();
     setState(() {
+      _showQueryProgress = false;
       _retainProjectionWhileLoading =
           retainProjection && _hasLoadedProjection;
       if (!_retainProjectionWhileLoading) _referenceLabels = const {};
@@ -616,6 +645,13 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       _hasNextPage = false;
       _limitReached = false;
     });
+    if (_retainProjectionWhileLoading) {
+      _queryProgressDelay = Timer(const Duration(milliseconds: 400), () {
+        if (isCurrent() && _loading && _retainProjectionWhileLoading) {
+          setState(() => _showQueryProgress = true);
+        }
+      });
+    }
     final stopwatch = Stopwatch()..start();
     try {
       // Reuse only presentation metadata from a previously validated,
@@ -782,7 +818,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       }());
       final canLookAhead =
           (_pageIndex + 1) * _gridPageSize < _gridMaximumRecords;
+      _queryProgressDelay?.cancel();
       setState(() {
+        _showQueryProgress = false;
         _readableFields = readable;
         _writableFields = writable.intersection(readable);
         _sortFieldSelections = List.unmodifiable(effectiveSelections);
@@ -811,7 +849,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       _reconcileSelection();
     } on Object {
       if (!isCurrent()) return;
+      _queryProgressDelay?.cancel();
       setState(() {
+        _showQueryProgress = false;
         _records = const [];
         _referenceLabels = const {};
         _columns = const [];
@@ -2305,15 +2345,13 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
               onPressed: () {
                 if (_editingField != null || _saving) return;
                 _searchController.clear();
-                setState(() => _pageIndex = 0);
-                _loadPage(reset: true, retainProjection: true);
+                _queueQueryRefresh(immediate: true);
               },
               icon: const Icon(Icons.clear),
             ),
     ),
     onChanged: (_) => _queueQueryRefresh(),
-    onSubmitted: (_) =>
-        _loadPage(reset: true, retainProjection: true),
+    onSubmitted: (_) => _queueQueryRefresh(immediate: true),
   );
 
   Widget _filterFieldDropdown(BuildContext context) =>
@@ -2357,8 +2395,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       suffixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 36),
     ),
     onChanged: (_) => _queueQueryRefresh(),
-    onSubmitted: (_) =>
-        _loadPage(reset: true, retainProjection: true),
+    onSubmitted: (_) => _queueQueryRefresh(immediate: true),
   );
 
   void _clearFilter() {
@@ -2796,7 +2833,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                 const SizedBox(height: 8),
                 SizedBox(
                   height: 3,
-                  child: _loading && _retainProjectionWhileLoading
+                  child: _loading && _retainProjectionWhileLoading &&
+                          _showQueryProgress
                       ? const LinearProgressIndicator()
                       : null,
                 ),
