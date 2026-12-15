@@ -9521,31 +9521,18 @@ extension LocalExtensionStoreInternalFieldChoices on LocalExtensionStore {
       final definition = DocTypeDefinition.fromJson(
         await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
       );
-      final cache = _recordFieldPermissions.enableTransactionMetadataCache
-          ? LocalRecordFieldMetadataCache(transaction)
-          : null;
       try {
-        final readable = <String>{};
-        for (final field in definition.fields) {
-          if (field.childDocType != null) continue;
-          try {
-            if (await _recordFieldPermissions.allowsFieldWithin(
-              transaction,
-              moduleId: moduleId,
-              docTypeName: docTypeName,
-              fieldPath: field.name,
-              operation: 'read',
-              metadataCache: cache,
-            )) {
-              readable.add(field.name);
-            }
-          } on Object {
-            return const <String>{};
-          }
-        }
-        return Set<String>.unmodifiable(readable);
-      } finally {
-        cache?.dispose();
+        return await _recordFieldPermissions.allowedFieldPathsWithin(
+          transaction,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          fieldPaths: definition.fields
+              .where((field) => field.childDocType == null)
+              .map((field) => field.name),
+          operation: 'read',
+        );
+      } on Object {
+        return const <String>{};
       }
     });
   }
@@ -9672,33 +9659,19 @@ extension LocalExtensionStoreInternalGridFieldChoices on LocalExtensionStore {
           await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
         );
         if (!definition.operations.contains('update')) return const <String>{};
-        final cache = _recordFieldPermissions.enableTransactionMetadataCache
-            ? LocalRecordFieldMetadataCache(transaction)
-            : null;
-        try {
-          final writable = <String>{};
-          for (final field in definition.fields) {
-            if (field.type == 'table' ||
-                field.childDocType != null ||
-                field.readOnly ||
-                field.calculation != null) {
-              continue;
-            }
-            if (await _recordFieldPermissions.allowsFieldWithin(
-              transaction,
-              moduleId: moduleId,
-              docTypeName: docTypeName,
-              fieldPath: field.name,
-              operation: 'update',
-              metadataCache: cache,
-            )) {
-              writable.add(field.name);
-            }
-          }
-          return Set<String>.unmodifiable(writable);
-        } finally {
-          cache?.dispose();
-        }
+        return _recordFieldPermissions.allowedFieldPathsWithin(
+          transaction,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          fieldPaths: definition.fields
+              .where((field) =>
+                  field.type != 'table' &&
+                  field.childDocType == null &&
+                  !field.readOnly &&
+                  field.calculation == null)
+              .map((field) => field.name),
+          operation: 'update',
+        );
       });
       return identical(session, _identity.authenticatedLocalSession)
           ? result
