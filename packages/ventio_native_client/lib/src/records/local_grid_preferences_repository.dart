@@ -150,13 +150,27 @@ final class LocalGridPreferencesRepository {
           for (final field in schemaFields)
             if (field.type != 'table' && field.childDocType == null) field.name,
         };
-        final fields = await _effectiveFields(
-          transaction,
-          moduleId: moduleId,
-          docTypeName: docTypeName,
-          definition: definition,
-          childTableFieldName: childTableFieldName,
-        );
+        final permissions = _fieldPermissions;
+        final cache = permissions is LocalRecordFieldPermissionsRepository &&
+                permissions.enableTransactionMetadataCache
+            ? LocalRecordFieldMetadataCache(transaction)
+            : null;
+        late final List<FieldDefinition> fields;
+        try {
+          fields = await _effectiveFields(
+            transaction,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            definition: definition,
+            childTableFieldName: childTableFieldName,
+            metadataCache: cache,
+          );
+        } finally {
+          cache?.dispose();
+        }
+        if (!identical(session, _identity.authenticatedLocalSession)) {
+          throw _unavailable();
+        }
         final byName = {for (final field in fields) field.name: field};
         final storedRows = await transaction.query(
           localGridPreferencesTableName,
@@ -244,7 +258,10 @@ final class LocalGridPreferencesRepository {
           for (final name in excludedFieldNames)
             {'fieldName': name, 'excluded': true},
         ]);
-        if (persist || storedRows.isNotEmpty) {
+        // Preserve normalization writes, but do not replace an unchanged
+        // preference row merely because a grid was opened.
+        if (persist || (storedRows.isNotEmpty &&
+            storedRows.single['columns_json'] != encoded)) {
           await transaction.insert(
             localGridPreferencesTableName,
             {
@@ -256,6 +273,9 @@ final class LocalGridPreferencesRepository {
             },
             conflictAlgorithm: ConflictAlgorithm.replace,
           );
+        }
+        if (!identical(session, _identity.authenticatedLocalSession)) {
+          throw _unavailable();
         }
         return LocalGridPreferences(projected);
       });
@@ -270,6 +290,7 @@ final class LocalGridPreferencesRepository {
     required String docTypeName,
     required DocTypeDefinition definition,
     required String? childTableFieldName,
+    LocalRecordFieldMetadataCache? metadataCache,
   }) async {
     final List<FieldDefinition> fields;
     final prefix = childTableFieldName;
@@ -291,6 +312,7 @@ final class LocalGridPreferencesRepository {
         docTypeName: docTypeName,
         fieldPath: prefix,
         operation: 'read',
+        metadataCache: metadataCache,
       )) {
         throw _unavailable();
       }
@@ -306,6 +328,7 @@ final class LocalGridPreferencesRepository {
           docTypeName: docTypeName,
           fieldPath: path,
           operation: 'read',
+          metadataCache: metadataCache,
         )) {
           readable.add(field);
         }
