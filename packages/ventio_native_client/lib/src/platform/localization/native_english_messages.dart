@@ -2032,6 +2032,11 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.account_close_help': 'Close',
   'native.ui.account_owner_password': 'Owner password',
   'native.ui.account_owner_username': 'Owner username',
+  'native.ui.local_remember_me': 'Remember me on this device',
+  'native.ui.local_remember_me_hint':
+      'Stay signed in for 30 days on this Windows account. Use only on a trusted device. Signing out forgets the device.',
+  'native.ui.local_remember_session_failed':
+      'The saved sign-in could not be updated. Check Local diagnostics and use your password if needed.',
   'native.ui.account_password': 'Password',
   'native.ui.account_revoke_active_sign_in_sessions':
       'Revoke active sign-in sessions',
