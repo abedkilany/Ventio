@@ -64,6 +64,7 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
   LocalExtensionRecord? _selectedRecord;
   bool _loading = true;
   bool _available = true;
+  bool _openingRecords = false;
   ModalRoute<dynamic>? _previewLeaveGuardRoute;
 
   PageLayoutDefinition? get _layout => widget.definition.pageLayout;
@@ -377,6 +378,58 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
     }
   }
 
+  // The custom page is a presentation, not a replacement for the full
+  // authorized record grid. Never expose this shortcut in draft previews.
+  Future<void> _openRecords() async {
+    if (widget.previewOnly || _openingRecords || _loading || !_available) return;
+    final definition = _definitions[_key(widget.moduleId, widget.definition.name)];
+    if (definition == null || !definition.operations.contains('read')) return;
+    final session = widget.store.authenticatedLocalSession;
+    if (session == null) return;
+    final generation = _loadGeneration;
+    final store = widget.store;
+    final service = widget.applicationService;
+    final moduleId = widget.moduleId;
+    final scope = widget.scope;
+    setState(() => _openingRecords = true);
+    try {
+      await service.listReadableLocalFields(
+        moduleId: moduleId,
+        docTypeName: definition.name,
+      );
+      if (!mounted ||
+          generation != _loadGeneration ||
+          !identical(store, widget.store) ||
+          !identical(session, store.authenticatedLocalSession)) {
+        return;
+      }
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (context) => DynamicRecordGridPage(
+            store: store,
+            applicationService: service,
+            moduleId: moduleId,
+            definition: definition,
+            scope: scope,
+          ),
+        ),
+      );
+      if (mounted && generation == _loadGeneration &&
+          identical(session, store.authenticatedLocalSession)) {
+        await _load();
+      }
+    } on Object {
+      if (mounted && generation == _loadGeneration &&
+          identical(session, store.authenticatedLocalSession)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.ventioText('native.ui.records_could_not_be_loaded'))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _openingRecords = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
@@ -394,6 +447,20 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
             widget.definition.pageTitle,
           ),
         ),
+        actions: [
+          if (!widget.previewOnly &&
+              (_definitions[_key(widget.moduleId, widget.definition.name)]
+                  ?.operations.contains('read') ?? false))
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              child: FilledButton.tonalIcon(
+                key: const ValueKey('custom-page-open-records'),
+                onPressed: _openingRecords ? null : _openRecords,
+                icon: const Icon(Icons.table_rows_outlined),
+                label: const VentioText('native.ui.open_records'),
+              ),
+            ),
+        ],
       ),
       body: SafeArea(
         child: LayoutBuilder(
