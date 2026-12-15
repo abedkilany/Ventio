@@ -294,6 +294,27 @@ final class LocalGridPreferencesRepository {
   }) async {
     final List<FieldDefinition> fields;
     final prefix = childTableFieldName;
+    final permissions = _fieldPermissions;
+    if (prefix == null && executor is Transaction &&
+        permissions is LocalRecordFieldPermissionsRepository &&
+        permissions.enableTransactionMetadataCache) {
+      final scalarFields = definition.fields
+          .where((field) => field.type != 'table' && field.childDocType == null)
+          .toList(growable: false);
+      try {
+        final readable = await permissions.allowedFieldPathsWithin(
+          executor,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          fieldPaths: scalarFields.map((field) => field.name),
+          operation: 'read',
+        );
+        return scalarFields.where((field) => readable.contains(field.name))
+            .toList(growable: false);
+      } on Object {
+        return const [];
+      }
+    }
     if (prefix == null) {
       fields = definition.fields
           .where((field) => field.type != 'table' && field.childDocType == null)
