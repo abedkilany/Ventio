@@ -104,13 +104,12 @@ Future<Map<RuntimeReferenceKey, String>> loadRuntimeReferenceLabels({
     references.add(reference);
   }
   final labels = <RuntimeReferenceKey, String>{};
-  final titleFieldsByType = <(String, String), String?>{};
-  final schemaVersionsByType = <(String, String), int>{};
-  final metadataAvailableTypes = <(String, String)>{};
-  final explicitTitleTypes = <(String, String)>{};
-  final resolvedTitleTypes = <(String, String)>{};
-  // Debug-only aggregate diagnostics: never print record IDs, values, or
-  // exception messages, and keep the same fail-closed display behavior.
+  final byType = <(String, String), Set<String>>{};
+  for (final key in references) {
+    byType.putIfAbsent((key.$1, key.$2), () => <String>{}).add(key.$3);
+  }
+  var listResolved = 0;
+  var directResolved = 0;
   final unresolvedReasons = <String, int>{};
   void noteUnresolved(String reason) {
     assert(() {
@@ -118,86 +117,106 @@ Future<Map<RuntimeReferenceKey, String>> loadRuntimeReferenceLabels({
       return true;
     }());
   }
-  for (final key in references) {
+
+  for (final entry in byType.entries) {
     if (!isCurrent()) return const {};
+    final (targetModule, targetType) = entry.key;
+    final pending = Set<String>.of(entry.value);
+    // Use the same current definition and authorized list read as the
+    // reference picker. Resolve only the IDs already present in the caller's
+    // authorized projection; never cache or publish unrelated list records.
+    late final DocTypeDefinition definition;
+    late final bool explicitTitle;
     try {
-      final targetType = (key.$1, key.$2);
-      if (resolvedTitleTypes.add(targetType)) {
-        try {
-          final rawDefinition = await applications.getDocType(key.$1, key.$2);
-          if (!isCurrent()) return const {};
-          if (rawDefinition != null) {
-            final rawUi = rawDefinition['ui'];
-            if (rawUi is Map && rawUi['titleField'] != null) {
-              explicitTitleTypes.add(targetType);
-            }
-            final definition = DocTypeDefinition.fromJson(rawDefinition);
-            if (definition.moduleId == key.$1 && definition.name == key.$2) {
-              titleFieldsByType[targetType] = definition.titleField;
-              schemaVersionsByType[targetType] = definition.schemaVersion;
-              metadataAvailableTypes.add(targetType);
-            }
-          }
-        } on Object {
-          // Metadata may be unavailable while the authorized record still is.
-          // Keep the established readable-field fallback in that case.
-        }
-      }
-      final target = await applications.getRecord(
-        moduleId: key.$1,
-        docTypeName: key.$2,
-        recordId: key.$3,
-        scope: scope,
-      );
+      final raw = await applications.getDocType(targetModule, targetType);
       if (!isCurrent()) return const {};
-      if (target != null) {
-        if (target.moduleId != key.$1 ||
-            target.docTypeName != key.$2 ||
-            target.recordId != key.$3) {
-          noteUnresolved('identityMismatch');
-          continue;
-        }
-        final titleMetadataMatchesRecord =
-            metadataAvailableTypes.contains(targetType) &&
-            schemaVersionsByType[targetType] == target.schemaVersion;
-        // Match the authorized form's title policy. An older record may
-        // use the readable-field fallback only when current target metadata
-        // is available and does not declare an explicit title field.
-        // Missing metadata or a mismatched explicit title remains fail-closed.
-        final hasMetadata = metadataAvailableTypes.contains(targetType);
-        final explicitTitle = explicitTitleTypes.contains(targetType);
-        final label = !hasMetadata ||
-                (explicitTitle && !titleMetadataMatchesRecord)
-            ? null
-            : runtimeRecordTitle(
-                target,
-                preferredField: titleMetadataMatchesRecord
-                    ? titleFieldsByType[targetType]
-                    : null,
-                requirePreferredField: explicitTitle,
-              );
-        if (label != null) {
-          labels[key] = label;
-        } else if (!metadataAvailableTypes.contains(targetType)) {
-          noteUnresolved('metadataUnavailable');
-        } else if (!titleMetadataMatchesRecord) {
-          noteUnresolved('schemaVersionMismatch');
-        } else {
-          noteUnresolved('titleUnavailable');
-        }
-      } else {
-        noteUnresolved('targetNotReturned');
+      if (raw == null) {
+        noteUnresolved('metadataUnavailable');
+        continue;
+      }
+      final rawUi = raw['ui'];
+      explicitTitle = rawUi is Map && rawUi['titleField'] != null;
+      definition = DocTypeDefinition.fromJson(raw);
+      if (definition.moduleId != targetModule ||
+          definition.name != targetType) {
+        noteUnresolved('metadataMismatch');
+        continue;
       }
     } on Object {
-      // An inaccessible, missing, or invalid target has the same presentation.
-      noteUnresolved('targetReadFailed');
+      noteUnresolved('metadataUnavailable');
+      continue;
+    }
+
+    bool resolve(LocalExtensionRecord record) {
+      if (record.moduleId != targetModule ||
+          record.docTypeName != targetType ||
+          !pending.contains(record.recordId)) return false;
+      final matchesSchema = record.schemaVersion == definition.schemaVersion;
+      if (explicitTitle && !matchesSchema) {
+        noteUnresolved('schemaVersionMismatch');
+        return false;
+      }
+      final label = runtimeRecordTitle(
+        record,
+        preferredField: matchesSchema ? definition.titleField : null,
+        requirePreferredField: explicitTitle,
+      );
+      if (label == null) {
+        noteUnresolved('titleUnavailable');
+        return false;
+      }
+      labels[(targetModule, targetType, record.recordId)] = label;
+      pending.remove(record.recordId);
+      return true;
+    }
+
+    // The picker loads at most 500 authorized choices. For references outside
+    // that page, retain the exact-record lookup with the same title policy.
+    try {
+      final choices = await applications.listRecords(
+        moduleId: targetModule,
+        docTypeName: targetType,
+        scope: scope,
+        limit: 500,
+      );
+      if (!isCurrent()) return const {};
+      for (final record in choices) {
+        if (resolve(record)) listResolved++;
+        if (pending.isEmpty) break;
+      }
+    } on Object {
+      // A failed list query does not grant access to anything. Exact reads
+      // below independently apply scope, row and field policy.
+      noteUnresolved('listReadFailed');
+    }
+    for (final id in pending.toList(growable: false)) {
+      if (!isCurrent()) return const {};
+      try {
+        final target = await applications.getRecord(
+          moduleId: targetModule,
+          docTypeName: targetType,
+          recordId: id,
+          scope: scope,
+        );
+        if (!isCurrent()) return const {};
+        if (target == null) {
+          noteUnresolved('targetNotReturned');
+        } else if (target.recordId == id && resolve(target)) {
+          directResolved++;
+        } else if (target.recordId != id) {
+          noteUnresolved('identityMismatch');
+        }
+      } on Object {
+        noteUnresolved('targetReadFailed');
+      }
     }
   }
   final current = isCurrent();
   assert(() {
-    if (current && unresolvedReasons.isNotEmpty) {
-      debugPrint('[VENTIO-REFERENCE] requested=${references.length} '
-          'resolved=${labels.length} reasons=$unresolvedReasons');
+    if (current && references.isNotEmpty) {
+      debugPrint('[VENTIO-REFERENCE] pickerPath=v2 requested=${references.length} '
+          'resolved=${labels.length} list=$listResolved direct=$directResolved '
+          'reasons=$unresolvedReasons');
     }
     return true;
   }());
