@@ -2625,6 +2625,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
           : context.ventioText('native.ui.grid_group_page_count', params: {'shown': rows.length, 'count': count});
       final label = _displayGroupValue(context, value);
       return SizedBox(
+        key: ValueKey('grid-group:$key'),
         width: tableWidth,
         child: Material(
           color: colors.surfaceContainerHighest,
@@ -2673,6 +2674,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       );
     }
     Widget buildRecordRow(LocalExtensionRecord record) => Row(
+    key: ValueKey('grid-row:${record.recordId}'),
     children: [
       SizedBox(
         width: rowActionsWidth,
