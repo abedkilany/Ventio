@@ -611,6 +611,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       }
       return;
     }
+    final hadBulkSelection = _bulkSelectedRevisions.isNotEmpty;
+    final previousPageIndex = _pageIndex;
     if (reset) {
       _pageIndex = 0;
       _bulkSelectedRevisions.clear();
@@ -635,16 +637,23 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
 
     if (!isCurrent()) return;
     _queryProgressDelay?.cancel();
-    setState(() {
-      _showQueryProgress = false;
-      _retainProjectionWhileLoading =
-          retainProjection && _hasLoadedProjection;
-      if (!_retainProjectionWhileLoading) _referenceLabels = const {};
-      _loading = true;
-      _error = null;
-      _hasNextPage = false;
-      _limitReached = false;
-    });
+    final retain = retainProjection && _hasLoadedProjection;
+    // Text input already put the grid into a guarded loading state. Do not
+    // rebuild the entire grid a second time if its visible state is unchanged.
+    if (!_loading || _showQueryProgress ||
+        _retainProjectionWhileLoading != retain || _error != null ||
+        _hasNextPage || _limitReached || previousPageIndex != _pageIndex ||
+        (reset && hadBulkSelection) || (!retain && _referenceLabels.isNotEmpty)) {
+      setState(() {
+        _showQueryProgress = false;
+        _retainProjectionWhileLoading = retain;
+        if (!retain) _referenceLabels = const {};
+        _loading = true;
+        _error = null;
+        _hasNextPage = false;
+        _limitReached = false;
+      });
+    }
     if (_retainProjectionWhileLoading) {
       _queryProgressDelay = Timer(const Duration(milliseconds: 400), () {
         if (isCurrent() && _loading && _retainProjectionWhileLoading) {
@@ -665,6 +674,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
           identical(session, _queryMetadataSession) &&
           versionBefore != null &&
           versionBefore == _queryMetadataVersion;
+      final versionProbeMs = stopwatch.elapsedMilliseconds;
       final readable = reuseMetadata
           ? _readableFields
           : await _applications.listReadableLocalFields(
@@ -672,6 +682,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
               docTypeName: widget.definition.name,
             );
       if (!isCurrent()) return;
+      final readableMs = stopwatch.elapsedMilliseconds - versionProbeMs;
       final writable = reuseMetadata
           ? _writableFields
           : await store.writableLocalGridFieldNames(
@@ -679,6 +690,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
               docTypeName: widget.definition.name,
             );
       if (!isCurrent()) return;
+      final writableMs = stopwatch.elapsedMilliseconds - versionProbeMs - readableMs;
       final columns = reuseMetadata
           ? _columns
           : (await _preferences.read(
@@ -812,6 +824,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         debugPrint(
           '[VENTIO-GRID] query metadataCached=$reuseMetadata '
           'metadataMs=$metadataMs queryMs=$queryMs '
+          'probeMs=$versionProbeMs readableMs=$readableMs writableMs=$writableMs '
+          'preferencesMs=${metadataMs - versionProbeMs - readableMs - writableMs} '
           'totalMs=${stopwatch.elapsedMilliseconds} rows=${visible.length}',
         );
         return true;
