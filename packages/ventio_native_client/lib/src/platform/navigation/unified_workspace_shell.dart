@@ -5,6 +5,7 @@ import 'dart:ui' show AppExitResponse, FrameTiming;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
@@ -1416,17 +1417,39 @@ class _WorkspaceRoot extends StatelessWidget {
       clock = Stopwatch()..start();
       return true;
     }());
-    final child = section.builder(context);
+    Widget child = section.builder(context);
     assert(() {
       if (clock!.elapsedMicroseconds >= 8000) {
         debugPrint('[VENTIO-PERF] rootBuilderMs=${clock!.elapsedMilliseconds}');
       }
+      child = _DebugWorkspaceLayoutProbe(child: child);
       return true;
     }());
     return KeyedSubtree(
       key: ValueKey(section.id),
       child: child,
     );
+  }
+}
+
+// Debug-only wrapper: measures layout of the root section, not raster or
+// widget inflation. No additional layout passes or state changes.
+class _DebugWorkspaceLayoutProbe extends SingleChildRenderObjectWidget {
+  const _DebugWorkspaceLayoutProbe({required super.child});
+
+  @override
+  RenderProxyBox createRenderObject(BuildContext context) =>
+      _DebugWorkspaceLayoutRenderBox();
+}
+
+class _DebugWorkspaceLayoutRenderBox extends RenderProxyBox {
+  @override
+  void performLayout() {
+    final clock = Stopwatch()..start();
+    super.performLayout();
+    if (clock.elapsedMicroseconds >= 16000) {
+      debugPrint('[VENTIO-PERF] workspaceLayoutMs=${clock.elapsedMilliseconds}');
+    }
   }
 }
 
