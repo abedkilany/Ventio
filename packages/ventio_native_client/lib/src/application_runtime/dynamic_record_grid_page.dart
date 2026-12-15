@@ -106,6 +106,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   int? _editingRevision;
   String? _editError;
   TextEditingController? _editController;
+  Map<String, String> _inlineReferenceChoices = const {};
+  bool _inlineReferenceLoading = false;
   Route<dynamic>? _leaveGuardRoute;
   bool _leaveDialogOpen = false;
   Map<String, String> _actionLabels = const {};
@@ -1148,8 +1150,69 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       _editingRevision = record.revision;
       _editError = null;
       _editController = TextEditingController(text: _editingInitialText);
+      _inlineReferenceChoices = const {};
+      _inlineReferenceLoading = _field(fieldName).type == 'reference';
     });
-    _focusEditor();
+    if (_field(fieldName).type == 'reference') {
+      final controller = _editController!;
+      final epoch = _projectionEpoch;
+      final session = widget.store.authenticatedLocalSession;
+      bool current() => mounted && !_sessionInvalidated &&
+          epoch == _projectionEpoch && identical(controller, _editController) &&
+          session != null && identical(session, widget.store.authenticatedLocalSession);
+      unawaited(() async {
+        final choices = await _authorizedReferenceChoices(
+          _field(fieldName), controller.text, current);
+        if (current()) setState(() {
+          _inlineReferenceChoices = choices;
+          _inlineReferenceLoading = false;
+        });
+      }());
+    } else {
+      _focusEditor();
+    }
+  }
+
+  Future<Map<String, String>> _authorizedReferenceChoices(
+    FieldDefinition field, String currentId, bool Function() isCurrent,
+  ) async {
+    if (field.referenceTo == null || !isCurrent()) return const {};
+    final module = field.referenceModuleId ?? widget.moduleId;
+    final scope = widget.scope;
+    final applications = _applications;
+    try {
+      final raw = await applications.getDocType(module, field.referenceTo!);
+      if (!isCurrent() || raw == null) return const {};
+      final definition = DocTypeDefinition.fromJson(raw);
+      if (definition.moduleId != module || definition.name != field.referenceTo) return const {};
+      final ui = raw['ui'];
+      final explicitTitle = ui is Map && ui['titleField'] != null;
+      final records = await applications.listRecords(
+        moduleId: module, docTypeName: field.referenceTo!, scope: scope, limit: 500);
+      if (!isCurrent()) return const {};
+      final choices = <String, String>{};
+      for (final record in records) {
+        if (record.moduleId != module || record.docTypeName != field.referenceTo) continue;
+        final matches = record.schemaVersion == definition.schemaVersion;
+        if (explicitTitle && !matches) continue;
+        final label = runtimeRecordTitle(record,
+          preferredField: matches ? definition.titleField : null,
+          requirePreferredField: explicitTitle);
+        if (label != null) choices[record.recordId] = label;
+      }
+      if (currentId.isNotEmpty && !choices.containsKey(currentId)) {
+        final key = (module, field.referenceTo!, currentId);
+        final labels = await loadRuntimeReferenceLabels(
+          applications: applications, moduleId: widget.moduleId, scope: scope,
+          fields: const [], records: const [], isCurrent: isCurrent,
+          additionalReferences: [key]);
+        if (!isCurrent()) return const {};
+        if (labels[key] case final label?) choices[currentId] = label;
+      }
+      return isCurrent() ? Map.unmodifiable(choices) : const {};
+    } on Object {
+      return const {};
+    }
   }
 
   void _focusEditor() {
@@ -1178,6 +1241,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     _editingRecordId = null;
     _editingField = null;
     _editingInitialText = null;
+    _inlineReferenceChoices = const {};
+    _inlineReferenceLoading = false;
     _editingRevision = null;
     _editError = null;
   }
@@ -1394,6 +1459,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     }
     final field = _field(fieldName);
     final value = _parseValue(field, controller.text);
+    if (field.type == 'reference' && (_inlineReferenceLoading ||
+        (value != null && !_inlineReferenceChoices.containsKey(value)))) {
+      return;
+    }
     if ((controller.text.trim().isNotEmpty && value == null) ||
         field.validate(value) != null) {
       setState(() => _editError = 'Enter a valid value.');
@@ -1528,44 +1597,12 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     Future<void> loadReferenceChoices(FieldDefinition field) async {
       if (field.referenceTo == null || !dialogContextIsCurrent()) return;
       final request = ++referencePreviewGeneration;
-      final module = field.referenceModuleId ?? dialogModuleId;
       bool isCurrent() => dialogOpen && dialogContextIsCurrent() &&
           request == referencePreviewGeneration && fieldName == field.name;
       try {
-        final raw = await _applications.getDocType(module, field.referenceTo!);
-        if (!isCurrent() || raw == null) return;
-        final definition = DocTypeDefinition.fromJson(raw);
-        if (definition.moduleId != module || definition.name != field.referenceTo) return;
-        final ui = raw['ui'];
-        final explicitTitle = ui is Map && ui['titleField'] != null;
-        final records = await _applications.listRecords(
-          moduleId: module, docTypeName: field.referenceTo!,
-          scope: dialogScope, limit: 500,
-        );
-        if (!isCurrent()) return;
-        final choices = <String, String>{};
-        for (final record in records) {
-          if (record.moduleId != module || record.docTypeName != field.referenceTo) continue;
-          final matches = record.schemaVersion == definition.schemaVersion;
-          if (explicitTitle && !matches) continue;
-          final label = runtimeRecordTitle(record,
-            preferredField: matches ? definition.titleField : null,
-            requirePreferredField: explicitTitle);
-          if (label != null) choices[record.recordId] = label;
-        }
-        final currentId = controller.text.trim();
-        if (currentId.isNotEmpty && !choices.containsKey(currentId)) {
-          final key = (module, field.referenceTo!, currentId);
-          final labels = await loadRuntimeReferenceLabels(
-            applications: _applications, moduleId: dialogModuleId,
-            scope: dialogScope, fields: const [], records: const [],
-            isCurrent: isCurrent, additionalReferences: [key]);
-          if (!isCurrent()) return;
-          if (labels[key] case final label?) choices[currentId] = label;
-        }
-        referenceChoices = Map.unmodifiable(choices);
-      } on Object {
-        if (isCurrent()) referenceChoices = const {};
+        final choices = await _authorizedReferenceChoices(
+          field, controller.text.trim(), isCurrent);
+        if (isCurrent()) referenceChoices = choices;
       } finally {
         if (isCurrent()) {
           choicesLoading = false;
@@ -1643,7 +1680,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                       params: {'count': selected.length},
                     ),
               content: SizedBox(
-                width: 420,
+                width: 520,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1703,6 +1740,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                         onChanged: (_) => setDialogState(() {}),
                       ),
                     const SizedBox(height: 16),
+                    const Divider(),
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxHeight: 280),
                       child: SingleChildScrollView(
@@ -2239,15 +2277,15 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
               }
             },
             child: Container(
-              constraints: const BoxConstraints(minHeight: 48),
+              constraints: const BoxConstraints(minHeight: 44),
               alignment: numeric ? Alignment.centerRight : Alignment.centerLeft,
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               decoration: BoxDecoration(
                 color: selected
                     ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.07)
-                    : null,
+                    : Theme.of(context).colorScheme.surface,
                 border: Border(
-                  right: BorderSide(color: Theme.of(context).dividerColor),
+                  right: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5)),
                   bottom: BorderSide(
                     color: selected
                         ? Theme.of(context).colorScheme.primary
@@ -2256,7 +2294,36 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                   ),
                 ),
               ),
-              child: isEditing
+              child: isEditing && field.type == 'reference'
+                  ? Row(children: [
+                      Expanded(
+                        child: VentioFieldMenu<String>(
+                          key: ValueKey<String>('s050-grid-editor:${record.recordId}:$fieldName'),
+                          label: _inlineReferenceLoading
+                              ? context.ventioText('native.ui.grid_loading_references')
+                              : context.ventioText('native.ui.grid_select_reference'),
+                          value: _editController?.text,
+                          items: [
+                            if (!field.required)
+                              VentioFieldMenuItem(value: '', label: context.ventioText('native.ui.not_set')),
+                            for (final entry in _inlineReferenceChoices.entries)
+                              VentioFieldMenuItem(value: entry.key, label: entry.value),
+                          ],
+                          onChanged: _saving || _inlineReferenceLoading ? null : (value) {
+                            _editController?.text = value;
+                            unawaited(_commitEdit());
+                          },
+                        ),
+                      ),
+                      IconButton(
+                        constraints: const BoxConstraints.tightFor(width: 28, height: 32),
+                        padding: EdgeInsets.zero,
+                        tooltip: context.ventioText('native.ui.cancel'),
+                        onPressed: _saving ? null : _cancelEdit,
+                        icon: const Icon(Icons.close, size: 16),
+                      ),
+                    ])
+                  : isEditing
                   ? Focus(
                       onKeyEvent: (node, event) {
                         if (event is KeyDownEvent &&
@@ -2583,6 +2650,63 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       rowActionsWidth,
       (width, column) => width + column.widthLogicalPixels.toDouble(),
     ).clamp(240.0, double.infinity).toDouble();
+    Widget buildColumnHeader(LocalGridColumnPreference column) {
+      final field = _field(column.fieldName);
+      final colors = Theme.of(context).colorScheme;
+      final label = context.extensionMetadataText(field.labelKey, field.label);
+      final sortIndex = _sortFieldSelections.indexOf(column.fieldName);
+      return Container(
+        width: column.widthLogicalPixels.toDouble(),
+        height: 44,
+        decoration: BoxDecoration(
+          color: colors.surfaceContainerHigh,
+          border: Border(
+            right: BorderSide(color: colors.outlineVariant),
+            bottom: BorderSide(color: colors.outline),
+          ),
+        ),
+        child: Row(children: [
+          Expanded(
+            child: Tooltip(
+              message: label,
+              child: InkWell(
+                onTap: () => _toggleHeaderSort(column.fieldName),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 12, end: 2),
+                  child: Row(children: [
+                    Expanded(child: Text(label,
+                      maxLines: 2, overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w600, color: colors.onSurface))),
+                    if (sortIndex >= 0) ...[
+                      Icon(_sortAscending[sortIndex] ? Icons.arrow_upward : Icons.arrow_downward,
+                        size: 14, color: colors.primary),
+                      if (_sortFieldSelections.length > 1)
+                        Text('${sortIndex + 1}', style: Theme.of(context).textTheme.labelSmall),
+                    ],
+                  ]),
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 28,
+            child: PopupMenuButton<String>(
+              tooltip: context.ventioText('native.ui.grid_column_options'),
+              padding: EdgeInsets.zero,
+              icon: Icon(Icons.more_vert, size: 17, color: colors.onSurfaceVariant),
+              onSelected: (action) => _adjustColumn(column.fieldName, action),
+              itemBuilder: (context) => const [
+                PopupMenuItem(value: 'left', child: VentioText('native.ui.grid_column_move_left')),
+                PopupMenuItem(value: 'right', child: VentioText('native.ui.grid_column_move_right')),
+                PopupMenuItem(value: 'wider', child: VentioText('native.ui.grid_column_widen')),
+                PopupMenuItem(value: 'narrower', child: VentioText('native.ui.grid_column_narrow')),
+              ],
+            ),
+          ),
+        ]),
+      );
+    }
     Widget buildGroupHeader(String key, Object? value, List<LocalExtensionRecord> rows) {
       final collapsed = _collapsedGroups.contains(key);
       final hasSelection = rows.any((row) => _bulkSelectedRevisions.containsKey(row.recordId));
@@ -3171,11 +3295,11 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                       children: [
                                         Container(
                                           width: rowActionsWidth,
-                                          height: 48,
+                                          height: 44,
                                           decoration: BoxDecoration(
                                             color: Theme.of(context)
                                                 .colorScheme
-                                                .surfaceContainerHighest,
+                                                .surfaceContainerHigh,
                                             border: Border(
                                               bottom: BorderSide(
                                                 color: Theme.of(
@@ -3212,111 +3336,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                               : null,
                                         ),
                                         for (final column in columns)
-                                          Container(
-                                            width: column.widthLogicalPixels
-                                                .toDouble(),
-                                            height: 48,
-                                            decoration: BoxDecoration(
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .surfaceContainerHighest,
-                                              border: Border(
-                                                right: BorderSide(
-                                                  color: Theme.of(
-                                                    context,
-                                                  ).dividerColor,
-                                                ),
-                                                bottom: BorderSide(
-                                                  color: Theme.of(
-                                                    context,
-                                                  ).dividerColor,
-                                                ),
-                                              ),
-                                            ),
-                                            child: Row(
-                                              children: [
-                                                Expanded(
-                                                  child: InkWell(
-                                                    onTap: () =>
-                                                        _toggleHeaderSort(
-                                                          column.fieldName,
-                                                        ),
-                                                    child: Padding(
-                                                      padding:
-                                                          const EdgeInsets.all(
-                                                            8,
-                                                          ),
-                                                      child: Row(
-                                                        children: [
-                                                          Expanded(
-                                                            child: Text(
-                                                              context.extensionMetadataText(
-                                                                _field(
-                                                                  column
-                                                                      .fieldName,
-                                                                ).labelKey,
-                                                                _field(
-                                                                  column
-                                                                      .fieldName,
-                                                                ).label,
-                                                              ),
-                                                              overflow:
-                                                                  TextOverflow
-                                                                      .ellipsis,
-                                                            ),
-                                                          ),
-                                                          if (_sortFieldSelections
-                                                              .contains(
-                                                                column
-                                                                    .fieldName,
-                                                              ))
-                                                            Text(
-                                                              '${_sortFieldSelections.indexOf(column.fieldName) + 1}${_sortAscending[_sortFieldSelections.indexOf(column.fieldName)] ? '↑' : '↓'}',
-                                                            ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                PopupMenuButton<String>(
-                                                  tooltip: context.ventioText(
-                                                    'native.ui.grid_column_options',
-                                                  ),
-                                                  onSelected: (action) =>
-                                                      _adjustColumn(
-                                                        column.fieldName,
-                                                        action,
-                                                      ),
-                                                  itemBuilder: (context) => const [
-                                                    PopupMenuItem(
-                                                      value: 'left',
-                                                      child: VentioText(
-                                                        'native.ui.grid_column_move_left',
-                                                      ),
-                                                    ),
-                                                    PopupMenuItem(
-                                                      value: 'right',
-                                                      child: VentioText(
-                                                        'native.ui.grid_column_move_right',
-                                                      ),
-                                                    ),
-                                                    PopupMenuItem(
-                                                      value: 'wider',
-                                                      child: VentioText(
-                                                        'native.ui.grid_column_widen',
-                                                      ),
-                                                    ),
-                                                    PopupMenuItem(
-                                                      value: 'narrower',
-                                                      child: VentioText(
-                                                        'native.ui.grid_column_narrow',
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
-                                            ),
-                                          ),
+                                          buildColumnHeader(column),
+
                                       ],
                                     ),
                                     if (_loadedGroupBy == null)
