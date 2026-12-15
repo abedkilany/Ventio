@@ -650,11 +650,25 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
       }
     }
     try {
-      try {
-        await authorize();
-      } on Object {
-        await _recheckCurrentSection();
-        return;
+      final initialNavigator = _navigatorKey.currentState;
+      final initialRoot = initialNavigator == null
+          ? null
+          : _currentRoute(initialNavigator);
+      // A direct root switch has no asynchronous leave confirmation or
+      // route removal before the final authorization. Avoid an identical
+      // preliminary check in that case; the final check remains mandatory.
+      final directSwitch = destination != _current.id &&
+          initialNavigator != null &&
+          !initialNavigator.canPop() &&
+          initialRoot != null &&
+          WorkspaceSectionLeaveGuard.forRoute(initialRoot) == null;
+      if (!directSwitch) {
+        try {
+          await authorize();
+        } on Object {
+          await _recheckCurrentSection();
+          return;
+        }
       }
       if (!mounted || generation != _navigationGeneration) return;
       if (destination == _current.id && requested.onOpen == null) {
@@ -913,6 +927,8 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
     required bool canPin,
   }) {
     final colors = Theme.of(context).colorScheme;
+    final visibleSections = widget.sections.where((section) =>
+        section.parentId == null || _expanded.contains(section.parentId)).toList();
     return Material(
       color: colors.surface,
       child: Column(
@@ -979,15 +995,17 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
             ),
           ),
           Expanded(
-            child: ListView(
+            child: ListView.builder(
               key: const PageStorageKey('ventio-sidebar'),
               padding: const EdgeInsets.symmetric(horizontal: 10),
-              children: [
-                for (final section in widget.sections)
-                  if (section.parentId == null ||
-                      _expanded.contains(section.parentId))
-                    _navItem(context, section, drawer: drawer),
-              ],
+              itemCount: visibleSections.length,
+              itemBuilder: (context, index) =>
+                  _navItem(context, visibleSections[index], drawer: drawer),
+              findChildIndexCallback: (key) {
+                final index = visibleSections.indexWhere((section) =>
+                    key == ValueKey('workspace-nav-slot-${section.id}'));
+                return index < 0 ? null : index;
+              },
             ),
           ),
           if (!drawer && !(_pinned && canPin)) ...[
